@@ -4725,6 +4725,29 @@
       "source": "公开 AI 系统面试指南与 CUDA 内核教材（ombharatiya/ai-system-design-guide 与 xlite-dev/LeetCUDA）扩展改编；DeepSeek-V3、NVIDIA NVFP4 Pretraining 论文及 DeepGEMM 官方源码核实（见参考）",
       "updated": "2026-11-28",
       "answers_count": 1
+    },
+    {
+      "id": "llm-0049",
+      "title": "流水线并行进阶演进（GPipe、1F1B、Zero Bubble 与 DualPipe）是如何通过微批次交错、反向输入-权重梯度解耦、原地优化器回滚与双向计算通信全重叠消除训练气泡的？",
+      "category": "llm",
+      "category_label": "大模型基础与原理",
+      "tags": [
+        "pipeline-parallelism",
+        "1f1b",
+        "zero-bubble",
+        "dualpipe",
+        "distributed-training",
+        "moe"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开 AI 系统与分布式训练面试题库（wanshuiyin/ARIS-in-AI-Offer 与 salmanmohebi/learn.mohebi.ai）扩展改编；Zero Bubble Pipeline Parallelism（ICLR 2024）、DeepSeek-V3 技术报告及官方 DualPipe 源码核实（见参考）",
+      "file": "llm-0049-pipeline-parallelism-1f1b-zero-bubble-dualpipe.md",
+      "language": "zh",
+      "updated": "2026-11-29",
+      "answers_count": 1
     }
   ]
 }
