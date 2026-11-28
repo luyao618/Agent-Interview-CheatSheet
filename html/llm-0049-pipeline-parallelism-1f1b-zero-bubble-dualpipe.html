@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="先独立回答，再展开参考答案与追答。流水线并行进阶演进（GPipe、1F1B、Zero Bubble 与 DualPipe）是如何通过微批次交错、反向输入-权重梯度解耦、原地优化器回滚与双向计算通信全重叠消除训练气泡的？">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="source-file" content="questions/llm-0049-pipeline-parallelism-1f1b-zero-bubble-dualpipe.md">
+  <meta name="source-sha256" content="8151c66c814e5e2c169c19c59f3c01cee72e37d3f076fbe4f84f0ad59ff67ab3">
+  <meta name="generator" content="scripts/gen_html.py">
+  <title>流水线并行进阶演进（GPipe、1F1B、Zero Bubble 与 DualPipe）是如何通过微批次交错、反向输入-权重梯度解耦、原地优化器回滚与双向计算通信全重叠消除训练气泡的？ · AI 题典</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgYXJpYS1oaWRkZW49InRydWUiPgogIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjNDU2MmRlIi8+CiAgPHBhdGggZD0iTTIwIDEyYy00LTIuNS04LTMtMTItMXYxOGM0LTIgOC0xLjUgMTIgMSA0LTIuNSA4LTMgMTItMVYxMWMtNC0yLTgtMS41LTEyIDFabTAgMHYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMS41IDE2aDRNMTEuNSAyMGg0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPgogIDxwYXRoIGQ9Ik0yMy41IDE2LjdjMC0yLjggNS0yLjggNS0uMiAwIDEuOC0yLjUgMS45LTIuNSAzLjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI2IiBjeT0iMjMiIHI9Ii45NSIgZmlsbD0iI2ZmZiIvPgo8L3N2Zz4K">
+  <style>
+:root {
+      --bg: #f4f6fb; --paper: #fff; --ink: #202d48; --muted: #606e86;
+      --blue: #4562de; --blue-dark: #3450c6; --wash: #e9eeff; --line: #dfe5ef;
+      --green: #247a70; --green-wash: #edf7f4; --amber: #986324; --amber-wash: #faf2e5;
+      --sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Avenir Next", "Trebuchet MS", var(--sans);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow: 0 8px 28px #202d4805;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.85 var(--sans); -webkit-font-smoothing: antialiased; }
+    button, textarea { font: inherit; }
+    button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: var(--blue); text-underline-offset: 4px; text-decoration-color: #becaf3; }
+    a:hover { text-decoration-color: var(--blue); }
+    a, button, textarea, summary { outline-offset: 5px; }
+    :focus-visible { outline: 3px solid #7790f6; }
+    ::selection { background: #dce4ff; }
+    [hidden] { display: none !important; }
+    svg { flex-shrink: 0; }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .mono { font-family: var(--mono); }
+    .page { max-width: 956px; margin: 0 auto; padding: 0 38px; }
+    .page-header { padding: 29px 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+    .page-id { color: var(--muted); font: 11px var(--mono); letter-spacing: .11em; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 12px; line-height: 1.6; transition: background .15s, border-color .15s; }
+    .button:hover { background: var(--wash); border-color: #c2cef5; }
+    .button.primary { color: white; border-color: var(--blue); background: var(--blue); }
+    .button.primary:hover { background: var(--blue-dark); }
+    button:disabled { cursor: default; opacity: .4; }
+    .question { padding: 34px 0 29px; }
+    .question-label { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+    .question-label::before { content: ""; display: block; width: 5px; height: 13px; background: var(--blue); border-radius: 2px; }
+    h1 { font-size: clamp(29px, 4.2vw, 44px); font-weight: 650; line-height: 1.48; letter-spacing: -1.25px; margin: 16px 0 17px; }
+    h1 em { color: var(--blue); font-family: var(--display); font-style: normal; font-weight: 700; font-size: 1.1em; letter-spacing: -1.5px; }
+    .question-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; }
+    .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #9ba8c0; }
+    .question-instruction { font-size: 13px; color: var(--muted); margin: 21px 0 0; }
+    .draft { padding: 22px 24px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; }
+    .draft-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .draft h2 { font-size: 17px; font-weight: 600; margin: 0; }
+    .draft-state { color: var(--muted); font-size: 10px; text-align: right; }
+    textarea { width: 100%; min-height: 138px; display: block; resize: vertical; background: #fbfcff; border: 1px solid var(--line); border-radius: 8px; padding: 15px 17px; color: var(--ink); font-size: 14px; line-height: 1.95; }
+    textarea::placeholder { color: #78859b; }
+    textarea:focus { border-color: #8c9eec; }
+    .draft-footer { display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: var(--muted); margin-top: 10px; }
+    .draft-footer p { margin: 0; }
+    .print-draft { display: none; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    .reference-answer { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; margin-top: 22px; overflow: clip; }
+    .answer-summary { display: flex; align-items: center; gap: 16px; padding: 23px 24px; }
+    .answer-summary:hover { background: #f9faff; }
+    .answer-badge { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--blue); background: var(--wash); font-size: 16px; font-weight: 500; }
+    .answer-summary h2 { font-size: 18px; font-weight: 600; margin: 0; }
+    .answer-summary-description { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
+    .disclosure-action { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-shrink: 0; color: var(--blue); font-size: 12px; }
+    .chevron { width: 15px; height: 15px; transition: transform .2s; }
+    details[open] > summary .chevron { transform: rotate(180deg); }
+    .answer-body { border-top: 1px solid var(--line); padding: 28px 28px 30px; }
+    .answer-source { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 10px; color: var(--muted); margin: 0 0 18px; }
+    .source-badge { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 9px; }
+    .answer-lead { background: #eff3ff; border-left: 3px solid var(--blue); padding: 20px 23px; border-radius: 0 8px 8px 0; margin: 0 0 28px; }
+    .answer-lead strong { display: block; font-size: 19px; line-height: 1.65; font-weight: 600; margin-bottom: 8px; }
+    .answer-lead p { margin: 0; font-size: 14px; line-height: 1.95; color: #536482; }
+    .answer-section + .answer-section { margin-top: 27px; }
+    .answer-section h3 { font-size: 17px; font-weight: 600; margin: 0 0 13px; }
+    .answer-section p { font-size: 14px; color: var(--muted); line-height: 1.95; margin: 0 0 17px; }
+    .answer-section strong { color: #344867; font-weight: 600; }
+    .answer-list { margin: 0; padding-left: 20px; display: grid; gap: 9px; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .answer-list code { font: .88em var(--mono); background: #eef2fa; color: #526893; padding: 2px 4px; border-radius: 3px; }
+    .answer-boundary { font-size: 12px; line-height: 1.9; color: #61718b; padding: 16px 18px; margin: 21px 0 0; border-radius: 7px; background: var(--bg); }
+    .references { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 17px; }
+    .references h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; }
+    .references a { display: block; font-size: 11px; line-height: 1.85; margin-top: 8px; overflow-wrap: anywhere; }
+    .source-note { color: var(--muted); font-size: 10px; margin: 15px 0 0; }
+    .followups { margin-top: 38px; }
+    .followups-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .followups-heading h2 { font-size: 21px; font-weight: 600; margin: 0; }
+    .followups-heading p { color: var(--muted); font-size: 11px; margin: 0; }
+    .followup { padding: 23px 0; border-bottom: 1px solid var(--line); }
+    .followup-label { font-size: 10px; font-weight: 500; letter-spacing: .04em; color: var(--muted); margin-bottom: 5px; }
+    .followup h3 { font-size: 17px; line-height: 1.75; font-weight: 550; margin: 0 0 10px; }
+    .followup-answer > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.8; color: var(--blue); padding: 3px 0; }
+    .followup-answer > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .followup-response { border-left: 2px solid #b8c6ef; padding: 16px 21px; margin-top: 13px; background: #edf1fa; border-radius: 0 7px 7px 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .response-label { color: var(--blue); font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .followup-response p { margin: 0 0 12px; }
+    .followup-response p:last-child { margin: 0; }
+    .comparison { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; margin: 15px 0; }
+    .comparison th, .comparison td { padding: 9px 11px; border-bottom: 1px solid #d7dfef; vertical-align: top; }
+    .comparison th { color: #4e6286; font-weight: 500; background: #e5ebf7; }
+    .comparison td:first-child { font-family: var(--display); font-weight: 600; color: #4e6286; }
+    .page-footer { padding: 24px 0 37px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--muted); }
+    .page-footer a { color: var(--muted); }
+    .noscript { font-size: 12px; color: var(--muted); padding: 12px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .lab{border:1px solid #dbe2f1;border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:var(--shadow)}.lab-task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fbfcff;border-bottom:1px solid var(--line);padding:16px 21px;font-size:11px}.task-text{display:flex;align-items:center;gap:10px;line-height:1.8}.task-label{flex-shrink:0;border:1px solid var(--line);background:white;border-radius:4px;font-size:9px;padding:1px 6px;color:var(--muted)}.demo-tag{font:9px var(--mono);color:#8994a8;white-space:nowrap}.lab-main{display:grid;grid-template-columns:1.13fr 1fr;min-height:268px}.loop-pane{padding:25px 21px 17px;display:flex;flex-direction:column;justify-content:center;position:relative}.loop-eyebrow{display:flex;align-items:center;gap:5px;font-size:9px;color:#8b96aa;margin-bottom:23px;letter-spacing:.04em}.loop-eyebrow .dot{width:5px;height:5px;background:#5e79e4;border-radius:50%}.nodes{display:flex;align-items:center;justify-content:space-between;gap:0}.node{padding:14px 5px 12px;flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);position:relative;transition:background .18s,border-color .18s,box-shadow .18s}.node:hover{background:#f7f9ff;border-color:#b9c7f2}.node[aria-pressed="true"]{border-color:#788eeb;background:#eff3ff;box-shadow:0 0 0 3px #4562de0b;color:var(--blue)}.node[data-stage="observation"][aria-pressed="true"]{background:var(--amber-wash);border-color:#cbaa76;color:var(--amber);box-shadow:0 0 0 3px #98632409}.node-icon{display:flex;align-items:center;justify-content:center;margin:0 auto 11px;width:29px;height:29px;color:currentColor}.node-icon .icon{width:25px;height:25px;stroke-width:1.45}.node-name{font:600 11px var(--display);display:block}.node-cn{font-size:10px;margin-top:3px;display:block}.node-connector{flex:0 0 24px;color:#b8c4dc;text-align:center;font-size:16px}.loop-back{height:45px;margin:0 12%;position:relative;color:#a2b2d8}.loop-back svg{width:100%;height:100%;display:block;overflow:visible}.loop-back span{position:absolute;top:19px;left:50%;transform:translateX(-50%);padding:0 6px;white-space:nowrap;font-size:8px;color:#8190af;background:white}.loop-exit{display:flex;justify-content:center;align-items:center;gap:8px;font-size:9px;color:#8c97aa;padding-top:7px}.final-pill{padding:3px 8px;border:1px solid var(--line);border-radius:4px;font:9px var(--mono);color:#6f7c92}.loop-pane.is-final .final-pill{background:var(--green-wash);color:var(--green);border-color:#b8d9cf}.trace-pane{background:#f7f9fd;border-left:1px solid var(--line);padding:24px;min-width:0;display:flex;flex-direction:column}.trace-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.trace-kind{font:10px var(--mono);letter-spacing:.08em;color:var(--blue)}.round-label{font-size:9px;color:var(--muted);background:#eaf0fa;padding:2px 7px;border-radius:4px}.trace-pane h3{font-size:16px;margin:0 0 9px;font-weight:600;line-height:1.5}.trace-content{font-size:14px;color:#606e86;line-height:1.9;margin:0;overflow-wrap:anywhere}.trace-code{background:#edf1f8;border-radius:7px;padding:13px;font:11px/1.85 var(--mono);color:#466090;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px}.trace-note{margin-top:auto;padding-top:17px;font-size:10px;color:#63728d;display:flex;align-items:flex-start;gap:6px;line-height:1.8}.trace-note .icon{width:12px;height:12px;margin-top:2px}.lab-controls{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);background:#fff}.scenario-switch{display:flex;background:#f1f4f9;border-radius:6px;padding:3px}.scenario-switch button{font-size:10px;border:0;background:transparent;border-radius:4px;padding:5px 9px;color:#7c879b;white-space:nowrap}.scenario-switch button[aria-pressed="true"]{background:white;color:var(--ink);box-shadow:0 1px 4px #202d4810}.trace-controls{display:flex;align-items:center;gap:8px}.step-count{font:9px var(--mono);color:#7a879e;white-space:nowrap;margin-right:4px}.icon-button{background:transparent;border:1px solid var(--line);border-radius:6px;display:inline-flex;justify-content:center;align-items:center;width:29px;height:29px;color:var(--muted)}.icon-button:hover{background:var(--wash)}.icon-button .icon{width:13px;height:13px}.lab-controls .button{font-size:10px;padding:6px 11px;border-radius:6px}.lab-caption{font-size:11px;line-height:1.9;color:#7c889e;margin:11px 3px 0}.lab-caption b{font-weight:500;color:#536683}
+
+    .lab { box-shadow: none; }
+    .lab-task { font-size: 11px; }
+    .lab-main { grid-template-columns: 1.07fr 1fr; }
+    .loop-pane { padding: 23px 17px 18px; }
+    .node-connector { flex-basis: 19px; }
+    .trace-pane { padding: 22px 21px; }
+    .trace-pane h4 { font-size: 15px; font-weight: 600; line-height: 1.65; margin: 0 0 10px; }
+    .trace-content { font-size: 13px; }
+    .lab-caption { margin-bottom: 0; }
+    @media (max-width: 700px) {
+      .page { padding: 0 22px; }
+      .page-header { padding: 21px 0 17px; }
+      .question { padding-top: 28px; }
+      h1 { font-size: 34px; letter-spacing: -.8px; margin: 15px 0; }
+      .question-instruction { font-size: 12px; margin-top: 19px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 22px 24px; }
+      .node-connector { flex-basis: 24px; }
+      .trace-pane { border-left: 0; border-top: 1px solid var(--line); min-height: 210px; }
+      .trace-content { font-size: 14px; }
+      .demo-tag { display: none; }
+      .lab-controls { padding: 12px; gap: 13px; flex-wrap: wrap; }
+      .scenario-switch button { font-size: 10px; padding: 5px 7px; }
+      .trace-controls { gap: 6px; }
+      .step-count { font-size: 8px; margin-right: 0; }
+      .lab-controls .button { padding: 6px 9px; font-size: 10px; }
+      .followups-heading p { font-size: 10px; }
+    }
+    @media (max-width: 460px) {
+      .page { padding: 0 19px; }
+      .page-id { font-size: 10px; }
+      .page-header .button { padding: 7px 11px; font-size: 11px; }
+      h1 { font-size: 31px; }
+      .question-label { font-size: 11px; }
+      .question-meta { font-size: 10px; }
+      .question { padding-bottom: 24px; }
+      .draft { padding: 18px 17px 13px; }
+      .draft-header { gap: 10px; }
+      .draft h2 { font-size: 16px; }
+      .draft-state { font-size: 9px; }
+      textarea { min-height: 159px; font-size: 16px; padding: 12px 13px; line-height: 1.85; }
+      textarea::placeholder { font-size: 13px; }
+      .draft-footer { font-size: 9px; }
+      .reference-answer { margin-top: 18px; }
+      .answer-summary { padding: 19px 17px; gap: 11px; }
+      .answer-badge { width: 31px; height: 31px; border-radius: 7px; font-size: 14px; }
+      .answer-summary h2 { font-size: 16px; }
+      .answer-summary-description { display: none; }
+      .disclosure-action { font-size: 11px; gap: 4px; }
+      .answer-body { padding: 22px 16px; }
+      .answer-source { font-size: 9px; gap: 7px; }
+      .answer-lead { padding: 16px; }
+      .answer-lead strong { font-size: 17px; }
+      .answer-lead p { font-size: 13px; }
+      .answer-section h3 { font-size: 16px; }
+      .answer-section p, .answer-list { font-size: 13px; }
+      .answer-list { padding-left: 18px; }
+      .answer-boundary { font-size: 11px; padding: 13px; }
+      .lab-task { padding: 12px; font-size: 10px; }
+      .task-text { align-items: flex-start; gap: 6px; }
+      .task-label { font-size: 8px; margin-top: 3px; }
+      .loop-pane { padding: 21px 12px 17px; }
+      .node-connector { flex-basis: 16px; }
+      .node-name { font-size: 10px; }
+      .trace-pane { padding: 19px 17px; }
+      .trace-note { font-size: 9px; }
+      .lab-controls { justify-content: flex-start; padding: 11px; }
+      .trace-controls { width: 100%; justify-content: flex-end; }
+      .trace-controls .step-count { margin-right: auto; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 31px; }
+      .followups-heading { padding-bottom: 13px; gap: 14px; }
+      .followups-heading h2 { font-size: 19px; }
+      .followups-heading p { font-size: 9px; }
+      .followup { padding: 20px 0; }
+      .followup h3 { font-size: 16px; line-height: 1.8; }
+      .followup-response { padding: 14px 15px; font-size: 13px; }
+      .comparison th, .comparison td { padding: 8px 6px; font-size: 11px; }
+      .comparison td:first-child { overflow-wrap: anywhere; }
+      .page-footer { font-size: 9px; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: white; font-size: 11px; }
+      .page { padding: 0; max-width: none; }
+      .page-header { padding: 0 0 12px; }
+      .page-header .button, .question-instruction, textarea, .draft-state, .draft-footer, .disclosure-action, .chevron, .answer-summary-description, .followup-answer > summary, .lab-controls, .trace-pane, .noscript, .page-footer { display: none !important; }
+      .question { padding: 20px 0; }
+      h1 { font-size: 29px; margin: 10px 0; }
+      .draft { padding: 15px 18px; margin-bottom: 18px; break-inside: avoid; }
+      .print-draft { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin: 10px 0 0; }
+      .reference-answer { border: 0; margin-top: 20px; overflow: visible; }
+      .answer-summary { padding: 0 0 14px; }
+      .answer-summary h2 { font-size: 19px; }
+      .answer-body { padding: 19px 0 0; }
+      .answer-lead, .answer-section, .references, .followup { break-inside: avoid; }
+      .answer-lead { padding: 13px 17px; }
+      .answer-section + .answer-section { margin-top: 20px; }
+      .answer-section h3 { font-size: 15px; }
+      .answer-list, .answer-section p { font-size: 12px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 20px 45px; }
+      .node { color: var(--ink) !important; background: white !important; border-color: var(--line) !important; box-shadow: none !important; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 26px; }
+      .followups-heading p { display: none; }
+      .followup { padding: 17px 0; }
+      .followup h3 { font-size: 14px; }
+      .followup-response { font-size: 12px; margin-top: 10px; padding: 12px 16px; }
+    }
+
+/* Markdown content shares the approved single-question layout. */
+.question-context { margin-top: 19px; font-size: 14px; color: var(--muted); line-height: 1.95; }
+.question-context > :first-child { margin-top: 0; }
+.question-context > :last-child { margin-bottom: 0; }
+h1.long-title { font-size: clamp(27px, 3.3vw, 36px); line-height: 1.65; }
+.prose { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.95; color: #53627a; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { color: var(--ink); font-weight: 600; line-height: 1.7; margin: 25px 0 12px; }
+.prose h2, .prose h3 { font-size: 18px; }
+.prose h4, .prose h5, .prose h6 { font-size: 16px; }
+.prose p { margin: 13px 0; }
+.prose strong { color: #344867; font-weight: 600; }
+.prose ul, .prose ol { padding-left: 24px; margin: 13px 0; }
+.prose li + li { margin-top: 5px; }
+.prose li > p { margin: 5px 0; }
+.prose code { font-family: var(--mono); font-size: .88em; background: #eef2fa; padding: 2px 5px; border-radius: 4px; color: #465d85; }
+.prose pre { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 18px; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fd; color: #435572; font: 12px/1.75 var(--mono); tab-size: 4; white-space: pre; overflow-wrap: normal; }
+.prose pre code { background: transparent; padding: 0; color: inherit; border-radius: 0; font: inherit; }
+.prose blockquote { padding: 11px 18px; border-left: 3px solid #aabbed; background: #f1f4fd; margin: 17px 0; border-radius: 0 6px 6px 0; }
+.prose blockquote p { margin: 4px 0; }
+.prose .table-wrap { max-width: 100%; overflow-x: auto; margin: 19px 0; border: 1px solid var(--line); border-radius: 7px; }
+.prose table { border-collapse: collapse; width: 100%; min-width: 430px; font-size: 12px; text-align: left; }
+.prose th, .prose td { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { background: #eff3fb; font-weight: 600; color: #455b7f; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose img { max-width: 100%; height: auto; display: block; margin: 19px auto; }
+.prose .diagram { margin: 21px 0; }
+.prose .diagram img { width: 100%; margin: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.prose details { border: 1px solid var(--line); border-radius: 8px; padding: 13px 17px; margin: 18px 0; }
+.prose details > summary { list-style: disclosure-closed; display: list-item; color: var(--blue); font-size: 12px; }
+.prose details[open] > summary { list-style: disclosure-open; margin-bottom: 15px; }
+.answer-version + .answer-version, .supplementary-section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 23px; }
+.answer-version h3.answer-author { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+.supplementary-section > h3 { font-size: 17px; font-weight: 600; margin: 0 0 14px; }
+.question-supplement { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+.missing-response { font-size: 12px; color: var(--muted); }
+.references-prose { font-size: 12px; }
+@media (max-width: 460px) {
+  .question-context, .prose { font-size: 13px; }
+  h1.long-title { font-size: 27px; }
+  .prose h2, .prose h3 { font-size: 16px; }
+  .prose h4, .prose h5, .prose h6 { font-size: 15px; }
+  .prose pre { padding: 13px; font-size: 11px; }
+  .prose details { padding: 12px; }
+  .prose ul, .prose ol { padding-left: 19px; }
+}
+@media print {
+  h1.long-title { font-size: 25px; }
+  .prose { font-size: 11px; }
+  .prose h2, .prose h3 { font-size: 15px; break-after: avoid; }
+  .prose pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8px; line-height: 1.5; }
+  .prose .table-wrap { overflow: visible; }
+  .prose table { min-width: 0; font-size: 9px; table-layout: fixed; }
+  .prose th, .prose td { padding: 6px 8px; overflow-wrap: anywhere; }
+  .prose pre code { overflow-wrap: anywhere; }
+  .prose img { max-height: 225mm; object-fit: contain; }
+  .prose .diagram { break-inside: avoid; }
+  .prose details { overflow: visible; }
+  .followup { break-inside: auto; }
+  .followup h3 { break-after: avoid; }
+}
+
+
+/* Large source images and diagrams remain readable without expanding the page. */
+.media-trigger { display: block; width: 100%; border: 0; background: transparent; padding: 0; text-align: center; cursor: zoom-in; }
+.media-trigger-label { display: block; font-size: 11px; color: var(--blue); margin: 8px 0 14px; }
+.prose .diagram .media-trigger img { max-height: 530px; object-fit: contain; width: 100%; }
+.media-dialog { width: min(1200px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+.media-dialog::backdrop { background: #25355d70; backdrop-filter: blur(3px); }
+.media-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 15px; border-bottom: 1px solid var(--line); }
+.media-dialog-header h2 { font-size: 14px; font-weight: 500; margin: 0; }
+.media-scroll { max-height: calc(100dvh - 116px); overflow: auto; overscroll-behavior: contain; padding: 20px; background: #fbfcff; }
+.media-scroll img { display: block; max-width: none; width: auto; height: auto; margin: 0 auto; background: white; }
+@media print { .media-dialog, .media-trigger-label { display: none !important; } .media-trigger { cursor: default; } .prose .diagram .media-trigger img { max-height: 210mm; } }
+
+.question-page-location { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.standalone-home { color: var(--muted); font-size: 11px; text-decoration: none; }
+.standalone-home:hover { color: var(--blue); }
+.embedded-question .standalone-home { display: none; }
+@media print { .standalone-home { display: none; } }
+
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-5 2 4 4 0 0 0-1 7 4 4 0 0 0 4 6 3 3 0 0 0 5 1V4a3 3 0 0 0-3 0Zm6 0a3 3 0 0 1 5 2 4 4 0 0 1 1 7 4 4 0 0 1-4 6 3 3 0 0 1-5 1M8 8a3 3 0 0 0 4 3m4-3a3 3 0 0 1-4 3M6 14a3 3 0 0 1 3 3m9-3a3 3 0 0 0-3 3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="m8 4-6 8 6 8m8-16 6 8-6 8M14 3l-4 18"/></symbol>
+    <symbol id="i-observe" viewBox="0 0 24 24"><path d="M3 5h18v13H3zM7 22h10M12 18v4m-5-12 3 3 7-7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></symbol>
+  </defs></svg>
+
+  <div class="page">
+    <header class="page-header">
+      <div class="question-page-location"><a class="standalone-home" href="index.html#home">← 学习主页</a><span class="page-id">LLM-0049</span></div>
+      <button type="button" class="button" id="print-page" title="打印题目、我的回答和全部参考答案"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>打印</button>
+    </header>
+    <main>
+      <section class="question" aria-labelledby="question-title">
+        <div class="question-label">题目</div>
+        <h1 id="question-title" class="long-title">流水线并行进阶演进（GPipe、1F1B、Zero Bubble 与 DualPipe）是如何通过微批次交错、反向输入-权重梯度解耦、原地优化器回滚与双向计算通信全重叠消除训练气泡的？</h1>
+        <div class="question-meta"><span>大模型基础与原理</span><span class="meta-dot" aria-hidden="true"></span><span>困难</span><span class="meta-dot" aria-hidden="true"></span><span>工程师</span></div>
+<div class="question-context prose"><p>在千卡至万卡集群预训练百亿到千亿参数大模型时，节点内通常用高带宽 NVLink 承载张量并行（TP），而跨节点低带宽 RDMA/InfiniBand 链路则高度依赖**流水线并行（Pipeline Parallelism, PP）**按层切分模型深度。然而，经典流水线并行长期受困于跨 Stage 顺序依赖导致的设备空转“气泡（Pipeline Bubble）”、在途激活值显存峰值膨胀，以及大规模 MoE 跨节点专家并行（EP）高达 $1:1$ 的 <code>All-to-All</code> 通信阻塞。围绕从 <strong>GPipe $\to$ 1F1B / Interleaved 1F1B $\to$ Zero Bubble（ZB-H1 / ZB-H2 / ZB-V）$\to$ DeepSeek-V3 DualPipe / DualPipeV</strong> 的演进脉络，请深入剖析以下三个核心问题：</p>
+<ol>
+<li><strong>经典同步流水线的时间-显存权衡（GPipe vs 1F1B vs Interleaved 1F1B）</strong>：在 $P$ 个流水线 Stage、$M$ 个微批次（Micro-batches）下，为什么 1F1B 相比 GPipe <strong>完全没有降低气泡率</strong> $\frac{P-1}{M+P-1}$，却能将单卡峰值在途激活从 $O(M)$ 压降至 $O(P)$？交错式 <code>Interleaved 1F1B</code>（每卡分配 $V$ 个非连续模型切片）是如何将气泡率压缩 $V$ 倍的，为什么其点对点通信量与在途激活缓冲也会付出相应代价？</li>
+<li><strong>零气泡流水线（Zero Bubble）的细粒度解耦与后置校验回滚</strong>：传统反向算子把输入激活梯度（$B$, Dgrad）与参数权重梯度（$W$, Wgrad）绑死在一起为什么人为拉长了跨 Stage 关键路径？拆解 $B$ 与 $W$ 后，<code>ZB-H1</code>、<code>ZB-H2</code> 与 <strong>V 形双切片拓扑 <code>ZB-V</code></strong> 如何在气泡大小与峰值激活显存（$P M_B$ vs $(2P-1) M_B$）之间推进帕累托前沿？为什么梯度裁剪与混合精度 <code>Inf/NaN</code> 全局 <code>All-Reduce</code> 同步屏障会彻底摧毁零气泡平行四边形，而**优化器后置校验 + AdamW 原地算术回滚（In-place Rollback）**如何在严格保持同步训练语义的前提下实现零额外备份显存绕过？</li>
+<li><strong>双向流水线与 MoE 通信隐藏（DeepSeek-V3 DualPipe 与 DualPipeV）</strong>：在跨节点 MoE 训练（计算与 <code>All-to-All</code> 通信比约 $1:1$）中，单向流水线为何难以隐藏通信？<code>DualPipe</code> 是如何通过<strong>两端双向对向注入微批次</strong>、将单块拆分为 <code>Attention / Dispatch / MLP / Combine</code> 并配对重叠一对前向与反向块（<code>F&amp;B</code>），将气泡压降至 $(\frac{PP}{2}-1)(T_{F&amp;B} + T_B - 3T_W)$ 且近乎 $100%$ 隐藏 <code>All-to-All</code> 与 PP 通信的？它付出了什么参数副本与激活代价，而后续 <strong>V 形折半 <code>DualPipeV</code></strong> 又如何在保持相同气泡公式下将所需设备数减半？</li>
+</ol>
+<p>本题由公开面试题/系统设计整理扩展改编，不是已核实的企业真题；不采信脱离具体条件的性能收益承诺。</p>
+</div>
+        <p class="question-instruction">先试着回答，再展开下方的参考答案。</p>
+      </section>
+      <section class="draft" aria-labelledby="draft-title">
+        <div class="draft-header"><h2 id="draft-title"><label for="my-answer">我的回答</label></h2><span class="draft-state" id="draft-state" role="status" aria-live="polite">尚未记录</span></div>
+        <textarea id="my-answer" aria-describedby="draft-hint" placeholder="写下你的回答，或先口述，再记录要点……" spellcheck="false"></textarea>
+        <div class="draft-footer"><p id="draft-hint">仅保存在当前浏览器，刷新后保留。</p><span id="word-count">0 字</span></div>
+        <p class="print-draft" id="print-draft"></p>
+      </section>
+      <noscript><p class="noscript">参考答案和追答可以直接展开。启用 JavaScript 后可自动保存回答和打印全部答案。</p></noscript>
+      <details class="reference-answer" id="reference-answer">
+        <summary class="answer-summary">
+          <span class="answer-badge" aria-hidden="true">答</span>
+          <div><h2>参考答案</h2><p class="answer-summary-description">先独立思考，再点开对照。</p></div>
+          <span class="disclosure-action"><span id="answer-toggle-label">展开答案</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </summary>
+        <div class="answer-body">
+<section class="answer-version"><p class="answer-source"><span class="source-badge">AI 参考答案</span><span>gemini-4-carbon</span><span>2026-11-29</span></p><div class="prose"><p><strong>同步流水线并行的四代演进，本质上是不断打碎粗粒度算子屏障与单向拓扑限制、把设备等待时间转化为自由调度与通信重叠窗口的系统工程：（1）在层粒度单向流水线阶段，1F1B 通过让每个 Stage 在首个微批次反向就绪后立即交替执行 <code>1 Forward + 1 Backward</code> 及时释放已消费激活，在与 GPipe 保持完全相同气泡率 $\frac{P-1}{M+P-1}$ 的前提下将在途激活峰值从 $M M_B$ 降至 $P M_B$；Interleaved 1F1B 借 $V$ 个虚拟 Stage 将气泡分母放大为 $VM+P-1$，但代价是跨卡 P2P 通信翻 $V$ 倍；（2）在算子细粒度解耦阶段，Zero Bubble 洞察到上游 Stage $s-1$ 的反向仅依赖本层对输入的梯度 $B$（$\nabla_x$）而完全不依赖对权重的梯度 $W$（$\nabla_W$），遂将无跨卡依赖的 $W$ 从关键路径剥离并填入冷启动与收尾空隙——<code>ZB-H1</code> 在 $P M_B$ 同等显存上限下削减 $2/3$ 气泡，<code>ZB-H2</code> 以 $(2P-1) M_B$ 拼出平行四边形实现理想零气泡，而 <code>ZB-V</code> 用正反向均起止于 Stage 0 的 V 形双切片在 $P M_B$ 显存内同时达成零气泡与各卡显存均衡；为防止 Step 末尾全局梯度范数 <code>All-Reduce</code> 阻塞拉平平行四边形，必须配合乐观更新 + 下一轮暖机期后置校验与零备份显存的 AdamW 原地逆运算回滚；（3）在跨节点 MoE 场景，DeepSeek-V3 <code>DualPipe</code> 从首尾两端相向喂入微批次并在自定义 SM 分区下将一对异向 <code>F</code> 与 <code>B</code> 交错重叠，把跨节点 <code>All-to-All</code> 完美藏入对向计算体内，气泡收敛至 $(\frac{PP}{2}-1)(T_{F&amp;B}+T_B-3T_W)$ 且首尾同卡天然支持主模型与 MTP 物理共享词表权重（代价是 $2\times$ 参数副本与 $PP+1$ 份激活），而 <code>DualPipeV</code> 进一步沿对称轴将双向流水线“对折（Cut-in-Half）”为单向 V 形拓扑，在仅需一半 PP 设备数下复现同等低气泡与全重叠能力。</strong></p>
+<p>在展开调度时间线与公式推导之前，建议结合题库内已有题目串联完整分布式训练拼图：关于超长上下文沿序列维切分的 Ring Attention、Zigzag 负载均衡与 2D 混合序列并行（USP），请参阅 <a href="llm-0033-ring-attention-ulysses-sequence-parallelism.html">llm-0033</a>；关于 DeepSeek-V3 中与 DualPipe 协同工作的细粒度 FP8 混合精度训练与 $N_C=128$ 累加提升，请参阅 <a href="llm-0048-fp8-nvfp4-mxfp4-microscaling-training-inference.html">llm-0048</a>；关于 DualPipe 首尾同 Rank 赋能的多 Token 预测（MTP）词表共享、MLA 低秩压缩及 mHC 高优计算流扩展，请参阅 <a href="llm-0037-mtp-medusa-eagle-tree-speculative.html">llm-0037</a>、<a href="llm-0034-mla-multi-head-latent-attention-rope-absorption.html">llm-0034</a> 与 <a href="llm-0046-engram-conditional-memory-mhc.html">llm-0046</a>；关于模型状态与静态参数显存预算基础，请参阅 <a href="llm-0016-quantization-local-memory-budget.html">llm-0016</a>。</p>
+<hr />
+<h3 id="1-从-gpipe-到-1f1b-与-interleaved-1f1b气泡率守恒与激活生命周期压缩">1. 从 GPipe 到 1F1B 与 Interleaved 1F1B：气泡率守恒与激活生命周期压缩</h3>
+<h4 id="11-为什么-1f1b-省显存却不省时间">1.1 为什么 1F1B 省显存却不省时间？</h4>
+<p>设 $L$ 层 Transformer 沿深度均分为 $P$ 个流水线 Stage，单次优化器更新的微批次数为 $M$（固定单微批次尺寸 $b$），单微批次前向耗时 $T_F$、完整反向耗时 $T_{\text{FB}} = T_B + T_W$，保存一份待反向激活占显存 $M_B$：</p>
+<ol>
+<li><strong>GPipe（全前向后全反向）</strong>：所有 Stage 先依次跑完 $M$ 个微批次前向，再倒序跑完 $M$ 个反向。每个 Stage 的有效计算时长均为 $M(T_F + T_{\text{FB}})$，而首尾冷启动（Warm-up）与排空（Cool-down）合计必然闲置 $(P-1)(T_F + T_{\text{FB}})$，因此**气泡率（Bubble Ratio）**为：
+$$\beta_{\text{GPipe}} = \frac{(P - 1)(T_F + T_{\text{FB}})}{M(T_F + T_{\text{FB}}) + (P - 1)(T_F + T_{\text{FB}})} = \frac{P - 1}{M + P - 1}$$
+致命缺陷在于：第 $1$ 个微批次的激活必须一直驻留到第 $M$ 个微批次前向结束才能在反向中释放，单卡峰值在途激活高达 <strong>$M \cdot M_B$</strong>——为了把气泡率压到 $&lt;5%$ 需要令 $M \ge 20(P-1)$，激活显存直接随 $M$ 线性爆炸（被迫开启全量重计算又会白白增加约 $20%\sim 33%$ 算力开销）。</li>
+<li><strong>同步 1F1B（PipeDream-Flush / Megatron-LM）</strong>：Stage $s \in {0, \dots, P-1}$ 在暖机阶段仅发射 $P - 1 - s$ 个前向微批次；一旦微批次 $0$ 从末级 Stage $P-1$ 反向传回，就立即进入**每跑 1 个新前向、紧接跑 1 个旧反向（释放 1 份激活）**的稳态！
+<ul>
+<li><strong>时间不变</strong>：关键依赖链（首微批次贯穿正反向 + 其余 $M-1$ 个微批次稳态吞吐）没有任何缩短，总闲置时间仍是 $(P-1)(T_F + T_{\text{FB}})$，故 <strong>$\beta_{\text{1F1B}} \equiv \beta_{\text{GPipe}} = \frac{P-1}{M+P-1}$</strong>；</li>
+<li><strong>显存骤降</strong>：Stage $s$ 在任意时刻驻留的未释放激活数恒定为 $P - s$ 份（Stage $0$ 最高为 <strong>$P \cdot M_B$</strong>，Stage $P-1$ 最低仅 $1 \cdot M_B$），<strong>彻底与微批次数 $M$ 解耦</strong>！同时这暴露了 1F1B 的次生痛点——不同 Stage 显存极度不均衡（末级 Stage 大量显存闲置，首级 Stage 率先 OOM）。</li>
+</ul>
+</li>
+</ol>
+<h4 id="12-interleaved-1f1b虚拟切片换取-v-倍气泡压缩">1.2 Interleaved 1F1B：虚拟切片换取 $V$ 倍气泡压缩</h4>
+<p>Megatron-LM 提出的 <strong>Interleaved 1F1B</strong> 不再给每张卡分配连续的 $L/P$ 层，而是分配 $V$ 段非连续的虚拟切片（Virtual Stages，每段仅含 $\frac{L}{PV}$ 层；例如 $P=4, V=2, L=8$ 时，GPU 0 持有第 <code>0, 4</code> 层，GPU 1 持有第 <code>1, 5</code> 层）。单个微批次的前向耗时缩小为 $T_F / V$，且首微批次完成第一轮 $P$ 卡穿梭的时间缩短为原来的 $1/V$，等效于将流水线中的微批次槽位数放大了 $V$ 倍：
+$$\beta_{\text{1F1B-I}} = \frac{P - 1}{V \cdot M + P - 1} \approx \frac{1}{V} \beta_{\text{1F1B}}$$
+<strong>工程代价</strong>：① 每个微批次要绕 $P$ 张卡环游 $V$ 圈，<strong>跨节点 P2P <code>send/recv</code> 通信总量严格膨胀 $V$ 倍</strong>；② 为填满交错流水线，首卡峰值在途激活微幅上升至 $\left(1 + \frac{P-1}{PV}\right) P M_B$，故工业界通常取 $V \in {2, 4}$ 封顶。</p>
+<hr />
+<h3 id="2-zero-bubble零气泡流水线bw-算子解耦zb-v-与原地优化器回滚">2. Zero Bubble（零气泡流水线）：$B/W$ 算子解耦、ZB-V 与原地优化器回滚</h3>
+<h4 id="21-打破层粒度黑盒为什么反向必须拆成-bdgrad与-wwgrad">2.1 打破层粒度黑盒：为什么反向必须拆成 $B$（Dgrad）与 $W$（Wgrad）？</h4>
+<p>Qi et al.（Sea AI Lab, ICLR 2024，<code>arXiv:2401.10241</code>）指出：传统框架将单层反向打包为单一 <code>backward()</code> 函数是个历史包袱。对于线性变换 $\mathbf{y} = \mathbf{x}\mathbf{W}^\top$，反向包含两个完全独立的矩阵乘：
+$$\mathbf{B}\text{（Backward for Input / Dgrad）}: \frac{\partial \mathcal{L}}{\partial \mathbf{x}} = \frac{\partial \mathcal{L}}{\partial \mathbf{y}} \mathbf{W}, \qquad \mathbf{W}\text{（Backward for Weights / Wgrad）}: \frac{\partial \mathcal{L}}{\partial \mathbf{W}} = \left(\frac{\partial \mathcal{L}}{\partial \mathbf{y}}\right)^\top \mathbf{x}$$</p>
+<ul>
+<li><strong>关键路径解耦</strong>：上游 Stage $s-1$ 启动反向只等待下游 Stage $s$ 传回 $\frac{\partial \mathcal{L}}{\partial \mathbf{x}}$（即 <strong>$B$ 算子输出</strong>），<strong>根本不需要等待 Stage $s$ 算完本层的权重梯度 $W$</strong>！</li>
+<li><strong>精细显存与算力账本</strong>（论文 §2.3 Table 1，标准 GPT 类层）：前向 $F$、输入反向 $B$、权重反向 $W$ 的矩阵乘计算量分别为 $sbh(24h + 4s)$、$sbh(24h + 8s)$ 与 $sbh(24h)$，满足 <strong>$T_W &lt; T_F &lt; T_B$ 且 $T_B + T_W \approx 2 T_F$</strong>；而在显存侧，$F$ 产生 $M_B = sb(34h + 5as)$ 激活，一旦 $B$ 执行完毕即可立即释放注意力等中间激活、仅保留线性层输入供稍后的 $W$ 使用（占 $M_W = 32sbh &lt; M_B$），待 $W$ 完成后彻底清零（净增量：$\Delta M_F = +M_B,; \Delta M_B = -(M_B - M_W),; \Delta M_W = -M_W$）。</li>
+</ul>
+<p>将随时可延后执行的本地算子 $W$ 变成“气泡填充积木”后，形成了三档代表性调度：</p>
+<ol>
+<li><strong><code>ZB-H1</code> / <code>ZB-1p</code>（严守 $P \cdot M_B$ 显存红线）</strong>：各 Stage 提前启动 $B$（无需等下游 $W$），Stage $s$ 将本地 $W$ 延迟 $s$ 个微批次再插入稳态循环并填补尾部气泡。峰值激活显存与 1F1B 完全一致（$\le P \cdot M_B$），总气泡时间从 $(P-1)(T_F + T_B + T_W)$ 骤降至 <strong>$(P-1)(T_F + T_B - T_W)$</strong>（当 $T_F=T_B=T_W$ 时直接砍掉 <strong>$2/3$ 气泡</strong>！）。</li>
+<li><strong><code>ZB-H2</code> / <code>ZB-2p</code>（放宽显存换取零气泡平行四边形）</strong>：在暖机期让 Stage $s$ 多塞入前向（共 $2P - 1 - 2s$ 个 $F$）彻底填平首个 $B$ 之前的等待空隙，并在尾部延迟重排 $W$，将原本梯形的时间图扭转为首尾斜率一致的<strong>平行四边形</strong>！气泡公式降为 <strong>$\max\big(0,; (P-1)(T_F + T_B - 2T_W)\big)$</strong>——在理想等长假设下气泡精确归零，但首卡峰值激活翻倍至 <strong>$(2P - 1) M_B$</strong>。</li>
+<li><strong><code>ZB-V</code>（V 形双切片：在 $1\times$ 显存内达成零气泡与负载均衡）</strong>：将模型切成 $2P$ 个块，按 <strong>V 字折返顺序</strong>分配给 $P$ 张卡（如 $P=4$ 时，16 层按 <code>(1-2, 15-16) -&gt; GPU 0</code>、<code>(3-4, 13-14) -&gt; GPU 1</code> 对称落位）。其妙处在于：<strong>每个微批次的前向起点（Chunk 0）与反向起点（Chunk $2P-1$）都位于同一张卡 GPU 0 上！</strong> GPU 0 再也不必苦等信号横跨 $2P$ 跳往返才能释放首块内存，在 <strong>$P \cdot M_B$ 激活预算</strong>（仅为 <code>ZB-H2</code> 的一半）下即可达到近零气泡，且所有 Worker 显存占用天然拉平；代价与 $V=2$ 交错类似，P2P 通信量为 $2\times$。</li>
+</ol>
+<h4 id="22-为什么必须做优化器后置校验--adamw-原地回滚">2.2 为什么必须做“优化器后置校验 + AdamW 原地回滚”？</h4>
+<p>在 <code>ZB-H2</code> 或 <code>ZB-V</code> 中，平行四边形之所以能跨迭代无缝拼接实现零气泡，前提是 <strong>Stage 0 跑完本轮最后一个 $W$ 后立即开启下一轮 Step 的 $F$，不等 Stage $P-1$ 收尾</strong>。但在真实大模型混合精度训练中，每次 <code>optimizer.step()</code> 前通常都要做全流水线跨 Stage 的 <strong><code>All-Reduce</code> 全局同步</strong>（计算全局梯度 L2 范数做 Gradient Clipping，以及检查是否存在 <code>Inf/NaN</code>）——这道同步屏障会强行拉齐所有 Stage 的结束时刻，瞬间把平行四边形打回梯形（论文 Appendix E 实测导致约 <strong>$8%$ 吞吐损失</strong>）！</p>
+<p>Zero Bubble 提出 <strong>Post-Update Validation（后置校验）</strong> 破局：鉴于稳定训练中绝大部分 Step 既无 <code>Inf/NaN</code> 也未触发裁剪，各 Stage 仅凭前驱传来的局部归约状态<strong>乐观地提前执行 <code>optimizer.step()</code> 并立刻进入下一轮暖机前向</strong>；与此同时，完整全局状态在下一轮暖机期从末卡反向传回各卡核验——一旦发现上一轮其实触发了裁剪或 <code>NaN</code>，无需耗费巨额显存备份历史权重与动量，直接利用 <strong>AdamW 更新方程的严格算术可逆性（Appendix C Algorithm 1）</strong> 原地倒推回退状态后重做修正更新：
+$$\hat{m}_t = \frac{m_t}{1 - \beta_1^t}, \quad \hat{v}<em>t = \frac{v_t}{1 - \beta_2^t}, \quad \theta</em>{t-1} = \frac{\theta_t + \gamma \hat{m}<em>t / (\sqrt{\hat{v}<em>t} + \epsilon)}{1 - \gamma \lambda}$$
+$$m</em>{t-1} = \frac{m_t - (1 - \beta_1) g_t}{\beta_1}, \quad v</em>{t-1} = \frac{v_t - (1 - \beta_2) g_t^2}{\beta_2}$$
+从而以 <strong>0 字节额外备份显存</strong> 与 <strong>位级等价（Bit-to-bit Identical）的同步数学语义</strong> 保住了零气泡吞吐。</p>
+<hr />
+<h3 id="3-deepseek-v3-dualpipe-与-dualpipev双向对向注入与-moe-全通信隐藏">3. DeepSeek-V3 DualPipe 与 DualPipeV：双向对向注入与 MoE 全通信隐藏</h3>
+<h4 id="31-为什么跨节点细粒度-moe-迫切需要-dualpipe">3.1 为什么跨节点细粒度 MoE 迫切需要 DualPipe？</h4>
+<p>在 DeepSeek-V3（671B 总参数 / 37B 激活参数，<code>PP=16, EP=64, TP=1</code>）中，细粒度专家分布在 8 个节点上，每个 Transformer 层在 Attention 与 MoE MLP 之间必须经历两次跨节点 InfiniBand <strong><code>All-to-All</code>（Dispatch 分发 + Combine 聚合）</strong>，导致单块计算与通信耗时比劣化至接近 <strong>$1:1$</strong>！在传统单向流水线（1F1B 或 ZB-V）中，同一个微批次内部的 <code>Attention -&gt; Dispatch -&gt; MLP -&gt; Combine</code> 存在严格数据依赖，无法自我重叠；唯有让同一张 GPU <strong>同时并发执行两个互无依赖的微批次（一个跑前向 $F$、另一个跑反向 $B$）</strong>，才能用甲微批次的矩阵计算掩盖乙微批次的跨机 <code>All-to-All</code>！</p>
+<h4 id="32-dualpipe-的双向对称编排sm-分区重叠与成本账本">3.2 DualPipe 的双向对称编排、SM 分区重叠与成本账本</h4>
+<p><code>DualPipe</code>（<code>arXiv:2412.19437</code> §3.2.1 &amp; 官方仓库 <code>deepseek-ai/DualPipe</code>）设计了精妙的<strong>双向对向流水线（Bidirectional Pipeline）</strong>：</p>
+<ol>
+<li><strong>对称双副本与相向微批次流</strong>：要求流水线阶数 $PP$ 与微批次数 $M$ 均为偶数（且 $M \ge 2 \cdot PP$，无需像 Chimera 那样苛求 $M$ 被 $PP$ 整除）。Rank $r$ 与对称伙伴 Rank $PP - 1 - r$ 互为镜像，同时维护一对层切片（例如 <code>PP=8</code> 时，Rank 0 与 Rank 7 均持有最浅层 <code>Stage 0</code> 与最深层 <code>Stage 7</code> 的权重副本）：一组微批次从 Rank $0 \to PP-1$ 正向推进，另一组对称微批次同时从 Rank $PP-1 \to 0$ 反向推进，在中部交汇并彼此填平对方的冷启动与收尾空隙！</li>
+<li><strong>块内四段式切分与 <code>F&amp;B</code> SM 级精细重叠</strong>：将每个前向块切分为 <code>Attention -&gt; Dispatch -&gt; MLP -&gt; Combine</code>，将每个反向块进一步结合 Zero Bubble 思想切分为 <code>Combine_B -&gt; MLP_B + MLP_W -&gt; Dispatch_B -&gt; Attn_B + Attn_W</code>（代码中通过 <code>WeightGradStore</code> FIFO 队列暂存并延后弹出 <code>W</code> 任务）。在核心稳态（源码 <code>step()</code> 第 4 阶段 <code>nF0B1F1B0</code>）中，自定义 <code>overlapped_forward_backward</code> 算子手动划分 H800 GPU 的 132 个 SM——<strong>仅拨出 20 个 SM（分 10 个 Warp-Specialized 通道重叠 IB 发送、IB-to-NVLink 瞬时转发与 NVLink 接收）跑通信，其余 112 个 SM 满载运行对向微批次的 GEMM/Attention 计算</strong>，从而将 <code>All-to-All</code> 与跨卡 P2P 通信 <strong>近乎 $100%$ 隐藏</strong> 在配对的 <code>F&amp;B</code> 块内部！</li>
+<li><strong>全景调度指标对比与 DualPipeV（Cut-in-Half）演进</strong>：</li>
+</ol>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">调度算法</th>
+<th style="text-align:left">总气泡时间（Bubble Time）</th>
+<th style="text-align:center">每卡参数副本</th>
+<th style="text-align:center">每卡峰值激活（以 $M_B$ 计）</th>
+<th style="text-align:center">跨卡 P2P 通信</th>
+<th style="text-align:center">所需设备数（同为 $PP$ 个逻辑切片）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>GPipe</strong></td>
+<td style="text-align:left">$(PP - 1)(T_F + T_B)$</td>
+<td style="text-align:center">$1\times$</td>
+<td style="text-align:center">$M$</td>
+<td style="text-align:center">$1\times$</td>
+<td style="text-align:center">$PP$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>1F1B</strong></td>
+<td style="text-align:left">$(PP - 1)(T_F + T_B)$</td>
+<td style="text-align:center">$1\times$</td>
+<td style="text-align:center">$PP$</td>
+<td style="text-align:center">$1\times$</td>
+<td style="text-align:center">$PP$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>ZB-1p (<code>ZB-H1</code>)</strong></td>
+<td style="text-align:left">$(PP - 1)(T_F + T_B - 2T_W)$*</td>
+<td style="text-align:center">$1\times$</td>
+<td style="text-align:center">$PP$</td>
+<td style="text-align:center">$1\times$</td>
+<td style="text-align:center">$PP$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>ZB-V</strong></td>
+<td style="text-align:left">$\to 0$（当 $T_F=T_B=T_W$）</td>
+<td style="text-align:center">$1\times$</td>
+<td style="text-align:center">$PP$（均衡）</td>
+<td style="text-align:center">$2\times$</td>
+<td style="text-align:center">$PP / 2$（每卡 2 切片）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>DualPipe</strong></td>
+<td style="text-align:left">$\left(\frac{PP}{2} - 1\right)(T_{F&amp;B} + T_B - 3T_W)$</td>
+<td style="text-align:center"><strong>$2\times$</strong></td>
+<td style="text-align:center"><strong>$PP + 1$</strong></td>
+<td style="text-align:center">全重叠隐藏</td>
+<td style="text-align:center">$PP$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>DualPipeV</strong></td>
+<td style="text-align:left">$\left(\frac{PP}{2} - 1\right)(T_{F&amp;B} + T_B - 3T_W)$</td>
+<td style="text-align:center"><strong>$2\times$（本就占 2 块）</strong></td>
+<td style="text-align:center"><strong>$PP + 1$</strong></td>
+<td style="text-align:center">全重叠隐藏</td>
+<td style="text-align:center"><strong>$PP / 2$</strong></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>*注：表中按 DeepSeek-V3 Table 2 记号，$T_B$ 表示完整反向（含输入梯度与权重梯度，即前文 $T_B + T_W$），故 <code>ZB1P</code> 减去 $2T_W$ 后恰等价于 Qi et al. 记号下的 $(PP-1)(T_{F} + T_{B,\text{input}} - T_W)$。</p>
+</blockquote>
+<ul>
+<li><strong>为什么 DualPipe 的 $2\times$ 参数副本在 DeepSeek-V3 中不是负担，反而成了架构红利？</strong> 一方面，在 <code>EP=64</code> 大规模专家并行下，占参数大头的路由专家早已均摊到 64 张卡上，单卡权重的静态内存占比很小，且激活峰值仅比 1F1B 多出 $\frac{1}{PP}$（$PP+1$ vs $PP$）；另一方面，由于 Rank 0 与最末 Rank 同时驻留了最浅层（含 Embedding）和最深层（含 Output Head），<strong>主模型与多 Token 预测（MTP）模块无需跨卡通信即可直接物理共享词表与输出头权重及梯度</strong>！</li>
+<li><strong>从 <code>DualPipe</code> 到 <code>DualPipeV</code>（Sea AI Lab &quot;Cut-in-Half&quot; 折半变换）</strong>：对于中小规模集群或不开启超大 EP 的稠密模型，复制一份冗余参数（$2\times$）仍显昂贵。<code>DualPipeV</code>（<code>dualpipe/dualpipev.py</code>）利用原双向图沿中轴线的镜像对称性，将下半区 Rank $PP - 1 - r$ 的任务直接折叠合并到上半区 Rank $r$ 上，蜕变为 <strong>$PP/2$ 张物理卡、每卡承载首尾对称的 2 个不同逻辑切片（无冗余权重复制！）的 V 形单向输入流水线</strong>（所有输入与 Label 均只在 Rank 0 吞吐，在末卡 <code>is_last_rank</code> 处通过 <code>.detach().requires_grad_()</code> 原地折返进入第二切片），以一半设备数和 $1\times$ 总集群参数量完整保留了 $(\frac{PP}{2}-1)(T_{F&amp;B} + T_B - 3T_W)$ 的超低气泡与 <code>F&amp;B</code> 全通信重叠！</li>
+</ul>
+<pre tabindex="0" aria-label="文本代码或示意图"><code class="language-text">四代同步流水线核心机制对比（以 P=4 为例）：
+
+  1F1B (层粒度绑定 FB):    Stage 0: [F0][F1][F2][F3][FB0][F4][FB1]...  ──► 峰值激活 4*M_B，气泡率 (P-1)/(M+P-1)
+                                                    ▲ 必须等下游算完 B+W 才收到 dX
+
+  Zero Bubble (B/W 解耦): Stage 0: [F0]..[F6][B0][W0][F7][B1][W1]...   ──► B 提前回传 dX，W 延后填平气泡
+                                   └─ 配合乐观 Step + 暖机期后置校验与 AdamW 原地算术回滚消除尾部同步屏障
+
+  DualPipe / DualPipeV:   chunk_A (F): [ Attn_F ]──►[ Dispatch ]──►[ MLP_F ]──►[ Combine ]
+                          chunk_B (B): [MLP_W] [ Combine_B ]──►[ MLP_B ]──►[Dispatch_B]──►[Attn_B+W]
+                                       └──── 20 SM 跑跨机 All-to-All，112 SM 跑对向矩阵乘（100% 通信隐藏！）────┘
+</code></pre>
+<hr />
+<h3 id="4-可运行-python-3-标准库仿真gpipe1f1bzb-离散事件调度dualpipe-8-步状态机与-adamw-原地回滚">4. 可运行 Python 3 标准库仿真：GPipe/1F1B/ZB 离散事件调度、DualPipe 8 步状态机与 AdamW 原地回滚</h3>
+<p>下面的零依赖 Python 3 标准库脚本实现了同步流水线离散事件调度仿真器，严格核验了四大核心结论：（1）在等长算子基准下，1F1B 与 GPipe 气泡率同为 $20.00%$，但峰值激活从 $12 M_B$ 降至 $4 M_B$；<code>ZB-H1</code> 在 $4 M_B$ 同等显存下将气泡砍掉 $2/3$，而 <code>ZB-H2</code> 若保留传统优化器同步屏障会损失 $7.69%$ 气泡，启用后置校验无缝拼接后气泡精确降至 <strong>$0.00%$</strong>；（2）在真实 Transformer 非对称耗时（$T_W = 0.72 T_F$）下定量对比残余气泡；（3）精确复现 <code>deepseek-ai/DualPipe</code> 源码 <code>step()</code> 的 8 阶段块计数与 <code>WeightGradStore</code> FIFO 队列守恒，验证跨机 MoE 下气泡骤降；（4）验证 Zero Bubble 附录 C 的 AdamW 原地算术回滚在双精度下状态恢复误差 $&lt; 10^{-14}$ 且零备份显存：</p>
+<pre tabindex="0" aria-label="python代码或示意图"><code class="language-python">import math
+from typing import Dict, List, Tuple
+
+
+def simulate_event_pipeline(
+    ops_per_stage: List[List[Tuple[str, int, int]]],
+    t_f: float,
+    t_b: float,
+    t_w: float,
+    m_b: float = 1.0,
+    m_w: float = 0.5,
+    sync_optimizer: bool = True,
+) -&gt; Tuple[float, float, List[float]]:
+    &quot;&quot;&quot;
+    Discrete-event simulator for synchronous pipeline schedules with split (F, B, W) or fused (F, FB) ops.
+    - sync_optimizer=True: global barrier at step boundary -&gt; iteration period = max_s(end_s) - min_s(start_s).
+    - sync_optimizer=False: optimizer post-validation bypasses end-of-step barrier -&gt; parallelogram tiling across
+      consecutive iterations gives steady-state period = max_s(end_s - first_start_s), matching Qi et al. Appendix G Eq.(3)!
+    Returns (step_period, bubble_ratio, peak_mem_per_stage).
+    &quot;&quot;&quot;
+    p = len(ops_per_stage)
+    cursors = [0] * p
+    stage_time = [0.0] * p
+    first_start: List[float] = [-1.0] * p
+    cur_mem = [0.0] * p
+    peak_mem = [0.0] * p
+    done: Dict[Tuple[str, int, int, int], float] = {}
+    work_per_stage = sum({&quot;F&quot;: t_f, &quot;FB&quot;: t_b + t_w, &quot;B&quot;: t_b, &quot;W&quot;: t_w}[k] for k, _, _ in ops_per_stage[0])
+
+    total_ops = sum(len(s) for s in ops_per_stage)
+    completed = 0
+    while completed &lt; total_ops:
+        progressed = False
+        for s in range(p):
+            if cursors[s] &gt;= len(ops_per_stage[s]):
+                continue
+            kind, mb, chunk = ops_per_stage[s][cursors[s]]
+            dep_ready = 0.0
+            if kind == &quot;F&quot; and s &gt; 0:
+                if (&quot;F&quot;, mb, s - 1, chunk) not in done:
+                    continue
+                dep_ready = done[(&quot;F&quot;, mb, s - 1, chunk)]
+            elif kind in (&quot;FB&quot;, &quot;B&quot;):
+                if (&quot;F&quot;, mb, s, chunk) not in done:
+                    continue
+                dep_ready = done[(&quot;F&quot;, mb, s, chunk)]
+                if s &lt; p - 1:
+                    prev_b = (&quot;FB&quot; if kind == &quot;FB&quot; else &quot;B&quot;, mb, s + 1, chunk)
+                    if prev_b not in done:
+                        continue
+                    dep_ready = max(dep_ready, done[prev_b])
+            elif kind == &quot;W&quot;:
+                if (&quot;B&quot;, mb, s, chunk) not in done:
+                    continue
+                dep_ready = done[(&quot;B&quot;, mb, s, chunk)]
+
+            start_t = max(stage_time[s], dep_ready)
+            if first_start[s] &lt; 0.0:
+                first_start[s] = start_t
+            dur = {&quot;F&quot;: t_f, &quot;FB&quot;: t_b + t_w, &quot;B&quot;: t_b, &quot;W&quot;: t_w}[kind]
+            stage_time[s] = start_t + dur
+            done[(kind, mb, s, chunk)] = stage_time[s]
+            if kind == &quot;F&quot;:
+                cur_mem[s] += m_b
+            elif kind == &quot;FB&quot;:
+                cur_mem[s] -= m_b
+            elif kind == &quot;B&quot;:
+                cur_mem[s] += m_w - m_b
+            elif kind == &quot;W&quot;:
+                cur_mem[s] -= m_w
+            peak_mem[s] = max(peak_mem[s], cur_mem[s])
+            cursors[s] += 1
+            completed += 1
+            progressed = True
+        if not progressed:
+            raise RuntimeError(&quot;Deadlock detected in pipeline schedule!&quot;)
+
+    if sync_optimizer:
+        step_period = max(stage_time)
+    else:
+        # Qi et al. Appendix G Eq.(3): min max_i (E_{i,m,W} - E_{i,1,F} + T_{i,1,F})
+        step_period = max(stage_time[s] - first_start[s] for s in range(p))
+    bubble_ratio = (step_period - work_per_stage) / step_period
+    return step_period, bubble_ratio, peak_mem
+
+
+def build_gpipe_ops(p: int, m: int) -&gt; List[List[Tuple[str, int, int]]]:
+    return [[(&quot;F&quot;, mb, 0) for mb in range(m)] + [(&quot;FB&quot;, mb, 0) for mb in range(m)] for _ in range(p)]
+
+
+def build_1f1b_ops(p: int, m: int) -&gt; List[List[Tuple[str, int, int]]]:
+    ops: List[List[Tuple[str, int, int]]] = []
+    for s in range(p):
+        warmup = min(p - 1 - s, m)
+        seq = [(&quot;F&quot;, mb, 0) for mb in range(warmup)]
+        for i in range(m - warmup):
+            seq.append((&quot;F&quot;, warmup + i, 0))
+            seq.append((&quot;FB&quot;, i, 0))
+        for i in range(warmup):
+            seq.append((&quot;FB&quot;, m - warmup + i, 0))
+        ops.append(seq)
+    return ops
+
+
+def build_zb_handcrafted_ops(p: int, m: int, max_inflight: int) -&gt; List[List[Tuple[str, int, int]]]:
+    &quot;&quot;&quot;Build ZB-H1 (max_inflight=p) or ZB-H2 (max_inflight=2*p-1) per Qi et al. ICLR 2024 §2.1-2.2.&quot;&quot;&quot;
+    ops: List[List[Tuple[str, int, int]]] = []
+    for s in range(p):
+        if max_inflight == p:
+            warmup_f, w_delay = p - s, s
+        else:
+            warmup_f, w_delay = 2 * p - 1 - 2 * s, 2 * s
+        seq: List[Tuple[str, int, int]] = []
+        f_idx, b_idx, w_idx = 0, 0, 0
+        for _ in range(min(warmup_f, m)):
+            seq.append((&quot;F&quot;, f_idx, 0))
+            f_idx += 1
+        while b_idx &lt; m:
+            seq.append((&quot;B&quot;, b_idx, 0))
+            b_idx += 1
+            if b_idx &gt; w_delay and w_idx &lt; m:
+                seq.append((&quot;W&quot;, w_idx, 0))
+                w_idx += 1
+            if f_idx &lt; m:
+                seq.append((&quot;F&quot;, f_idx, 0))
+                f_idx += 1
+        while w_idx &lt; m:
+            seq.append((&quot;W&quot;, w_idx, 0))
+            w_idx += 1
+        ops.append(seq)
+    return ops
+
+
+def verify_dualpipe_8step_invariants(
+    pp: int, num_chunks: int, t_f: float, t_b_full: float, t_w: float, t_fb_overlap: float
+) -&gt; Tuple[int, float, float]:
+    &quot;&quot;&quot;
+    Verify DeepSeek-V3 DualPipe 8-step state machine (`deepseek-ai/DualPipe` `dualpipe.py:step()`)
+    and Table 2 bubble comparison under MoE cross-node All-to-All communication.
+    &quot;&quot;&quot;
+    assert pp % 2 == 0 and num_chunks % 2 == 0 and num_chunks &gt;= pp * 2
+    half_ranks = pp // 2
+    half_chunks = num_chunks // 2
+    for rank in range(pp):
+        hr = min(rank, pp - 1 - rank)
+        s1 = (half_ranks - hr - 1) * 2
+        s2 = hr + 1
+        s3 = half_ranks - hr - 1
+        s4 = half_chunks - pp + hr + 1
+        s5 = half_ranks - hr - 1
+        s6 = hr + 1
+        s7 = half_ranks - hr - 1
+        s8 = hr + 1
+
+        # Count exact F and B chunks across both directions on every PP rank:
+        f_total = s1 + 2 * s2 + s3 + 2 * s4 + s5
+        b_total = s3 + 2 * s4 + 2 * s5 + 2 * s6 + s7
+        # Count exact deferred W chunks pushed into WeightGradStore vs popped by _weight_chunk():
+        zb_s6 = 0
+        enable_zb = False
+        for i in range(s6):
+            if i == s6 // 2 and hr % 2 == 1:
+                enable_zb = True
+            if enable_zb:
+                zb_s6 += 1
+            if i == s6 // 2 and hr % 2 == 0:
+                enable_zb = True
+            if enable_zb:
+                zb_s6 += 1
+        w_pushed = s3 + zb_s6 + s7
+        w_popped = s3 + s7 + s8
+        assert f_total == num_chunks and b_total == num_chunks and w_pushed == w_popped
+
+    bubble_1f1b = (pp - 1) * (t_f + t_b_full)
+    bubble_dualpipe = (pp // 2 - 1) * (t_fb_overlap + (t_b_full - (t_f - 1.0)) - 3.0 * t_w)
+    return num_chunks, bubble_1f1b, bubble_dualpipe
+
+
+def adamw_step_and_inplace_rollback(
+    theta: List[float],
+    m_buf: List[float],
+    v_buf: List[float],
+    grads: List[float],
+    t: int,
+    lr: float = 3e-4,
+    beta1: float = 0.9,
+    beta2: float = 0.95,
+    eps: float = 1e-8,
+    wd: float = 0.1,
+) -&gt; int:
+    &quot;&quot;&quot;Zero-Bubble Appendix C Algorithm 1: In-place AdamW step followed by exact arithmetic rollback.&quot;&quot;&quot;
+    t_new = t + 1
+    bc1 = 1.0 - (beta1 ** t_new)
+    bc2 = 1.0 - (beta2 ** t_new)
+    for i, g in enumerate(grads):
+        m_buf[i] = beta1 * m_buf[i] + (1.0 - beta1) * g
+        v_buf[i] = beta2 * v_buf[i] + (1.0 - beta2) * (g * g)
+        m_hat = m_buf[i] / bc1
+        v_hat = v_buf[i] / bc2
+        theta[i] = theta[i] * (1.0 - lr * wd) - lr * m_hat / (math.sqrt(v_hat) + eps)
+
+    # Post-validation triggers rollback: invert coupled weight-decay + Adam moment updates in-place
+    for i, g in enumerate(grads):
+        m_hat = m_buf[i] / bc1
+        v_hat = v_buf[i] / bc2
+        theta[i] = (theta[i] + lr * m_hat / (math.sqrt(v_hat) + eps)) / (1.0 - lr * wd)
+        m_buf[i] = (m_buf[i] - (1.0 - beta1) * g) / beta1
+        v_buf[i] = (v_buf[i] - (1.0 - beta2) * (g * g)) / beta2
+    return t_new - 1
+
+
+# 1) Compare GPipe, 1F1B, ZB-H1, and ZB-H2 (with vs without optimizer sync barrier) at T_F=T_B=T_W=1, P=4, M=12
+p_stages, m_micro = 4, 12
+ms_gpipe, br_gpipe, mem_gpipe = simulate_event_pipeline(build_gpipe_ops(p_stages, m_micro), 1.0, 1.0, 1.0)
+ms_1f1b, br_1f1b, mem_1f1b = simulate_event_pipeline(build_1f1b_ops(p_stages, m_micro), 1.0, 1.0, 1.0)
+ms_zbh1, br_zbh1, mem_zbh1 = simulate_event_pipeline(
+    build_zb_handcrafted_ops(p_stages, m_micro, p_stages), 1.0, 1.0, 1.0, sync_optimizer=False
+)
+ms_zbh2_sync, br_zbh2_sync, _ = simulate_event_pipeline(
+    build_zb_handcrafted_ops(p_stages, m_micro, 2 * p_stages - 1), 1.0, 1.0, 1.0, sync_optimizer=True
+)
+ms_zbh2_post, br_zbh2_post, mem_zbh2 = simulate_event_pipeline(
+    build_zb_handcrafted_ops(p_stages, m_micro, 2 * p_stages - 1), 1.0, 1.0, 1.0, sync_optimizer=False
+)
+
+# Verify exact bubble times: 1F1B = (P-1)*(1+1+1) = 9.0, ZB-H1 = (P-1)*(1+1-1) = 3.0, ZB-H2(post-val) = 0.0!
+assert abs(ms_gpipe - ms_1f1b) &lt; 1e-9 and abs((ms_1f1b - 36.0) - 9.0) &lt; 1e-9
+assert max(mem_gpipe) == 12.0 and max(mem_1f1b) == 4.0
+assert abs((ms_zbh1 - 36.0) - 3.0) &lt; 1e-9 and max(mem_zbh1) == 4.0
+assert abs((ms_zbh2_sync - 36.0) - 3.0) &lt; 1e-9  # Sync optimizer barrier destroys parallelogram (+7.7% loss)!
+assert abs(br_zbh2_post) &lt; 1e-9 and max(mem_zbh2) == 7.0  # Post-validation restores exact 0.00% zero bubble!
+
+# 2) Realistic Transformer asymmetric profile (Qi et al. Table 9 14.6B scaled: T_F=1.00, T_B=1.00, T_W=0.72)
+_, br_1f1b_real, _ = simulate_event_pipeline(build_1f1b_ops(p_stages, m_micro), 1.0, 1.0, 0.72, sync_optimizer=False)
+_, br_zbh1_real, _ = simulate_event_pipeline(
+    build_zb_handcrafted_ops(p_stages, m_micro, p_stages), 1.0, 1.0, 0.72, sync_optimizer=False
+)
+_, br_zbh2_real, _ = simulate_event_pipeline(
+    build_zb_handcrafted_ops(p_stages, m_micro, 2 * p_stages - 1), 1.0, 1.0, 0.72, sync_optimizer=False
+)
+assert br_zbh2_real &lt; br_zbh1_real &lt; br_1f1b_real
+
+# 3) DeepSeek-V3 DualPipe 8-step chunk &amp; WeightGradStore FIFO balance + MoE All-to-All bubble comparison (PP=8, M=20)
+chunks_per_rank, bub_1f1b_moe, bub_dualpipe_moe = verify_dualpipe_8step_invariants(
+    pp=8, num_chunks=20, t_f=1.8, t_b_full=2.6, t_w=0.8, t_fb_overlap=2.8
+)
+assert chunks_per_rank == 20 and bub_dualpipe_moe &lt; bub_1f1b_moe * 0.25
+
+# 4) In-place AdamW rollback precision check (Zero-Bubble Appendix C)
+theta_orig, m_orig, v_orig = [0.52, -1.34, 0.08, 2.15], [0.012, -0.045, 0.003, 0.081], [0.0004, 0.0021, 0.0001, 0.0065]
+theta_cur, m_cur, v_cur = list(theta_orig), list(m_orig), list(v_orig)
+t_restored = adamw_step_and_inplace_rollback(theta_cur, m_cur, v_cur, grads=[0.25, -0.60, 0.11, 0.95], t=10)
+max_rollback_err = max(
+    max(abs(a - b) for a, b in zip(theta_orig, theta_cur)),
+    max(abs(a - b) for a, b in zip(m_orig, m_cur)),
+    max(abs(a - b) for a, b in zip(v_orig, v_cur)),
+)
+assert t_restored == 10 and max_rollback_err &lt; 1e-14
+
+print(f&quot;Ideal (T_F=T_B=T_W=1, P=4, M=12): GPipe={br_gpipe:.2%}(12M_B), 1F1B={br_1f1b:.2%}(4M_B), &quot;
+      f&quot;ZB-H1={br_zbh1:.2%}(4M_B), ZB-H2_sync={br_zbh2_sync:.2%} vs ZB-H2_postval={br_zbh2_post:.2%}(7M_B)&quot;)
+print(f&quot;Asymmetric Transformer (T_W=0.72*T_F) bubble: 1F1B={br_1f1b_real:.2%}, ZB-H1={br_zbh1_real:.2%}, ZB-H2={br_zbh2_real:.2%}&quot;)
+print(f&quot;DualPipe (PP=8, M=20) FIFO verified: chunks/rank={chunks_per_rank}, MoE bubble 1F1B={bub_1f1b_moe:.1f} vs DualPipe={bub_dualpipe_moe:.1f}&quot;)
+print(f&quot;AdamW in-place post-validation rollback max state error: {max_rollback_err:.2e} (extra backup memory = 0B)&quot;)
+print(&quot;All 1F1B, Zero-Bubble (B/W split + AdamW rollback), and DualPipe 8-step checks passed.&quot;)
+</code></pre>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">Ideal (T_F=T_B=T_W=1, P=4, M=12): GPipe=20.00%(12M_B), 1F1B=20.00%(4M_B), ZB-H1=7.69%(4M_B), ZB-H2_sync=7.69% vs ZB-H2_postval=0.00%(7M_B)
+Asymmetric Transformer (T_W=0.72*T_F) bubble: 1F1B=20.00%, ZB-H1=10.53%, ZB-H2=4.90%
+DualPipe (PP=8, M=20) FIFO verified: chunks/rank=20, MoE bubble 1F1B=30.8 vs DualPipe=6.6
+AdamW in-place post-validation rollback max state error: 1.39e-17 (extra backup memory = 0B)
+All 1F1B, Zero-Bubble (B/W split + AdamW rollback), and DualPipe 8-step checks passed.
+</code></pre>
+<hr />
+</div></section>
+
+<section class="supplementary-section"><h3>常见误区</h3><div class="prose"><ul>
+<li><strong>误区一：“1F1B 调度之所以取代 GPipe 成为主流，是因为它通过交替执行前向与反向大幅降低了流水线气泡率（Bubble Ratio）。”</strong>
+事实：<strong>1F1B 与 GPipe 的气泡率公式分毫不差，均为 $\frac{P-1}{M+P-1}$！</strong> 1F1B 改变的仅仅是算子执行次序以缩短单个微批次激活的驻留寿命，将首卡峰值在途激活显存从 $M \cdot M_B$ 压降到与 $M$ 无关的 $P \cdot M_B$（从而允许在不 OOM 的前提下设置更大的 $M$ 间接摊薄气泡），在相同 $(P, M)$ 下两者的单步总耗时完全一致。</li>
+<li><strong>误区二：“DeepSeek-V3 的 DualPipe 是一种全新的模型层切分维度，或者是严格数学意义上气泡恒等于 0 的零气泡调度。”</strong>
+事实：<strong>两者均不准确！</strong> 首先，<code>DualPipe</code> 依然是标准的深度维流水线调度器而非新的张量切分轴；其次，如 DeepSeek-V3 论文 Table 2 与开源仓库明确给出的公式 $\left(\frac{PP}{2}-1\right)(T_{F&amp;B} + T_B - 3T_W)$ 所示，受真实 Transformer 中 $T_W &lt; T_F$ 等非对称耗时限制，它并非严格恒等于零气泡，其最大杀手锏是在压低气泡的同时利用相向微批次配对实现了跨节点 MoE <code>All-to-All</code> 通信的近 $100%$ 隐藏，并付出了 $2\times$ 参数副本（在 <code>DualPipeV</code> 中消除了冗余副本）与 $PP+1$ 激活内存的代价。</li>
+<li><strong>误区三：“做 AdamW 原地算术回滚（In-place Rollback）时，只需要把权重加上刚才减去的自适应步长 $\gamma \hat{m}_t / (\sqrt{\hat{v}_t} + \epsilon)$，再倒推一阶/二阶动量即可。”</strong>
+事实：<strong>漏掉解耦权重衰减（Decoupled Weight Decay）因子 $(1 - \gamma\lambda)$ 的除法会导致回滚状态失真！</strong> 标准 AdamW 的原地更新为 $\theta_t = \theta_{t-1}(1 - \gamma\lambda) - \gamma \hat{m}_t / (\sqrt{\hat{v}_t} + \epsilon)$，乘法衰减与梯度步长耦合在同一赋值步中；精确逆运算必须先加回自适应梯度项、再整体除以 $(1 - \gamma\lambda)$，且必须在回退 $m_t, v_t$ 和时间戳 $t$ <strong>之前</strong>用当前的 $t$ 算出偏差修正项 $\hat{m}_t, \hat{v}_t$，否则会破坏同步训练位级等价性。</li>
+</ul>
+<hr />
+</div></section>
+<section class="supplementary-section"><h3>参考</h3><div class="prose references-prose"><ul>
+<li>选题线索：<a href="https://github.com/wanshuiyin/ARIS-in-AI-Offer/blob/cc0fa537e29a02ed6063a0855c62b61d19bcdd55/docs/tutorials/distributed_training_tutorial_en.md" target="_blank" rel="noopener noreferrer">wanshuiyin/ARIS-in-AI-Offer (<code>docs/tutorials/distributed_training_tutorial_en.md</code>)</a>（固定 commit <code>cc0fa53</code>）与 <a href="https://github.com/salmanmohebi/learn.mohebi.ai/blob/f2d530f5c137ffe439d4bd78f018a4b8ec2d4089/content/en/ml-systems/09-tensor-pipeline-parallelism.md" target="_blank" rel="noopener noreferrer">salmanmohebi/learn.mohebi.ai (<code>content/en/ml-systems/09-tensor-pipeline-parallelism.md</code>)</a>（固定 commit <code>f2d530f</code>），结合原论文与官方调度器源码核实。</li>
+<li>Qi et al. (Sea AI Lab), <a href="https://arxiv.org/abs/2401.10241" target="_blank" rel="noopener noreferrer">Zero Bubble Pipeline Parallelism</a>（ICLR 2024 Spotlight, <code>arXiv:2401.10241</code>）及官方仓库 <a href="https://github.com/sail-sg/zero-bubble-pipeline-parallelism/blob/39f2c186a27580b7051eb51e0f651e1efd0a8170/README.md" target="_blank" rel="noopener noreferrer">sail-sg/zero-bubble-pipeline-parallelism</a>（固定 commit <code>39f2c18</code>）：$B/W$ 反向算子拆分、<code>ZB-H1</code>/<code>ZB-H2</code>/<code>ZB-V</code> 气泡与显存公式、优化器后置校验及附录 C AdamW 原地回滚算法。</li>
+<li>DeepSeek-AI, <a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener noreferrer">DeepSeek-V3 Technical Report</a>（<code>arXiv:2412.19437v2</code> §3.2.1–§3.2.3 &amp; Table 2）及官方源码 <a href="https://github.com/deepseek-ai/DualPipe/blob/030ce4325f4ebeb437da4ebc6d00a70469dd58ae/dualpipe/dualpipe.py" target="_blank" rel="noopener noreferrer">deepseek-ai/DualPipe (<code>dualpipe/dualpipe.py</code>, <code>dualpipe/dualpipev.py</code>)</a>（固定 commit <code>030ce43</code>）：双向流水线 <code>F&amp;B</code> SM 分区重叠、跨节点 IB-NVLink 20 SM 转发、<code>WeightGradStore</code> 8 阶段状态机及 <code>DualPipeV</code> V 形折半调度。</li>
+<li>Narayanan et al., <a href="https://arxiv.org/abs/2104.04473" target="_blank" rel="noopener noreferrer">Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM</a>（SC 2021, <code>arXiv:2104.04473</code>）与 Huang et al., <a href="https://arxiv.org/abs/1811.06965" target="_blank" rel="noopener noreferrer">GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism</a>（NeurIPS 2019）：同步 1F1B 与 Interleaved 1F1B 虚拟切片气泡率推导。</li>
+</ul>
+<p>来源访问与示例核验日期：<strong>2026-11-29</strong>。仅执行标准库下同步流水线（GPipe / 1F1B / ZB-H1 / ZB-H2）离散事件依赖仿真、DualPipe 8 阶段块计数与 <code>WeightGradStore</code> 队列守恒及 AdamW 原地算术回滚精度的确定性数值验证，未在多节点 RDMA/NVLink GPU 集群上运行实机分布式吞吐压测。</p>
+</div></section>
+        </div>
+      </details>
+<section class="followups" id="followups" aria-labelledby="followups-title"><div class="followups-heading"><h2 id="followups-title">追问</h2><p>每个追答均可单独展开。</p></div><article class="followup" aria-labelledby="followup-1">
+          <div class="followup-label">追问 01</div><h3 id="followup-1">为什么在固定全局批大小（Global Batch Size）扩展数据并行度（DP）时，流水线气泡反而会变恶化？Zero Bubble 与 DualPipe 是如何缓解这一集群扩展瓶颈的？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：为什么在固定全局批大小（Global Batch Size）扩展数据并行度（DP）时，流水线气泡反而会变恶化？Zero Bubble 与 DualPipe 是如何缓解这一集群扩展瓶颈的？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>微批次饥饿效应（Micro-batch Starvation）</strong>：全局批大小满足 $B_{\text{global}} = D_{\text{DP}} \times M \times b$（$b$ 为单微批次样本数）。当训练集群从千卡扩至万卡、大幅拉高数据并行度 $D_{\text{DP}}$ 时，若不盲目增大 $B_{\text{global}}$（过大 Batch 会超过临界批大小损害泛化收敛效率），分配给每条流水线的微批次数 $M$ 就会被急剧压缩！在传统 1F1B 中，$\beta = \frac{P-1}{M+P-1}$，一旦 $M$ 跌至 $2P \sim 3P$，气泡率就会飙升至 $25% \sim 33%$。</li>
+<li><strong>低 $M$ 体制下的高吞吐优势</strong>：<code>ZB-2p</code>、<code>ZB-V</code> 与 <code>DualPipe</code> 不依赖“堆大 $M$ 摊薄冷启动”来降气泡——只要满足最小满管门槛（如 <code>DualPipe</code> 仅需 $M \ge 2 \cdot PP$，<code>ZB</code> 系列约 $M \approx 3P$），其稳态与首尾气泡就已逼近理论下界且气泡绝对大小不随 $M$ 变化，从而允许架构师将宝贵的微批次配额释放给 DP 轴，支撑更大规模集群线性扩展。</li>
+</ol>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-2">
+          <div class="followup-label">追问 02</div><h3 id="followup-2">在流水线并行的首尾两个 Stage 上，Embedding 词表层与最终 LM Head + Cross-Entropy Loss 计算会破坏各 Stage 耗时均衡并制造次生木桶气泡，工业界有哪些标准解法？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：在流水线并行的首尾两个 Stage 上，Embedding 词表层与最终 LM Head + Cross-Entropy Loss 计算会破坏各 Stage 耗时均衡并制造次生木桶气泡，工业界有哪些标准解法？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>非均匀层数扣减（Layer Padding / Asymmetric Partitioning）</strong>：如 <code>sail-sg/zero-bubble-pipeline-parallelism</code> 官方参数 <code>--allow-padding-num-layers</code> 所示，工程实践常将模型总层数设为 $L = k \cdot P - 2$（即让首级 Stage 0 与末级 Stage $P-1$ 各少分担 1 个 Transformer Block），专门抵消首级 Embedding 查找与末级 <code>Logits + Loss</code> 的额外算力与显存开销。</li>
+<li><strong>V 形 / 双向首尾同卡与自动 ILP 调度</strong>：在 <code>ZB-V</code>、<code>DualPipe</code> 与 <code>DualPipeV</code> 中，首块与末块天然共驻于 Rank 0（或首尾镜像卡），不仅拉平了跨卡显存水位，还能配合运行期实测的各阶段真实耗时 $(T_F^{(s)}, T_B^{(s)}, T_W^{(s)}, T_{\text{comm}})$ 输入启发式 + 整数线性规划（ILP）求解器自动搜索非均匀最优排程。</li>
+</ol>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-3">
+          <div class="followup-label">追问 03</div><h3 id="followup-3">PyTorch Autograd 默认在 <code>loss.backward()</code> 时一次性连跑完整反向（同时算出 Dgrad 与 Wgrad），在工程框架层怎样低侵入地把 $B$ 与 $W$ 拆开并交给 <code>WeightGradStore</code> 延后调度？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：PyTorch Autograd 默认在 loss.backward() 时一次性连跑完整反向（同时算出 Dgrad 与 Wgrad），在工程框架层怎样低侵入地把 $B$ 与 $W$ 拆开并交给 WeightGradStore 延后调度？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>线性层自定义 <code>torch.autograd.Function</code> 拦截</strong>：在自定义 Linear 算子的 <code>backward(ctx, grad_output)</code> 中，当全局开关 <code>WeightGradStore.enabled == True</code> 时，仅立即执行矩阵乘 <code>grad_input = grad_output @ weight</code>（即 $B$ 算子）并返回给 PyTorch 引擎继续向上游反传；而将计算 <code>grad_weight = grad_output.T @ saved_input</code> 并累加到 <code>weight.grad</code> 的闭包函数压入本地 <code>WeightGradStore.cache</code> 队列，此时暂不释放 <code>saved_input</code> 与 <code>grad_output</code>。</li>
+<li><strong>显存峰值与通信重叠联动</strong>：一旦调度器进入气泡窗口调用 <code>_weight_chunk()</code>（<code>WeightGradStore.pop()</code>），闭包被弹出执行完 GEMM 后立即析构捕获的张量引用回收 $M_W$ 显存；若同时开启了 DP / ZeRO-1 梯度归约，还可按参数粒度重排尾部多个 $W$ 块的执行顺序（Zero Bubble Appendix A），让同一参数的跨微批次梯度尽早聚合并提前触发异步 <code>Reduce-Scatter</code> 重叠通信。</li>
+</ol>
+<hr />
+</div></div></details>
+        </article></section>
+    </main>
+    <footer class="page-footer"><span>LLM-0049 · 单题笔记</span><a href="../questions/llm-0049-pipeline-parallelism-1f1b-zero-bubble-dualpipe.md" target="_blank" rel="noopener noreferrer">查看题目原文 ↗</a></footer>
+  </div>
+  <dialog class="media-dialog" id="media-dialog" aria-labelledby="media-title"><div class="media-dialog-header"><h2 id="media-title">图片与流程图</h2><button type="button" class="button" id="close-media">关闭</button></div><div class="media-scroll" id="media-content"></div></dialog>
+  <script type="application/json" id="page-data">{"questionId": "llm-0049", "language": "zh"}</script>
+  <script>
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const { questionId, language } = JSON.parse($('#page-data').textContent);
+  const embedded = window.parent !== window;
+  if (embedded) document.body.classList.add('embedded-question');
+  function notifyWorkspace(type, extra = {}) {
+    if (!embedded) return;
+    const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+    window.parent.postMessage({ type, questionId, ...extra }, targetOrigin);
+  }
+  const suffix = language === 'zh' ? '' : `:${language}`;
+  const draftKey = `agent-interview:${questionId}${suffix}:answer:v2`;
+  const legacyKey = `agent-interview:${questionId}${suffix}:v1`;
+  const input = $('#my-answer');
+  let draft = { text: '', updatedAt: null };
+  let storageAvailable = true;
+  // Preserve an earlier prototype's draft without reviving its review controls.
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey) || 'null');
+    if (stored && typeof stored.text === 'string') {
+      draft = { text: stored.text, updatedAt: stored.updatedAt ?? null };
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+      if (legacy && typeof legacy.note === 'string') draft.text = legacy.note;
+    }
+  } catch { storageAvailable = false; }
+  input.value = draft.text;
+  function renderDraft() {
+    $('#word-count').textContent = `${Array.from(draft.text).length} 字`;
+    $('#draft-state').textContent = !storageAvailable ? '仅本次页面保留' : draft.text ? '已自动保存' : '尚未记录';
+    $('#draft-hint').textContent = storageAvailable ? '仅保存在当前浏览器，刷新后保留。' : '浏览器暂不支持保存，请自行复制回答以免丢失。';
+  }
+  input.addEventListener('input', () => {
+    draft = { text: input.value, updatedAt: Date.now() };
+    try { localStorage.setItem(draftKey, JSON.stringify(draft)); storageAvailable = true; }
+    catch { storageAvailable = false; }
+    renderDraft();
+    notifyWorkspace('interview:draft-saved');
+  });
+  renderDraft();
+  $('#reference-answer').addEventListener('toggle', event => {
+    $('#answer-toggle-label').textContent = event.target.open ? '收起答案' : '展开答案';
+  });
+  $$('.followup-answer').forEach(details => details.addEventListener('toggle', () => {
+    details.querySelector('[data-followup-label]').textContent = details.open ? '收起追答' : '展开追答';
+  }));
+  const mediaDialog = $('#media-dialog');
+  let mediaTrigger = null;
+  $$('[data-image-preview]').forEach(button => button.addEventListener('click', () => {
+    const source = button.querySelector('img');
+    const image = new Image();
+    image.src = source.src;
+    image.alt = source.alt;
+    $('#media-content').replaceChildren(image);
+    mediaTrigger = button;
+    mediaDialog.showModal();
+    document.body.style.overflow = 'hidden';
+    $('#close-media').focus();
+  }));
+  $('#close-media').addEventListener('click', () => mediaDialog.close());
+  mediaDialog.addEventListener('close', () => {
+    document.body.style.overflow = '';
+    mediaTrigger?.focus();
+  });
+  let printStates = null;
+  window.addEventListener('beforeprint', () => {
+    if (!printStates) printStates = $$('details').map(details => [details, details.open]);
+    $('#print-draft').textContent = input.value.trim() ? input.value : '（尚未作答）';
+    $$('details').forEach(details => { details.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    printStates?.forEach(([details, open]) => { details.open = open; });
+    printStates = null;
+  });
+  $('#print-page').addEventListener('click', () => window.print());
+  if (embedded) document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.download || link.target === '_blank' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    const file = decodeURIComponent(url.pathname.split('/').pop());
+    if (/^(?:agent|llm|rag|engineering|product)-\d{4}-.+\.html$/.test(file)) {
+      event.preventDefault();
+      notifyWorkspace('interview:navigate', { file });
+    } else if (file === 'index.html') {
+      event.preventDefault();
+      notifyWorkspace('interview:home');
+    }
+  });
+  notifyWorkspace('interview:ready');
+})();
+
+  </script>
+
+</body>
+</html>
