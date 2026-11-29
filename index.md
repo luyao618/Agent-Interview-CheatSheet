@@ -2,7 +2,7 @@
 
 > 按**分类 + 序号**排列，点击题目标题即可跳转到对应题解。
 
-**题目总数：213** ｜ 索引来源：[`index.json`](index.json)
+**题目总数：214** ｜ 索引来源：[`index.json`](index.json)
 
 ## 按能力路径浏览
 
@@ -43,7 +43,7 @@
 
 | 分类 | 数量 | 快速跳转 |
 | :--- | :---: | :--- |
-| 🧠 大模型基础与原理 | 40 | [查看 ↓](#-大模型基础与原理) |
+| 🧠 大模型基础与原理 | 41 | [查看 ↓](#-大模型基础与原理) |
 | 🤖 Agent 架构与编排 | 66 | [查看 ↓](#-agent-架构与编排) |
 | 🔍 检索增强生成 | 48 | [查看 ↓](#-检索增强生成) |
 | ⚙️ 工程化、部署、性能、成本 | 44 | [查看 ↓](#-工程化部署性能成本) |
@@ -53,7 +53,7 @@
 
 ## 🧠 大模型基础与原理
 
-<sub>分类 ID：`llm` ｜ 共 40 题</sub>
+<sub>分类 ID：`llm` ｜ 共 41 题</sub>
 
 | # | 题目 | 难度 |
 | :---: | :--- | :---: |
@@ -97,6 +97,7 @@
 | 38 | [分块预填充（Chunked Prefill / Sarathi-Serve）与自动前缀缓存（vLLM APC vs SGLang RadixAttention）是如何通过统一 Token 预算调度、链式块哈希与基数树前缀复用消除推理停顿并降低首字延迟的？](questions/llm-0047-chunked-prefill-prefix-caching-radix-attention.md) | 🔴 困难 |
 | 39 | [超低比特微缩放浮点（FP8、MXFP4 与 NVFP4）是如何通过分块缩放、高精累加、二维权重一致性、随机 Hadamard 旋转与随机舍入打通大模型训练与推理的？](questions/llm-0048-fp8-nvfp4-mxfp4-microscaling-training-inference.md) | 🔴 困难 |
 | 40 | [流水线并行进阶演进（GPipe、1F1B、Zero Bubble 与 DualPipe）是如何通过微批次交错、反向输入-权重梯度解耦、原地优化器回滚与双向计算通信全重叠消除训练气泡的？](questions/llm-0049-pipeline-parallelism-1f1b-zero-bubble-dualpipe.md) | 🔴 困难 |
+| 41 | [矩阵正交化优化器（Muon 与 MuonClip）是如何通过五次 Newton-Schulz 迭代、形状无关 RMS 缩放、MLA 解耦 QK-Clip 与 ZeRO-1 分布式聚合突破 AdamW 预训练瓶颈的？](questions/llm-0050-muon-newton-schulz-muonclip-optimizer.md) | 🔴 困难 |
 
 <div align="right"><a href="#-ai-题典--目录">↑ 返回顶部</a></div>
 

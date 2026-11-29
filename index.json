@@ -4748,6 +4748,30 @@
       "language": "zh",
       "updated": "2026-11-29",
       "answers_count": 1
+    },
+    {
+      "id": "llm-0050",
+      "title": "矩阵正交化优化器（Muon 与 MuonClip）是如何通过五次 Newton-Schulz 迭代、形状无关 RMS 缩放、MLA 解耦 QK-Clip 与 ZeRO-1 分布式聚合突破 AdamW 预训练瓶颈的？",
+      "file": "llm-0050-muon-newton-schulz-muonclip-optimizer.md",
+      "language": "zh",
+      "category": "llm",
+      "category_label": "大模型基础与原理",
+      "tags": [
+        "muon",
+        "muonclip",
+        "adamw",
+        "newton-schulz",
+        "qk-clip",
+        "optimizer",
+        "pretraining"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开大模型预训练与优化器面试题库（ombharatiya/AI-Engineer-Interview-Questions 与 wanshuiyin/ARIS-in-AI-Offer）扩展改编；KellerJordan/Muon 源码、Moonlight（arXiv:2502.16982）及 Kimi K2 技术报告（arXiv:2507.20534）核实（见参考）",
+      "updated": "2026-11-30",
+      "answers_count": 1
     }
   ]
 }
