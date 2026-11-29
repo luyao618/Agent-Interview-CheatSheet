@@ -1653,6 +1653,17 @@
       "images": 0
     },
     {
+      "id": "llm-0050",
+      "file": "llm-0050-muon-newton-schulz-muonclip-optimizer.html",
+      "source": "questions/llm-0050-muon-newton-schulz-muonclip-optimizer.md",
+      "source_sha256": "226e2c9ab53841369840d5e14da660467c69d3aad484786acf993f70e14534b2",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 3,
+      "images": 0
+    },
+    {
       "id": "product-0001",
       "file": "product-0001-ai-scenario-prioritization.html",
       "source": "questions/product-0001-ai-scenario-prioritization.md",
