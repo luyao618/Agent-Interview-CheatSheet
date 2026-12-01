@@ -4796,6 +4796,29 @@
       "source": "公开大模型 RL 训练系统面试题库（keepkeen 大厂 verl/RL 面经精讲与 Question406/LLM-interview-handbook 蔚来真题）扩展改编；HybridFlow（arXiv:2409.19256）、AReaL（arXiv:2505.24298）、Trust Region Masking（arXiv:2512.23075）及 verl-project/verl 官方源码核实（见参考）",
       "updated": "2026-12-01",
       "answers_count": 1
+    },
+    {
+      "id": "agent-0071",
+      "title": "类操作系统与时序图谱 Agent 记忆架构（MemGPT / Letta、Mem0 与 Zep / Graphiti）是如何通过虚拟上下文分页、双阶段增量巩固与双时态边失效突破被动 RAG 瓶颈的？",
+      "file": "agent-0071-agent-memory-os-memgpt-mem0-graphiti.md",
+      "language": "zh",
+      "category": "agent",
+      "category_label": "Agent 架构与编排",
+      "tags": [
+        "memgpt",
+        "letta",
+        "mem0",
+        "graphiti",
+        "temporal-knowledge-graph",
+        "agent-memory"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开 AI Agent 面试题库（adongwanai/AgentGuide 与 bcefghj/ai-agent-interview-guide 记忆架构高频题）扩展改编；MemGPT（arXiv:2310.08560）、Mem0（arXiv:2504.19413）、Zep / Graphiti（arXiv:2501.13956）、Generative Agents（arXiv:2304.03442）及官方源码核实（见参考）",
+      "updated": "2026-12-02",
+      "answers_count": 1
     }
   ]
 }
