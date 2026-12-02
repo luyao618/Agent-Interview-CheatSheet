@@ -1686,6 +1686,17 @@
       "images": 0
     },
     {
+      "id": "llm-0051",
+      "file": "llm-0051-gated-deltanet-wy-chunkwise-kimi-linear.html",
+      "source": "questions/llm-0051-gated-deltanet-wy-chunkwise-kimi-linear.md",
+      "source_sha256": "3ba525a7da1d80af0c17b1795c8f50d9ce8b3adc316afe9c2813effa037df8a1",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 3,
+      "images": 0
+    },
+    {
       "id": "product-0001",
       "file": "product-0001-ai-scenario-prioritization.html",
       "source": "questions/product-0001-ai-scenario-prioritization.md",
