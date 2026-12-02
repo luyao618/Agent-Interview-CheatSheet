@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="先独立回答，再展开参考答案与追答。门控增量法则（Gated DeltaNet 与 Kimi Delta Attention）是如何通过广义 Householder 状态更新、WY 分块并行变换与 3:1 混合全局注意力突破线性复杂度精确检索瓶颈的？">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="source-file" content="questions/llm-0051-gated-deltanet-wy-chunkwise-kimi-linear.md">
+  <meta name="source-sha256" content="3ba525a7da1d80af0c17b1795c8f50d9ce8b3adc316afe9c2813effa037df8a1">
+  <meta name="generator" content="scripts/gen_html.py">
+  <title>门控增量法则（Gated DeltaNet 与 Kimi Delta Attention）是如何通过广义 Householder 状态更新、WY 分块并行变换与 3:1 混合全局注意力突破线性复杂度精确检索瓶颈的？ · AI 题典</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgYXJpYS1oaWRkZW49InRydWUiPgogIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjNDU2MmRlIi8+CiAgPHBhdGggZD0iTTIwIDEyYy00LTIuNS04LTMtMTItMXYxOGM0LTIgOC0xLjUgMTIgMSA0LTIuNSA4LTMgMTItMVYxMWMtNC0yLTgtMS41LTEyIDFabTAgMHYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMS41IDE2aDRNMTEuNSAyMGg0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPgogIDxwYXRoIGQ9Ik0yMy41IDE2LjdjMC0yLjggNS0yLjggNS0uMiAwIDEuOC0yLjUgMS45LTIuNSAzLjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI2IiBjeT0iMjMiIHI9Ii45NSIgZmlsbD0iI2ZmZiIvPgo8L3N2Zz4K">
+  <style>
+:root {
+      --bg: #f4f6fb; --paper: #fff; --ink: #202d48; --muted: #606e86;
+      --blue: #4562de; --blue-dark: #3450c6; --wash: #e9eeff; --line: #dfe5ef;
+      --green: #247a70; --green-wash: #edf7f4; --amber: #986324; --amber-wash: #faf2e5;
+      --sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Avenir Next", "Trebuchet MS", var(--sans);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow: 0 8px 28px #202d4805;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.85 var(--sans); -webkit-font-smoothing: antialiased; }
+    button, textarea { font: inherit; }
+    button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: var(--blue); text-underline-offset: 4px; text-decoration-color: #becaf3; }
+    a:hover { text-decoration-color: var(--blue); }
+    a, button, textarea, summary { outline-offset: 5px; }
+    :focus-visible { outline: 3px solid #7790f6; }
+    ::selection { background: #dce4ff; }
+    [hidden] { display: none !important; }
+    svg { flex-shrink: 0; }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .mono { font-family: var(--mono); }
+    .page { max-width: 956px; margin: 0 auto; padding: 0 38px; }
+    .page-header { padding: 29px 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+    .page-id { color: var(--muted); font: 11px var(--mono); letter-spacing: .11em; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 12px; line-height: 1.6; transition: background .15s, border-color .15s; }
+    .button:hover { background: var(--wash); border-color: #c2cef5; }
+    .button.primary { color: white; border-color: var(--blue); background: var(--blue); }
+    .button.primary:hover { background: var(--blue-dark); }
+    button:disabled { cursor: default; opacity: .4; }
+    .question { padding: 34px 0 29px; }
+    .question-label { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+    .question-label::before { content: ""; display: block; width: 5px; height: 13px; background: var(--blue); border-radius: 2px; }
+    h1 { font-size: clamp(29px, 4.2vw, 44px); font-weight: 650; line-height: 1.48; letter-spacing: -1.25px; margin: 16px 0 17px; }
+    h1 em { color: var(--blue); font-family: var(--display); font-style: normal; font-weight: 700; font-size: 1.1em; letter-spacing: -1.5px; }
+    .question-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; }
+    .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #9ba8c0; }
+    .question-instruction { font-size: 13px; color: var(--muted); margin: 21px 0 0; }
+    .draft { padding: 22px 24px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; }
+    .draft-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .draft h2 { font-size: 17px; font-weight: 600; margin: 0; }
+    .draft-state { color: var(--muted); font-size: 10px; text-align: right; }
+    textarea { width: 100%; min-height: 138px; display: block; resize: vertical; background: #fbfcff; border: 1px solid var(--line); border-radius: 8px; padding: 15px 17px; color: var(--ink); font-size: 14px; line-height: 1.95; }
+    textarea::placeholder { color: #78859b; }
+    textarea:focus { border-color: #8c9eec; }
+    .draft-footer { display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: var(--muted); margin-top: 10px; }
+    .draft-footer p { margin: 0; }
+    .print-draft { display: none; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    .reference-answer { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; margin-top: 22px; overflow: clip; }
+    .answer-summary { display: flex; align-items: center; gap: 16px; padding: 23px 24px; }
+    .answer-summary:hover { background: #f9faff; }
+    .answer-badge { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--blue); background: var(--wash); font-size: 16px; font-weight: 500; }
+    .answer-summary h2 { font-size: 18px; font-weight: 600; margin: 0; }
+    .answer-summary-description { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
+    .disclosure-action { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-shrink: 0; color: var(--blue); font-size: 12px; }
+    .chevron { width: 15px; height: 15px; transition: transform .2s; }
+    details[open] > summary .chevron { transform: rotate(180deg); }
+    .answer-body { border-top: 1px solid var(--line); padding: 28px 28px 30px; }
+    .answer-source { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 10px; color: var(--muted); margin: 0 0 18px; }
+    .source-badge { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 9px; }
+    .answer-lead { background: #eff3ff; border-left: 3px solid var(--blue); padding: 20px 23px; border-radius: 0 8px 8px 0; margin: 0 0 28px; }
+    .answer-lead strong { display: block; font-size: 19px; line-height: 1.65; font-weight: 600; margin-bottom: 8px; }
+    .answer-lead p { margin: 0; font-size: 14px; line-height: 1.95; color: #536482; }
+    .answer-section + .answer-section { margin-top: 27px; }
+    .answer-section h3 { font-size: 17px; font-weight: 600; margin: 0 0 13px; }
+    .answer-section p { font-size: 14px; color: var(--muted); line-height: 1.95; margin: 0 0 17px; }
+    .answer-section strong { color: #344867; font-weight: 600; }
+    .answer-list { margin: 0; padding-left: 20px; display: grid; gap: 9px; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .answer-list code { font: .88em var(--mono); background: #eef2fa; color: #526893; padding: 2px 4px; border-radius: 3px; }
+    .answer-boundary { font-size: 12px; line-height: 1.9; color: #61718b; padding: 16px 18px; margin: 21px 0 0; border-radius: 7px; background: var(--bg); }
+    .references { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 17px; }
+    .references h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; }
+    .references a { display: block; font-size: 11px; line-height: 1.85; margin-top: 8px; overflow-wrap: anywhere; }
+    .source-note { color: var(--muted); font-size: 10px; margin: 15px 0 0; }
+    .followups { margin-top: 38px; }
+    .followups-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .followups-heading h2 { font-size: 21px; font-weight: 600; margin: 0; }
+    .followups-heading p { color: var(--muted); font-size: 11px; margin: 0; }
+    .followup { padding: 23px 0; border-bottom: 1px solid var(--line); }
+    .followup-label { font-size: 10px; font-weight: 500; letter-spacing: .04em; color: var(--muted); margin-bottom: 5px; }
+    .followup h3 { font-size: 17px; line-height: 1.75; font-weight: 550; margin: 0 0 10px; }
+    .followup-answer > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.8; color: var(--blue); padding: 3px 0; }
+    .followup-answer > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .followup-response { border-left: 2px solid #b8c6ef; padding: 16px 21px; margin-top: 13px; background: #edf1fa; border-radius: 0 7px 7px 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .response-label { color: var(--blue); font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .followup-response p { margin: 0 0 12px; }
+    .followup-response p:last-child { margin: 0; }
+    .comparison { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; margin: 15px 0; }
+    .comparison th, .comparison td { padding: 9px 11px; border-bottom: 1px solid #d7dfef; vertical-align: top; }
+    .comparison th { color: #4e6286; font-weight: 500; background: #e5ebf7; }
+    .comparison td:first-child { font-family: var(--display); font-weight: 600; color: #4e6286; }
+    .page-footer { padding: 24px 0 37px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--muted); }
+    .page-footer a { color: var(--muted); }
+    .noscript { font-size: 12px; color: var(--muted); padding: 12px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .lab{border:1px solid #dbe2f1;border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:var(--shadow)}.lab-task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fbfcff;border-bottom:1px solid var(--line);padding:16px 21px;font-size:11px}.task-text{display:flex;align-items:center;gap:10px;line-height:1.8}.task-label{flex-shrink:0;border:1px solid var(--line);background:white;border-radius:4px;font-size:9px;padding:1px 6px;color:var(--muted)}.demo-tag{font:9px var(--mono);color:#8994a8;white-space:nowrap}.lab-main{display:grid;grid-template-columns:1.13fr 1fr;min-height:268px}.loop-pane{padding:25px 21px 17px;display:flex;flex-direction:column;justify-content:center;position:relative}.loop-eyebrow{display:flex;align-items:center;gap:5px;font-size:9px;color:#8b96aa;margin-bottom:23px;letter-spacing:.04em}.loop-eyebrow .dot{width:5px;height:5px;background:#5e79e4;border-radius:50%}.nodes{display:flex;align-items:center;justify-content:space-between;gap:0}.node{padding:14px 5px 12px;flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);position:relative;transition:background .18s,border-color .18s,box-shadow .18s}.node:hover{background:#f7f9ff;border-color:#b9c7f2}.node[aria-pressed="true"]{border-color:#788eeb;background:#eff3ff;box-shadow:0 0 0 3px #4562de0b;color:var(--blue)}.node[data-stage="observation"][aria-pressed="true"]{background:var(--amber-wash);border-color:#cbaa76;color:var(--amber);box-shadow:0 0 0 3px #98632409}.node-icon{display:flex;align-items:center;justify-content:center;margin:0 auto 11px;width:29px;height:29px;color:currentColor}.node-icon .icon{width:25px;height:25px;stroke-width:1.45}.node-name{font:600 11px var(--display);display:block}.node-cn{font-size:10px;margin-top:3px;display:block}.node-connector{flex:0 0 24px;color:#b8c4dc;text-align:center;font-size:16px}.loop-back{height:45px;margin:0 12%;position:relative;color:#a2b2d8}.loop-back svg{width:100%;height:100%;display:block;overflow:visible}.loop-back span{position:absolute;top:19px;left:50%;transform:translateX(-50%);padding:0 6px;white-space:nowrap;font-size:8px;color:#8190af;background:white}.loop-exit{display:flex;justify-content:center;align-items:center;gap:8px;font-size:9px;color:#8c97aa;padding-top:7px}.final-pill{padding:3px 8px;border:1px solid var(--line);border-radius:4px;font:9px var(--mono);color:#6f7c92}.loop-pane.is-final .final-pill{background:var(--green-wash);color:var(--green);border-color:#b8d9cf}.trace-pane{background:#f7f9fd;border-left:1px solid var(--line);padding:24px;min-width:0;display:flex;flex-direction:column}.trace-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.trace-kind{font:10px var(--mono);letter-spacing:.08em;color:var(--blue)}.round-label{font-size:9px;color:var(--muted);background:#eaf0fa;padding:2px 7px;border-radius:4px}.trace-pane h3{font-size:16px;margin:0 0 9px;font-weight:600;line-height:1.5}.trace-content{font-size:14px;color:#606e86;line-height:1.9;margin:0;overflow-wrap:anywhere}.trace-code{background:#edf1f8;border-radius:7px;padding:13px;font:11px/1.85 var(--mono);color:#466090;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px}.trace-note{margin-top:auto;padding-top:17px;font-size:10px;color:#63728d;display:flex;align-items:flex-start;gap:6px;line-height:1.8}.trace-note .icon{width:12px;height:12px;margin-top:2px}.lab-controls{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);background:#fff}.scenario-switch{display:flex;background:#f1f4f9;border-radius:6px;padding:3px}.scenario-switch button{font-size:10px;border:0;background:transparent;border-radius:4px;padding:5px 9px;color:#7c879b;white-space:nowrap}.scenario-switch button[aria-pressed="true"]{background:white;color:var(--ink);box-shadow:0 1px 4px #202d4810}.trace-controls{display:flex;align-items:center;gap:8px}.step-count{font:9px var(--mono);color:#7a879e;white-space:nowrap;margin-right:4px}.icon-button{background:transparent;border:1px solid var(--line);border-radius:6px;display:inline-flex;justify-content:center;align-items:center;width:29px;height:29px;color:var(--muted)}.icon-button:hover{background:var(--wash)}.icon-button .icon{width:13px;height:13px}.lab-controls .button{font-size:10px;padding:6px 11px;border-radius:6px}.lab-caption{font-size:11px;line-height:1.9;color:#7c889e;margin:11px 3px 0}.lab-caption b{font-weight:500;color:#536683}
+
+    .lab { box-shadow: none; }
+    .lab-task { font-size: 11px; }
+    .lab-main { grid-template-columns: 1.07fr 1fr; }
+    .loop-pane { padding: 23px 17px 18px; }
+    .node-connector { flex-basis: 19px; }
+    .trace-pane { padding: 22px 21px; }
+    .trace-pane h4 { font-size: 15px; font-weight: 600; line-height: 1.65; margin: 0 0 10px; }
+    .trace-content { font-size: 13px; }
+    .lab-caption { margin-bottom: 0; }
+    @media (max-width: 700px) {
+      .page { padding: 0 22px; }
+      .page-header { padding: 21px 0 17px; }
+      .question { padding-top: 28px; }
+      h1 { font-size: 34px; letter-spacing: -.8px; margin: 15px 0; }
+      .question-instruction { font-size: 12px; margin-top: 19px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 22px 24px; }
+      .node-connector { flex-basis: 24px; }
+      .trace-pane { border-left: 0; border-top: 1px solid var(--line); min-height: 210px; }
+      .trace-content { font-size: 14px; }
+      .demo-tag { display: none; }
+      .lab-controls { padding: 12px; gap: 13px; flex-wrap: wrap; }
+      .scenario-switch button { font-size: 10px; padding: 5px 7px; }
+      .trace-controls { gap: 6px; }
+      .step-count { font-size: 8px; margin-right: 0; }
+      .lab-controls .button { padding: 6px 9px; font-size: 10px; }
+      .followups-heading p { font-size: 10px; }
+    }
+    @media (max-width: 460px) {
+      .page { padding: 0 19px; }
+      .page-id { font-size: 10px; }
+      .page-header .button { padding: 7px 11px; font-size: 11px; }
+      h1 { font-size: 31px; }
+      .question-label { font-size: 11px; }
+      .question-meta { font-size: 10px; }
+      .question { padding-bottom: 24px; }
+      .draft { padding: 18px 17px 13px; }
+      .draft-header { gap: 10px; }
+      .draft h2 { font-size: 16px; }
+      .draft-state { font-size: 9px; }
+      textarea { min-height: 159px; font-size: 16px; padding: 12px 13px; line-height: 1.85; }
+      textarea::placeholder { font-size: 13px; }
+      .draft-footer { font-size: 9px; }
+      .reference-answer { margin-top: 18px; }
+      .answer-summary { padding: 19px 17px; gap: 11px; }
+      .answer-badge { width: 31px; height: 31px; border-radius: 7px; font-size: 14px; }
+      .answer-summary h2 { font-size: 16px; }
+      .answer-summary-description { display: none; }
+      .disclosure-action { font-size: 11px; gap: 4px; }
+      .answer-body { padding: 22px 16px; }
+      .answer-source { font-size: 9px; gap: 7px; }
+      .answer-lead { padding: 16px; }
+      .answer-lead strong { font-size: 17px; }
+      .answer-lead p { font-size: 13px; }
+      .answer-section h3 { font-size: 16px; }
+      .answer-section p, .answer-list { font-size: 13px; }
+      .answer-list { padding-left: 18px; }
+      .answer-boundary { font-size: 11px; padding: 13px; }
+      .lab-task { padding: 12px; font-size: 10px; }
+      .task-text { align-items: flex-start; gap: 6px; }
+      .task-label { font-size: 8px; margin-top: 3px; }
+      .loop-pane { padding: 21px 12px 17px; }
+      .node-connector { flex-basis: 16px; }
+      .node-name { font-size: 10px; }
+      .trace-pane { padding: 19px 17px; }
+      .trace-note { font-size: 9px; }
+      .lab-controls { justify-content: flex-start; padding: 11px; }
+      .trace-controls { width: 100%; justify-content: flex-end; }
+      .trace-controls .step-count { margin-right: auto; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 31px; }
+      .followups-heading { padding-bottom: 13px; gap: 14px; }
+      .followups-heading h2 { font-size: 19px; }
+      .followups-heading p { font-size: 9px; }
+      .followup { padding: 20px 0; }
+      .followup h3 { font-size: 16px; line-height: 1.8; }
+      .followup-response { padding: 14px 15px; font-size: 13px; }
+      .comparison th, .comparison td { padding: 8px 6px; font-size: 11px; }
+      .comparison td:first-child { overflow-wrap: anywhere; }
+      .page-footer { font-size: 9px; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: white; font-size: 11px; }
+      .page { padding: 0; max-width: none; }
+      .page-header { padding: 0 0 12px; }
+      .page-header .button, .question-instruction, textarea, .draft-state, .draft-footer, .disclosure-action, .chevron, .answer-summary-description, .followup-answer > summary, .lab-controls, .trace-pane, .noscript, .page-footer { display: none !important; }
+      .question { padding: 20px 0; }
+      h1 { font-size: 29px; margin: 10px 0; }
+      .draft { padding: 15px 18px; margin-bottom: 18px; break-inside: avoid; }
+      .print-draft { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin: 10px 0 0; }
+      .reference-answer { border: 0; margin-top: 20px; overflow: visible; }
+      .answer-summary { padding: 0 0 14px; }
+      .answer-summary h2 { font-size: 19px; }
+      .answer-body { padding: 19px 0 0; }
+      .answer-lead, .answer-section, .references, .followup { break-inside: avoid; }
+      .answer-lead { padding: 13px 17px; }
+      .answer-section + .answer-section { margin-top: 20px; }
+      .answer-section h3 { font-size: 15px; }
+      .answer-list, .answer-section p { font-size: 12px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 20px 45px; }
+      .node { color: var(--ink) !important; background: white !important; border-color: var(--line) !important; box-shadow: none !important; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 26px; }
+      .followups-heading p { display: none; }
+      .followup { padding: 17px 0; }
+      .followup h3 { font-size: 14px; }
+      .followup-response { font-size: 12px; margin-top: 10px; padding: 12px 16px; }
+    }
+
+/* Markdown content shares the approved single-question layout. */
+.question-context { margin-top: 19px; font-size: 14px; color: var(--muted); line-height: 1.95; }
+.question-context > :first-child { margin-top: 0; }
+.question-context > :last-child { margin-bottom: 0; }
+h1.long-title { font-size: clamp(27px, 3.3vw, 36px); line-height: 1.65; }
+.prose { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.95; color: #53627a; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { color: var(--ink); font-weight: 600; line-height: 1.7; margin: 25px 0 12px; }
+.prose h2, .prose h3 { font-size: 18px; }
+.prose h4, .prose h5, .prose h6 { font-size: 16px; }
+.prose p { margin: 13px 0; }
+.prose strong { color: #344867; font-weight: 600; }
+.prose ul, .prose ol { padding-left: 24px; margin: 13px 0; }
+.prose li + li { margin-top: 5px; }
+.prose li > p { margin: 5px 0; }
+.prose code { font-family: var(--mono); font-size: .88em; background: #eef2fa; padding: 2px 5px; border-radius: 4px; color: #465d85; }
+.prose pre { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 18px; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fd; color: #435572; font: 12px/1.75 var(--mono); tab-size: 4; white-space: pre; overflow-wrap: normal; }
+.prose pre code { background: transparent; padding: 0; color: inherit; border-radius: 0; font: inherit; }
+.prose blockquote { padding: 11px 18px; border-left: 3px solid #aabbed; background: #f1f4fd; margin: 17px 0; border-radius: 0 6px 6px 0; }
+.prose blockquote p { margin: 4px 0; }
+.prose .table-wrap { max-width: 100%; overflow-x: auto; margin: 19px 0; border: 1px solid var(--line); border-radius: 7px; }
+.prose table { border-collapse: collapse; width: 100%; min-width: 430px; font-size: 12px; text-align: left; }
+.prose th, .prose td { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { background: #eff3fb; font-weight: 600; color: #455b7f; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose img { max-width: 100%; height: auto; display: block; margin: 19px auto; }
+.prose .diagram { margin: 21px 0; }
+.prose .diagram img { width: 100%; margin: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.prose details { border: 1px solid var(--line); border-radius: 8px; padding: 13px 17px; margin: 18px 0; }
+.prose details > summary { list-style: disclosure-closed; display: list-item; color: var(--blue); font-size: 12px; }
+.prose details[open] > summary { list-style: disclosure-open; margin-bottom: 15px; }
+.answer-version + .answer-version, .supplementary-section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 23px; }
+.answer-version h3.answer-author { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+.supplementary-section > h3 { font-size: 17px; font-weight: 600; margin: 0 0 14px; }
+.question-supplement { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+.missing-response { font-size: 12px; color: var(--muted); }
+.references-prose { font-size: 12px; }
+@media (max-width: 460px) {
+  .question-context, .prose { font-size: 13px; }
+  h1.long-title { font-size: 27px; }
+  .prose h2, .prose h3 { font-size: 16px; }
+  .prose h4, .prose h5, .prose h6 { font-size: 15px; }
+  .prose pre { padding: 13px; font-size: 11px; }
+  .prose details { padding: 12px; }
+  .prose ul, .prose ol { padding-left: 19px; }
+}
+@media print {
+  h1.long-title { font-size: 25px; }
+  .prose { font-size: 11px; }
+  .prose h2, .prose h3 { font-size: 15px; break-after: avoid; }
+  .prose pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8px; line-height: 1.5; }
+  .prose .table-wrap { overflow: visible; }
+  .prose table { min-width: 0; font-size: 9px; table-layout: fixed; }
+  .prose th, .prose td { padding: 6px 8px; overflow-wrap: anywhere; }
+  .prose pre code { overflow-wrap: anywhere; }
+  .prose img { max-height: 225mm; object-fit: contain; }
+  .prose .diagram { break-inside: avoid; }
+  .prose details { overflow: visible; }
+  .followup { break-inside: auto; }
+  .followup h3 { break-after: avoid; }
+}
+
+
+/* Large source images and diagrams remain readable without expanding the page. */
+.media-trigger { display: block; width: 100%; border: 0; background: transparent; padding: 0; text-align: center; cursor: zoom-in; }
+.media-trigger-label { display: block; font-size: 11px; color: var(--blue); margin: 8px 0 14px; }
+.prose .diagram .media-trigger img { max-height: 530px; object-fit: contain; width: 100%; }
+.media-dialog { width: min(1200px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+.media-dialog::backdrop { background: #25355d70; backdrop-filter: blur(3px); }
+.media-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 15px; border-bottom: 1px solid var(--line); }
+.media-dialog-header h2 { font-size: 14px; font-weight: 500; margin: 0; }
+.media-scroll { max-height: calc(100dvh - 116px); overflow: auto; overscroll-behavior: contain; padding: 20px; background: #fbfcff; }
+.media-scroll img { display: block; max-width: none; width: auto; height: auto; margin: 0 auto; background: white; }
+@media print { .media-dialog, .media-trigger-label { display: none !important; } .media-trigger { cursor: default; } .prose .diagram .media-trigger img { max-height: 210mm; } }
+
+.question-page-location { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.standalone-home { color: var(--muted); font-size: 11px; text-decoration: none; }
+.standalone-home:hover { color: var(--blue); }
+.embedded-question .standalone-home { display: none; }
+@media print { .standalone-home { display: none; } }
+
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-5 2 4 4 0 0 0-1 7 4 4 0 0 0 4 6 3 3 0 0 0 5 1V4a3 3 0 0 0-3 0Zm6 0a3 3 0 0 1 5 2 4 4 0 0 1 1 7 4 4 0 0 1-4 6 3 3 0 0 1-5 1M8 8a3 3 0 0 0 4 3m4-3a3 3 0 0 1-4 3M6 14a3 3 0 0 1 3 3m9-3a3 3 0 0 0-3 3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="m8 4-6 8 6 8m8-16 6 8-6 8M14 3l-4 18"/></symbol>
+    <symbol id="i-observe" viewBox="0 0 24 24"><path d="M3 5h18v13H3zM7 22h10M12 18v4m-5-12 3 3 7-7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></symbol>
+  </defs></svg>
+
+  <div class="page">
+    <header class="page-header">
+      <div class="question-page-location"><a class="standalone-home" href="index.html#home">← 学习主页</a><span class="page-id">LLM-0051</span></div>
+      <button type="button" class="button" id="print-page" title="打印题目、我的回答和全部参考答案"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>打印</button>
+    </header>
+    <main>
+      <section class="question" aria-labelledby="question-title">
+        <div class="question-label">题目</div>
+        <h1 id="question-title" class="long-title">门控增量法则（Gated DeltaNet 与 Kimi Delta Attention）是如何通过广义 Householder 状态更新、WY 分块并行变换与 3:1 混合全局注意力突破线性复杂度精确检索瓶颈的？</h1>
+        <div class="question-meta"><span>大模型基础与原理</span><span class="meta-dot" aria-hidden="true"></span><span>困难</span><span class="meta-dot" aria-hidden="true"></span><span>工程师</span></div>
+<div class="question-context prose"><p>在面向百万级上下文与长程 Agent 强化学习的现代基座模型（如 <strong>Qwen3-Next</strong> 与 <strong>Kimi Linear</strong>）中，以 <strong>Gated DeltaNet（GDN）</strong> 与 <strong>Kimi Delta Attention（KDA）</strong> 为代表的门控增量线性注意力，凭借“局部精准键值覆写 + 快速全局擦除 + Tensor Core 分块并行”，成为替代或按 $3:1$ 混搭标准 Softmax 注意力的核心架构路线。围绕从 <strong>在线回归增量更新 $\to$ WY / UT 分块并行算子 $\to$ 工业级 $3:1$ 混合拓扑与位置编码解耦</strong> 的演进脉络，请深入回答以下三个递进问题：</p>
+<ol>
+<li><strong>从朴素线性注意力 / Mamba-2 到 Gated DeltaNet 与 KDA 的状态转移方程</strong>：为什么普通核线性注意力与仅带标量均匀衰减 $\alpha_t \in (0, 1)$ 的 Mamba-2 在“多键值联想召回（Associative Recall）”与“同一 Key 值动态覆写”任务上存在固有冲突？DeltaNet 与 Gated DeltaNet 如何从测试时在线回归损失 $\mathcal{L}(\mathbf{S}) = \frac{1}{2}|\mathbf{S}^\top \mathbf{k}_t - \mathbf{v}_t|_2^2$ 推导出广义 Householder 状态转移矩阵？为什么工程实现强制对 $\mathbf{q}_t, \mathbf{k}_t$ 做 $\ell_2$ 归一化，且将步长 $\beta_t$ 从 $(0, 1)$ 放宽至 $(0, 2)$（允许负特征值）能解锁奇偶校验与置换等有限状态自动机追踪能力？KDA 又如何将头级标量门控升级为键通道级对角门控 $\operatorname{Diag}(\boldsymbol{\alpha}_t)$？</li>
+<li><strong>基于扩展 WY 表示（WY Representation）与 UT 变换的分块并行训练算法</strong>：由于每个时间步的状态转移包含非对角秩-1 投影项 $(\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top)$，无法像对角 SSM 那样直接退化为标量前缀和。GDN 与 KDA 如何利用数值线性代数中的紧凑 WY 表示，将块长 $C$（如 $C=64$）内的连乘 Householder 矩阵压缩为单位下三角线性方程组，并通过前向代入（UT Transform）转化为块内并行矩阵乘法与块间状态递推？相比一般化的对角加低秩（DPLR）递推，KDA 的参数绑定消除了哪些冗余矩阵乘与次级分块（Secondary Chunking）开销？</li>
+<li><strong>Qwen3-Next 与 Kimi Linear 的 $3:1$ 层间混合架构及推理引擎适配</strong>：为什么工业界普遍采用“每 3 层 GDN/KDA 搭配 1 层全局注意力（Gated Attention 或 Full MLA）”的层间交替拓扑？为什么 Kimi Linear 能在所有全局 MLA 层彻底移除旋转位置编码（采用 <strong>NoPE</strong>），这对超长上下文外推与推理期退化为纯 MQA 带来什么收益？在支持 Prefix Caching 与投机解码（Speculative Decoding）的推理引擎中，混合缓存该如何协同管理？</li>
+</ol>
+<p>本题由公开面试题/系统设计整理扩展改编，不是已核实的企业真题；不采信脱离具体条件的性能收益承诺。</p>
+</div>
+        <p class="question-instruction">先试着回答，再展开下方的参考答案。</p>
+      </section>
+      <section class="draft" aria-labelledby="draft-title">
+        <div class="draft-header"><h2 id="draft-title"><label for="my-answer">我的回答</label></h2><span class="draft-state" id="draft-state" role="status" aria-live="polite">尚未记录</span></div>
+        <textarea id="my-answer" aria-describedby="draft-hint" placeholder="写下你的回答，或先口述，再记录要点……" spellcheck="false"></textarea>
+        <div class="draft-footer"><p id="draft-hint">仅保存在当前浏览器，刷新后保留。</p><span id="word-count">0 字</span></div>
+        <p class="print-draft" id="print-draft"></p>
+      </section>
+      <noscript><p class="noscript">参考答案和追答可以直接展开。启用 JavaScript 后可自动保存回答和打印全部答案。</p></noscript>
+      <details class="reference-answer" id="reference-answer">
+        <summary class="answer-summary">
+          <span class="answer-badge" aria-hidden="true">答</span>
+          <div><h2>参考答案</h2><p class="answer-summary-description">先独立思考，再点开对照。</p></div>
+          <span class="disclosure-action"><span id="answer-toggle-label">展开答案</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </summary>
+        <div class="answer-body">
+<section class="answer-version"><p class="answer-source"><span class="source-badge">AI 参考答案</span><span>gemini-4-carbon</span><span>2026-12-03</span></p><div class="prose"><p><strong>Gated DeltaNet（GDN）与 Kimi Delta Attention（KDA）的核心突破，在于将固定大小矩阵记忆从“盲目累加或全局同比例遗忘”升级为“带通道自适应遗忘的在线梯度纠错联想记忆”，并用紧凑 WY 下三角求逆打通 GPU Tensor Core 并行训练：（1）记忆动力学上，朴素线性注意力只增不减易发生容量碰撞，Mamba-2 的标量衰减 $\alpha_t \mathbf{S}_{t-1}$ 擦除过期键值时会无差别冲刷其余有效记忆，而 GDN 结合遗忘门与 Widrow-Hoff 增量法则得到 $\mathbf{S}_t = (\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}<em>t^\top)(\alpha_t \mathbf{S}</em>{t-1}) + \beta_t \mathbf{k}_t \mathbf{v}_t^\top$——当 $\alpha_t \to 0$ 时瞬间清空旧上下文，当 $\alpha_t \to 1, |\mathbf{k}_t|_2=1, \beta_t=1$ 时精确擦除并覆写 $\mathbf{k}_t$ 方向的旧关联而不伤及正交键，放宽 $\beta_t \in (0, 2)$ 更使特征值覆盖 $(-1, 1)$ 从而解锁非交换群状态追踪，KDA 进一步把标量 $\alpha_t$ 细化为每键维独立衰减 $\operatorname{Diag}(\boldsymbol{\alpha}_t)$；（2）硬件并行上，块长 $C$ 内 $C$ 个秩-1 Householder 因子连乘可通过扩展 WY 表示与 UT 变换折叠为单位下三角矩阵求逆 $\mathbf{M} = (\mathbf{I} + \operatorname{StrictTril}(\dots))^{-1} \operatorname{Diag}(\boldsymbol{\beta})$，经 $O(C^2 d)$ 前向代入解出伪值矩阵 $\mathbf{U}$ 与累积衰减键 $\mathbf{W}$ 后，块内输出与块间状态跃迁全部化归为高算术强度 GEMM，且 KDA 将低秩项绑定到同一键向量 $\mathbf{k}_t$ 比通用 DPLR 省去一半次级分块与约 3 次大矩阵乘法；（3）系统架构上，受限于固定秩矩阵 $d_k \times d_v$ 的信息论上界，Qwen3-Next 与 Kimi Linear 均采用 $3:1$ 层间混合拓扑将长序列 KV Cache 削减约 $75%$，其中 KDA 的数据依赖非交换转移乘积天然充当可学习位置编码，使全局 MLA 层得以采用无位置编码（NoPE）直接转化为高吞吐 MQA 并免除 RoPE 外推调参。</strong></p>
+<p>在深入推导矩阵方程与内核算法前，建议结合题库内相关题目建立完整参照系：关于标准因果自注意力的复杂度与序列并行切分，请参阅 <a href="llm-0010-causal-attention-architecture.html">llm-0010</a> 与 <a href="llm-0018-kv-cache-prefill-decode.html">llm-0018</a>；关于 Mamba / Mamba-2 选择性状态空间与 1-半可分矩阵对偶（SSD），请参阅 <a href="llm-0036-mamba-selective-ssm-ssd-hybrid.html">llm-0036</a>；关于多头潜在注意力（MLA）矩阵吸收、SDPA 输出门控消除 Attention Sink、原生稀疏注意力以及前缀缓存管理，请参阅 <a href="llm-0034-mla-multi-head-latent-attention-rope-absorption.html">llm-0034</a>、<a href="llm-0044-differential-transformer-gated-attention.html">llm-0044</a>、<a href="llm-0045-native-sparse-attention-nsa-moba.html">llm-0045</a> 与 <a href="llm-0047-chunked-prefill-prefix-caching-radix-attention.html">llm-0047</a>。</p>
+<hr />
+<h3 id="1-从外积累加均匀衰减到广义-householder-门控增量法则">1. 从外积累加、均匀衰减到广义 Householder 门控增量法则</h3>
+<h4 id="11-为什么线性注意力与-mamba-2-在键值覆写与抗干扰检索上顾此失彼">1.1 为什么线性注意力与 Mamba-2 在键值覆写与抗干扰检索上顾此失彼？</h4>
+<p>将单头矩阵状态记为 $\mathbf{S}_t \in \mathbb{R}^{d_k \times d_v}$（与 <code>fla</code> 及 Kimi Linear 源码张量布局 <code>[B, H, K, V]</code> 对齐），查询与键 $\mathbf{q}_t, \mathbf{k}_t \in \mathbb{R}^{d_k}$，值与输出 $\mathbf{v}_t, \mathbf{o}_t \in \mathbb{R}^{d_v}$，读出操作统一为 $\mathbf{o}_t = \mathbf{S}_t^\top \mathbf{q}_t$。从**测试时在线学习（Test-Time Online Regression / Fast Weight Programming）**视角审视各代线性序列模型的状态更新：</p>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">模型家族</th>
+<th style="text-align:left">步级在线优化目标（最小化关于 $\mathbf{S}$ 的损失）</th>
+<th style="text-align:left">闭式 / 单步梯度递推公式</th>
+<th style="text-align:left">记忆碰撞、定向覆写与快速清空特性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Linear Attention</strong></td>
+<td style="text-align:left">$\frac{1}{2}|\mathbf{S} - \mathbf{S}_{t-1}|_F^2 - \langle \mathbf{S}^\top \mathbf{k}_t, \mathbf{v}_t \rangle$</td>
+<td style="text-align:left">$\mathbf{S}<em>t = \mathbf{S}</em>{t-1} + \mathbf{k}_t \mathbf{v}_t^\top$</td>
+<td style="text-align:left">只增不减；序列长 $T \gg d_k$ 时非正交键叠加导致严重检索串扰</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Mamba-2 / GLA</strong></td>
+<td style="text-align:left">$\frac{1}{2}|\mathbf{S} - \mathbf{G}<em>t \odot \mathbf{S}</em>{t-1}|_F^2 - \langle \mathbf{S}^\top \mathbf{k}_t, \mathbf{v}_t \rangle$</td>
+<td style="text-align:left">$\mathbf{S}<em>t = \alpha_t \mathbf{S}</em>{t-1} + \mathbf{k}_t \mathbf{v}_t^\top$（GLA 为逐元素门）</td>
+<td style="text-align:left">擦除单个过期键需压低 $\alpha_t$，导致其余无关历史键值被<strong>连坐冲刷</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>DeltaNet</strong></td>
+<td style="text-align:left">$\frac{1}{2}|\mathbf{S} - \mathbf{S}_{t-1}|_F^2 + \frac{1}{2}|\mathbf{S}^\top \mathbf{k}_t - \mathbf{v}_t|_2^2$（单步 SGD）</td>
+<td style="text-align:left">$\mathbf{S}_t = (\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}<em>t^\top)\mathbf{S}</em>{t-1} + \beta_t \mathbf{k}_t \mathbf{v}_t^\top$</td>
+<td style="text-align:left">精准定向改写单一键方向，但每次仅修一维子空间，缺乏话题切换时的全局清零能力</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Gated DeltaNet</strong></td>
+<td style="text-align:left">带自适应权重衰减 $\alpha_t \in (0,1)$ 的在线回归</td>
+<td style="text-align:left">$\mathbf{S}_t = \alpha_t (\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}<em>t^\top)\mathbf{S}</em>{t-1} + \beta_t \mathbf{k}_t \mathbf{v}_t^\top$</td>
+<td style="text-align:left"><strong>全局擦除（$\alpha_t \to 0$）与精准纠错（$\alpha_t \to 1$）互补</strong>；标量门粒度较粗</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Kimi Delta Attention</strong></td>
+<td style="text-align:left">键特征通道级衰减 $\boldsymbol{\alpha}_t \in (0,1)^{d_k}$ 的在线回归</td>
+<td style="text-align:left">$\mathbf{S}_t = (\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top)\operatorname{Diag}(\boldsymbol{\alpha}<em>t)\mathbf{S}</em>{t-1} + \beta_t \mathbf{k}_t \mathbf{v}_t^\top$</td>
+<td style="text-align:left">每个特征通道独立控制遗忘半衰期，精细调控有限状态容量并编码相对位置</td>
+</tr>
+</tbody>
+</table></div>
+<p>具体而言，Delta 法则先用衰减后的旧状态预测当前键对应的旧值 $\hat{\mathbf{v}}_t = (\operatorname{Diag}(\boldsymbol{\alpha}<em>t)\mathbf{S}</em>{t-1})^\top \mathbf{k}_t$，再仅将<strong>预测残差</strong> $\beta_t (\mathbf{v}_t - \hat{\mathbf{v}}<em>t)$ 沿 $\mathbf{k}<em>t$ 外积写回（GDN 为各通道共享同一标量 $\alpha_t = \exp(g_t)$ 的特例，其中 $g_t = -\exp(A</em>{\log}) \cdot \operatorname{Softplus}(a_t + b</em>{\Delta}) \le 0$）。当满足 $|\mathbf{k}_t|_2 = 1$ 且 $\beta_t = 1$ 时，沿 $\mathbf{k}_t$ 方向的投影被精准替换：
+$$\mathbf{S}_t^\top \mathbf{k}_t = \Big(\operatorname{Diag}(\boldsymbol{\alpha}<em>t)\mathbf{S}</em>{t-1}\Big)^\top (\mathbf{I} - \mathbf{k}_t \mathbf{k}_t^\top)\mathbf{k}_t + (\mathbf{k}_t^\top \mathbf{k}_t)\mathbf{v}_t = \mathbf{0} + \mathbf{v}_t = \mathbf{v}_t$$
+而对于任何与 $\mathbf{k}_t$ 正交的存量键 $\mathbf{k}' \perp \mathbf{k}_t$（即 $\mathbf{k}_t^\top \mathbf{k}' = 0$），当 $\boldsymbol{\alpha}_t = \mathbf{1}$ 时有 $\mathbf{S}<em>t^\top \mathbf{k}' = \mathbf{S}</em>{t-1}^\top \mathbf{k}'$，历史记忆毫发无损！</p>
+<h4 id="12-ell_2-键归一化谱稳定性与负特征值beta_t-in-0-2状态追踪定理">1.2 $\ell_2$ 键归一化、谱稳定性与负特征值（$\beta_t \in (0, 2)$）状态追踪定理</h4>
+<p>广义 Householder 矩阵 $\mathbf{H}_t = \mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top$ 在正交于 $\mathbf{k}_t$ 的 $(d_k - 1)$ 维子空间特征值恒为 $1$，而在 $\mathbf{k}_t$ 方向上的唯一非平凡特征值为：
+$$\lambda(\mathbf{H}_t) = 1 - \beta_t |\mathbf{k}_t|_2^2$$</p>
+<ol>
+<li><strong>为什么必须强制 $\mathbf{k}_t \leftarrow \operatorname{L2Norm}(\mathbf{k}_t)$？</strong> 若不对 $\mathbf{k}_t$ 归一化，一旦激活模长膨胀使 $\beta_t |\mathbf{k}_t|_2^2 &gt; 2$，就有 $|\lambda(\mathbf{H}_t)| &gt; 1$，长序列连乘将引发指数级状态爆炸。在 <code>fla</code> 与 <code>transformers</code>（<code>use_qk_l2norm_in_kernel=True</code>）中，先对经 <code>ShortConv(kernel=4) + SiLU</code> 局部混合后的 $\mathbf{q}_t, \mathbf{k}_t$ 执行 $\ell_2$ 归一化使 $|\mathbf{k}_t|_2 = 1$，从而严格把谱半径锁死在 $|\lambda| \le 1$ 内。</li>
+<li><strong>为什么放宽 $\beta_t \in (0, 2)$ 能突破 Chomsky 层级中的状态追踪瓶颈？</strong> Grazzi et al.（ICLR 2025, <code>arXiv:2411.12537</code>）严格证明：传统 Mamba / GLA / 标准 $\beta_t = \sigma(\cdot) \in (0, 1)$ 的 DeltaNet 其特征值被困在非负区间 $[0, 1]$ 内，状态演化始终是单调收缩映射，在单层前向中<strong>数学上不可能计算奇偶校验（Parity，即模 2 计数）或 $S_n$ 群置换追踪</strong>（例如代码执行跟踪变量互换、棋盘状态翻转）。只需开启 <code>allow_neg_eigval=True</code> 令 $\beta_t = 2\sigma(\mathbf{w}_\beta^\top \mathbf{x}_t) \in (0, 2)$，特征值 $1 - \beta_t$ 即可覆盖 $[-1, 1]$：当 $\beta_t \to 2$ 时，$\mathbf{H}_t = \mathbf{I} - 2\mathbf{k}_t \mathbf{k}_t^\top$ 成为正交镜面反射算子（特征值 $-1$），多步 Householder 反射的乘积可生成任意正交旋转矩阵（由 Cartan-Dieudonné 定理，$d_k$ 维正交群 $O(d_k)$ 中任意元素均可表示为至多 $d_k$ 个 Householder 反射的乘积），在不增加任何状态维度的前提下原生解锁群状态追踪能力。</li>
+</ol>
+<hr />
+<h3 id="2-扩展-wy-表示ut-变换与受限-dplr-分块并行算法">2. 扩展 WY 表示、UT 变换与受限 DPLR 分块并行算法</h3>
+<h4 id="21-用紧凑-wy-表示与前向代入解耦秩-1-序列依赖">2.1 用紧凑 WY 表示与前向代入解耦秩-1 序列依赖</h4>
+<p>虽然递推式推理仅需 $O(d_k d_v)$ 复杂度，但训练时若逐 Token 串行更新矩阵状态，既无法利用序列并行度，又沦为访存受限的矩阵-向量乘（GEMV）。将长序列切分为块长 $C$（工程默认 $C=64$）的连续微块，记块起始状态为 $\mathbf{S}<em>{[t]}^0 \in \mathbb{R}^{d_k \times d_v}$，块内第 $r \in {1, \dots, C}$ 步的累积对数衰减向量为 $\mathbf{g}</em>{[t]}^r = \sum_{s=1}^r \ln \boldsymbol{\alpha}<em>{[t]}^s \in \mathbb{R}</em>{\le 0}^{d_k}$（记 $\boldsymbol{\gamma}^r = \exp(\mathbf{g}<em>{[t]}^r)$，区间衰减 $\boldsymbol{\gamma}^{i \to r} = \exp(\mathbf{g}</em>{[t]}^r - \mathbf{g}_{[t]}^i)$，因 $r \ge i$ 且 $\mathbf{g} \le 0$ 故恒在 $(0, 1]$ 内绝无指数上溢）。</p>
+<p>根据数值代数中的 <strong>WY 表示定理</strong>（Bischof &amp; Van Loan, 1987；Yang et al., 2024 扩展至门控增量法则），$r$ 个带对角衰减的广义 Householder 矩阵连乘，可紧凑打包为“对角阵减去秩-$r$ 矩阵”的形式：
+$$\mathbf{S}<em>{[t]}^r = \Big(\operatorname{Diag}(\boldsymbol{\gamma}^r) - \sum</em>{i=1}^{r} \operatorname{Diag}(\boldsymbol{\gamma}^{i \to r}) \mathbf{k}<em>i \mathbf{w}<em>i^\top \Big)\mathbf{S}</em>{[t]}^0 + \sum</em>{i=1}^{r} \operatorname{Diag}(\boldsymbol{\gamma}^{i \to r}) \mathbf{k}<em>i \mathbf{u}<em>i^\top$$
+其中辅助向量 $\mathbf{w}<em>r \in \mathbb{R}^{d_k}, \mathbf{u}<em>r \in \mathbb{R}^{d_v}$ 满足关于块内前序位置 $i &lt; r$ 的严格下三角线性递推。通过 <strong>UT 变换（Joffrain et al., 2006）</strong>，将块内 $C$ 个位置的递推联立为 $C \times C$ <strong>单位下三角线性系统</strong> $\mathbf{L}</em>{[t]} \in \mathbb{R}^{C \times C}$：
+$$\big(\mathbf{L}</em>{[t]}\big)</em>{i, j} = \begin{cases} 1, &amp; i = j \ \beta_i , \mathbf{k}<em>i^\top \operatorname{Diag}!\big(\exp(\mathbf{g}<em>i - \mathbf{g}<em>j)\big) \mathbf{k}<em>j, &amp; i &gt; j \ 0, &amp; i &lt; j \end{cases}$$
+利用前向代入法（Forward Substitution，或 <code>torch.linalg.solve_triangular(..., unitriangular=True)</code>）一次性解出块内辅助矩阵 $\mathbf{U}</em>{[t]} = \mathbf{L}</em>{[t]}^{-1} (\operatorname{Diag}(\boldsymbol{\beta})\mathbf{V}</em>{[t]}) \in \mathbb{R}^{C \times d_v}$ 与 $\mathbf{W}</em>{[t]} = \mathbf{L}</em>{[t]}^{-1} (\operatorname{Diag}(\boldsymbol{\beta})(\boldsymbol{\Gamma} \odot \mathbf{K}_{[t]})) \in \mathbb{R}^{C \times d_k}$。随后，每个块仅需两步密集的 Tensor Core 矩阵乘法（GEMM）即可推进全局状态并产出块输出：</p>
+<ol>
+<li><strong>构造消去旧状态预测的伪值（Pseudo-Value）</strong>：$\mathbf{V}<em>{\text{new}} = \mathbf{U}</em>{[t]} - \mathbf{W}<em>{[t]} \mathbf{S}</em>{[t]}^0 \in \mathbb{R}^{C \times d_v}$；</li>
+<li><strong>块间读出 + 块内因果注意力并行合成</strong>：
+$$\mathbf{O}<em>{[t]} = \underbrace{(\boldsymbol{\Gamma} \odot \mathbf{Q}</em>{[t]}) \mathbf{S}<em>{[t]}^0}</em>{\text{Inter-chunk GEMM}} + \underbrace{\mathbf{A}<em>{qk} \mathbf{V}</em>{\text{new}}}<em>{\text{Intra-chunk GEMM}}, \qquad (\mathbf{A}</em>{qk})_{i, j} = \mathbb{I}[i \ge j], \mathbf{q}<em>i^\top \operatorname{Diag}!\big(\exp(\mathbf{g}<em>i - \mathbf{g}<em>j)\big) \mathbf{k}<em>j$$
+$$\mathbf{S}</em>{[t+1]}^0 = \operatorname{Diag}(\boldsymbol{\gamma}^C)\mathbf{S}</em>{[t]}^0 + \big(\boldsymbol{\Gamma}^{\cdot \to C} \odot \mathbf{K}</em>{[t]}\big)^\top \mathbf{V}</em>{\text{new}}$$</li>
+</ol>
+<h4 id="22-为什么-kda-相比通用-dplr-算子提速约-100">2.2 为什么 KDA 相比通用 DPLR 算子提速约 $100%$？</h4>
+<p>若采用一般化的<strong>对角加低秩（Diagonal-Plus-Low-Rank, DPLR）<strong>转移矩阵 $\mathbf{S}_t = (\operatorname{Diag}(\boldsymbol{\alpha}_t) - \mathbf{a}_t \mathbf{b}<em>t^\top)\mathbf{S}</em>{t-1} + \mathbf{k}_t \mathbf{v}_t^\top$（其中 $\mathbf{a}_t, \mathbf{b}_t, \mathbf{k}_t$ 彼此独立，如 DeltaProduct / RWKV-7 一般形式），分块展开时会出现除以累积衰减项 $1 / \boldsymbol{\Gamma}$ 的不稳定商，迫使内核在 FP32 下引入额外的</strong>次级分块（Secondary Chunking）</strong>，且需要分别针对 $\mathbf{a}_t$ 与 $\mathbf{k}_t$ 构建两套不同的块内转移与读出矩阵。KDA 通过代数重参数化<strong>将低秩擦除项的双端严格绑定到同一键向量 $\mathbf{k}_t$</strong>（即令 $\mathbf{D} = \operatorname{Diag}(\boldsymbol{\alpha}_t), \mathbf{a}_t = \beta_t \mathbf{k}_t, \mathbf{b}_t = \mathbf{k}_t \odot \boldsymbol{\alpha}_t$），把次级分块矩阵计算从 4 个削减为 2 个，并直接消除了块间/块内阶段约 3 次冗余矩阵乘法；配合 <code>safe_gate</code> 下界截断（如将对数门控钳制在 $[-5, 0)$ 使单步最小衰减 $\ge e^{-5} \approx 0.0067$），可直接启用 $M=16$ 半精度 Tensor Core 指令，实测内核吞吐较通用 DPLR 提升约一倍。</p>
+<hr />
+<h3 id="3-qwen3-next-与-kimi-linear-的-31-混合架构nope-解耦与推理状态管理">3. Qwen3-Next 与 Kimi Linear 的 $3:1$ 混合架构、NoPE 解耦与推理状态管理</h3>
+<h4 id="31-为什么工业界收敛到-31-层间交替layerwise-interleaving与分组值注意力gva">3.1 为什么工业界收敛到 $3:1$ 层间交替（Layerwise Interleaving）与分组值注意力（GVA）？</h4>
+<p>尽管 GDN 与 KDA 显著提升了有限状态记忆的利用率，但从信息论看，形状固定的二维状态矩阵 $\mathbf{S}_t \in \mathbb{R}^{d_k \times d_v}$（例如 $128 \times 128$）至多只能正交无损存储 $\min(d_k, d_v)$ 个独立键值关联——当上下文增长到 <code>128K</code> 乃至 <code>1M</code> Token 且需要逐字回溯任意历史细节（如长文档多针检索、跨文件精确 UUID/代码行引用）时，纯线性层依然存在压缩有损瓶颈。</p>
+<p>因此，<strong>Qwen3-Next</strong>（<code>80B-A3B</code>，48 层）与 <strong>Kimi Linear</strong>（<code>48B-A3B</code>，5.7T Token 预训练）不约而同收敛到了 <strong>$3:1$ 层间均匀混合拓扑</strong>：每 4 个 Decoder Block 为一组，前 3 层采用固定状态的线性门控增量层（GDN 或 KDA），第 4 层放置 1 层全局 Softmax 注意力（Qwen3-Next 采用带 SDPA Sigmoid 输出门控与 <code>partial_rotary_factor=0.25</code> 的 GQA；Kimi Linear 采用全局 Full MLA），层内配套高稀疏 MoE 与分组值注意力（<strong>GVA, Grouped Value Attention</strong>，如 <code>num_k_heads=16, num_v_heads=32</code>，多个值头共享同一查询/键头以倍增状态矩阵总容量）：</p>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">Input Tokens ──► [ Block 4m+1 : KDA / GDN (Fixed State S + 4-tap Conv) + Sparse MoE ]
+             ──► [ Block 4m+2 : KDA / GDN (Fixed State S + 4-tap Conv) + Sparse MoE ]
+             ──► [ Block 4m+3 : KDA / GDN (Fixed State S + 4-tap Conv) + Sparse MoE ]
+             ──► [ Block 4m+4 : Global Attention (NoPE Full MLA / Gated GQA, Paged KV) + Sparse MoE ]
+</code></pre>
+<p>相比在同一层内混用不同类型头的层内混合（Headwise Hybrid），**层间交替（Layerwise Hybrid）**既避免了异构算子同层同步的短板效应（Straggler Effect），又直接把全局 KV Cache 层数砍掉 $75%$，在 <code>1M</code> 上下文解码时将单步输出延迟（TPOT）降低达 $6\times$ 以上。</p>
+<h4 id="32-为什么-kimi-linear-能在所有全局-mla-层彻底移除位置编码nope">3.2 为什么 Kimi Linear 能在所有全局 MLA 层彻底移除位置编码（NoPE）？</h4>
+<p>标准自注意力本身对输入排列置换不变（Permutation-Invariant），必须依赖 RoPE 注入相对位置偏置：
+$$s_{t, i}^{\text{RoPE}} = \mathbf{q}<em>t^\top \Big(\prod</em>{j=i+1}^{t} \mathbf{R}_j\Big) \mathbf{k}_i$$
+而在 KDA 层中，展开状态递推后的等效注意力权重天然具备完全同构的<strong>数据依赖转移矩阵连乘结构</strong>：
+$$\mathbf{o}<em>t = \sum</em>{i=1}^{t} \left(\mathbf{q}<em>t^\top \Big(\prod</em>{j=i+1}^{t} \operatorname{Diag}(\boldsymbol{\alpha}_j)(\mathbf{I} - \beta_j \mathbf{k}_j \mathbf{k}_j^\top)\Big) \mathbf{k}_i\right) \mathbf{v}_i$$
+由于矩阵乘法不可交换（$\mathbf{A}_2 \mathbf{A}_1 \ne \mathbf{A}_1 \mathbf{A}_2$），且通道级门控 $\operatorname{Diag}(\boldsymbol{\alpha}_j)$ 赋予不同维度多尺度的指数衰减率，前 3 层 KDA 已经充当了表达能力极强的<strong>可学习上下文感知位置编码器（Learnable Position &amp; Recency Operator）</strong>。因此，Kimi Linear 在第 4 层全局 MLA 上直接采用 <strong>NoPE（No Position Encoding）</strong>，一举收获两大工程红利：</p>
+<ol>
+<li><strong>推理期无缝退化为纯 MQA（Multi-Query Attention）</strong>：在原版 DeepSeek MLA 中，为了兼容位置敏感性，不得不额外拆分并缓存未压缩的解耦旋转位置键 $\mathbf{k}_t^R \in \mathbb{R}^{d_r}$（通常 $d_r = 64$）；移除 RoPE 后，全局 MLA 层无需保存任何解耦位置分量，解码期权重吸收后 $100%$ 等价于只读单一共享潜在向量 $\mathbf{c}_t^{KV} \in \mathbb{R}^{d_c}$ 的纯 MQA 核，进一步压缩 KV 体积与访存带宽！</li>
+<li><strong>免除超长上下文 RoPE 外推调参</strong>：彻底告别从 <code>4K/32K</code> 扩展至 <code>1M</code> 上下文时繁琐的 RoPE 基频调整（Base Frequency Scaling）或 YaRN 温度修补。</li>
+</ol>
+<h4 id="33-异构双态推理引擎paged-kv--固定步进状态槽与回滚协同">3.3 异构双态推理引擎（Paged KV + 固定步进状态槽）与回滚协同</h4>
+<p>在 vLLM / SGLang 等推理引擎中服务 $3:1$ 混合模型时，两类层遵循截然不同的状态生命周期：</p>
+<ul>
+<li><strong>全局注意力层（$1/4$ 层数）</strong>：维护随序列长度 $T$ 线性增长的按页分配 <code>Paged KV Cache</code>；</li>
+<li><strong>GDN / KDA 线性层（$3/4$ 层数）</strong>：每层仅需一块与序列长度无关的<strong>定长状态槽</strong>，包含形状为 <code>[HV, d_k, d_v]</code> 的递归矩阵 <code>recurrent_state</code>（通常置于 FP32/BF16）以及形状为 <code>[conv_dim, kernel_size - 1]</code>（$4-1=3$ 个历史时间步）的因果短卷积缓存 <code>conv_state</code>。</li>
+<li><strong>Prefix Caching 与投机解码（Speculative Decoding）回滚</strong>：由于 <code>recurrent_state</code> 是原地覆写（In-place Mutation）的有损累积态，无法像 KV Cache 那样仅靠移动块指针回退到任意历史 Token。工程上需按块边界（如每隔 <code>256</code> 或 <code>512</code> Token）异步保存稀疏状态快照用于前缀复用；而在 MTP / EAGLE 投机解码验证阶段，需为每个请求维护一份轻量级草稿前备份槽（单请求 36 层 KDA 状态仅约 <code>36 MiB</code>），或是利用 WY 分块算子一次性并行验证 $K$ 个候选草稿 Token 后，仅从最后一个被接受位置 $t_{\text{accept}}$ 提交对应的精确中间状态。</li>
+</ul>
+<hr />
+<h3 id="4-标准库仿真验证键值精确覆写wy-分块并行等价性与负特征值状态追踪">4. 标准库仿真验证：键值精确覆写、WY 分块并行等价性与负特征值状态追踪</h3>
+<p>下面的自包含 Python 3 标准库脚本完整实现了 KDA / GDN 的逐词元递推、基于紧凑 WY 表示与 UT 前向代入求逆的分块并行算法，并定量对比了 Mamba 式标量衰减与增量法则的键值覆写精度、负特征值（$\beta=2$）奇偶校验追踪以及 <code>1M</code> 上下文 $3:1$ 混合缓存账本：</p>
+<pre tabindex="0" aria-label="python代码或示意图"><code class="language-python">import math
+import random
+from typing import List, Tuple
+
+Vec = List[float]
+Mat = List[List[float]]
+
+
+def zeros(r: int, c: int) -&gt; Mat:
+    return [[0.0] * c for _ in range(r)]
+
+
+def l2norm(v: Vec, eps: float = 1e-12) -&gt; Vec:
+    inv = 1.0 / math.sqrt(sum(x * x for x in v) + eps)
+    return [x * inv for x in v]
+
+
+def dot(a: Vec, b: Vec) -&gt; float:
+    return sum(x * y for x, y in zip(a, b))
+
+
+def matmul(A: Mat, B: Mat) -&gt; Mat:
+    r, m, c = len(A), len(B), len(B[0])
+    out = zeros(r, c)
+    for i in range(r):
+        for k in range(m):
+            aik = A[i][k]
+            for j in range(c):
+                out[i][j] += aik * B[k][j]
+    return out
+
+
+def transpose(A: Mat) -&gt; Mat:
+    return [[A[i][j] for i in range(len(A))] for j in range(len(A[0]))]
+
+
+def solve_unit_lower(L: Mat, B: Mat) -&gt; Mat:
+    &quot;&quot;&quot;Forward substitution for (I + StrictTril(A)) X = B (UT transform solver).&quot;&quot;&quot;
+    n, d = len(L), len(B[0])
+    X = zeros(n, d)
+    for i in range(n):
+        for col in range(d):
+            acc = B[i][col]
+            for j in range(i):
+                acc -= L[i][j] * X[j][col]
+            X[i][col] = acc
+    return X
+
+
+def recurrent_kda(
+    Q: Mat, K: Mat, V: Mat, G_log: Mat, beta: Vec
+) -&gt; Tuple[Mat, Mat]:
+    &quot;&quot;&quot;Reference token-by-token KDA / GDN (GDN is the special case where G_log[t] is constant across d_k).&quot;&quot;&quot;
+    T, dk, dv = len(Q), len(Q[0]), len(V[0])
+    scale = dk ** -0.5
+    S = zeros(dk, dv)  # State S_t in R^{d_k x d_v}: S_t = (I - beta_t k_t k_t^T) Diag(exp(g_t)) S_{t-1} + beta_t k_t v_t^T
+    O = zeros(T, dv)
+    for t in range(T):
+        qt = [x * scale for x in Q[t]]
+        kt, vt, gt, bt = K[t], V[t], G_log[t], beta[t]
+        # 1) Fine-grained channel decay: S_tilde = Diag(exp(g_t)) S_{t-1}
+        for r in range(dk):
+            dec = math.exp(gt[r])
+            for c in range(dv):
+                S[r][c] *= dec
+        # 2) Delta rule residual: delta_v = beta_t * (v_t - S_tilde^T k_t)
+        pred_v = [sum(kt[r] * S[r][c] for r in range(dk)) for c in range(dv)]
+        for r in range(dk):
+            for c in range(dv):
+                S[r][c] += kt[r] * bt * (vt[c] - pred_v[c])
+        # 3) Query readout: o_t = S_t^T q_t
+        O[t] = [sum(qt[r] * S[r][c] for r in range(dk)) for c in range(dv)]
+    return O, S
+
+
+def chunkwise_wy_kda(
+    Q: Mat, K: Mat, V: Mat, G_log: Mat, beta: Vec, chunk_size: int = 4
+) -&gt; Tuple[Mat, Mat]:
+    &quot;&quot;&quot;Chunkwise parallel KDA/GDN via WY representation and UT triangular solve (matches fla/transformers).&quot;&quot;&quot;
+    T, dk, dv = len(Q), len(Q[0]), len(V[0])
+    assert T % chunk_size == 0
+    scale = dk ** -0.5
+    S = zeros(dk, dv)
+    O = zeros(T, dv)
+
+    for c_start in range(0, T, chunk_size):
+        Qc = [[x * scale for x in Q[c_start + i]] for i in range(chunk_size)]
+        Kc = [K[c_start + i] for i in range(chunk_size)]
+        Vc = [V[c_start + i] for i in range(chunk_size)]
+        Gc = [G_log[c_start + i] for i in range(chunk_size)]
+        bc = [beta[c_start + i] for i in range(chunk_size)]
+
+        # Cumulative log-decay within chunk: cum_g[i][r] = sum_{s=0..i} g_s[r]
+        cum_g = zeros(chunk_size, dk)
+        for i in range(chunk_size):
+            for r in range(dk):
+                cum_g[i][r] = (cum_g[i - 1][r] if i &gt; 0 else 0.0) + Gc[i][r]
+
+        # Build unit lower-triangular UT system: L[i, j] = beta_i * (k_i^T Diag(exp(cum_g[i] - cum_g[j])) k_j) for i &gt; j
+        L = zeros(chunk_size, chunk_size)
+        for i in range(chunk_size):
+            L[i][i] = 1.0
+            for j in range(i):
+                L[i][j] = bc[i] * sum(
+                    Kc[i][r] * math.exp(cum_g[i][r] - cum_g[j][r]) * Kc[j][r] for r in range(dk)
+                )
+
+        # Solve UT linear system for pseudo-values U and cumulative-decay keys W
+        V_beta = [[bc[i] * Vc[i][col] for col in range(dv)] for i in range(chunk_size)]
+        K_dec_beta = [[bc[i] * math.exp(cum_g[i][r]) * Kc[i][r] for r in range(dk)] for i in range(chunk_size)]
+        U = solve_unit_lower(L, V_beta)       # [C, dv]
+        W = solve_unit_lower(L, K_dec_beta)   # [C, dk]
+
+        # Intra-chunk causal attention matrix A_qk[i, j] for i &gt;= j
+        A_qk = zeros(chunk_size, chunk_size)
+        for i in range(chunk_size):
+            for j in range(i + 1):
+                A_qk[i][j] = sum(
+                    Qc[i][r] * math.exp(cum_g[i][r] - cum_g[j][r]) * Kc[j][r] for r in range(dk)
+                )
+
+        # Inter-chunk read + intra-chunk parallel matmul with delta-corrected pseudo-values (U - W @ S)
+        WS = matmul(W, S)
+        V_new = [[U[i][col] - WS[i][col] for col in range(dv)] for i in range(chunk_size)]
+        Q_dec = [[Qc[i][r] * math.exp(cum_g[i][r]) for r in range(dk)] for i in range(chunk_size)]
+        O_inter = matmul(Q_dec, S)
+        O_intra = matmul(A_qk, V_new)
+        for i in range(chunk_size):
+            O[c_start + i] = [O_inter[i][col] + O_intra[i][col] for col in range(dv)]
+
+        # Chunk-level state transition to S_{[t+1]}
+        K_to_end = [
+            [Kc[i][r] * math.exp(cum_g[chunk_size - 1][r] - cum_g[i][r]) for r in range(dk)]
+            for i in range(chunk_size)
+        ]
+        S_add = matmul(transpose(K_to_end), V_new)
+        for r in range(dk):
+            end_dec = math.exp(cum_g[chunk_size - 1][r])
+            for col in range(dv):
+                S[r][col] = S[r][col] * end_dec + S_add[r][col]
+
+    return O, S
+
+
+# --- Experiment 1: Associative Recall Overwrite &amp; Channel-Selective Retention ---
+# Orthogonal unit keys k0=[1,0], k1=[0,1]; overwrite k0: v_old -&gt; v_new while keeping k1 intact
+k0, k1 = [1.0, 0.0], [0.0, 1.0]
+v_old, v_keep, v_new = [1.0, 0.0], [0.0, 1.0], [-1.0, 0.0]
+
+# Mamba2-like uniform decay (alpha=0.5) without delta subtraction vs Delta rule (alpha=1.0, beta=1.0)
+S_mamba = [[0.5 * (0.5 * k0[r] * v_old[c] + k1[r] * v_keep[c]) + k0[r] * v_new[c] for c in range(2)] for r in range(2)]
+_, S_delta = recurrent_kda(
+    Q=[k0, k1, k0], K=[k0, k1, k0], V=[v_old, v_keep, v_new], G_log=[[0.0, 0.0]] * 3, beta=[1.0, 1.0, 1.0]
+)
+read_mamba_k0 = [sum(k0[r] * S_mamba[r][c] for r in range(2)) for c in range(2)]  # Polluted by 0.25 * v_old!
+read_delta_k0 = [sum(k0[r] * S_delta[r][c] for r in range(2)) for c in range(2)]  # Exact [-1.0, 0.0]!
+assert abs(read_mamba_k0[0] - (-0.75)) &lt; 1e-9 and abs(read_delta_k0[0] - (-1.0)) &lt; 1e-9
+
+# KDA channel-wise decay vs GDN scalar decay: erase channel 0 (g0=-8.0) while preserving channel 1 (g1=0.0)
+_, S_kda_erase = recurrent_kda(
+    Q=[k0, k1, [0.0, 0.0]], K=[k0, k1, [0.0, 0.0]], V=[v_old, v_keep, [0.0, 0.0]],
+    G_log=[[0.0, 0.0], [0.0, 0.0], [-8.0, 0.0]], beta=[1.0, 1.0, 0.0]
+)
+assert abs(S_kda_erase[0][0]) &lt; 1e-3 and abs(S_kda_erase[1][1] - 1.0) &lt; 1e-9
+
+# --- Experiment 2: Exact Equivalence of Recurrent vs Chunkwise WY Parallel Algorithm ---
+rng = random.Random(42)
+T_seq, dk_dim, dv_dim = 12, 4, 3
+Q_rand = [l2norm([rng.gauss(0, 1) for _ in range(dk_dim)]) for _ in range(T_seq)]
+K_rand = [l2norm([rng.gauss(0, 1) for _ in range(dk_dim)]) for _ in range(T_seq)]
+V_rand = [[rng.gauss(0, 1) for _ in range(dv_dim)] for _ in range(T_seq)]
+G_rand = [[-rng.uniform(0.05, 0.6) for _ in range(dk_dim)] for _ in range(T_seq)]
+beta_rand = [rng.uniform(0.2, 1.8) for _ in range(T_seq)]  # Includes beta &gt; 1 (negative eigenvalue regime!)
+
+O_rec, S_rec = recurrent_kda(Q_rand, K_rand, V_rand, G_rand, beta_rand)
+O_chk, S_chk = chunkwise_wy_kda(Q_rand, K_rand, V_rand, G_rand, beta_rand, chunk_size=4)
+max_o_err = max(abs(O_rec[t][c] - O_chk[t][c]) for t in range(T_seq) for c in range(dv_dim))
+max_s_err = max(abs(S_rec[r][c] - S_chk[r][c]) for r in range(dk_dim) for c in range(dv_dim))
+assert max_o_err &lt; 1e-12 and max_s_err &lt; 1e-12
+
+# --- Experiment 3: Negative Eigenvalue (beta=2) Parity State-Tracking &amp; 3:1 Hybrid Cache Budget ---
+# Track parity of bit stream [1, 0, 1, 1, 0, 1] via 1D Householder reflection (1 - beta * k^2) = -1 when beta=2, k=1
+bits = [1, 0, 1, 1, 0, 1]
+state_parity = 1.0  # +1 =&gt; even ones seen, -1 =&gt; odd ones seen
+trace_parity = []
+for b in bits:
+    beta_step = 2.0 if b == 1 else 0.0  # Eigenvalue (1 - 2*1) = -1 flips sign; beta in (0, 1) can NEVER flip sign!
+    state_parity = (1.0 - beta_step * 1.0) * state_parity
+    trace_parity.append(int(state_parity))
+assert trace_parity == [-1, -1, 1, -1, -1, 1]
+
+# 48-layer hybrid memory budget at L = 1,048,576 (1M) tokens, BF16 (2 bytes):
+# Full MLA (48 layers, compressed d_c=512 + d_r=64 = 576/tok) vs 3:1 Kimi Linear (36 KDA NoPE-MLA: d_c=512/tok + fixed S)
+L_ctx = 1_048_576
+full_mla_mib = (48 * L_ctx * 576 * 2) / (1024 ** 2)
+hybrid_mla_kv_mib = (12 * L_ctx * 512 * 2) / (1024 ** 2)  # 12 NoPE MLA layers drop d_r=64 RoPE tail!
+hybrid_kda_state_mib = (36 * 32 * 128 * 128 * 2) / (1024 ** 2)  # 36 KDA layers, HV=32, 128x128 fixed state
+hybrid_total_mib = hybrid_mla_kv_mib + hybrid_kda_state_mib
+saving_pct = (1.0 - hybrid_total_mib / full_mla_mib) * 100.0
+assert saving_pct &gt; 77.0 and hybrid_kda_state_mib &lt; 40.0
+
+print(f&quot;Associative overwrite k0 readout: Mamba-decay={read_mamba_k0}, Delta={read_delta_k0}&quot;)
+print(f&quot;KDA selective channel erase: S[0,0]={S_kda_erase[0][0]:.6f}, S[1,1]={S_kda_erase[1][1]:.6f}&quot;)
+print(f&quot;Chunkwise WY vs Recurrent max diff: out={max_o_err:.2e}, state={max_s_err:.2e}&quot;)
+print(f&quot;Householder beta=2 parity trace on {bits}: {trace_parity}&quot;)
+print(
+    f&quot;1M-token cache (BF16): Full-MLA={full_mla_mib:.1f} MiB vs 3:1 KDA+NoPE-MLA={hybrid_total_mib:.1f} MiB &quot;
+    f&quot;(KDA fixed state={hybrid_kda_state_mib:.1f} MiB, saved {saving_pct:.2f}%)&quot;
+)
+print(&quot;All Gated DeltaNet, WY chunkwise solver, negative-eigenvalue parity, and Kimi Linear hybrid checks passed.&quot;)
+</code></pre>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">Associative overwrite k0 readout: Mamba-decay=[-0.75, 0.0], Delta=[-1.0, 0.0]
+KDA selective channel erase: S[0,0]=0.000335, S[1,1]=1.000000
+Chunkwise WY vs Recurrent max diff: out=2.22e-16, state=2.78e-16
+Householder beta=2 parity trace on [1, 0, 1, 1, 0, 1]: [-1, -1, 1, -1, -1, 1]
+1M-token cache (BF16): Full-MLA=55296.0 MiB vs 3:1 KDA+NoPE-MLA=12324.0 MiB (KDA fixed state=36.0 MiB, saved 77.71%)
+All Gated DeltaNet, WY chunkwise solver, negative-eigenvalue parity, and Kimi Linear hybrid checks passed.
+</code></pre>
+<hr />
+</div></section>
+
+<section class="supplementary-section"><h3>常见误区</h3><div class="prose"><ul>
+<li><strong>误区一：“Gated DeltaNet 包含矩阵状态递推 $\mathbf{S}<em>t = f(\mathbf{S}</em>{t-1})$，而且转移矩阵是非对角的 $(\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top)$，所以训练时只能按时间步串行跑 RNN，没法用 GPU Tensor Core 并行。”</strong>
+事实：<strong>非对角秩-1 Householder 连乘完全可以通过紧凑 WY 表示与 UT 下三角求逆分块并行化！</strong> 将序列切成 $C=64$ 的块后，块内耦合被浓缩为一个仅 $64 \times 64$ 的单位下三角线性系统前向代入，其余主体开销全部转化为规整的高算术强度矩阵乘法（GEMM），在 H100/B200 上的长序列训练吞吐显著超越标准 FlashAttention。</li>
+<li><strong>误区二：“Mamba-2 已经有数据依赖的衰减门 $\alpha_t$，遇到需要修改的旧信息把 $\alpha_t$ 调小忘掉再写新的就行，没必要引入复杂的 Delta Rule 减法项。”</strong>
+事实：<strong>标量衰减 $\alpha_t \mathbf{S}_{t-1}$ 是对整个矩阵记忆的无差别同比例缩水！</strong> 若状态矩阵里同时存有 50 个仍需保留的变量绑定，为了擦除其中 1 个被重赋值的变量而令 $\alpha_t \to 0$，会把其余 49 个有效记忆一并清空；反之若令 $\alpha_t \to 1$ 保住旧记忆，直接外积累加又会导致新旧值叠加串扰。只有引入 $-\beta_t (\mathbf{S}_{t-1}^\top \mathbf{k}_t)$ 增量纠错项，才能在 $\alpha_t \approx 1$ 守护全局记忆的同时，像外科手术一样单独擦除并覆写 $\mathbf{k}_t$ 这一维子空间。</li>
+<li><strong>误区三：“既然 KDA / GDN 在 <code>1M</code> 长上下文上解码快 $6$ 倍且省了 $75%$ KV Cache，那就应该把所有层都换成纯线性层，保留 $1/4$ 的全局注意力只是历史包袱。”</strong>
+事实：<strong>固定维状态矩阵的秩与比特容量受维度硬约束（如 $128 \times 128$ 状态无法无损记住上万个随机 UUID 细节）！</strong> 纯线性架构在摘要归纳、状态追踪与近邻建模上表现优异，但在精确复制任意远距离原始词元的“大海捞针”检索上存在信息论瓶颈。$3:1$ 混合架构让 $75%$ 的 KDA/GDN 层承担位置编码、局部混合与持续工作记忆，仅留 $25%$ 的全局注意力（如 NoPE MLA）专门负责高精度跨全局随机寻址，是目前兼顾质量上界与吞吐成本的最优解。</li>
+</ul>
+<hr />
+</div></section>
+<section class="supplementary-section"><h3>参考</h3><div class="prose references-prose"><ul>
+<li>选题线索：<a href="https://github.com/WeThinkIn/AIGC-Interview-Book/blob/6a0137ef2708bc4da0140bb2961d415c9309b729/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/07_%E6%A8%A1%E5%9E%8B%E6%8B%86%E8%A7%A3%EF%BC%9A%E8%B7%A8%E5%91%A8%E6%9C%9F%E6%8A%80%E6%9C%AF%E6%8B%86%E8%A7%A3.md" target="_blank" rel="noopener noreferrer">WeThinkIn/AIGC-Interview-Book（<code>大模型基础/07_模型拆解：跨周期技术拆解.md</code> 与 <code>数学&amp;物理本质原理基础/03_大模型与多模态最新数学专题.md</code> q-031）</a>（固定 commit <code>6a0137ef</code>），结合原论文与官方开源内核源码交叉核实。</li>
+<li>Yang, Kautz &amp; Hatamizadeh (MIT &amp; NVIDIA), <a href="https://arxiv.org/abs/2412.06464" target="_blank" rel="noopener noreferrer">Gated Delta Networks: Improving Mamba2 with Delta Rule</a>（ICLR 2025, <code>arXiv:2412.06464v3</code>）与 Yang et al., <a href="https://arxiv.org/abs/2406.06484" target="_blank" rel="noopener noreferrer">Parallelizing Linear Transformers with the Delta Rule over Sequence Length</a>（NeurIPS 2024, <code>arXiv:2406.06484v6</code>）：门控增量法则在线学习推导、S-NIAH 消融与扩展 WY 分块并行算法。</li>
+<li>Kimi Team (Moonshot AI), <a href="https://arxiv.org/abs/2510.26692" target="_blank" rel="noopener noreferrer">Kimi Linear: An Expressive, Efficient Attention Architecture</a>（<code>arXiv:2510.26692v2</code>）与 <a href="https://github.com/MoonshotAI/Kimi-Linear/blob/8c1d85eb6b5f8fcefb15758691b0ce50b0827ce3/README.md" target="_blank" rel="noopener noreferrer">MoonshotAI/Kimi-Linear</a>（固定 commit <code>8c1d85eb</code>）：KDA 通道级对角门控、受限 DPLR 效率优化与 $3:1$ KDA + NoPE MLA 混合架构。</li>
+<li>Grazzi et al., <a href="https://arxiv.org/abs/2411.12537" target="_blank" rel="noopener noreferrer">Unlocking State-Tracking in Linear RNNs Through Negative Eigenvalues</a>（ICLR 2025, <code>arXiv:2411.12537v5</code>）：$\beta_t \in (0, 2)$ 广义 Householder 负特征值解锁奇偶校验与群置换状态追踪定理。</li>
+<li>官方内核与模型实现：<a href="https://github.com/fla-org/flash-linear-attention/blob/416f41794cb9aca07dadcfd6b081657c73d16bc5/fla/layers/kda.py" target="_blank" rel="noopener noreferrer">fla-org/flash-linear-attention (<code>fla/layers/gated_deltanet.py</code>, <code>fla/layers/kda.py</code>, <code>fla/ops/kda/naive.py</code>)</a>（固定 commit <code>416f4179</code>）与 <a href="https://github.com/huggingface/transformers/blob/ce585bcca5668ab1f2adfa4ead7de6458e8e6819/src/transformers/models/qwen3_next/modular_qwen3_next.py" target="_blank" rel="noopener noreferrer">huggingface/transformers (<code>src/transformers/models/qwen3_next/modular_qwen3_next.py</code>)</a>（固定 commit <code>ce585bcc</code>）（核查日期：2026-12-03）。</li>
+</ul>
+</div></section>
+        </div>
+      </details>
+<section class="followups" id="followups" aria-labelledby="followups-title"><div class="followups-heading"><h2 id="followups-title">追问</h2><p>每个追答均可单独展开。</p></div><article class="followup" aria-labelledby="followup-1">
+          <div class="followup-label">追问 01</div><h3 id="followup-1">为什么在 <code>fla</code> 与 <code>Qwen3NextGatedDeltaNet</code> 的实现中，关闭 <code>q, k, v</code> 前置的因果短卷积（<code>ShortConvolution, kernel_size=4</code>）会导致模型困惑度与联想检索能力显著崩塌（源码甚至专门打出了 <code>UserWarning: ShortConvolution is crucial to the performance</code>）？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：为什么在 fla 与 Qwen3NextGatedDeltaNet 的实现中，关闭 q, k, v 前置的因果短卷积（ShortConvolution, kernel_size=4）会导致模型困惑度与联想检索能力显著崩塌（源码甚至专门打出了 UserWarning: ShortConvolution is crucial to the performance）？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>构造局部 $n$-gram 诱导头（Induction Head）匹配键</strong>：单步线性投影 $\mathbf{k}_t = \mathbf{W}_k \mathbf{x}_t$ 仅编码当前孤立词元的特征；而在自然语言的键值检索任务（如前文出现 <code>[姓名][：][尧哥]</code>、后文提问 <code>[姓名][：]</code> 预测 <code>[尧哥]</code>）中，真正的“检索键”往往跨越连续 $2 \sim 4$ 个词元边界。深度可分离因果短卷积（<code>conv_size=4</code> + <code>SiLU</code>）以极低开销将相邻 4 个词元的上下文融合进同一个 $\mathbf{k}_t$ 与 $\mathbf{q}_t$ 中，使单步矩阵状态无需耗费多层传递即可直接完成多词元短语级精确匹配与覆写。</li>
+<li><strong>打破同词异境的键方向退化</strong>：高频功能词（如冒号、引号、赋值号 <code>=</code>）在长文本中成百上千次重复出现。若无前置短卷积注入前序局部语境，所有 <code>=</code> 都会映射到几乎重合的单位键向量 $\mathbf{k}_t$，导致增量法则在同一方向上反复互相擦除覆盖；融合局部窗口后，结构体字段 <code>a =</code> 与 <code>b =</code> 在高维超球面上自然正交分离。</li>
+</ol>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-2">
+          <div class="followup-label">追问 02</div><h3 id="followup-2">单步 Gated DeltaNet 每个 Token 只做一次秩-1 Householder 更新，若单步信息量很大（例如代码解释器一步需要同时更新多个状态槽），有什么办法在不牺牲并行度的前提下提升单步状态转移矩阵的秩？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：单步 Gated DeltaNet 每个 Token 只做一次秩-1 Householder 更新，若单步信息量很大（例如代码解释器一步需要同时更新多个状态槽），有什么办法在不牺牲并行度的前提下提升单步状态转移矩阵的秩？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>DeltaProduct（每词元 $n_h$ 重 Householder 乘积）</strong>：Siems et al.（2025）提出在单个时间步 $t$ 内为每个输入词元生成 $n_h$ 组键值与步长 ${(\mathbf{k}<em>{t, j}, \mathbf{v}</em>{t, j}, \beta_{t, j})}<em>{j=1}^{n_h}$，执行连乘状态转移 $\mathbf{S}<em>t = \big(\prod</em>{j=1}^{n_h} (\mathbf{I} - \beta</em>{t, j}\mathbf{k}<em>{t, j}\mathbf{k}</em>{t, j}^\top)\big)\mathbf{S}_{t-1} + \dots$。关键工程洞见在于：<strong>在序列轴上展开成一个长度为 $n_h \cdot T$ 的虚拟交错序列后，它依然是标准秩-1 Householder 连乘</strong>，无需重写底层算子即可直接复用现有的紧凑 WY 分块并行内核（块长 $C$ 覆盖 $C / n_h$ 个真实词元），灵活调节单步表达力与 FLOPs 的帕累托前沿。</li>
+<li><strong>输出侧门控归一化（<code>FusedRMSNormGated</code>）协同稳态</strong>：无论单步秩为 $1$ 还是 $n_h$，状态读出 $\mathbf{o}_t = \mathbf{S}_t^\top \mathbf{q}_t$ 后均需通过头级 <code>RMSNorm</code> 并乘上输入依赖的门控向量（GDN 默认 <code>Swish/SiLU</code>，KDA 采用低秩 <code>Sigmoid</code> 门控）。当当前词元无需从线性记忆读取任何历史（如句首标点）时，输出门直接置零，相当于为矩阵记忆提供了免写回污染的“空读出（Null Readout）”旁路，从根源抑制了类似 Softmax 注意力的汇聚噪声。</li>
+</ol>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-3">
+          <div class="followup-label">追问 03</div><h3 id="followup-3">在长程 Agent 强化学习（RL Rollout）或多轮超长工具交互中，当把预训练全注意力模型平滑蒸馏/继续训练迁移为 GDN / KDA 混合模型时，为什么训练批次中的变长样本拼接（Sequence Packing）必须显式传入 <code>cu_seqlens</code> 隔离状态？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：在长程 Agent 强化学习（RL Rollout）或多轮超长工具交互中，当把预训练全注意力模型平滑蒸馏/继续训练迁移为 GDN / KDA 混合模型时，为什么训练批次中的变长样本拼接（Sequence Packing）必须显式传入 cu_seqlens 隔离状态？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>递归状态的跨文档污染比因果掩码漏检更隐蔽</strong>：在标准 FlashAttention varlen 模式下，只要注意力掩码阻断跨样本 <code>QK</code> 内积即可；但在 GDN / KDA 的分块并行核（<code>chunk_gated_delta_rule</code> / <code>chunk_kda</code>）与前置 <code>causal_conv1d</code> 中，一个微块（<code>chunk_size=64</code>）很可能恰好横跨样本 A 的末尾与样本 B 的开头！若未传入累积序列边界 <code>cu_seqlens</code> 在样本交界处强制清零 <code>conv_state</code>（前 3 步滑窗残留）与 <code>recurrent_state</code> $\mathbf{S}$，样本 A 的状态矩阵会携带非零特征长驱直入样本 B，造成严重的训练分布泄漏（评估单条推理时无前序样本而训推失配）。</li>
+<li><strong>非对齐尾块的混合调度（Chunk + Recurrent Split）</strong>：如 <code>transformers</code> 中 <code>Qwen3NextGatedDeltaNet.forward</code> 所示，当推理或评测遇到无法整除 <code>chunk_size</code> 的不规则上下文长度时，工程上既可以右侧补零并在边界截断，也可以先将整块前缀切片送入高吞吐 <code>chunk</code> 内核算出中间态，再将剩余不足一个块的尾序列切入无填充开销的 <code>fused_recurrent</code> 内核顺序推进，兼顾预填充算力利用率与精确状态交接。</li>
+</ol>
+<hr />
+</div></div></details>
+        </article></section>
+    </main>
+    <footer class="page-footer"><span>LLM-0051 · 单题笔记</span><a href="../questions/llm-0051-gated-deltanet-wy-chunkwise-kimi-linear.md" target="_blank" rel="noopener noreferrer">查看题目原文 ↗</a></footer>
+  </div>
+  <dialog class="media-dialog" id="media-dialog" aria-labelledby="media-title"><div class="media-dialog-header"><h2 id="media-title">图片与流程图</h2><button type="button" class="button" id="close-media">关闭</button></div><div class="media-scroll" id="media-content"></div></dialog>
+  <script type="application/json" id="page-data">{"questionId": "llm-0051", "language": "zh"}</script>
+  <script>
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const { questionId, language } = JSON.parse($('#page-data').textContent);
+  const embedded = window.parent !== window;
+  if (embedded) document.body.classList.add('embedded-question');
+  function notifyWorkspace(type, extra = {}) {
+    if (!embedded) return;
+    const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+    window.parent.postMessage({ type, questionId, ...extra }, targetOrigin);
+  }
+  const suffix = language === 'zh' ? '' : `:${language}`;
+  const draftKey = `agent-interview:${questionId}${suffix}:answer:v2`;
+  const legacyKey = `agent-interview:${questionId}${suffix}:v1`;
+  const input = $('#my-answer');
+  let draft = { text: '', updatedAt: null };
+  let storageAvailable = true;
+  // Preserve an earlier prototype's draft without reviving its review controls.
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey) || 'null');
+    if (stored && typeof stored.text === 'string') {
+      draft = { text: stored.text, updatedAt: stored.updatedAt ?? null };
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+      if (legacy && typeof legacy.note === 'string') draft.text = legacy.note;
+    }
+  } catch { storageAvailable = false; }
+  input.value = draft.text;
+  function renderDraft() {
+    $('#word-count').textContent = `${Array.from(draft.text).length} 字`;
+    $('#draft-state').textContent = !storageAvailable ? '仅本次页面保留' : draft.text ? '已自动保存' : '尚未记录';
+    $('#draft-hint').textContent = storageAvailable ? '仅保存在当前浏览器，刷新后保留。' : '浏览器暂不支持保存，请自行复制回答以免丢失。';
+  }
+  input.addEventListener('input', () => {
+    draft = { text: input.value, updatedAt: Date.now() };
+    try { localStorage.setItem(draftKey, JSON.stringify(draft)); storageAvailable = true; }
+    catch { storageAvailable = false; }
+    renderDraft();
+    notifyWorkspace('interview:draft-saved');
+  });
+  renderDraft();
+  $('#reference-answer').addEventListener('toggle', event => {
+    $('#answer-toggle-label').textContent = event.target.open ? '收起答案' : '展开答案';
+  });
+  $$('.followup-answer').forEach(details => details.addEventListener('toggle', () => {
+    details.querySelector('[data-followup-label]').textContent = details.open ? '收起追答' : '展开追答';
+  }));
+  const mediaDialog = $('#media-dialog');
+  let mediaTrigger = null;
+  $$('[data-image-preview]').forEach(button => button.addEventListener('click', () => {
+    const source = button.querySelector('img');
+    const image = new Image();
+    image.src = source.src;
+    image.alt = source.alt;
+    $('#media-content').replaceChildren(image);
+    mediaTrigger = button;
+    mediaDialog.showModal();
+    document.body.style.overflow = 'hidden';
+    $('#close-media').focus();
+  }));
+  $('#close-media').addEventListener('click', () => mediaDialog.close());
+  mediaDialog.addEventListener('close', () => {
+    document.body.style.overflow = '';
+    mediaTrigger?.focus();
+  });
+  let printStates = null;
+  window.addEventListener('beforeprint', () => {
+    if (!printStates) printStates = $$('details').map(details => [details, details.open]);
+    $('#print-draft').textContent = input.value.trim() ? input.value : '（尚未作答）';
+    $$('details').forEach(details => { details.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    printStates?.forEach(([details, open]) => { details.open = open; });
+    printStates = null;
+  });
+  $('#print-page').addEventListener('click', () => window.print());
+  if (embedded) document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.download || link.target === '_blank' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    const file = decodeURIComponent(url.pathname.split('/').pop());
+    if (/^(?:agent|llm|rag|engineering|product)-\d{4}-.+\.html$/.test(file)) {
+      event.preventDefault();
+      notifyWorkspace('interview:navigate', { file });
+    } else if (file === 'index.html') {
+      event.preventDefault();
+      notifyWorkspace('interview:home');
+    }
+  });
+  notifyWorkspace('interview:ready');
+})();
+
+  </script>
+
+</body>
+</html>

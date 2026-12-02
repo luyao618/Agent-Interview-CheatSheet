@@ -4819,6 +4819,29 @@
       "source": "公开 AI Agent 面试题库（adongwanai/AgentGuide 与 bcefghj/ai-agent-interview-guide 记忆架构高频题）扩展改编；MemGPT（arXiv:2310.08560）、Mem0（arXiv:2504.19413）、Zep / Graphiti（arXiv:2501.13956）、Generative Agents（arXiv:2304.03442）及官方源码核实（见参考）",
       "updated": "2026-12-02",
       "answers_count": 1
+    },
+    {
+      "id": "llm-0051",
+      "title": "门控增量法则（Gated DeltaNet 与 Kimi Delta Attention）是如何通过广义 Householder 状态更新、WY 分块并行变换与 3:1 混合全局注意力突破线性复杂度精确检索瓶颈的？",
+      "file": "llm-0051-gated-deltanet-wy-chunkwise-kimi-linear.md",
+      "language": "zh",
+      "category": "llm",
+      "category_label": "大模型基础与原理",
+      "tags": [
+        "gated-deltanet",
+        "kimi-linear",
+        "linear-attention",
+        "wy-representation",
+        "hybrid-architecture",
+        "qwen3-next"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开大模型架构面试题库（WeThinkIn/AIGC-Interview-Book 第 07 章与数学专题 q-031）扩展改编；Gated DeltaNet（ICLR 2025, arXiv:2412.06464）、Kimi Linear（arXiv:2510.26692）、DeltaNet（NeurIPS 2024, arXiv:2406.06484）、负特征值状态追踪（ICLR 2025, arXiv:2411.12537）及 fla / transformers 官方源码核实（见参考）",
+      "updated": "2026-12-03",
+      "answers_count": 1
     }
   ]
 }
