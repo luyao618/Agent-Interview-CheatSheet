@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="先独立回答，再展开参考答案与追答。纠错与强化学习驱动的 Agentic RAG（CRAG、Search-R1 与 ZeroSearch）是如何通过三态置信路由、检索词元掩码与噪声课程模拟突破静态流水线瓶颈的？">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="source-file" content="questions/rag-0052-crag-search-r1-zerosearch-agentic-rag.md">
+  <meta name="source-sha256" content="d65228e14eb9b2daf7fc1cadc9234bcc01013343b69eb3340cbfa5db086a221c">
+  <meta name="generator" content="scripts/gen_html.py">
+  <title>纠错与强化学习驱动的 Agentic RAG（CRAG、Search-R1 与 ZeroSearch）是如何通过三态置信路由、检索词元掩码与噪声课程模拟突破静态流水线瓶颈的？ · AI 题典</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgYXJpYS1oaWRkZW49InRydWUiPgogIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjNDU2MmRlIi8+CiAgPHBhdGggZD0iTTIwIDEyYy00LTIuNS04LTMtMTItMXYxOGM0LTIgOC0xLjUgMTIgMSA0LTIuNSA4LTMgMTItMVYxMWMtNC0yLTgtMS41LTEyIDFabTAgMHYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMS41IDE2aDRNMTEuNSAyMGg0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPgogIDxwYXRoIGQ9Ik0yMy41IDE2LjdjMC0yLjggNS0yLjggNS0uMiAwIDEuOC0yLjUgMS45LTIuNSAzLjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI2IiBjeT0iMjMiIHI9Ii45NSIgZmlsbD0iI2ZmZiIvPgo8L3N2Zz4K">
+  <style>
+:root {
+      --bg: #f4f6fb; --paper: #fff; --ink: #202d48; --muted: #606e86;
+      --blue: #4562de; --blue-dark: #3450c6; --wash: #e9eeff; --line: #dfe5ef;
+      --green: #247a70; --green-wash: #edf7f4; --amber: #986324; --amber-wash: #faf2e5;
+      --sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Avenir Next", "Trebuchet MS", var(--sans);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow: 0 8px 28px #202d4805;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.85 var(--sans); -webkit-font-smoothing: antialiased; }
+    button, textarea { font: inherit; }
+    button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: var(--blue); text-underline-offset: 4px; text-decoration-color: #becaf3; }
+    a:hover { text-decoration-color: var(--blue); }
+    a, button, textarea, summary { outline-offset: 5px; }
+    :focus-visible { outline: 3px solid #7790f6; }
+    ::selection { background: #dce4ff; }
+    [hidden] { display: none !important; }
+    svg { flex-shrink: 0; }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .mono { font-family: var(--mono); }
+    .page { max-width: 956px; margin: 0 auto; padding: 0 38px; }
+    .page-header { padding: 29px 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+    .page-id { color: var(--muted); font: 11px var(--mono); letter-spacing: .11em; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 12px; line-height: 1.6; transition: background .15s, border-color .15s; }
+    .button:hover { background: var(--wash); border-color: #c2cef5; }
+    .button.primary { color: white; border-color: var(--blue); background: var(--blue); }
+    .button.primary:hover { background: var(--blue-dark); }
+    button:disabled { cursor: default; opacity: .4; }
+    .question { padding: 34px 0 29px; }
+    .question-label { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+    .question-label::before { content: ""; display: block; width: 5px; height: 13px; background: var(--blue); border-radius: 2px; }
+    h1 { font-size: clamp(29px, 4.2vw, 44px); font-weight: 650; line-height: 1.48; letter-spacing: -1.25px; margin: 16px 0 17px; }
+    h1 em { color: var(--blue); font-family: var(--display); font-style: normal; font-weight: 700; font-size: 1.1em; letter-spacing: -1.5px; }
+    .question-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; }
+    .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #9ba8c0; }
+    .question-instruction { font-size: 13px; color: var(--muted); margin: 21px 0 0; }
+    .draft { padding: 22px 24px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; }
+    .draft-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .draft h2 { font-size: 17px; font-weight: 600; margin: 0; }
+    .draft-state { color: var(--muted); font-size: 10px; text-align: right; }
+    textarea { width: 100%; min-height: 138px; display: block; resize: vertical; background: #fbfcff; border: 1px solid var(--line); border-radius: 8px; padding: 15px 17px; color: var(--ink); font-size: 14px; line-height: 1.95; }
+    textarea::placeholder { color: #78859b; }
+    textarea:focus { border-color: #8c9eec; }
+    .draft-footer { display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: var(--muted); margin-top: 10px; }
+    .draft-footer p { margin: 0; }
+    .print-draft { display: none; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    .reference-answer { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; margin-top: 22px; overflow: clip; }
+    .answer-summary { display: flex; align-items: center; gap: 16px; padding: 23px 24px; }
+    .answer-summary:hover { background: #f9faff; }
+    .answer-badge { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--blue); background: var(--wash); font-size: 16px; font-weight: 500; }
+    .answer-summary h2 { font-size: 18px; font-weight: 600; margin: 0; }
+    .answer-summary-description { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
+    .disclosure-action { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-shrink: 0; color: var(--blue); font-size: 12px; }
+    .chevron { width: 15px; height: 15px; transition: transform .2s; }
+    details[open] > summary .chevron { transform: rotate(180deg); }
+    .answer-body { border-top: 1px solid var(--line); padding: 28px 28px 30px; }
+    .answer-source { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 10px; color: var(--muted); margin: 0 0 18px; }
+    .source-badge { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 9px; }
+    .answer-lead { background: #eff3ff; border-left: 3px solid var(--blue); padding: 20px 23px; border-radius: 0 8px 8px 0; margin: 0 0 28px; }
+    .answer-lead strong { display: block; font-size: 19px; line-height: 1.65; font-weight: 600; margin-bottom: 8px; }
+    .answer-lead p { margin: 0; font-size: 14px; line-height: 1.95; color: #536482; }
+    .answer-section + .answer-section { margin-top: 27px; }
+    .answer-section h3 { font-size: 17px; font-weight: 600; margin: 0 0 13px; }
+    .answer-section p { font-size: 14px; color: var(--muted); line-height: 1.95; margin: 0 0 17px; }
+    .answer-section strong { color: #344867; font-weight: 600; }
+    .answer-list { margin: 0; padding-left: 20px; display: grid; gap: 9px; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .answer-list code { font: .88em var(--mono); background: #eef2fa; color: #526893; padding: 2px 4px; border-radius: 3px; }
+    .answer-boundary { font-size: 12px; line-height: 1.9; color: #61718b; padding: 16px 18px; margin: 21px 0 0; border-radius: 7px; background: var(--bg); }
+    .references { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 17px; }
+    .references h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; }
+    .references a { display: block; font-size: 11px; line-height: 1.85; margin-top: 8px; overflow-wrap: anywhere; }
+    .source-note { color: var(--muted); font-size: 10px; margin: 15px 0 0; }
+    .followups { margin-top: 38px; }
+    .followups-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .followups-heading h2 { font-size: 21px; font-weight: 600; margin: 0; }
+    .followups-heading p { color: var(--muted); font-size: 11px; margin: 0; }
+    .followup { padding: 23px 0; border-bottom: 1px solid var(--line); }
+    .followup-label { font-size: 10px; font-weight: 500; letter-spacing: .04em; color: var(--muted); margin-bottom: 5px; }
+    .followup h3 { font-size: 17px; line-height: 1.75; font-weight: 550; margin: 0 0 10px; }
+    .followup-answer > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.8; color: var(--blue); padding: 3px 0; }
+    .followup-answer > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .followup-response { border-left: 2px solid #b8c6ef; padding: 16px 21px; margin-top: 13px; background: #edf1fa; border-radius: 0 7px 7px 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .response-label { color: var(--blue); font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .followup-response p { margin: 0 0 12px; }
+    .followup-response p:last-child { margin: 0; }
+    .comparison { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; margin: 15px 0; }
+    .comparison th, .comparison td { padding: 9px 11px; border-bottom: 1px solid #d7dfef; vertical-align: top; }
+    .comparison th { color: #4e6286; font-weight: 500; background: #e5ebf7; }
+    .comparison td:first-child { font-family: var(--display); font-weight: 600; color: #4e6286; }
+    .page-footer { padding: 24px 0 37px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--muted); }
+    .page-footer a { color: var(--muted); }
+    .noscript { font-size: 12px; color: var(--muted); padding: 12px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .lab{border:1px solid #dbe2f1;border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:var(--shadow)}.lab-task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fbfcff;border-bottom:1px solid var(--line);padding:16px 21px;font-size:11px}.task-text{display:flex;align-items:center;gap:10px;line-height:1.8}.task-label{flex-shrink:0;border:1px solid var(--line);background:white;border-radius:4px;font-size:9px;padding:1px 6px;color:var(--muted)}.demo-tag{font:9px var(--mono);color:#8994a8;white-space:nowrap}.lab-main{display:grid;grid-template-columns:1.13fr 1fr;min-height:268px}.loop-pane{padding:25px 21px 17px;display:flex;flex-direction:column;justify-content:center;position:relative}.loop-eyebrow{display:flex;align-items:center;gap:5px;font-size:9px;color:#8b96aa;margin-bottom:23px;letter-spacing:.04em}.loop-eyebrow .dot{width:5px;height:5px;background:#5e79e4;border-radius:50%}.nodes{display:flex;align-items:center;justify-content:space-between;gap:0}.node{padding:14px 5px 12px;flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);position:relative;transition:background .18s,border-color .18s,box-shadow .18s}.node:hover{background:#f7f9ff;border-color:#b9c7f2}.node[aria-pressed="true"]{border-color:#788eeb;background:#eff3ff;box-shadow:0 0 0 3px #4562de0b;color:var(--blue)}.node[data-stage="observation"][aria-pressed="true"]{background:var(--amber-wash);border-color:#cbaa76;color:var(--amber);box-shadow:0 0 0 3px #98632409}.node-icon{display:flex;align-items:center;justify-content:center;margin:0 auto 11px;width:29px;height:29px;color:currentColor}.node-icon .icon{width:25px;height:25px;stroke-width:1.45}.node-name{font:600 11px var(--display);display:block}.node-cn{font-size:10px;margin-top:3px;display:block}.node-connector{flex:0 0 24px;color:#b8c4dc;text-align:center;font-size:16px}.loop-back{height:45px;margin:0 12%;position:relative;color:#a2b2d8}.loop-back svg{width:100%;height:100%;display:block;overflow:visible}.loop-back span{position:absolute;top:19px;left:50%;transform:translateX(-50%);padding:0 6px;white-space:nowrap;font-size:8px;color:#8190af;background:white}.loop-exit{display:flex;justify-content:center;align-items:center;gap:8px;font-size:9px;color:#8c97aa;padding-top:7px}.final-pill{padding:3px 8px;border:1px solid var(--line);border-radius:4px;font:9px var(--mono);color:#6f7c92}.loop-pane.is-final .final-pill{background:var(--green-wash);color:var(--green);border-color:#b8d9cf}.trace-pane{background:#f7f9fd;border-left:1px solid var(--line);padding:24px;min-width:0;display:flex;flex-direction:column}.trace-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.trace-kind{font:10px var(--mono);letter-spacing:.08em;color:var(--blue)}.round-label{font-size:9px;color:var(--muted);background:#eaf0fa;padding:2px 7px;border-radius:4px}.trace-pane h3{font-size:16px;margin:0 0 9px;font-weight:600;line-height:1.5}.trace-content{font-size:14px;color:#606e86;line-height:1.9;margin:0;overflow-wrap:anywhere}.trace-code{background:#edf1f8;border-radius:7px;padding:13px;font:11px/1.85 var(--mono);color:#466090;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px}.trace-note{margin-top:auto;padding-top:17px;font-size:10px;color:#63728d;display:flex;align-items:flex-start;gap:6px;line-height:1.8}.trace-note .icon{width:12px;height:12px;margin-top:2px}.lab-controls{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);background:#fff}.scenario-switch{display:flex;background:#f1f4f9;border-radius:6px;padding:3px}.scenario-switch button{font-size:10px;border:0;background:transparent;border-radius:4px;padding:5px 9px;color:#7c879b;white-space:nowrap}.scenario-switch button[aria-pressed="true"]{background:white;color:var(--ink);box-shadow:0 1px 4px #202d4810}.trace-controls{display:flex;align-items:center;gap:8px}.step-count{font:9px var(--mono);color:#7a879e;white-space:nowrap;margin-right:4px}.icon-button{background:transparent;border:1px solid var(--line);border-radius:6px;display:inline-flex;justify-content:center;align-items:center;width:29px;height:29px;color:var(--muted)}.icon-button:hover{background:var(--wash)}.icon-button .icon{width:13px;height:13px}.lab-controls .button{font-size:10px;padding:6px 11px;border-radius:6px}.lab-caption{font-size:11px;line-height:1.9;color:#7c889e;margin:11px 3px 0}.lab-caption b{font-weight:500;color:#536683}
+
+    .lab { box-shadow: none; }
+    .lab-task { font-size: 11px; }
+    .lab-main { grid-template-columns: 1.07fr 1fr; }
+    .loop-pane { padding: 23px 17px 18px; }
+    .node-connector { flex-basis: 19px; }
+    .trace-pane { padding: 22px 21px; }
+    .trace-pane h4 { font-size: 15px; font-weight: 600; line-height: 1.65; margin: 0 0 10px; }
+    .trace-content { font-size: 13px; }
+    .lab-caption { margin-bottom: 0; }
+    @media (max-width: 700px) {
+      .page { padding: 0 22px; }
+      .page-header { padding: 21px 0 17px; }
+      .question { padding-top: 28px; }
+      h1 { font-size: 34px; letter-spacing: -.8px; margin: 15px 0; }
+      .question-instruction { font-size: 12px; margin-top: 19px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 22px 24px; }
+      .node-connector { flex-basis: 24px; }
+      .trace-pane { border-left: 0; border-top: 1px solid var(--line); min-height: 210px; }
+      .trace-content { font-size: 14px; }
+      .demo-tag { display: none; }
+      .lab-controls { padding: 12px; gap: 13px; flex-wrap: wrap; }
+      .scenario-switch button { font-size: 10px; padding: 5px 7px; }
+      .trace-controls { gap: 6px; }
+      .step-count { font-size: 8px; margin-right: 0; }
+      .lab-controls .button { padding: 6px 9px; font-size: 10px; }
+      .followups-heading p { font-size: 10px; }
+    }
+    @media (max-width: 460px) {
+      .page { padding: 0 19px; }
+      .page-id { font-size: 10px; }
+      .page-header .button { padding: 7px 11px; font-size: 11px; }
+      h1 { font-size: 31px; }
+      .question-label { font-size: 11px; }
+      .question-meta { font-size: 10px; }
+      .question { padding-bottom: 24px; }
+      .draft { padding: 18px 17px 13px; }
+      .draft-header { gap: 10px; }
+      .draft h2 { font-size: 16px; }
+      .draft-state { font-size: 9px; }
+      textarea { min-height: 159px; font-size: 16px; padding: 12px 13px; line-height: 1.85; }
+      textarea::placeholder { font-size: 13px; }
+      .draft-footer { font-size: 9px; }
+      .reference-answer { margin-top: 18px; }
+      .answer-summary { padding: 19px 17px; gap: 11px; }
+      .answer-badge { width: 31px; height: 31px; border-radius: 7px; font-size: 14px; }
+      .answer-summary h2 { font-size: 16px; }
+      .answer-summary-description { display: none; }
+      .disclosure-action { font-size: 11px; gap: 4px; }
+      .answer-body { padding: 22px 16px; }
+      .answer-source { font-size: 9px; gap: 7px; }
+      .answer-lead { padding: 16px; }
+      .answer-lead strong { font-size: 17px; }
+      .answer-lead p { font-size: 13px; }
+      .answer-section h3 { font-size: 16px; }
+      .answer-section p, .answer-list { font-size: 13px; }
+      .answer-list { padding-left: 18px; }
+      .answer-boundary { font-size: 11px; padding: 13px; }
+      .lab-task { padding: 12px; font-size: 10px; }
+      .task-text { align-items: flex-start; gap: 6px; }
+      .task-label { font-size: 8px; margin-top: 3px; }
+      .loop-pane { padding: 21px 12px 17px; }
+      .node-connector { flex-basis: 16px; }
+      .node-name { font-size: 10px; }
+      .trace-pane { padding: 19px 17px; }
+      .trace-note { font-size: 9px; }
+      .lab-controls { justify-content: flex-start; padding: 11px; }
+      .trace-controls { width: 100%; justify-content: flex-end; }
+      .trace-controls .step-count { margin-right: auto; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 31px; }
+      .followups-heading { padding-bottom: 13px; gap: 14px; }
+      .followups-heading h2 { font-size: 19px; }
+      .followups-heading p { font-size: 9px; }
+      .followup { padding: 20px 0; }
+      .followup h3 { font-size: 16px; line-height: 1.8; }
+      .followup-response { padding: 14px 15px; font-size: 13px; }
+      .comparison th, .comparison td { padding: 8px 6px; font-size: 11px; }
+      .comparison td:first-child { overflow-wrap: anywhere; }
+      .page-footer { font-size: 9px; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: white; font-size: 11px; }
+      .page { padding: 0; max-width: none; }
+      .page-header { padding: 0 0 12px; }
+      .page-header .button, .question-instruction, textarea, .draft-state, .draft-footer, .disclosure-action, .chevron, .answer-summary-description, .followup-answer > summary, .lab-controls, .trace-pane, .noscript, .page-footer { display: none !important; }
+      .question { padding: 20px 0; }
+      h1 { font-size: 29px; margin: 10px 0; }
+      .draft { padding: 15px 18px; margin-bottom: 18px; break-inside: avoid; }
+      .print-draft { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin: 10px 0 0; }
+      .reference-answer { border: 0; margin-top: 20px; overflow: visible; }
+      .answer-summary { padding: 0 0 14px; }
+      .answer-summary h2 { font-size: 19px; }
+      .answer-body { padding: 19px 0 0; }
+      .answer-lead, .answer-section, .references, .followup { break-inside: avoid; }
+      .answer-lead { padding: 13px 17px; }
+      .answer-section + .answer-section { margin-top: 20px; }
+      .answer-section h3 { font-size: 15px; }
+      .answer-list, .answer-section p { font-size: 12px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 20px 45px; }
+      .node { color: var(--ink) !important; background: white !important; border-color: var(--line) !important; box-shadow: none !important; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 26px; }
+      .followups-heading p { display: none; }
+      .followup { padding: 17px 0; }
+      .followup h3 { font-size: 14px; }
+      .followup-response { font-size: 12px; margin-top: 10px; padding: 12px 16px; }
+    }
+
+/* Markdown content shares the approved single-question layout. */
+.question-context { margin-top: 19px; font-size: 14px; color: var(--muted); line-height: 1.95; }
+.question-context > :first-child { margin-top: 0; }
+.question-context > :last-child { margin-bottom: 0; }
+h1.long-title { font-size: clamp(27px, 3.3vw, 36px); line-height: 1.65; }
+.prose { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.95; color: #53627a; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { color: var(--ink); font-weight: 600; line-height: 1.7; margin: 25px 0 12px; }
+.prose h2, .prose h3 { font-size: 18px; }
+.prose h4, .prose h5, .prose h6 { font-size: 16px; }
+.prose p { margin: 13px 0; }
+.prose strong { color: #344867; font-weight: 600; }
+.prose ul, .prose ol { padding-left: 24px; margin: 13px 0; }
+.prose li + li { margin-top: 5px; }
+.prose li > p { margin: 5px 0; }
+.prose code { font-family: var(--mono); font-size: .88em; background: #eef2fa; padding: 2px 5px; border-radius: 4px; color: #465d85; }
+.prose pre { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 18px; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fd; color: #435572; font: 12px/1.75 var(--mono); tab-size: 4; white-space: pre; overflow-wrap: normal; }
+.prose pre code { background: transparent; padding: 0; color: inherit; border-radius: 0; font: inherit; }
+.prose blockquote { padding: 11px 18px; border-left: 3px solid #aabbed; background: #f1f4fd; margin: 17px 0; border-radius: 0 6px 6px 0; }
+.prose blockquote p { margin: 4px 0; }
+.prose .table-wrap { max-width: 100%; overflow-x: auto; margin: 19px 0; border: 1px solid var(--line); border-radius: 7px; }
+.prose table { border-collapse: collapse; width: 100%; min-width: 430px; font-size: 12px; text-align: left; }
+.prose th, .prose td { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { background: #eff3fb; font-weight: 600; color: #455b7f; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose img { max-width: 100%; height: auto; display: block; margin: 19px auto; }
+.prose .diagram { margin: 21px 0; }
+.prose .diagram img { width: 100%; margin: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.prose details { border: 1px solid var(--line); border-radius: 8px; padding: 13px 17px; margin: 18px 0; }
+.prose details > summary { list-style: disclosure-closed; display: list-item; color: var(--blue); font-size: 12px; }
+.prose details[open] > summary { list-style: disclosure-open; margin-bottom: 15px; }
+.answer-version + .answer-version, .supplementary-section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 23px; }
+.answer-version h3.answer-author { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+.supplementary-section > h3 { font-size: 17px; font-weight: 600; margin: 0 0 14px; }
+.question-supplement { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+.missing-response { font-size: 12px; color: var(--muted); }
+.references-prose { font-size: 12px; }
+@media (max-width: 460px) {
+  .question-context, .prose { font-size: 13px; }
+  h1.long-title { font-size: 27px; }
+  .prose h2, .prose h3 { font-size: 16px; }
+  .prose h4, .prose h5, .prose h6 { font-size: 15px; }
+  .prose pre { padding: 13px; font-size: 11px; }
+  .prose details { padding: 12px; }
+  .prose ul, .prose ol { padding-left: 19px; }
+}
+@media print {
+  h1.long-title { font-size: 25px; }
+  .prose { font-size: 11px; }
+  .prose h2, .prose h3 { font-size: 15px; break-after: avoid; }
+  .prose pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8px; line-height: 1.5; }
+  .prose .table-wrap { overflow: visible; }
+  .prose table { min-width: 0; font-size: 9px; table-layout: fixed; }
+  .prose th, .prose td { padding: 6px 8px; overflow-wrap: anywhere; }
+  .prose pre code { overflow-wrap: anywhere; }
+  .prose img { max-height: 225mm; object-fit: contain; }
+  .prose .diagram { break-inside: avoid; }
+  .prose details { overflow: visible; }
+  .followup { break-inside: auto; }
+  .followup h3 { break-after: avoid; }
+}
+
+
+/* Large source images and diagrams remain readable without expanding the page. */
+.media-trigger { display: block; width: 100%; border: 0; background: transparent; padding: 0; text-align: center; cursor: zoom-in; }
+.media-trigger-label { display: block; font-size: 11px; color: var(--blue); margin: 8px 0 14px; }
+.prose .diagram .media-trigger img { max-height: 530px; object-fit: contain; width: 100%; }
+.media-dialog { width: min(1200px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+.media-dialog::backdrop { background: #25355d70; backdrop-filter: blur(3px); }
+.media-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 15px; border-bottom: 1px solid var(--line); }
+.media-dialog-header h2 { font-size: 14px; font-weight: 500; margin: 0; }
+.media-scroll { max-height: calc(100dvh - 116px); overflow: auto; overscroll-behavior: contain; padding: 20px; background: #fbfcff; }
+.media-scroll img { display: block; max-width: none; width: auto; height: auto; margin: 0 auto; background: white; }
+@media print { .media-dialog, .media-trigger-label { display: none !important; } .media-trigger { cursor: default; } .prose .diagram .media-trigger img { max-height: 210mm; } }
+
+.question-page-location { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.standalone-home { color: var(--muted); font-size: 11px; text-decoration: none; }
+.standalone-home:hover { color: var(--blue); }
+.embedded-question .standalone-home { display: none; }
+@media print { .standalone-home { display: none; } }
+
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-5 2 4 4 0 0 0-1 7 4 4 0 0 0 4 6 3 3 0 0 0 5 1V4a3 3 0 0 0-3 0Zm6 0a3 3 0 0 1 5 2 4 4 0 0 1 1 7 4 4 0 0 1-4 6 3 3 0 0 1-5 1M8 8a3 3 0 0 0 4 3m4-3a3 3 0 0 1-4 3M6 14a3 3 0 0 1 3 3m9-3a3 3 0 0 0-3 3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="m8 4-6 8 6 8m8-16 6 8-6 8M14 3l-4 18"/></symbol>
+    <symbol id="i-observe" viewBox="0 0 24 24"><path d="M3 5h18v13H3zM7 22h10M12 18v4m-5-12 3 3 7-7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></symbol>
+  </defs></svg>
+
+  <div class="page">
+    <header class="page-header">
+      <div class="question-page-location"><a class="standalone-home" href="index.html#home">← 学习主页</a><span class="page-id">RAG-0052</span></div>
+      <button type="button" class="button" id="print-page" title="打印题目、我的回答和全部参考答案"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>打印</button>
+    </header>
+    <main>
+      <section class="question" aria-labelledby="question-title">
+        <div class="question-label">题目</div>
+        <h1 id="question-title" class="long-title">纠错与强化学习驱动的 Agentic RAG（CRAG、Search-R1 与 ZeroSearch）是如何通过三态置信路由、检索词元掩码与噪声课程模拟突破静态流水线瓶颈的？</h1>
+        <div class="question-meta"><span>检索增强生成</span><span class="meta-dot" aria-hidden="true"></span><span>困难</span><span class="meta-dot" aria-hidden="true"></span><span>工程师</span></div>
+<div class="question-context prose"><p>传统单跳检索增强生成（Naive / Advanced RAG）采用“改写 $\to$ 召回 $\to$ 重排 $\to$ 生成”的静态有向无环流水线：一旦初筛文档全部偏题或仅包含局部碎片，生成模型极易被无关上下文误导产生幻觉；而直接给通用推理模型外挂搜索工具做 Prompt 驱动的多轮检索，又面临“该搜不搜、搜错词不改、长篇返回文档污染策略梯度以及在线搜索 API 训练成本失控”等难题。工业界与学术界由此演化出两条核心技术路线：<strong>推理期插件式检索纠错（CRAG）</strong> 与 <strong>端到端强化学习搜索训练（Search-R1、ZeroSearch 与 s3）</strong>。围绕从 <strong>外部置信路由纠错 $\to$ 多轮交互策略梯度掩码 $\to$ 零 API 模拟环境与解耦奖励</strong> 的演进脉络，请深入回答以下三个递进问题：</p>
+<ol>
+<li><strong>CRAG（Corrective RAG）的三态置信路由与“分解-过滤-重组”知识精炼</strong>：CRAG 如何用轻量级检索评估器（Retrieval Evaluator）的双阈值 $(\theta_{\text{upper}}, \theta_{\text{lower}})$ 对 Top-$K$ 召回文档执行集合级析取（Disjunctive）判定，并分流至 <code>Correct</code>、<code>Ambiguous</code>、<code>Incorrect</code> 三条知识修正动作分支？为什么即便判定为 <code>Correct</code> 仍不能直接将原始 Passage 整段喂给生成器，其 <code>Decompose-then-Recompose</code> 算法如何在细粒度文本条（Strip）层面滤除段落内噪声？</li>
+<li><strong>Search-R1 的多轮交错 Rollout 与检索词元损失掩码（Retrieved Token Masking）</strong>：在 <code>&lt;think&gt;...&lt;/think&gt;&lt;search&gt;...&lt;/search&gt;&lt;information&gt;...&lt;/information&gt;&lt;answer&gt;...&lt;/answer&gt;</code> 多轮交错轨迹上直接运行 PPO 或 GRPO 时，为什么对整条序列不加区分地计算策略梯度与 KL 散度会导致训练崩溃或策略退化？Search-R1 如何通过状态掩码 $I(y_t) \in {0, 1}$（源码 <code>info_mask / loss_mask</code>）隔离外部环境观察词元，以及为什么纯结果精确匹配奖励（Outcome EM）会出现“早熟收敛或刷格式空转”？</li>
+<li><strong>ZeroSearch 噪声课程模拟与 s3 解耦搜索智能体的工程权衡</strong>：在大规模 RL Rollout 中直接调用实时搜索引擎面临不可控的文档波动与高昂 API 账单，ZeroSearch 如何通过轻量微调/提示模拟器与指数递增噪声概率课程 $p_{\text{noise}}(t)$ 在零搜索 API 调用下激发多跳纠错能力？当生产底座是不可微调的闭源黑盒大模型时，<code>s3</code> 框架又如何利用“超越朴素 RAG 增益（Gain Beyond RAG, GBR）”训练一个轻量级解耦搜索器？</li>
+</ol>
+<p>本题由公开面试题/系统设计整理扩展改编，不是已核实的企业真题；不采信脱离具体条件的性能收益承诺。</p>
+</div>
+        <p class="question-instruction">先试着回答，再展开下方的参考答案。</p>
+      </section>
+      <section class="draft" aria-labelledby="draft-title">
+        <div class="draft-header"><h2 id="draft-title"><label for="my-answer">我的回答</label></h2><span class="draft-state" id="draft-state" role="status" aria-live="polite">尚未记录</span></div>
+        <textarea id="my-answer" aria-describedby="draft-hint" placeholder="写下你的回答，或先口述，再记录要点……" spellcheck="false"></textarea>
+        <div class="draft-footer"><p id="draft-hint">仅保存在当前浏览器，刷新后保留。</p><span id="word-count">0 字</span></div>
+        <p class="print-draft" id="print-draft"></p>
+      </section>
+      <noscript><p class="noscript">参考答案和追答可以直接展开。启用 JavaScript 后可自动保存回答和打印全部答案。</p></noscript>
+      <details class="reference-answer" id="reference-answer">
+        <summary class="answer-summary">
+          <span class="answer-badge" aria-hidden="true">答</span>
+          <div><h2>参考答案</h2><p class="answer-summary-description">先独立思考，再点开对照。</p></div>
+          <span class="disclosure-action"><span id="answer-toggle-label">展开答案</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </summary>
+        <div class="answer-body">
+<section class="answer-version"><p class="answer-source"><span class="source-badge">AI 参考答案</span><span>gemini-4-carbon</span><span>2026-12-04</span></p><div class="prose"><p><strong>从静态 RAG 迈向生产级 Agentic RAG 的核心，是在推理侧建立“检索失效兜底与段落内去噪回路”，并在训练侧将“何时搜、怎么改写、何时停”内化为屏蔽了外部环境噪声干扰的强化学习策略：（1）推理期纠错上，<code>CRAG</code> 用轻量级序列分类器（如微调 <code>T5-large</code>）对每篇召回文档输出相关性 logit $s_i$，结合上下双阈值 $(\theta_{\text{upper}}, \theta_{\text{lower}})$ 执行集合级析取路由——若存在文档 $s_i \ge \theta_{\text{upper}}$ 则进入 <code>Correct</code> 分支，若全低于 $\theta_{\text{lower}}$ 则判定 <code>Incorrect</code> 彻底丢弃内部召回并改写关键词触发外部 Web Search，介于其间则判定 <code>Ambiguous</code> 双源合并，且对内部文档执行 <code>Decompose-then-Recompose</code> 切分为数句一组的细粒度文本条（Strips）二次打分裁剪，剔除长段落中夹带的无关干扰句；（2）多轮 RL 训练稳定性上，<code>Search-R1</code> 将搜索引擎建模为环境算子 $\mathcal{R}$，在多轮生成与 <code>&lt;information&gt;</code> 注入交错拼接的轨迹中引入检索词元掩码 $I(y_t) \in {0, 1}$——强制令环境返回的检索片段词元 $I(y_t)=0$，仅对模型自回归采样的 <code>&lt;think&gt;/&lt;search&gt;/&lt;answer&gt;</code> 词元累积 PPO/GRPO 裁剪代理损失与参考模型 KL 惩罚，从根源阻断“强迫语言模型背诵非自身分布生成的搜索引擎返回文本”所引发的梯度方差爆炸；（3）训练成本与架构解耦上，<code>ZeroSearch</code> 用受控 LLM 替代真实搜索引擎，按指数曲线 $p_t = p_{\text{start}} + \frac{b^{t/T}-1}{b-1}(p_{\text{end}}-p_{\text{start}})$ 在训练进程中平滑拉升相关噪声文档比例，零 API 成本逼出模型的抗噪重搜能力；而面对冻结闭源生成底座时，<code>s3</code> 独立训练小尺寸搜索器并以相对单轮朴素 RAG 的下游准确率净增益（<code>Gain Beyond RAG</code>）作为奖励，仅用数千样本即可实现跨底座即插即用。</strong></p>
+<p>在展开算法推导与源码细节前，建议结合题库内相关题目建立完整知识坐标系：关于初筛后加 Cross-Encoder Rerank 的基础定位、搜索触发路由与 Agentic RAG 数据治理及 Deep Research 产品边界，请参阅 <a href="rag-0012-why-rerank-after-recall.html">rag-0012</a>、<a href="rag-0021-agentic-rag-data-quality.html">rag-0021</a>、<a href="rag-0022-search-trigger-and-quality.html">rag-0022</a>、<a href="rag-0037-deep-research-vs-rag.html">rag-0037</a> 与 <a href="rag-0049-splade-learned-sparse-hybrid-fusion-rrf-dbsf.html">rag-0049</a>；关于多轮 Agent 强化学习中的信用分配与训推基础设施（<code>veRL</code> 混合流及重要性采样校正），请参阅 <a href="llm-0004-agent-rl-credit-assignment.html">llm-0004</a> 与 <a href="engineering-0046-rl-post-training-infra-hybridflow-mismatch-async.html">engineering-0046</a>。</p>
+<hr />
+<h3 id="1-crag双阈值三态置信路由与分解-过滤-重组精炼">1. CRAG：双阈值三态置信路由与“分解-过滤-重组”精炼</h3>
+<h4 id="11-为什么单靠-reranker-top-k-截断救不了全军覆没的检索">1.1 为什么单靠 Reranker Top-$K$ 截断救不了“全军覆没”的检索？</h4>
+<p>常规 Advanced RAG 中的 Reranker 只解决<strong>候选集内部相对排序（Relative Ordering）</strong>：当静态知识库根本缺失目标实体的最新事实时，Reranker 依然会把得分“矮子里拔将军”的前 $K$ 篇擦边球文档强行塞进 Prompt，反而诱使生成模型利用错误实体张冠李戴。Yan et al.（<code>arXiv:2401.15884</code>）提出的 <strong>CRAG（Corrective Retrieval Augmented Generation）</strong> 在检索器与生成器之间插入了一个仅约 <code>0.77B</code> 参数（微调 <code>T5-large</code>，单输出回归头配合 <code>[-1, +1]</code> 标签回归）的<strong>绝对置信度评估器（Retrieval Evaluator）</strong>。</p>
+<p>给定查询 $x$ 与初筛召回的 $K$ 篇文档 $D = {d_1, \dots, d_K}$，评估器对每个 $(x, d_i)$ 对独立计算相关性 logit $s_i = f_{\text{eval}}(x, d_i) \in \mathbb{R}$。与逐篇独立二分类不同，CRAG 源码（<code>HuskyInSalt/CRAG/scripts/CRAG_Inference.py</code> 中的 <code>process_flag</code>）引入严格分离的<strong>上下双阈值</strong> $\theta_{\text{upper}} &gt; \theta_{\text{lower}}$（例如 PopQA 设定 $\theta_{\text{upper}} = 0.592, \theta_{\text{lower}} = -0.995$），执行<strong>集合级析取状态机路由</strong>：
+$$\text{Action}(x, D) = \begin{cases} \text{Correct} ;(\text{flag}=2), &amp; \text{若 } \exists, d_i \in D \text{ 使得 } s_i \ge \theta_{\text{upper}} \ \text{Incorrect} ;(\text{flag}=0), &amp; \text{若 } \forall, d_i \in D \text{ 均有 } s_i &lt; \theta_{\text{lower}} \ \text{Ambiguous} ;(\text{flag}=1), &amp; \text{其他情况（最高分落入半信半疑区间 } [\theta_{\text{lower}}, \theta_{\text{upper}})\text{）} \end{cases}$$</p>
+<p>三条分支对应截然不同的知识获取与容错策略：</p>
+<ol>
+<li><strong><code>Correct</code>（内部精炼直供）</strong>：既然至少有一篇高置信命中文档，无需耗费高延迟外部搜索，直接将内部召回集送入 <code>Decompose-then-Recompose</code> 模块提取纯净核心证据 $k_{\text{in}}$；</li>
+<li><strong><code>Incorrect</code>（断尾求生 + 关键词改写外搜）</strong>：判定静态库彻底失灵，<strong>果断丢弃全部内部召回文档</strong>（避免脏上下文污染注意力），将原始长问句浓缩改写为至多 3 个核心实体/意图关键词查询外部大规模搜索引擎（Web Search），并对抓回的权威网页结果同样执行相关性筛选得到外部知识 $k_{\text{ex}}$；</li>
+<li><strong><code>Ambiguous</code>（内外部双源互补对冲）</strong>：内部文档可能只覆盖问题的一半条件或表述模棱两可，系统同时保留精炼后的内部知识与外部搜索知识，拼接为 <code>Knowledge1: k_in [sep] Knowledge2: k_ex</code> 交由生成器综合研判。</li>
+</ol>
+<h4 id="12-decompose-then-recompose消灭正确文档里的伴生噪声">1.2 <code>Decompose-then-Recompose</code>：消灭正确文档里的“伴生噪声”</h4>
+<p>即便一篇 300 词的文档整体与问题高度相关，真正支撑答案的往往只有其中 1~2 句话，其余背景铺垫极易稀释生成注意力。CRAG 在源码 <code>internal_knowledge_preparation.py</code> 中实现了三步无损精炼：</p>
+<ul>
+<li><strong>Decompose（粒度自适应切条）</strong>：若文档极短（一两句话）则整篇作为单条；否则按问号 <code>?</code> 与句号 <code>. </code> 切分为子句，将长度不足 $\le 5$ 词的破碎短语自动并入前一句，再每 $m=3$ 个相邻语义句（或固定 50 词窗口 <code>fixed_num</code>）拼接为一个细粒度文本条（Strip）$c_{i,j}$；</li>
+<li><strong>Filter（复用评估器打分裁剪）</strong>：无需额外训练新模型，直接复用同一个 Retrieval Evaluator 计算每个细粒度条的分数 $r_{i,j} = f_{\text{eval}}(x, c_{i,j})$（过滤掉长度 $&lt;4$ 词的碎片及低于过滤阈值 $\tau_{\text{filter}}$ 如 $-0.5$ 的负向噪声条）；</li>
+<li><strong>Recompose（保序/Top-$N$ 重组）</strong>：选取最高分的 Top-$N$（句摘模式默认 <code>top_n=6</code>）关键条拼接为高信息密度的精炼上下文。</li>
+</ul>
+<hr />
+<h3 id="2-search-r1多轮搜索推理轨迹优化与检索词元损失掩码">2. Search-R1：多轮搜索推理轨迹优化与检索词元损失掩码</h3>
+<h4 id="21-从外挂规则管线到内生-search-状态转移学习">2.1 从外挂规则管线到内生 <code>&lt;search&gt;</code> 状态转移学习</h4>
+<p>CRAG 解决了<strong>单轮检索后</strong>的被动纠错，但路由拓扑仍是人工硬编码的，无法自主拆解“先查某导演代表作、再查该片上映年份同期GDP”的多跳依赖。Jin et al.（COLM 2025, <code>arXiv:2503.09516</code>）提出的 <strong>Search-R1</strong> 将搜索引擎视为强化学习中的确定性/随机性外部环境 $\mathcal{R}$，训练策略模型 $\pi_\theta$ 在同一上下文中交替执行自由推理与实时检索：</p>
+<ol>
+<li>每轮模型自回归生成思考 <code>&lt;think&gt;...&lt;/think&gt;</code>，若判断自身参数知识不足，则输出 <code>&lt;search&gt;子查询&lt;/search&gt;</code>；</li>
+<li>Rollout 控制器（源码 <code>LLMGenerationManager._postprocess_responses</code>）一旦检测到闭合标签 <code>&lt;/search&gt;</code> 立即截断当前轮采样，提取查询并发请求检索服务，将返回的 Top-$k$ 文档封装进 <code>&lt;information&gt;Doc 1: ...&lt;/information&gt;</code> 追加回滚动上下文 <code>rollings</code>，继续下一轮生成；</li>
+<li>若模型输出 <code>&lt;answer&gt;最终答案&lt;/answer&gt;</code> 或触达最大交互轮数 <code>max_turns</code>（典型值 $4 \sim 5$ 轮），则终止该条轨迹并基于答案精确匹配（Exact Match / F1）发放结果奖励 $r_\phi(x, y)$。</li>
+</ol>
+<h4 id="22-核心命门为什么必须对-information-施加-retrieved-token-masking">2.2 核心命门：为什么必须对 <code>&lt;information&gt;</code> 施加 <code>Retrieved Token Masking</code>？</h4>
+<p>整条交错 Rollout 序列 $y = (y_1, \dots, y_L)$ 同时混杂了<strong>策略模型自己采样的词元</strong>（<code>&lt;think&gt;</code>、<code>&lt;search&gt;</code>、<code>&lt;answer&gt;</code>）和<strong>外部搜索引擎塞进来的环境观察词元</strong>（<code>&lt;information&gt;...&lt;/information&gt;</code>）。如果在计算 PPO 或 GRPO 目标函数时直接将整段 $y$ 当作普通单轮回答对待，会引发两大灾难性病理：</p>
+<ol>
+<li><strong>外生词元梯度污染（Exogenous Policy Gradient Corruption）</strong>：环境返回的网页或百科片段并非采样自 $\pi_\theta$，经常包含生僻格式、断句或对当前模型而言极低概率的词序列。若对其反向传播策略梯度，当整条轨迹最终答对获得正优势 $A_t &gt; 0$ 时，优化器会强迫 $\pi_\theta$ 提高“凭空背诵出搜索引擎原始片段”的对数似然；当轨迹最终答错（$A_t &lt; 0$）时，又会无端压低文档中正常事实词汇的发射概率，导致语言建模能力迅速崩坏！</li>
+<li><strong>重要性采样比率与 KL 散度失真</strong>：检索块通常长达数百乃至数千词元（远长于几十词的查询与思考），若不屏蔽，序列中 <code>60%~80%</code> 的位置都是环境词元，不仅严重稀释真正决策词元（如查询词选择）的平均梯度幅值，还会因策略更新前后在陌生百科文本上的对数似然剧烈抖动而触发大面积无效 PPO Clipping 及虚假的 $\mathbb{D}<em>{\text{KL}}(\pi</em>\theta | \pi_{\text{ref}})$ 惩罚飙升。</li>
+</ol>
+<p>为此，Search-R1（源码 <code>generation.py</code> 中 <code>_info_masked_concatenate_with_padding</code> 构造 <code>info_mask</code>，并在 <code>dp_actor.py</code> 中通过 <code>state_masking=True</code> 替换为 <code>loss_mask</code>）定义了严格的二值动作掩码 $I(y_t) \in {0, 1}$（当且仅当 $y_t$ 由 $\pi_\theta$ 生成时 $I(y_t)=1$，落入 <code>&lt;information&gt;</code> 区间时 $I(y_t)=0$）。以每问题采样 $G$ 条多轮轨迹的 <strong>掩码版 GRPO 目标</strong>为例：
+$$\mathcal{J}<em>{\text{Search-R1}}(\theta) = \mathbb{E}</em>{x,, {y^{(i)}}<em>{i=1}^G \sim \pi</em>{\theta_{\text{old}}}(\cdot \mid x;, \mathcal{R})} \left[ \frac{1}{G} \sum_{i=1}^{G} \frac{1}{\sum_{t=1}^{|y^{(i)}|} I(y_t^{(i)})} \sum_{t:, I(y_t^{(i)})=1} \Big( \min!\big(\rho_{i,t}(\theta)\hat{A}<em>i,; \operatorname{clip}(\rho</em>{i,t}(\theta), 1-\epsilon, 1+\epsilon)\hat{A}<em>i\big) - \beta, \mathbb{D}</em>{\text{KL}}\big[\pi_\theta | \pi_{\text{ref}}\big]_{i,t} \Big) \right]$$
+注意：环境词元虽然在**反向传播损失掩码（<code>loss_mask</code>）<strong>中被置 $0$，但在</strong>前向注意力掩码（<code>attention_mask</code>）**中必须保持为 $1$——即模型生成后续推理和答案时完全看得到 <code>&lt;information&gt;</code> 的 KV Cache，但优化器只对模型“自己说出的话”追责！</p>
+<hr />
+<h3 id="3-zerosearch-噪声课程模拟与-s3-解耦搜索智能体">3. ZeroSearch 噪声课程模拟与 s3 解耦搜索智能体</h3>
+<h4 id="31-zerosearch用受控噪声课程取代昂贵且不稳定的在线搜索-api">3.1 ZeroSearch：用受控噪声课程取代昂贵且不稳定的在线搜索 API</h4>
+<p>在真实工业训练中，像 Search-R1 那样在数万步 RL Rollout 里直接并发请求实时搜索引擎（如 Google / SerpAPI）存在两大硬伤：① <strong>经济成本高企</strong>——单次训练往往产生数十万至数百万次检索调用；② <strong>环境质量不可控</strong>——实时网页摘要长短不一且随时间漂移，训练初期若频繁返回全噪声文档，弱策略模型根本拿不到正奖励信号而陷入稀疏奖励死锁。</p>
+<p>Sun et al.（Alibaba NLP, <code>arXiv:2505.04588</code>）提出的 <strong>ZeroSearch</strong> 彻底移除了训练期真实检索调用，将一台受控大模型 $\pi_\psi$（经轻量 SFT 区分 <code>useful</code> / <code>noisy</code> 两种提示模式，或直接 Few-shot 提示 <code>14B</code> 模型）转化为<strong>双模态搜索模拟器</strong>：当训练侧策略发出 <code>&lt;search&gt;q&lt;/search&gt;</code> 时，模拟器知道该题题干与标准答案 $a^*$，既能生成包含关键线索的<strong>有用文档（Useful Docs）</strong>，也能生成围绕同一实体却故意略去核心答案的<strong>强相关干扰文档（Noisy Docs）</strong>。为了循序渐进锤炼策略模型的抗噪判别与二次改写重搜能力，ZeroSearch（源码 <code>Alibaba-NLP/ZeroSearch/llm_agent/generation.py</code> 中 <code>dynamic_threshold</code>）设计了<strong>指数递增噪声课程调度（Exponential Curriculum Rollout）</strong>：在第 $t \in [0, T]$ 训练步，模拟器返回噪声文档的概率阈值 $p_{\text{noise}}(t)$ 为：
+$$p_{\text{noise}}(t) = p_{\text{start}} + \frac{b^{,t / T} - 1}{b - 1},\big(p_{\text{end}} - p_{\text{start}}\big)$$
+其中指数底数默认取 $b = 4$，起始噪声率 $p_{\text{start}} = 0.0$，终止噪声率 $p_{\text{end}} = 0.5$。由于函数关于进度 $t/T$ 严格下凸（例如训练过半 $t = 0.5T$ 时 $p_{\text{noise}} \approx 0.167$，而后半程加速攀升至 $0.5$），模型在前期能稳定习得合法的 <code>&lt;think&gt;/&lt;search&gt;/&lt;answer&gt;</code> 交互语法与基础信息抽取，待推理骨架稳固后再逐步暴露于半数检索结果均是“擦边球噪声”的严苛环境，迫使模型学会识别无效返回并换角度发起第 2、3 轮补充查询。</p>
+<h4 id="32-s3-与分层奖励兼容冻结闭源底座的高样本效率方案">3.2 <code>s3</code> 与分层奖励：兼容冻结闭源底座的高样本效率方案</h4>
+<p>端到端训练 Search-R1 / ZeroSearch 需要直接更新主生成模型的权重，一旦线上生成底座是不可微调的闭源 API（如 GPT / Claude 系列）或百亿级共享基座，重训整个大模型既不现实还可能损伤通用对话能力。Jiang et al.（<code>arXiv:2505.14146</code>）提出的 <strong><code>s3</code>（Search-Select-Serve）</strong> 将负责“多轮改写查询 + 勾选精炼证据片段”的轻量搜索器（如 <code>7B</code> 模型）与冻结的下游生成器完全解耦，并设计了直击痛点的 <strong>Gain Beyond RAG（GBR，超越朴素 RAG 净增益）奖励</strong>：
+$$R_{\text{GBR}}(x, \mathcal{D}<em>{s3}) = \operatorname{Score}!\big(\text{Gen}(x, \mathcal{D}</em>{s3}),, y^<em>\big) - \operatorname{Score}!\big(\text{Gen}(x, \mathcal{D}_{\text{naive}}),, y^</em>\big)$$
+其中 $\mathcal{D}_{\text{naive}}$ 是直接拿原始问题单次检索的基准上下文（可离线预计算缓存）。<code>GBR</code> 奖励天然扣除了题目固有难易度基线：对于单轮检索就能轻松答对的简单题（$1 - 1 = 0$），搜索器反复多搜不会骗到额外奖励；只有当朴素 RAG 失败而搜索器通过多跳改写逆转战局时才给予 $+1$ 强激励，若瞎改写反而把原本能答对的证据弄丢则严惩 $-1$，从而仅凭 <code>2.4k</code> 样本即超越耗费 70 倍数据的联合训练基线。</p>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">范式维度</th>
+<th style="text-align:left">CRAG（推理期纠错管线）</th>
+<th style="text-align:left">Search-R1（在线 RL 端到端搜索）</th>
+<th style="text-align:left">ZeroSearch（零 API 模拟课程 RL）</th>
+<th style="text-align:left">s3（搜索-生成解耦 RL）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>训练对象与底座耦合</strong></td>
+<td style="text-align:left">仅微调 <code>0.77B</code> 评估器；生成器零改动</td>
+<td style="text-align:left">全参/LoRA RL 训练主推理生成模型</td>
+<td style="text-align:left">RL 训练主模型 + 固定 <code>7B/14B</code> 搜索模拟器</td>
+<td style="text-align:left">仅 RL 训练轻量搜索器；<strong>下游生成器完全冻结</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>检索质量容错机制</strong></td>
+<td style="text-align:left">双阈值三态路由 + Strip 级分解重组 + 外搜兜底</td>
+<td style="text-align:left">模型内生判断并重写 <code>&lt;search&gt;</code> 多轮迭代</td>
+<td style="text-align:left">指数噪声课程 $p_{\text{noise}}(t)$ 渐进逼出抗噪重搜</td>
+<td style="text-align:left">多轮查询改写 + 显式文档挑选（Document Selection）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>训练关键数学机制</strong></td>
+<td style="text-align:left">析取集合判定 $\exists s_i \ge \theta_{\text{up}}$ / $\forall s_i &lt; \theta_{\text{low}}$</td>
+<td style="text-align:left">检索词元损失掩码 $I(y_t)=0$ 隔离环境词元</td>
+<td style="text-align:left">凸指数概率门控 $\frac{b^{t/T}-1}{b-1}$ 控制有用/噪声采样</td>
+<td style="text-align:left">基线差分奖励 $R_{\text{GBR}} = \text{Acc}<em>{s3} - \text{Acc}</em>{\text{naive}}$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>搜索基础设施成本</strong></td>
+<td style="text-align:left">仅训练小分类器；线上低置信时触发 Web API</td>
+<td style="text-align:left">训练期需本地大规模百科索引或高额实时 API</td>
+<td style="text-align:left"><strong>训练期零外部搜索 API 调用</strong>，分布完全可控</td>
+<td style="text-align:left">样本极省（约 <code>2.4k</code> 条），朴素基线可离线缓存</td>
+</tr>
+</tbody>
+</table></div>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">Agentic RAG 推理纠错与强化学习训练全链路对照：
+
+  [推理期插件: CRAG]
+    Query x + Top-K Docs ──► Evaluator s_i ──┬─ ∃ s_i ≥ θ_up  (Correct)   ──► Decompose-Filter-Recompose(Internal) ─────────┐
+                                             ├─ ∀ s_i &lt; θ_low (Incorrect) ──► Drop Internal + Rewrite Query + Web Search ───┼─► Generator
+                                             └─ Otherwise     (Ambiguous) ──► Internal Strips ⊕ External Web Search ────────┘
+
+  [训练期轨迹: Search-R1 &amp; ZeroSearch]
+    Prompt x ──► &lt;think&gt;...&lt;/think&gt;&lt;search&gt;q_1&lt;/search&gt; ──► Env / Simulator (p_noise(t)) ──► &lt;information&gt;d_1&lt;/information&gt; ──► &lt;answer&gt;a&lt;/answer&gt;
+                 └──────────── I(y_t) = 1 (计入 PG &amp; KL) ───────────┘                        └──── I(y_t) = 0 (仅前向可见，梯度清零!) ────┘
+</code></pre>
+<hr />
+<h3 id="4-标准库仿真验证crag-三态精炼检索词元掩码与噪声课程调度">4. 标准库仿真验证：CRAG 三态精炼、检索词元掩码与噪声课程调度</h3>
+<p>下面的自包含 Python 3 标准库脚本完整实现了 CRAG 的双阈值析取路由与细粒度 Strip 去噪、Search-R1 开启/关闭 <code>state_masking</code> 时的 PPO/GRPO 损失与 KL 散度对比，以及 ZeroSearch 凸指数噪声课程与 <code>s3</code> 的 <code>Gain Beyond RAG</code> 奖励：</p>
+<pre tabindex="0" aria-label="python代码或示意图"><code class="language-python">import math
+from typing import Dict, List, Tuple
+
+
+# --- 1. CRAG: Dual-Threshold Action Routing &amp; Decompose-then-Recompose Refinement ---
+def crag_evaluate_and_route(
+    doc_logits: List[float], theta_upper: float = 0.592, theta_lower: float = -0.995
+) -&gt; str:
+    &quot;&quot;&quot;Disjunctive batch routing matching HuskyInSalt/CRAG process_flag().&quot;&quot;&quot;
+    flags = []
+    for s in doc_logits:
+        if s &gt;= theta_upper:
+            flags.append(2)  # Correct
+        elif s &gt;= theta_lower:
+            flags.append(1)  # Ambiguous
+        else:
+            flags.append(0)  # Incorrect
+    if 2 in flags:
+        return &quot;CORRECT&quot;    # Refine internal corpus strips only
+    if 1 in flags:
+        return &quot;AMBIGUOUS&quot;  # Combine refined internal + rewritten web search
+    return &quot;INCORRECT&quot;      # Discard internal docs, fallback to web search only
+
+
+def decompose_excerption(passage: str, concat_k: int = 2) -&gt; List[str]:
+    &quot;&quot;&quot;Decompose passage into fine-grained strips (merges short fragments &lt;= 5 words).&quot;&quot;&quot;
+    raw_parts: List[str] = []
+    for q_seg in passage.split(&quot;?&quot;):
+        raw_parts.extend(q_seg.split(&quot;. &quot;))
+    strips: List[str] = []
+    for seg in raw_parts:
+        seg = seg.strip()
+        if not seg or seg in strips:
+            continue
+        if not strips or len(seg.split()) &gt; 5:
+            strips.append(seg)
+        else:
+            strips[-1] = strips[-1] + &quot;. &quot; + seg
+    grouped = [&quot; &quot;.join(strips[i : i + concat_k]) for i in range(0, len(strips), concat_k)]
+    return grouped
+
+
+def crag_knowledge_refine(
+    passages: List[str], strip_scores: Dict[str, float], tau_filter: float = 0.0, top_n: int = 2
+) -&gt; List[str]:
+    scored: List[Tuple[float, str]] = []
+    for p in passages:
+        for st in decompose_excerption(p, concat_k=1):
+            sc = strip_scores.get(st, -1.0) if len(st.split()) &gt;= 4 else -1.0
+            if sc &gt; tau_filter:
+                scored.append((sc, st))
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return [st for _, st in scored[:top_n]]
+
+
+# --- 2. Search-R1: Retrieved-Token Loss Masking (I(y_t)) in Multi-Turn GRPO/PPO ---
+def compute_masked_pg_and_kl(
+    token_types: List[str],        # &quot;gen&quot; for think/search/answer; &quot;obs&quot; for &lt;information&gt;...&lt;/information&gt;
+    old_logp: List[float],
+    new_logp: List[float],
+    ref_logp: List[float],
+    advantage: float,
+    clip_eps: float = 0.2,
+    use_state_mask: bool = True,
+) -&gt; Tuple[float, float, float]:
+    &quot;&quot;&quot;Compare masked (Search-R1 state_masking=True) vs unmasked policy/KL loss.&quot;&quot;&quot;
+    mask = [1.0 if (t == &quot;gen&quot; or not use_state_mask) else 0.0 for t in token_types]
+    denom = sum(mask)
+    assert denom &gt; 0
+    pg_sum, kl_sum = 0.0, 0.0
+    for m, lp_old, lp_new, lp_ref in zip(mask, old_logp, new_logp, ref_logp):
+        if m == 0.0:
+            continue
+        ratio = math.exp(lp_new - lp_old)
+        clipped = min(max(ratio, 1.0 - clip_eps), 1.0 + clip_eps)
+        pg_sum += max(-advantage * ratio, -advantage * clipped)
+        # Low-variance Schulman k3 KL estimator: exp(ref - new) - (ref - new) - 1
+        diff = lp_ref - lp_new
+        kl_sum += math.exp(diff) - diff - 1.0
+    coverage = sum(1.0 for t in token_types if t == &quot;gen&quot;) / len(token_types)
+    return pg_sum / denom, kl_sum / denom, coverage
+
+
+# --- 3. ZeroSearch Exponential Noise Curriculum &amp; s3 Gain-Beyond-RAG (GBR) ---
+def zerosearch_noise_prob(
+    step: int, total_steps: int, p_start: float = 0.0, p_end: float = 0.5, base: float = 4.0
+) -&gt; float:
+    &quot;&quot;&quot;Matches Alibaba-NLP/ZeroSearch dynamic_threshold().&quot;&quot;&quot;
+    if step &gt;= total_steps:
+        return p_end
+    progress = step / total_steps
+    exp_val = (math.pow(base, progress) - 1.0) / (base - 1.0)
+    return p_start + exp_val * (p_end - p_start)
+
+
+def s3_gain_beyond_rag_reward(acc_agentic: float, acc_naive_rag: float) -&gt; float:
+    &quot;&quot;&quot;s3 decoupled searcher reward: marginal downstream generator gain over single-turn Naive RAG.&quot;&quot;&quot;
+    return acc_agentic - acc_naive_rag
+
+
+# ==================== Verification &amp; Assertions ====================
+# 1) CRAG three-way routing &amp; strip-level refinement
+act_cor = crag_evaluate_and_route([-1.2, 0.74, -0.4])
+act_amb = crag_evaluate_and_route([-1.5, -0.35, -1.1])
+act_inc = crag_evaluate_and_route([-1.8, -1.25, -2.4])
+assert (act_cor, act_amb, act_inc) == (&quot;CORRECT&quot;, &quot;AMBIGUOUS&quot;, &quot;INCORRECT&quot;)
+
+raw_doc = (
+    &quot;George Washington Bridge opened on October 25 1931 connecting New York and New Jersey. &quot;
+    &quot;Wait times increased yesterday due to lane maintenance on the upper deck. &quot;
+    &quot;Othmar Ammann designed its 3500 foot main suspension span&quot;
+)
+scores_map = {
+    &quot;George Washington Bridge opened on October 25 1931 connecting New York and New Jersey&quot;: 1.42,
+    &quot;Wait times increased yesterday due to lane maintenance on the upper deck&quot;: -0.85,
+    &quot;Othmar Ammann designed its 3500 foot main suspension span&quot;: 0.91,
+}
+kept_strips = crag_knowledge_refine([raw_doc], scores_map, tau_filter=0.0, top_n=2)
+assert len(kept_strips) == 2 and all(&quot;lane maintenance&quot; not in s for s in kept_strips)
+
+# 2) Search-R1 retrieved token masking: 4 policy tokens + 8 noisy observation tokens
+# For a negative-advantage rollout (A = -1.0) where policy shifts away from bad query (new_logp &lt; old_logp),
+# unmasked loss dilutes gradient with exogenous retrieval tokens whose logp fluctuated wildly!
+tok_types = [&quot;gen&quot;] * 4 + [&quot;obs&quot;] * 8
+old_lp = [-0.8] * 4 + [-4.2] * 8
+new_lp = [-1.0] * 4 + [-2.9] * 8   # Policy appropriately lowered bad query prob, but obs tokens look &quot;more likely&quot;
+ref_lp = [-0.85] * 4 + [-4.3] * 8
+pg_masked, kl_masked, gen_cov = compute_masked_pg_and_kl(
+    tok_types, old_lp, new_lp, ref_lp, advantage=-1.0, use_state_mask=True
+)
+pg_unmasked, kl_unmasked, _ = compute_masked_pg_and_kl(
+    tok_types, old_lp, new_lp, ref_lp, advantage=-1.0, use_state_mask=False
+)
+# With A=-1.0: masked ratio = exp(-0.2) = 0.8187 (cleanly below 1, unclipped);
+# unmasked obs tokens have ratio = exp(+1.3) = 3.669 -&gt; clipped at 1.2, corrupting both PG and KL!
+assert pg_masked &lt; 0.85 and pg_unmasked &gt; 1.05
+assert kl_masked &lt; 0.02 and kl_unmasked &gt; 0.35
+
+# 3) ZeroSearch curriculum schedule &amp; s3 Gain-Beyond-RAG
+schedule = [round(zerosearch_noise_prob(s, 200, 0.0, 0.5, base=4.0), 4) for s in (0, 50, 100, 150, 200)]
+assert schedule[0] == 0.0 and schedule[-1] == 0.5
+# Convex exponential growth: first-half delta &lt; second-half delta (gentle warmup, tough late stage)
+assert (schedule[2] - schedule[0]) &lt; (schedule[4] - schedule[2])
+
+gbr_helpful = s3_gain_beyond_rag_reward(acc_agentic=1.0, acc_naive_rag=0.0)
+gbr_trivial = s3_gain_beyond_rag_reward(acc_agentic=1.0, acc_naive_rag=1.0)
+gbr_harmful = s3_gain_beyond_rag_reward(acc_agentic=0.0, acc_naive_rag=1.0)
+assert (gbr_helpful, gbr_trivial, gbr_harmful) == (1.0, 0.0, -1.0)
+
+print(f&quot;CRAG routing: {act_cor} / {act_amb} / {act_inc} | kept={len(kept_strips)}/3 strips&quot;)
+print(
+    f&quot;Search-R1 state_mask (gen_cov={gen_cov:.2%}): &quot;
+    f&quot;PG masked={pg_masked:.4f} vs unmasked={pg_unmasked:.4f} | &quot;
+    f&quot;KL masked={kl_masked:.4f} vs unmasked={kl_unmasked:.4f}&quot;
+)
+print(f&quot;ZeroSearch noise curriculum p_noise(t) (base=4): {schedule}&quot;)
+print(f&quot;s3 Gain-Beyond-RAG rewards (helpful / trivial / harmful): {gbr_helpful:+.1f} / {gbr_trivial:+.1f} / {gbr_harmful:+.1f}&quot;)
+print(&quot;All CRAG, Search-R1 state masking, ZeroSearch curriculum, and s3 GBR checks passed.&quot;)
+</code></pre>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">CRAG routing: CORRECT / AMBIGUOUS / INCORRECT | kept=2/3 strips
+Search-R1 state_mask (gen_cov=33.33%): PG masked=0.8187 vs unmasked=2.7191 | KL masked=0.0118 vs unmasked=0.4350
+ZeroSearch noise curriculum p_noise(t) (base=4): [0.0, 0.069, 0.1667, 0.3047, 0.5]
+s3 Gain-Beyond-RAG rewards (helpful / trivial / harmful): +1.0 / +0.0 / -1.0
+All CRAG, Search-R1 state masking, ZeroSearch curriculum, and s3 GBR checks passed.
+</code></pre>
+<hr />
+</div></section>
+
+<section class="supplementary-section"><h3>常见误区</h3><div class="prose"><ul>
+<li><strong>误区一：“只要在检索后接一个强力 Cross-Encoder Reranker 取 Top-3，就等价于实现了 CRAG，没必要单独设双阈值和外部兜底。”</strong>
+事实：<strong>Reranker 只能对已有候选做相对排序，无法无中生有！</strong> 当初筛召回的 20 篇文档全部与问题无关（例如问昨天刚发布的法规而静态库截止到去年）时，Reranker 挑出的 Top-3 依然是 100% 的错误噪声，喂给 LLM 只会诱发高置信度幻觉。CRAG 的核心价值在于<strong>绝对置信度拒识（<code>&lt; θ_lower</code> 时果断清空内部召回）</strong>、<strong>跨源扩域搜索</strong>以及<strong>段落内句子级 Strip 裁剪</strong>，三者缺一不可。</li>
+<li><strong>误区二：“多轮搜索 RL 训练时，<code>&lt;information&gt;</code> 里的检索文档本来就是上下文的一部分，直接和模型生成的 <code>&lt;think&gt;/&lt;answer&gt;</code> 一起算 Cross-Entropy / PPO 策略损失还能顺便帮模型记住知识。”</strong>
+事实：<strong>把外部环境返回的非自采样词元纳入策略梯度更新，是导致多轮工具 RL 训练发散的头号杀手！</strong> 检索片段并非由当前策略分布采样产生，对其计算重要性采样比率 $\pi_\theta / \pi_{\theta_{\text{old}}}$ 与优势乘积，会在负优势样本上惩罚模型正常的语言词汇概率、在正优势样本上强迫模型死记硬背网页排版噪声，并引发巨大的虚假 KL 散度尖峰。正确做法是在前向注意力中保留 <code>attention_mask=1</code>，但在策略损失与 KL 项中严格施加 <code>loss_mask=0</code>（即 <code>state_masking=True</code>）。</li>
+<li><strong>误区三：“ZeroSearch 训练时完全没连真实搜索引擎，全是靠另一个大模型编造的模拟文档，训出来的策略一旦部署到真实 Google 或向量库环境肯定水土不服。”</strong>
+事实：<strong>Search-R1 / ZeroSearch 训练模型习得的不是‘死记文档里的静态知识’，而是‘拆解多跳子查询、甄别擦边球噪声并重写查询词’的元搜索策略！</strong> 由于 ZeroSearch 的指数课程在中后期将高达 <code>50%</code> 的返回强制替换为“包含相同实体却故意隐去答案”的高迷惑性噪声文档，策略模型被迫练就极强的证据核验与二次检索能力，论文实测其无缝切换到真实 Google 搜索引擎与本地 Wikipedia 检索器时，准确率不仅追平甚至反超直接连真搜索引擎训练的模型。</li>
+</ul>
+<hr />
+</div></section>
+<section class="supplementary-section"><h3>参考</h3><div class="prose references-prose"><ul>
+<li>选题线索：<a href="https://github.com/adongwanai/AgentGuide/blob/50d80d9a31cabc2d9238757a445cf6ff9a41a9fc/docs/04-interview/18-agent-interview-playbooks/agentic-rag-deep-research-playbook.md" target="_blank" rel="noopener noreferrer">adongwanai/AgentGuide（<code>docs/04-interview/18-agent-interview-playbooks/agentic-rag-deep-research-playbook.md</code> 与 <code>resources/rag/papers/agentic_rag/agentic_rag.md</code>）</a>（固定 commit <code>50d80d9a</code>），结合原论文与官方开源仓库交叉核实。</li>
+<li>Yan et al., <a href="https://arxiv.org/abs/2401.15884" target="_blank" rel="noopener noreferrer">Corrective Retrieval Augmented Generation (CRAG)</a>（<code>arXiv:2401.15884</code>）与官方实现 <a href="https://github.com/HuskyInSalt/CRAG/blob/de7c2961ae624a1483a138c5798e1f6d0c4fb0e0/scripts/CRAG_Inference.py" target="_blank" rel="noopener noreferrer">HuskyInSalt/CRAG (<code>scripts/CRAG_Inference.py</code>, <code>scripts/internal_knowledge_preparation.py</code>)</a>（固定 commit <code>de7c2961</code>）：双阈值三态析取路由与 <code>Decompose-then-Recompose</code> 细粒度文本条精炼算法。</li>
+<li>Jin et al., <a href="https://arxiv.org/abs/2503.09516" target="_blank" rel="noopener noreferrer">Search-R1: Training LLMs to Reason and Leverage Search Engines with Reinforcement Learning</a>（COLM 2025, <code>arXiv:2503.09516</code>）与官方实现 <a href="https://github.com/PeterGriffinJin/Search-R1/blob/598e61bd1d36895726d28a8d06b3a15bed19f5d3/search_r1/llm_agent/generation.py" target="_blank" rel="noopener noreferrer">PeterGriffinJin/Search-R1 (<code>search_r1/llm_agent/generation.py</code>, <code>verl/workers/actor/dp_actor.py</code>)</a>（固定 commit <code>598e61bd</code>）：多轮交错搜索 Rollout 与检索词元损失掩码（<code>info_mask</code> / <code>state_masking</code>）。</li>
+<li>Sun et al., <a href="https://arxiv.org/abs/2505.04588" target="_blank" rel="noopener noreferrer">ZeroSearch: Incentivize the Search Capability of LLMs without Searching</a>（<code>arXiv:2505.04588</code>）与官方实现 <a href="https://github.com/Alibaba-NLP/ZeroSearch/blob/67de52289c584348dd6517339dde285d5cc1822f/llm_agent/generation.py" target="_blank" rel="noopener noreferrer">Alibaba-NLP/ZeroSearch (<code>llm_agent/generation.py</code>)</a>（固定 commit <code>67de5228</code>）：轻量微调检索模拟与凸指数噪声课程调度 <code>dynamic_threshold</code>。</li>
+<li>Jiang et al., <a href="https://arxiv.org/abs/2505.14146" target="_blank" rel="noopener noreferrer">s3: You Don't Need That Much Data to Train a Search Agent via RL</a>（<code>arXiv:2505.14146</code>）与官方实现 <a href="https://github.com/pat-jj/s3/tree/ba08d5888fc6579e9910253bfa14f4090f101180" target="_blank" rel="noopener noreferrer">pat-jj/s3</a>（固定 commit <code>ba08d588</code>）：搜索器与冻结生成器解耦架构及 <code>Gain Beyond RAG (GBR)</code> 基线差分奖励（核查日期：2026-12-04）。</li>
+</ul>
+</div></section>
+        </div>
+      </details>
+<section class="followups" id="followups" aria-labelledby="followups-title"><div class="followups-heading"><h2 id="followups-title">追问</h2><p>每个追答均可单独展开。</p></div><article class="followup" aria-labelledby="followup-1">
+          <div class="followup-label">追问 01</div><h3 id="followup-1">在 Search-R1 的早期实验与后续社区复现（源码 <code>qa_em_format.py</code>）中，仅使用最终答案 Exact Match（0/1 稀疏结果奖励）训练 Base 或小尺寸 Instruct 模型时，为什么经常观察到“零检索盲猜”或“无限重复同一查询刷格式分”？工程上如何设计分层防作弊奖励？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：在 Search-R1 的早期实验与后续社区复现（源码 qa_em_format.py）中，仅使用最终答案 Exact Match（0/1 稀疏结果奖励）训练 Base 或小尺寸 Instruct 模型时，为什么经常观察到“零检索盲猜”或“无限重复同一查询刷格式分”？工程上如何设计分层防作弊奖励？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>稀疏结果奖励下的局部极小值退化</strong>：对于参数内部已部分记住答案的热门常识题，直接输出 <code>&lt;answer&gt;</code> 比先生成 <code>&lt;search&gt;</code> 再阅读长文档路径更短、方差更低，纯结果奖励会导致策略早期坍缩为拒绝调用搜索；反之若直接给每次调用 <code>&lt;search&gt;</code> 发放无条件正奖励，模型又会迅速学会死循环复读同一查询刷分（Reward Hacking）。</li>
+<li><strong>状态机格式门控 + 检索命中辅助奖励（<code>qa_em_format.py</code>）</strong>：Search-R1 在进阶版奖励中首先引入严格的有限状态机语法校验 <code>is_valid_sequence</code>（要求标签严格按 <code>&lt;think&gt; -&gt; &lt;search&gt; -&gt; &lt;information&gt; -&gt; &lt;think&gt; -&gt; &lt;answer&gt;</code> 闭合流转），并在答案未命中时细粒度分层激励——若格式完全合法给基础分 <code>0.2</code>，若 <code>&lt;information&gt;</code> 块内确实检索到了包含标准答案的片段再追加检索分 <code>0.1</code>（合计 <code>0.3</code>），而最终答案完全正确且格式合法才拿满分 <code>1.0</code>（格式违规答对扣减至 <code>0.8</code>）。更进一步的工作（如 <code>StepSearch</code> / <code>HiPRAG</code>）引入步骤级信息增益与重复查询惩罚（Jaccard 相似度过高直接扣分），彻底根除无效空转。</li>
+</ol>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-2">
+          <div class="followup-label">追问 02</div><h3 id="followup-2">在生产级知识库（如金融研报、企业内部私有文档）落地 CRAG 时，直接把 <code>Incorrect / Ambiguous</code> 分支路由到公网搜索引擎（Google / Bing）会引发什么严重事故？该如何改造双层检索拓扑？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：在生产级知识库（如金融研报、企业内部私有文档）落地 CRAG 时，直接把 Incorrect / Ambiguous 分支路由到公网搜索引擎（Google / Bing）会引发什么严重事故？该如何改造双层检索拓扑？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>敏感实体外泄与公网低质谣言倒灌</strong>：用户的原始 Query 往往包含未公开的项目代号、客户姓名或财报口径，若未经脱敏直接调用外部商业搜索 API，会造成严重的数据出境与合规泄漏；同时公网 SEO 农场内容可信度远低于企业内控库。</li>
+<li><strong>内网分级回退（Tiered Fallback）与脱敏查询重写</strong>：企业级 CRAG 通常将第二级“外部源”替换为<strong>组织内跨库全量检索（如从部门垂直向量库扩域至全公司 Elasticsearch 词法+全文归档库或 SQL 实时元数据接口）</strong>；仅当业务明确允许公网补充时，才由前置脱敏重写器剥离内部专有标识，提取通用行业概念词发起公网检索，且在 <code>Ambiguous</code> 合并时显式标注来源可信度等级（内部权威库优先于公网摘要）。</li>
+</ol>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-3">
+          <div class="followup-label">追问 03</div><h3 id="followup-3">多轮搜索 Rollout 中不同样本的结束轮次差异巨大（有的第 1 轮直接 <code>&lt;answer&gt;</code>，有的跑满 5 轮 <code>&lt;search&gt;</code>），在分布式 GPU 集群（如 <code>veRL + vLLM</code>）上如何避免尾延迟拖垮吞吐与上下文窗口溢出？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：多轮搜索 Rollout 中不同样本的结束轮次差异巨大（有的第 1 轮直接 &lt;answer&gt;，有的跑满 5 轮 &lt;search&gt;），在分布式 GPU 集群（如 veRL + vLLM）上如何避免尾延迟拖垮吞吐与上下文窗口溢出？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>活跃轨迹掩码压缩（<code>active_mask</code>）与多卡对齐填充</strong>：如 Search-R1 与 ZeroSearch 的 <code>run_llm_loop</code> 源码所示，控制器维护布尔张量 <code>active_mask</code> 追踪未输出 <code>&lt;/answer&gt;</code> 的存活样本，每轮仅切片提取活跃子集 <code>rollings_active = batch[active_mask]</code> 送入 <code>vLLM</code> 引擎推理；当活跃样本数无法整除张量/数据并行 GPU 数 <code>num_gpus</code> 时，通过 <code>_generate_with_gpu_padding</code> 临时复制首条样本补齐批次，生成后再无损裁掉尾部填充，避免已结束短轨迹空占算力。</li>
+<li><strong>单轮观察截断（<code>max_obs_length</code>）与滚动左截断</strong>：单次搜索引擎返回若不加限制极易撑爆显存，工程上对每次编码后的 <code>next_obs_ids</code> 硬限长（如 <code>max_obs_length=500</code> 或 <code>2048</code>），并在 <code>_update_rolling_state</code> 拼接超过 <code>max_prompt_length</code> 时保留最新交互窗口，配合 <code>attention_mask</code> 动态重算连续 <code>position_ids</code> 防止 RoPE 位置断层。</li>
+</ol>
+<hr />
+</div></div></details>
+        </article></section>
+    </main>
+    <footer class="page-footer"><span>RAG-0052 · 单题笔记</span><a href="../questions/rag-0052-crag-search-r1-zerosearch-agentic-rag.md" target="_blank" rel="noopener noreferrer">查看题目原文 ↗</a></footer>
+  </div>
+  <dialog class="media-dialog" id="media-dialog" aria-labelledby="media-title"><div class="media-dialog-header"><h2 id="media-title">图片与流程图</h2><button type="button" class="button" id="close-media">关闭</button></div><div class="media-scroll" id="media-content"></div></dialog>
+  <script type="application/json" id="page-data">{"questionId": "rag-0052", "language": "zh"}</script>
+  <script>
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const { questionId, language } = JSON.parse($('#page-data').textContent);
+  const embedded = window.parent !== window;
+  if (embedded) document.body.classList.add('embedded-question');
+  function notifyWorkspace(type, extra = {}) {
+    if (!embedded) return;
+    const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+    window.parent.postMessage({ type, questionId, ...extra }, targetOrigin);
+  }
+  const suffix = language === 'zh' ? '' : `:${language}`;
+  const draftKey = `agent-interview:${questionId}${suffix}:answer:v2`;
+  const legacyKey = `agent-interview:${questionId}${suffix}:v1`;
+  const input = $('#my-answer');
+  let draft = { text: '', updatedAt: null };
+  let storageAvailable = true;
+  // Preserve an earlier prototype's draft without reviving its review controls.
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey) || 'null');
+    if (stored && typeof stored.text === 'string') {
+      draft = { text: stored.text, updatedAt: stored.updatedAt ?? null };
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+      if (legacy && typeof legacy.note === 'string') draft.text = legacy.note;
+    }
+  } catch { storageAvailable = false; }
+  input.value = draft.text;
+  function renderDraft() {
+    $('#word-count').textContent = `${Array.from(draft.text).length} 字`;
+    $('#draft-state').textContent = !storageAvailable ? '仅本次页面保留' : draft.text ? '已自动保存' : '尚未记录';
+    $('#draft-hint').textContent = storageAvailable ? '仅保存在当前浏览器，刷新后保留。' : '浏览器暂不支持保存，请自行复制回答以免丢失。';
+  }
+  input.addEventListener('input', () => {
+    draft = { text: input.value, updatedAt: Date.now() };
+    try { localStorage.setItem(draftKey, JSON.stringify(draft)); storageAvailable = true; }
+    catch { storageAvailable = false; }
+    renderDraft();
+    notifyWorkspace('interview:draft-saved');
+  });
+  renderDraft();
+  $('#reference-answer').addEventListener('toggle', event => {
+    $('#answer-toggle-label').textContent = event.target.open ? '收起答案' : '展开答案';
+  });
+  $$('.followup-answer').forEach(details => details.addEventListener('toggle', () => {
+    details.querySelector('[data-followup-label]').textContent = details.open ? '收起追答' : '展开追答';
+  }));
+  const mediaDialog = $('#media-dialog');
+  let mediaTrigger = null;
+  $$('[data-image-preview]').forEach(button => button.addEventListener('click', () => {
+    const source = button.querySelector('img');
+    const image = new Image();
+    image.src = source.src;
+    image.alt = source.alt;
+    $('#media-content').replaceChildren(image);
+    mediaTrigger = button;
+    mediaDialog.showModal();
+    document.body.style.overflow = 'hidden';
+    $('#close-media').focus();
+  }));
+  $('#close-media').addEventListener('click', () => mediaDialog.close());
+  mediaDialog.addEventListener('close', () => {
+    document.body.style.overflow = '';
+    mediaTrigger?.focus();
+  });
+  let printStates = null;
+  window.addEventListener('beforeprint', () => {
+    if (!printStates) printStates = $$('details').map(details => [details, details.open]);
+    $('#print-draft').textContent = input.value.trim() ? input.value : '（尚未作答）';
+    $$('details').forEach(details => { details.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    printStates?.forEach(([details, open]) => { details.open = open; });
+    printStates = null;
+  });
+  $('#print-page').addEventListener('click', () => window.print());
+  if (embedded) document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.download || link.target === '_blank' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    const file = decodeURIComponent(url.pathname.split('/').pop());
+    if (/^(?:agent|llm|rag|engineering|product)-\d{4}-.+\.html$/.test(file)) {
+      event.preventDefault();
+      notifyWorkspace('interview:navigate', { file });
+    } else if (file === 'index.html') {
+      event.preventDefault();
+      notifyWorkspace('interview:home');
+    }
+  });
+  notifyWorkspace('interview:ready');
+})();
+
+  </script>
+
+</body>
+</html>

@@ -2388,6 +2388,17 @@
       "missing_followup_answers": 0,
       "code_blocks": 3,
       "images": 0
+    },
+    {
+      "id": "rag-0052",
+      "file": "rag-0052-crag-search-r1-zerosearch-agentic-rag.html",
+      "source": "questions/rag-0052-crag-search-r1-zerosearch-agentic-rag.md",
+      "source_sha256": "d65228e14eb9b2daf7fc1cadc9234bcc01013343b69eb3340cbfa5db086a221c",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 3,
+      "images": 0
     }
   ]
 }
