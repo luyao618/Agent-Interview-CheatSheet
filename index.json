@@ -4865,6 +4865,29 @@
       "source": "公开 AI Agent 面试题库（adongwanai/AgentGuide Agentic RAG 备战手册与论文全景）扩展改编；CRAG（arXiv:2401.15884）、Search-R1（COLM 2025, arXiv:2503.09516）、ZeroSearch（arXiv:2505.04588）、s3（arXiv:2505.14146）及官方开源源码核实（见参考）",
       "updated": "2026-12-04",
       "answers_count": 1
+    },
+    {
+      "id": "engineering-0047",
+      "title": "大规模 MoE 专家并行基础设施（Expert Parallelism、DeepEP 与 EPLB）是如何协同解决跨机 All-to-All 通信瓶颈、计算通信重叠与动态热点专家倾斜的？",
+      "file": "engineering-0047-moe-expert-parallelism-deepep-eplb.md",
+      "language": "zh",
+      "category": "engineering",
+      "category_label": "工程化、部署、性能、成本",
+      "tags": [
+        "moe",
+        "expert-parallelism",
+        "deepep",
+        "eplb",
+        "all-to-all",
+        "two-batch-overlap"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开大模型推理与系统面试题库（MarsChange/Learning-For-LLM-Intern 与 zhaochenyang20/Awesome-ML-SYS-Tutorial MoE/EP 专题）扩展改编；DeepSeek-V3 技术报告（arXiv:2412.19437）、UltraEP（arXiv:2606.04101）及 deepseek-ai/DeepEP、deepseek-ai/EPLB、MoonshotAI/MoonEP 官方源码核实（见参考）",
+      "updated": "2026-12-05",
+      "answers_count": 1
     }
   ]
 }
