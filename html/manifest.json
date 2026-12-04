@@ -1235,6 +1235,17 @@
       "images": 0
     },
     {
+      "id": "engineering-0047",
+      "file": "engineering-0047-moe-expert-parallelism-deepep-eplb.html",
+      "source": "questions/engineering-0047-moe-expert-parallelism-deepep-eplb.md",
+      "source_sha256": "0ea812ee6f6d90036e62ef42a870ab1db45d6be4f4fd25ffe45ed5da2985d636",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 3,
+      "images": 0
+    },
+    {
       "id": "llm-0001",
       "file": "llm-0001-lora-fine-tuning.html",
       "source": "questions/llm-0001-lora-fine-tuning.md",

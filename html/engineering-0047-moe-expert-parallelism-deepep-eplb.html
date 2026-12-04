@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="先独立回答，再展开参考答案与追答。大规模 MoE 专家并行基础设施（Expert Parallelism、DeepEP 与 EPLB）是如何协同解决跨机 All-to-All 通信瓶颈、计算通信重叠与动态热点专家倾斜的？">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="source-file" content="questions/engineering-0047-moe-expert-parallelism-deepep-eplb.md">
+  <meta name="source-sha256" content="0ea812ee6f6d90036e62ef42a870ab1db45d6be4f4fd25ffe45ed5da2985d636">
+  <meta name="generator" content="scripts/gen_html.py">
+  <title>大规模 MoE 专家并行基础设施（Expert Parallelism、DeepEP 与 EPLB）是如何协同解决跨机 All-to-All 通信瓶颈、计算通信重叠与动态热点专家倾斜的？ · AI 题典</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgYXJpYS1oaWRkZW49InRydWUiPgogIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjNDU2MmRlIi8+CiAgPHBhdGggZD0iTTIwIDEyYy00LTIuNS04LTMtMTItMXYxOGM0LTIgOC0xLjUgMTIgMSA0LTIuNSA4LTMgMTItMVYxMWMtNC0yLTgtMS41LTEyIDFabTAgMHYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMS41IDE2aDRNMTEuNSAyMGg0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPgogIDxwYXRoIGQ9Ik0yMy41IDE2LjdjMC0yLjggNS0yLjggNS0uMiAwIDEuOC0yLjUgMS45LTIuNSAzLjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI2IiBjeT0iMjMiIHI9Ii45NSIgZmlsbD0iI2ZmZiIvPgo8L3N2Zz4K">
+  <style>
+:root {
+      --bg: #f4f6fb; --paper: #fff; --ink: #202d48; --muted: #606e86;
+      --blue: #4562de; --blue-dark: #3450c6; --wash: #e9eeff; --line: #dfe5ef;
+      --green: #247a70; --green-wash: #edf7f4; --amber: #986324; --amber-wash: #faf2e5;
+      --sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Avenir Next", "Trebuchet MS", var(--sans);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow: 0 8px 28px #202d4805;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.85 var(--sans); -webkit-font-smoothing: antialiased; }
+    button, textarea { font: inherit; }
+    button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: var(--blue); text-underline-offset: 4px; text-decoration-color: #becaf3; }
+    a:hover { text-decoration-color: var(--blue); }
+    a, button, textarea, summary { outline-offset: 5px; }
+    :focus-visible { outline: 3px solid #7790f6; }
+    ::selection { background: #dce4ff; }
+    [hidden] { display: none !important; }
+    svg { flex-shrink: 0; }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .mono { font-family: var(--mono); }
+    .page { max-width: 956px; margin: 0 auto; padding: 0 38px; }
+    .page-header { padding: 29px 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+    .page-id { color: var(--muted); font: 11px var(--mono); letter-spacing: .11em; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 12px; line-height: 1.6; transition: background .15s, border-color .15s; }
+    .button:hover { background: var(--wash); border-color: #c2cef5; }
+    .button.primary { color: white; border-color: var(--blue); background: var(--blue); }
+    .button.primary:hover { background: var(--blue-dark); }
+    button:disabled { cursor: default; opacity: .4; }
+    .question { padding: 34px 0 29px; }
+    .question-label { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+    .question-label::before { content: ""; display: block; width: 5px; height: 13px; background: var(--blue); border-radius: 2px; }
+    h1 { font-size: clamp(29px, 4.2vw, 44px); font-weight: 650; line-height: 1.48; letter-spacing: -1.25px; margin: 16px 0 17px; }
+    h1 em { color: var(--blue); font-family: var(--display); font-style: normal; font-weight: 700; font-size: 1.1em; letter-spacing: -1.5px; }
+    .question-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; }
+    .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #9ba8c0; }
+    .question-instruction { font-size: 13px; color: var(--muted); margin: 21px 0 0; }
+    .draft { padding: 22px 24px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; }
+    .draft-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .draft h2 { font-size: 17px; font-weight: 600; margin: 0; }
+    .draft-state { color: var(--muted); font-size: 10px; text-align: right; }
+    textarea { width: 100%; min-height: 138px; display: block; resize: vertical; background: #fbfcff; border: 1px solid var(--line); border-radius: 8px; padding: 15px 17px; color: var(--ink); font-size: 14px; line-height: 1.95; }
+    textarea::placeholder { color: #78859b; }
+    textarea:focus { border-color: #8c9eec; }
+    .draft-footer { display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: var(--muted); margin-top: 10px; }
+    .draft-footer p { margin: 0; }
+    .print-draft { display: none; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    .reference-answer { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; margin-top: 22px; overflow: clip; }
+    .answer-summary { display: flex; align-items: center; gap: 16px; padding: 23px 24px; }
+    .answer-summary:hover { background: #f9faff; }
+    .answer-badge { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--blue); background: var(--wash); font-size: 16px; font-weight: 500; }
+    .answer-summary h2 { font-size: 18px; font-weight: 600; margin: 0; }
+    .answer-summary-description { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
+    .disclosure-action { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-shrink: 0; color: var(--blue); font-size: 12px; }
+    .chevron { width: 15px; height: 15px; transition: transform .2s; }
+    details[open] > summary .chevron { transform: rotate(180deg); }
+    .answer-body { border-top: 1px solid var(--line); padding: 28px 28px 30px; }
+    .answer-source { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 10px; color: var(--muted); margin: 0 0 18px; }
+    .source-badge { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 9px; }
+    .answer-lead { background: #eff3ff; border-left: 3px solid var(--blue); padding: 20px 23px; border-radius: 0 8px 8px 0; margin: 0 0 28px; }
+    .answer-lead strong { display: block; font-size: 19px; line-height: 1.65; font-weight: 600; margin-bottom: 8px; }
+    .answer-lead p { margin: 0; font-size: 14px; line-height: 1.95; color: #536482; }
+    .answer-section + .answer-section { margin-top: 27px; }
+    .answer-section h3 { font-size: 17px; font-weight: 600; margin: 0 0 13px; }
+    .answer-section p { font-size: 14px; color: var(--muted); line-height: 1.95; margin: 0 0 17px; }
+    .answer-section strong { color: #344867; font-weight: 600; }
+    .answer-list { margin: 0; padding-left: 20px; display: grid; gap: 9px; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .answer-list code { font: .88em var(--mono); background: #eef2fa; color: #526893; padding: 2px 4px; border-radius: 3px; }
+    .answer-boundary { font-size: 12px; line-height: 1.9; color: #61718b; padding: 16px 18px; margin: 21px 0 0; border-radius: 7px; background: var(--bg); }
+    .references { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 17px; }
+    .references h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; }
+    .references a { display: block; font-size: 11px; line-height: 1.85; margin-top: 8px; overflow-wrap: anywhere; }
+    .source-note { color: var(--muted); font-size: 10px; margin: 15px 0 0; }
+    .followups { margin-top: 38px; }
+    .followups-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .followups-heading h2 { font-size: 21px; font-weight: 600; margin: 0; }
+    .followups-heading p { color: var(--muted); font-size: 11px; margin: 0; }
+    .followup { padding: 23px 0; border-bottom: 1px solid var(--line); }
+    .followup-label { font-size: 10px; font-weight: 500; letter-spacing: .04em; color: var(--muted); margin-bottom: 5px; }
+    .followup h3 { font-size: 17px; line-height: 1.75; font-weight: 550; margin: 0 0 10px; }
+    .followup-answer > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.8; color: var(--blue); padding: 3px 0; }
+    .followup-answer > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .followup-response { border-left: 2px solid #b8c6ef; padding: 16px 21px; margin-top: 13px; background: #edf1fa; border-radius: 0 7px 7px 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .response-label { color: var(--blue); font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .followup-response p { margin: 0 0 12px; }
+    .followup-response p:last-child { margin: 0; }
+    .comparison { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; margin: 15px 0; }
+    .comparison th, .comparison td { padding: 9px 11px; border-bottom: 1px solid #d7dfef; vertical-align: top; }
+    .comparison th { color: #4e6286; font-weight: 500; background: #e5ebf7; }
+    .comparison td:first-child { font-family: var(--display); font-weight: 600; color: #4e6286; }
+    .page-footer { padding: 24px 0 37px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--muted); }
+    .page-footer a { color: var(--muted); }
+    .noscript { font-size: 12px; color: var(--muted); padding: 12px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .lab{border:1px solid #dbe2f1;border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:var(--shadow)}.lab-task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fbfcff;border-bottom:1px solid var(--line);padding:16px 21px;font-size:11px}.task-text{display:flex;align-items:center;gap:10px;line-height:1.8}.task-label{flex-shrink:0;border:1px solid var(--line);background:white;border-radius:4px;font-size:9px;padding:1px 6px;color:var(--muted)}.demo-tag{font:9px var(--mono);color:#8994a8;white-space:nowrap}.lab-main{display:grid;grid-template-columns:1.13fr 1fr;min-height:268px}.loop-pane{padding:25px 21px 17px;display:flex;flex-direction:column;justify-content:center;position:relative}.loop-eyebrow{display:flex;align-items:center;gap:5px;font-size:9px;color:#8b96aa;margin-bottom:23px;letter-spacing:.04em}.loop-eyebrow .dot{width:5px;height:5px;background:#5e79e4;border-radius:50%}.nodes{display:flex;align-items:center;justify-content:space-between;gap:0}.node{padding:14px 5px 12px;flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);position:relative;transition:background .18s,border-color .18s,box-shadow .18s}.node:hover{background:#f7f9ff;border-color:#b9c7f2}.node[aria-pressed="true"]{border-color:#788eeb;background:#eff3ff;box-shadow:0 0 0 3px #4562de0b;color:var(--blue)}.node[data-stage="observation"][aria-pressed="true"]{background:var(--amber-wash);border-color:#cbaa76;color:var(--amber);box-shadow:0 0 0 3px #98632409}.node-icon{display:flex;align-items:center;justify-content:center;margin:0 auto 11px;width:29px;height:29px;color:currentColor}.node-icon .icon{width:25px;height:25px;stroke-width:1.45}.node-name{font:600 11px var(--display);display:block}.node-cn{font-size:10px;margin-top:3px;display:block}.node-connector{flex:0 0 24px;color:#b8c4dc;text-align:center;font-size:16px}.loop-back{height:45px;margin:0 12%;position:relative;color:#a2b2d8}.loop-back svg{width:100%;height:100%;display:block;overflow:visible}.loop-back span{position:absolute;top:19px;left:50%;transform:translateX(-50%);padding:0 6px;white-space:nowrap;font-size:8px;color:#8190af;background:white}.loop-exit{display:flex;justify-content:center;align-items:center;gap:8px;font-size:9px;color:#8c97aa;padding-top:7px}.final-pill{padding:3px 8px;border:1px solid var(--line);border-radius:4px;font:9px var(--mono);color:#6f7c92}.loop-pane.is-final .final-pill{background:var(--green-wash);color:var(--green);border-color:#b8d9cf}.trace-pane{background:#f7f9fd;border-left:1px solid var(--line);padding:24px;min-width:0;display:flex;flex-direction:column}.trace-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.trace-kind{font:10px var(--mono);letter-spacing:.08em;color:var(--blue)}.round-label{font-size:9px;color:var(--muted);background:#eaf0fa;padding:2px 7px;border-radius:4px}.trace-pane h3{font-size:16px;margin:0 0 9px;font-weight:600;line-height:1.5}.trace-content{font-size:14px;color:#606e86;line-height:1.9;margin:0;overflow-wrap:anywhere}.trace-code{background:#edf1f8;border-radius:7px;padding:13px;font:11px/1.85 var(--mono);color:#466090;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px}.trace-note{margin-top:auto;padding-top:17px;font-size:10px;color:#63728d;display:flex;align-items:flex-start;gap:6px;line-height:1.8}.trace-note .icon{width:12px;height:12px;margin-top:2px}.lab-controls{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);background:#fff}.scenario-switch{display:flex;background:#f1f4f9;border-radius:6px;padding:3px}.scenario-switch button{font-size:10px;border:0;background:transparent;border-radius:4px;padding:5px 9px;color:#7c879b;white-space:nowrap}.scenario-switch button[aria-pressed="true"]{background:white;color:var(--ink);box-shadow:0 1px 4px #202d4810}.trace-controls{display:flex;align-items:center;gap:8px}.step-count{font:9px var(--mono);color:#7a879e;white-space:nowrap;margin-right:4px}.icon-button{background:transparent;border:1px solid var(--line);border-radius:6px;display:inline-flex;justify-content:center;align-items:center;width:29px;height:29px;color:var(--muted)}.icon-button:hover{background:var(--wash)}.icon-button .icon{width:13px;height:13px}.lab-controls .button{font-size:10px;padding:6px 11px;border-radius:6px}.lab-caption{font-size:11px;line-height:1.9;color:#7c889e;margin:11px 3px 0}.lab-caption b{font-weight:500;color:#536683}
+
+    .lab { box-shadow: none; }
+    .lab-task { font-size: 11px; }
+    .lab-main { grid-template-columns: 1.07fr 1fr; }
+    .loop-pane { padding: 23px 17px 18px; }
+    .node-connector { flex-basis: 19px; }
+    .trace-pane { padding: 22px 21px; }
+    .trace-pane h4 { font-size: 15px; font-weight: 600; line-height: 1.65; margin: 0 0 10px; }
+    .trace-content { font-size: 13px; }
+    .lab-caption { margin-bottom: 0; }
+    @media (max-width: 700px) {
+      .page { padding: 0 22px; }
+      .page-header { padding: 21px 0 17px; }
+      .question { padding-top: 28px; }
+      h1 { font-size: 34px; letter-spacing: -.8px; margin: 15px 0; }
+      .question-instruction { font-size: 12px; margin-top: 19px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 22px 24px; }
+      .node-connector { flex-basis: 24px; }
+      .trace-pane { border-left: 0; border-top: 1px solid var(--line); min-height: 210px; }
+      .trace-content { font-size: 14px; }
+      .demo-tag { display: none; }
+      .lab-controls { padding: 12px; gap: 13px; flex-wrap: wrap; }
+      .scenario-switch button { font-size: 10px; padding: 5px 7px; }
+      .trace-controls { gap: 6px; }
+      .step-count { font-size: 8px; margin-right: 0; }
+      .lab-controls .button { padding: 6px 9px; font-size: 10px; }
+      .followups-heading p { font-size: 10px; }
+    }
+    @media (max-width: 460px) {
+      .page { padding: 0 19px; }
+      .page-id { font-size: 10px; }
+      .page-header .button { padding: 7px 11px; font-size: 11px; }
+      h1 { font-size: 31px; }
+      .question-label { font-size: 11px; }
+      .question-meta { font-size: 10px; }
+      .question { padding-bottom: 24px; }
+      .draft { padding: 18px 17px 13px; }
+      .draft-header { gap: 10px; }
+      .draft h2 { font-size: 16px; }
+      .draft-state { font-size: 9px; }
+      textarea { min-height: 159px; font-size: 16px; padding: 12px 13px; line-height: 1.85; }
+      textarea::placeholder { font-size: 13px; }
+      .draft-footer { font-size: 9px; }
+      .reference-answer { margin-top: 18px; }
+      .answer-summary { padding: 19px 17px; gap: 11px; }
+      .answer-badge { width: 31px; height: 31px; border-radius: 7px; font-size: 14px; }
+      .answer-summary h2 { font-size: 16px; }
+      .answer-summary-description { display: none; }
+      .disclosure-action { font-size: 11px; gap: 4px; }
+      .answer-body { padding: 22px 16px; }
+      .answer-source { font-size: 9px; gap: 7px; }
+      .answer-lead { padding: 16px; }
+      .answer-lead strong { font-size: 17px; }
+      .answer-lead p { font-size: 13px; }
+      .answer-section h3 { font-size: 16px; }
+      .answer-section p, .answer-list { font-size: 13px; }
+      .answer-list { padding-left: 18px; }
+      .answer-boundary { font-size: 11px; padding: 13px; }
+      .lab-task { padding: 12px; font-size: 10px; }
+      .task-text { align-items: flex-start; gap: 6px; }
+      .task-label { font-size: 8px; margin-top: 3px; }
+      .loop-pane { padding: 21px 12px 17px; }
+      .node-connector { flex-basis: 16px; }
+      .node-name { font-size: 10px; }
+      .trace-pane { padding: 19px 17px; }
+      .trace-note { font-size: 9px; }
+      .lab-controls { justify-content: flex-start; padding: 11px; }
+      .trace-controls { width: 100%; justify-content: flex-end; }
+      .trace-controls .step-count { margin-right: auto; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 31px; }
+      .followups-heading { padding-bottom: 13px; gap: 14px; }
+      .followups-heading h2 { font-size: 19px; }
+      .followups-heading p { font-size: 9px; }
+      .followup { padding: 20px 0; }
+      .followup h3 { font-size: 16px; line-height: 1.8; }
+      .followup-response { padding: 14px 15px; font-size: 13px; }
+      .comparison th, .comparison td { padding: 8px 6px; font-size: 11px; }
+      .comparison td:first-child { overflow-wrap: anywhere; }
+      .page-footer { font-size: 9px; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: white; font-size: 11px; }
+      .page { padding: 0; max-width: none; }
+      .page-header { padding: 0 0 12px; }
+      .page-header .button, .question-instruction, textarea, .draft-state, .draft-footer, .disclosure-action, .chevron, .answer-summary-description, .followup-answer > summary, .lab-controls, .trace-pane, .noscript, .page-footer { display: none !important; }
+      .question { padding: 20px 0; }
+      h1 { font-size: 29px; margin: 10px 0; }
+      .draft { padding: 15px 18px; margin-bottom: 18px; break-inside: avoid; }
+      .print-draft { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin: 10px 0 0; }
+      .reference-answer { border: 0; margin-top: 20px; overflow: visible; }
+      .answer-summary { padding: 0 0 14px; }
+      .answer-summary h2 { font-size: 19px; }
+      .answer-body { padding: 19px 0 0; }
+      .answer-lead, .answer-section, .references, .followup { break-inside: avoid; }
+      .answer-lead { padding: 13px 17px; }
+      .answer-section + .answer-section { margin-top: 20px; }
+      .answer-section h3 { font-size: 15px; }
+      .answer-list, .answer-section p { font-size: 12px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 20px 45px; }
+      .node { color: var(--ink) !important; background: white !important; border-color: var(--line) !important; box-shadow: none !important; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 26px; }
+      .followups-heading p { display: none; }
+      .followup { padding: 17px 0; }
+      .followup h3 { font-size: 14px; }
+      .followup-response { font-size: 12px; margin-top: 10px; padding: 12px 16px; }
+    }
+
+/* Markdown content shares the approved single-question layout. */
+.question-context { margin-top: 19px; font-size: 14px; color: var(--muted); line-height: 1.95; }
+.question-context > :first-child { margin-top: 0; }
+.question-context > :last-child { margin-bottom: 0; }
+h1.long-title { font-size: clamp(27px, 3.3vw, 36px); line-height: 1.65; }
+.prose { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.95; color: #53627a; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { color: var(--ink); font-weight: 600; line-height: 1.7; margin: 25px 0 12px; }
+.prose h2, .prose h3 { font-size: 18px; }
+.prose h4, .prose h5, .prose h6 { font-size: 16px; }
+.prose p { margin: 13px 0; }
+.prose strong { color: #344867; font-weight: 600; }
+.prose ul, .prose ol { padding-left: 24px; margin: 13px 0; }
+.prose li + li { margin-top: 5px; }
+.prose li > p { margin: 5px 0; }
+.prose code { font-family: var(--mono); font-size: .88em; background: #eef2fa; padding: 2px 5px; border-radius: 4px; color: #465d85; }
+.prose pre { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 18px; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fd; color: #435572; font: 12px/1.75 var(--mono); tab-size: 4; white-space: pre; overflow-wrap: normal; }
+.prose pre code { background: transparent; padding: 0; color: inherit; border-radius: 0; font: inherit; }
+.prose blockquote { padding: 11px 18px; border-left: 3px solid #aabbed; background: #f1f4fd; margin: 17px 0; border-radius: 0 6px 6px 0; }
+.prose blockquote p { margin: 4px 0; }
+.prose .table-wrap { max-width: 100%; overflow-x: auto; margin: 19px 0; border: 1px solid var(--line); border-radius: 7px; }
+.prose table { border-collapse: collapse; width: 100%; min-width: 430px; font-size: 12px; text-align: left; }
+.prose th, .prose td { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { background: #eff3fb; font-weight: 600; color: #455b7f; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose img { max-width: 100%; height: auto; display: block; margin: 19px auto; }
+.prose .diagram { margin: 21px 0; }
+.prose .diagram img { width: 100%; margin: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.prose details { border: 1px solid var(--line); border-radius: 8px; padding: 13px 17px; margin: 18px 0; }
+.prose details > summary { list-style: disclosure-closed; display: list-item; color: var(--blue); font-size: 12px; }
+.prose details[open] > summary { list-style: disclosure-open; margin-bottom: 15px; }
+.answer-version + .answer-version, .supplementary-section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 23px; }
+.answer-version h3.answer-author { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+.supplementary-section > h3 { font-size: 17px; font-weight: 600; margin: 0 0 14px; }
+.question-supplement { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+.missing-response { font-size: 12px; color: var(--muted); }
+.references-prose { font-size: 12px; }
+@media (max-width: 460px) {
+  .question-context, .prose { font-size: 13px; }
+  h1.long-title { font-size: 27px; }
+  .prose h2, .prose h3 { font-size: 16px; }
+  .prose h4, .prose h5, .prose h6 { font-size: 15px; }
+  .prose pre { padding: 13px; font-size: 11px; }
+  .prose details { padding: 12px; }
+  .prose ul, .prose ol { padding-left: 19px; }
+}
+@media print {
+  h1.long-title { font-size: 25px; }
+  .prose { font-size: 11px; }
+  .prose h2, .prose h3 { font-size: 15px; break-after: avoid; }
+  .prose pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8px; line-height: 1.5; }
+  .prose .table-wrap { overflow: visible; }
+  .prose table { min-width: 0; font-size: 9px; table-layout: fixed; }
+  .prose th, .prose td { padding: 6px 8px; overflow-wrap: anywhere; }
+  .prose pre code { overflow-wrap: anywhere; }
+  .prose img { max-height: 225mm; object-fit: contain; }
+  .prose .diagram { break-inside: avoid; }
+  .prose details { overflow: visible; }
+  .followup { break-inside: auto; }
+  .followup h3 { break-after: avoid; }
+}
+
+
+/* Large source images and diagrams remain readable without expanding the page. */
+.media-trigger { display: block; width: 100%; border: 0; background: transparent; padding: 0; text-align: center; cursor: zoom-in; }
+.media-trigger-label { display: block; font-size: 11px; color: var(--blue); margin: 8px 0 14px; }
+.prose .diagram .media-trigger img { max-height: 530px; object-fit: contain; width: 100%; }
+.media-dialog { width: min(1200px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+.media-dialog::backdrop { background: #25355d70; backdrop-filter: blur(3px); }
+.media-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 15px; border-bottom: 1px solid var(--line); }
+.media-dialog-header h2 { font-size: 14px; font-weight: 500; margin: 0; }
+.media-scroll { max-height: calc(100dvh - 116px); overflow: auto; overscroll-behavior: contain; padding: 20px; background: #fbfcff; }
+.media-scroll img { display: block; max-width: none; width: auto; height: auto; margin: 0 auto; background: white; }
+@media print { .media-dialog, .media-trigger-label { display: none !important; } .media-trigger { cursor: default; } .prose .diagram .media-trigger img { max-height: 210mm; } }
+
+.question-page-location { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.standalone-home { color: var(--muted); font-size: 11px; text-decoration: none; }
+.standalone-home:hover { color: var(--blue); }
+.embedded-question .standalone-home { display: none; }
+@media print { .standalone-home { display: none; } }
+
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-5 2 4 4 0 0 0-1 7 4 4 0 0 0 4 6 3 3 0 0 0 5 1V4a3 3 0 0 0-3 0Zm6 0a3 3 0 0 1 5 2 4 4 0 0 1 1 7 4 4 0 0 1-4 6 3 3 0 0 1-5 1M8 8a3 3 0 0 0 4 3m4-3a3 3 0 0 1-4 3M6 14a3 3 0 0 1 3 3m9-3a3 3 0 0 0-3 3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="m8 4-6 8 6 8m8-16 6 8-6 8M14 3l-4 18"/></symbol>
+    <symbol id="i-observe" viewBox="0 0 24 24"><path d="M3 5h18v13H3zM7 22h10M12 18v4m-5-12 3 3 7-7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></symbol>
+  </defs></svg>
+
+  <div class="page">
+    <header class="page-header">
+      <div class="question-page-location"><a class="standalone-home" href="index.html#home">← 学习主页</a><span class="page-id">ENGINEERING-0047</span></div>
+      <button type="button" class="button" id="print-page" title="打印题目、我的回答和全部参考答案"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>打印</button>
+    </header>
+    <main>
+      <section class="question" aria-labelledby="question-title">
+        <div class="question-label">题目</div>
+        <h1 id="question-title" class="long-title">大规模 MoE 专家并行基础设施（Expert Parallelism、DeepEP 与 EPLB）是如何协同解决跨机 All-to-All 通信瓶颈、计算通信重叠与动态热点专家倾斜的？</h1>
+        <div class="question-meta"><span>工程化、部署、性能、成本</span><span class="meta-dot" aria-hidden="true"></span><span>困难</span><span class="meta-dot" aria-hidden="true"></span><span>工程师</span></div>
+<div class="question-context prose"><p>在百亿至万亿参数的细粒度混合专家模型（如 <strong>DeepSeek-V3/R1</strong>、<strong>Qwen3-MoE</strong>、<strong>Kimi-K2</strong>）训练与在线推理中，虽然每个词元仅稀疏激活极少数专家，但在分布式集群上却把算力瓶颈转化为了严苛的<strong>跨机稀疏通信与木桶负载偏斜问题</strong>。围绕从 <strong>并行拓扑选择（EP vs TP &amp; DP Attention）$\to$ 跨机异构 All-to-All 内核（DeepEP）$\to$ 冗余专家负载均衡（EPLB）与双微批通信隐藏（TBO）</strong> 的端到端系统设计，请深入回答以下三个递进问题：</p>
+<ol>
+<li><strong>细粒度 MoE 为什么必须用专家并行（EP）替代大尺度张量并行（TP），且常配对数据并行注意力（DP Attention）？</strong> 请定量推导在 $N$ 卡集群、Top-$K$ 激活下纯 TP（Ring All-Reduce）与纯 EP（Dispatch + Combine 双次 All-to-All）的单卡通信字节数与单专家矩阵乘法（Grouped GEMM）形状变化，说明为什么细粒度专家（如 $d_{ff}=2048$）做跨机 TP 会遭遇通信量锁定与 Tensor Core 算力崩塌双重困境，并解释训练期反向传播中 Dispatch 与 Combine 的算子对偶关系及 EP$\times$FSDP 梯度归约边界。</li>
+<li><strong>DeepEP 是如何针对训练/预填充（高吞吐 Normal 模式）与解码（低延迟 Pure-RDMA / IBGDA 模式）分别定制异构通信内核的？</strong> 针对机间 InfiniBand（约 $50\text{ GB/s}$）与机内 NVLink（约 $160\text{ GB/s}$）达 $3.2:1$ 的非对称带宽，DeepEP 如何协同节点受限路由（Node-Limited Routing, $M=4$）实现“同轨 IB 去重投递 + NVLink 机内扇出流水线”及 Warp Specialization SM 精确控权？在解码期小 Batch 下，为什么 Normal 模式的动态接收计数同步会破坏 <code>CUDA Graph</code>，而低延迟模式如何通过预分配对称缓冲、GPU 直驱网卡（IBGDA / NCCL Gin）与零 SM 接收钩子（Recv Hook）配合**双微批重叠（TBO）**隐藏通信延迟？</li>
+<li><strong>在线流量偏斜下，EPLB（专家并行负载均衡器）与新一代实时均衡器（MoonEP / UltraEP）是如何消除最慢卡木桶效应的？</strong> 请完整剖析 <code>deepseek-ai/EPLB</code> 的三步启发式算法——如何用受基数约束的最长处理时间装箱（Cardinality-Constrained LPT）将专家组映射到节点、用贪心最大商法（$\arg\max_e w_e / c_e$）分配冗余专家副本、再将物理副本均衡装箱到单卡？为什么预填充（如 EP32）优先选<strong>分层策略（Hierarchical）</strong>，而大 EP 解码（如 EP320 一卡一专家）改用<strong>全局策略（Global）</strong>？</li>
+</ol>
+<p>本题由公开面试题/系统设计整理扩展改编，不是已核实的企业真题；不采信脱离具体条件的性能收益承诺。</p>
+</div>
+        <p class="question-instruction">先试着回答，再展开下方的参考答案。</p>
+      </section>
+      <section class="draft" aria-labelledby="draft-title">
+        <div class="draft-header"><h2 id="draft-title"><label for="my-answer">我的回答</label></h2><span class="draft-state" id="draft-state" role="status" aria-live="polite">尚未记录</span></div>
+        <textarea id="my-answer" aria-describedby="draft-hint" placeholder="写下你的回答，或先口述，再记录要点……" spellcheck="false"></textarea>
+        <div class="draft-footer"><p id="draft-hint">仅保存在当前浏览器，刷新后保留。</p><span id="word-count">0 字</span></div>
+        <p class="print-draft" id="print-draft"></p>
+      </section>
+      <noscript><p class="noscript">参考答案和追答可以直接展开。启用 JavaScript 后可自动保存回答和打印全部答案。</p></noscript>
+      <details class="reference-answer" id="reference-answer">
+        <summary class="answer-summary">
+          <span class="answer-badge" aria-hidden="true">答</span>
+          <div><h2>参考答案</h2><p class="answer-summary-description">先独立思考，再点开对照。</p></div>
+          <span class="disclosure-action"><span id="answer-toggle-label">展开答案</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </summary>
+        <div class="answer-body">
+<section class="answer-version"><p class="answer-source"><span class="source-badge">AI 参考答案</span><span>gemini-4-carbon</span><span>2026-12-05</span></p><div class="prose"><p><strong>大规模细粒度 MoE 系统的核心工程哲学，是“保住完整专家矩阵算力密度、顺应机间/机内非对称网络拓扑削减跨机字节、并用物理副本与双批流水抹平热点木桶效应”：（1）并行范式上，对总词元 $T$、隐藏维 $H$、激活专家数 $K$ 与 $N$ 卡集群，纯 TP 每层需执行与稀疏度无关的 Ring All-Reduce（单卡通信量约 $2TH$ 元素）并将单专家中间维切碎至 $d_{ff}/N$（如 $2048/64=32$，彻底击穿 Tensor Core タイル效率），而“DP Attention + EP MoE”令每卡仅对本地 $T/N$ 词元做 Dispatch/Combine All-to-All（单卡通信量约 $\frac{N-1}{N}\frac{2K}{N}TH$，当 $K \ll N$ 且配合 FP8 Dispatch 时通信量锐减逾 $10\times$）并保持完整 $d_{ff}$ 矩阵形状，反向传播中更严格满足 $\nabla\text{Dispatch}=\text{Combine}$ 与 $\nabla\text{Combine}=\text{Dispatch}$ 对偶复用；（2）通信内核上，DeepEP 区分吞吐受限与延迟受限两套数据面——训练与预填充采用非对称域转发（借 $M=4$ 节点受限路由先向目标节点同本地序号 GPU 发送唯一一份 FP8 词元，再经 $3.2\times$ 带宽的 NVLink 机内扇出，仅占约 $20$ 个 Warp-Specialized SM 即跑满双域带宽），解码期则采用容量对齐的 <code>do_cpu_sync=False</code> 静态形状与 IBGDA / NCCL Gin GPU 直驱 RDMA，根除 CPU 等待计数栅栏以兼容 <code>CUDA Graph</code>，并用零 SM 占用的后台 RDMA 钩子驱动双微批重叠（TBO，微批 A 跑 MLA 注意力时并发掩盖微批 B 的 <code>Dispatch+MoE+Combine</code>）；（3）负载治理上，<code>EPLB</code> 基于滑动窗口负载统计周期性重排物理映射表 <code>phy2log / log2phy</code>，预填充小 EP 采用“节点装箱专家组 $\to$ 机内贪心复制重负载专家（每次选 $w_e/c_e$ 最大者）$\to$ 卡级等槽位 LPT 装箱”的分层策略守住跨机流量上限，解码大 EP（如 EP320）采用全局跨机复制实现“一卡一物理专家”，而在训练与非平稳流量下更演进出 <code>DeepEP V2.5+</code> / <code>MoonEP</code> 机内 NVLink 在线权重预取与 FP32 梯度归约的实时零拷贝均衡。</strong></p>
+<p>在展开底层通信协议与装箱算法前，建议结合题库内已有相关题目对照阅读：关于 MoE 模型显存预算为什么取决于总参数量而非激活参数量，请参阅 <a href="llm-0016-quantization-local-memory-budget.html">llm-0016</a>；关于与 EP 深度协同的多头潜在注意力（MLA）、FP8 微缩放块量化以及 DualPipe 双向训练流水线重叠，请参阅 <a href="llm-0034-mla-multi-head-latent-attention-rope-absorption.html">llm-0034</a>、<a href="llm-0048-fp8-nvfp4-mxfp4-microscaling-training-inference.html">llm-0048</a> 与 <a href="llm-0049-pipeline-parallelism-1f1b-zero-bubble-dualpipe.html">llm-0049</a>；关于 RL 后训练中训推重分片及 MoE Top-$K$ 路由跳变导致的离线分布偏移校正，请参阅 <a href="engineering-0046-rl-post-training-infra-hybridflow-mismatch-async.html">engineering-0046</a>。</p>
+<hr />
+<h3 id="1-并行拓扑权衡为什么细粒度-moe-必须用dp-attention--ep取代大尺度-tp">1. 并行拓扑权衡：为什么细粒度 MoE 必须用“DP Attention + EP”取代大尺度 TP？</h3>
+<h4 id="11-通信字节数与-grouped-gemm-算术强度的定量对决">1.1 通信字节数与 Grouped GEMM 算术强度的定量对决</h4>
+<p>设单步全局批次词元总数为 $T = B \times L$，隐藏维度为 $H$，专家总数 $E$，每词元稀疏路由激活 Top-$K$ 个专家（以 DeepSeek-V3 为例：$H=7168$，$E=256$ 个路由专家 + $1$ 个共享专家，$K=8$，单专家 SwiGLU 中间维仅 $d_{ff}=2048$），并行域包含 $N$ 张 GPU（假设 $K &lt; N \le E$）：</p>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">评估维度</th>
+<th style="text-align:left">纯张量并行（Pure TP across $N$ GPUs）</th>
+<th style="text-align:left">专家并行 + 数据并行注意力（DP Attention + EP$N$）</th>
+<th style="text-align:left">细粒度 MoE（如 $N=64, K=8, d_{ff}=2048$）下的工程影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>权重切分轴</strong></td>
+<td style="text-align:left">切分每个专家内部矩阵列/行：$[H, d_{ff}/N]$ 与 $[d_{ff}/N, H]$</td>
+<td style="text-align:left">切分第 $0$ 维专家集合：每卡驻留完整专家 $[E/N, H, d_{ff}]$</td>
+<td style="text-align:left">TP 将 $d_{ff}$ 切碎至 $2048/64 = \mathbf{32}$，无法填满 Hopper WGMMA $N\ge 64/128$ 硬件流水线；EP 保留完整 $d_{ff}=\mathbf{2048}$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>注意力层协同</strong></td>
+<td style="text-align:left">Attention 同样跨 $N$ 卡做 TP，KV 头不足时需被迫复制 KV Cache</td>
+<td style="text-align:left"><strong>DP Attention</strong>（或机内小 TP4 + 跨机 DP）：各 DP 副本独立处理 $T/N$ 词元，消除跨机 Attention All-Reduce</td>
+<td style="text-align:left">MLA 仅含 $1$ 个共享压缩潜向量 $\mathbf{c}_t^{KV}$，若强开大 TP 会导致 KV Cache 在多卡重复存储，DP Attention 实现零冗余</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>MoE 层单卡通信量</strong></td>
+<td style="text-align:left">$W_{\text{down}}$ 后 Ring All-Reduce：$\frac{2(N-1)}{N} T H b_{\text{bf16}} \approx \mathbf{2TH b_{\text{bf16}}}$（与 $K$ 无关！）</td>
+<td style="text-align:left">本地 $T/N$ 词元做 Dispatch + Combine：$\frac{N-1}{N} \frac{T}{N} K H (b_{\text{disp}} + b_{\text{comb}}) \approx \mathbf{\frac{K}{N} TH (b_{\text{disp}} + b_{\text{comb}})}$</td>
+<td style="text-align:left">当 $N=64, K=8$ 且采用 <strong>FP8 Dispatch</strong>（$b_{\text{disp}}\approx 1.03\text{ B}$）+ BF16 Combine（$2\text{ B}$）时，EP 单卡通信量仅为纯 TP 的 <strong>$1 / 10.56$</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>单卡并发解码访存</strong></td>
+<td style="text-align:left">每步必须从 HBM 读取<strong>被全批次激活的专家并集</strong>对应的全部分片</td>
+<td style="text-align:left">大 EP 解码（如 EP320）每卡仅驻留 $1$ 个物理专家，HBM 权重读取固定为单专家体积</td>
+<td style="text-align:left">并发批量增大至 $64$ 时激活专家并集逼近 $E$，小并行度下全量读权重令延迟暴增；大 EP 彻底锁死单卡 HBM 带宽开销</td>
+</tr>
+</tbody>
+</table></div>
+<p>需要注意的是：<strong>EP 虽然大幅降低了总传输字节数，却把规整的机内 NVLink 环状归约变成了跨机 RDMA 上的不规则稀疏 $N \times N$ 全交换（All-to-All）</strong>——不仅机间网卡带宽（H800 配 CX7 400Gb/s 约 $50\text{ GB/s}$）比机内 NVLink（约 $160\sim 450\text{ GB/s}$）低一个数量级，且一旦某个热门专家所在 GPU 涌入超额词元，全集群都必须同步等待该“最慢卡（Straggler）”。这正是 DeepEP 与 EPLB 诞生的根本动因。</p>
+<h4 id="12-训练期反向传播的-dispatchcombine-算子对偶与-eptimesfsdp-梯度边界">1.2 训练期反向传播的 Dispatch/Combine 算子对偶与 EP$\times$FSDP 梯度边界</h4>
+<p>在分布式训练框架（如 Megatron-Core、TorchTitan、VeOmni）中集成 EP 时，有两个极易在面试中踩坑的数学与系统不变量：</p>
+<ol>
+<li><strong>前反向通信原语严格对偶（无需额外编写反向通信核）</strong>：前向 <strong>Dispatch</strong> 本质上是从序列位置空间到专家槽位空间的稀疏拷贝路由矩阵 $\mathbf{P} \in {0, 1}^{M_{\text{recv}} \times T_{\text{local}}}$（$\mathbf{X}_{\text{recv}} = \mathbf{P}\mathbf{X}$），其雅可比转置 $\mathbf{P}^\top$ 恰好是将同一词元发往 $K$ 个专家的梯度回传并累加——因此<strong>前向 Dispatch 的反向传播就是一个 Combine</strong>（同时顺带算出路由门控权重 <code>topk_weights</code> 的内积梯度），而<strong>前向 Combine 的反向传播就是一个复用前向路由句柄 <code>EPHandle</code> 的 Dispatch</strong>！训练期缓存前向 <code>handle</code> 即可跳过反向阶段的接收计数重同步。</li>
+<li><strong>EP 域与 FSDP 域的正交梯度归约</strong>：当单机 EP 之外再套一层专家数据并行（EDP / FSDP2，常见做法是 EP 切第 $0$ 维专家数、FSDP2 切第 $1$ 维隐藏维）时，反向传播中专家权重的 <code>Reduce-Scatter</code> <strong>仅在持有同一专家副本的 EDP 组内执行</strong>，不同专家所在的 EP Rank 之间<strong>绝对不做专家权重梯度聚合</strong>（但计算全局梯度范数裁剪 <code>clip_grad_norm_</code> 时，必须先把 EP 域内各专有专家的参数平方和做一次跨 EP <code>All-Reduce</code>，否则会因漏计异卡专家梯度而导致学习率等效放大）。</li>
+</ol>
+<hr />
+<h3 id="2-deepep-异构通信架构非对称域转发低延迟直驱与双微批重叠tbo">2. DeepEP 异构通信架构：非对称域转发、低延迟直驱与双微批重叠（TBO）</h3>
+<h4 id="21-高吞吐-normal-内核协同节点受限路由的ib-同轨去重--nvlink-机内扇出">2.1 高吞吐 Normal 内核：协同节点受限路由的“IB 同轨去重 + NVLink 机内扇出”</h4>
+<p>在预训练与长上下文 Prefill 阶段，单卡词元数高达 $4096$，瓶颈在于跨机 InfiniBand 带宽与通信内核抢占计算 SM。DeepSeek-V3 与 <code>DeepEP</code> 通过**路由算法与网卡拓扑联合设计（Co-design）**实现了极致带宽压榨：</p>
+<ul>
+<li><strong>节点受限路由（Node-Limited Routing, $M=4$）与同轨去重投递</strong>：256 个专家均分为 $G=8$ 个专家组部署在 8 台节点上；门控先按组内最高分之和选出至多 $M=4$ 个目标节点，再在选中节点内挑出 $K=8$ 个专家（平均每目标节点命中 $8 / 4 = 2$ 个专家）。若按朴素点对点发送，同一词元要跨 IB 重复发送 $8$ 次；而在 DeepEP 中，源卡 <code>rank = (node_s, local_gpu_g)</code> <strong>对每个命中的远端节点仅通过 IB 向同本地序号的对等卡 <code>(node_d, local_gpu_g)</code> 发送唯一 1 份 FP8 量化词元</strong>（消除多网卡轨道争抢并直接将跨机 IB 流量砍半），词元抵达目标节点后立即在内核内流水线式地通过 $3.2\times$ 高带宽的 NVLink（$160\text{ GB/s}$ vs IB $50\text{ GB/s}$）扇出转发给机内真正持有目标专家的 GPU！因为 $160 / 50 = 3.2$，理论上平均每节点激活多达 $3.2$ 个专家（总计 $4 \times 3.2 \approx 13$ 个专家）都不会额外增加机内 NVLink 阻塞时间。</li>
+<li><strong>Warp Specialization 精确控权与缓存隔离</strong>：仅划拨 <strong>20 个 SM</strong>（H800 共 132 个 SM，留出 $85%$ Tensor Core 算力给并发计算流）拆为 10 条双向通道，在单个内核内将不同 Warp 特化为 <strong>IB 发送、IB$\to$NVLink 桥接转发、NVLink 接收解包（Combine 反之并融合 BF16/FP32 归约）</strong> 三类角色并按实时队列深度动态调配 Warp 比例；同时采用绕过 L1 分配的非相干只读指令（如 Hopper 上的 <code>ld.global.nc.L1::no_allocate.L2::256B</code>），避免大吞吐通信冲刷并发 GEMM 内核依赖的 L2 Cache。</li>
+</ul>
+<h4 id="22-低延迟解码内核为什么必须解耦-cpu-计数同步以兼容-cuda-graph">2.2 低延迟解码内核：为什么必须解耦 CPU 计数同步以兼容 <code>CUDA Graph</code>？</h4>
+<p>进入自回归 Decoding 阶段后，每卡局部 Batch 骤降至 $1 \sim 128$ 个词元，瓶颈从带宽彻底转向<strong>微秒级网络往返延迟（RTT）与内核启动开销</strong>：</p>
+<ol>
+<li><strong>为什么 Normal 模式会破坏 <code>CUDA Graph</code>？</strong> 在动态路由下，每张 GPU 事先不知道本轮会有多少个远端词元路由到自己的专家上。Normal 模式（<code>do_cpu_sync=True</code>）由 GPU 交换完路由计数后通知 CPU，CPU 读取精确总词元数再去动态 <code>malloc/empty</code> 紧凑输出张量——这种隐式的 <strong>GPU$\to$CPU Host 同步等待</strong>直接违反了 <code>CUDA Graph</code> 静态图录制禁止主机侧动态分支与同步的铁律（在 SGLang 中强开 <code>--deepep-mode normal</code> 会被迫关闭解码期 CUDA Graph）。</li>
+<li><strong>Pure-RDMA 直驱（IBGDA / NCCL Gin）与静态上界槽位</strong>：解码低延迟模式（及 <code>DeepEP V2</code> 的 <code>do_cpu_sync=False</code> 统一 <code>EPBuffer</code>）在初始化时按最坏上界 <code>num_max_tokens_per_rank</code> 预分配对称固定缓冲区，通信完成计数完全保留在 GPU 显存前缀和数组（<code>psum_num_recv_tokens_per_expert</code>）中供 Grouped GEMM 掩码读取，零 CPU 介入从而完美捕获进 <code>CUDA Graph</code>。底层传输绕开 CPU 代理线程，利用 <strong>IBGDA（InfiniBand GPUDirect Async）</strong> 或 <code>DeepEP V2</code> 的轻量级设备侧 <strong>NCCL Gin 后端</strong>，由 GPU 线程直接写网卡门铃（Doorbell）并按本地专家数一对一绑定独立队列对（QP），在 H800 EP128 下将单次 FP8 Dispatch 与 BF16 Combine 延迟压至约 $192,\mu\text{s}$ 与 $369,\mu\text{s}$。</li>
+<li><strong>零 SM 接收钩子（Recv Hook）与双微批重叠（Two-Batch Overlap, TBO）</strong>：由于 RDMA 网卡（NIC DMA 引擎）在后台搬运数据时无需 GPU SM 参与，低延迟接口支持返回异步接收钩子 <code>hook</code>——发起请求后立即归还全部 SM 给当前计算流，待真正消费张量前再调用 <code>hook()</code>（或 V2 的延迟尾声 <code>defer_epilogue=True</code> + <code>event.current_stream_wait()</code>）。推理引擎（如 SGLang <code>--enable-two-batch-overlap</code>）借此将一个批次对半切分为均衡的两个微批次 <code>MB0 / MB1</code> 交错流水：
+<ul>
+<li><strong>Prefill TBO</strong>：令 <code>MB0</code> 的 <code>[Attention / MoE 计算]</code> 与 <code>MB1</code> 的 <code>[Dispatch / Combine 通信]</code> 跨阶段错位掩盖（与训练期 DualPipe 异曲同工）；</li>
+<li><strong>Decode TBO</strong>：因解码期KV Cache 读取令 Attention 耗时占比大增，直接让 <strong><code>MB1</code> 独占全部 SM 跑 MLA 注意力</strong>，同时 <strong><code>MB0</code> 在后台零 SM 跑 RDMA Dispatch/Combine 并仅用极少量 SM 跑单专家 GEMM</strong>；当批量适中（如单卡 $16\sim 32$ 词元）不便拆双批时，则退化为<strong>单批重叠（SBO）</strong>，将无需跨卡通信的<strong>共享专家（Shared Expert）计算或部分 Down-GEMM 与 Combine 发送</strong>并行隐藏。</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h3 id="3-专家并行负载均衡eplb与实时动态冗余打破最慢卡木桶效应">3. 专家并行负载均衡（EPLB）与实时动态冗余：打破最慢卡木桶效应</h3>
+<p>即使预训练采用了无辅助损失偏置实现全局语料均衡，在线服务遇到垂类突发流量（如全量 Python 代码或数学推理请求）时，特定领域专家仍会瞬间涌入数倍词元，令整组 EP 卡被迫干等最忙单卡。<strong>EPLB（Expert Parallelism Load Balancer）</strong> 在不改变模型数学输出的前提下，将<strong>逻辑专家（Logical Expert $0..E_{\text{log}}-1$）<strong>解耦为多份</strong>物理专家槽位（Physical Expert $0..E_{\text{phy}}-1$，$E_{\text{phy}} &gt; E_{\text{log}}$ 且整除 <code>num_gpus</code>）</strong>：</p>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">[Online Traffic] ──► Router 产出逻辑专家 ID e_log ──► 查表 log2phy[layer, e_log] 均匀轮询/随机挑 1 个物理副本 e_phy
+                                                               │
+      ┌────────────────────────────────────────────────────────┴───────────────────────────────────────────────┐
+      ▼ 周期慢速重排 (EPLB, ~每 10 分钟 / 1000 步滑动平均)            ▼ 步级实时零重排 (MoonEP / UltraEP / DeepEP V2.5+)
+  Step 1: 专家组按基数约束 LPT 装箱至节点 (保 M=4 机间局部性)     Router 后在线规划当前步精确过载专家 -&gt; 机内 NVLink 预取权重
+  Step 2: 贪心最大商 argmax(w_e / c_e) 迭代分配冗余副本数 c_e     (`lb_prefetch_weights`) 临时借调空闲卡算力 -&gt; 静态 S*K 槽位零拷贝
+  Step 3: 按均摊负载 w_e / c_e 再次等槽位 LPT 装箱至单张 GPU      反向传播经 NVLink 归约 FP32 副本梯度 (`lb_reduce_grads`) 回原主卡
+</code></pre>
+<h4 id="31-deepseek-aieplb-核心三步算法剖析">3.1 <code>deepseek-ai/EPLB</code> 核心三步算法剖析</h4>
+<p>对照官方 <code>eplb.py</code> 源码，设某层逻辑专家历史负载向量为 $\mathbf{w} \in \mathbb{R}<em>+^{E</em>{\text{log}}}$，目标物理专家总数为 $E_{\text{phy}}$（每卡固定承载完全相等的 $E_{\text{phy}} / N_{\text{gpu}}$ 个物理槽位以对齐显存与算子形状）：</p>
+<ol>
+<li><strong>受基数约束的 LPT 均衡装箱原语（<code>balanced_packing</code>）</strong>：经典多机调度 Longest Processing Time First 的严格等数量变体——将 $n$ 个带权对象装入 $m$ 个桶且<strong>强制每桶恰好装满 $n / m$ 个对象</strong>。算法先将对象按负载降序排列，依次遍历每个对象，在<strong>尚未装满（当前计数 $&lt; n/m$）的候选桶中挑选当前累积总重最小者</strong>放入。</li>
+<li><strong>贪心最大商冗余复制原语（<code>replicate_experts</code>）</strong>：初始化每个逻辑专家副本计数 $c_e = 1$；在总共 $R = E_{\text{phy}} - E_{\text{log}}$ 轮冗余预算分配中，每轮贪心选取<strong>当前单副本均摊负载最高</strong>的逻辑专家增加 1 个物理副本：
+$$e^* = \arg\max_{0 \le e &lt; E_{\text{log}}} \frac{w_e}{c_e}, \qquad c_{e^<em>} \leftarrow c_{e^</em>} + 1$$
+这与议席分配中的 <strong>D'Hondt（最大均数）算法</strong>同构，在离散整数副本约束下严格最小化所有物理副本的最大单槽负载 $\max_e (w_e / c_e)$。</li>
+<li><strong>分层策略（Hierarchical）vs 全局策略（Global）的场景切换</strong>：
+<ul>
+<li><strong>Prefill 阶段（小并行度如 4 机 EP32，<code>num_groups % num_nodes == 0</code>）启用 Hierarchical 策略</strong>：先调用 <code>balanced_packing</code> 将 $G=8$ 个专家组按组总负载均摊到 $4$ 个节点（每节点 2 组），<strong>确保同一组专家绝不跨机拆散，从而 100% 保住节点受限路由降低跨机 IB 流量的红利</strong>；随后在每个节点内部独立调用 <code>replicate_experts</code>（例如每卡原 8 个专家外加 1 个冗余槽，32 卡共 +32 个冗余专家），最后在节点内 8 张 GPU 间调用 <code>balanced_packing</code> 按均摊负载 $w_e / c_e$ 配平每张卡的 9 个物理槽位。</li>
+<li><strong>Decode 阶段（大并行度如 40 机 EP320，<code>num_groups % num_nodes != 0</code>）自动回退 Global 策略</strong>：解码期采用“一卡一物理专家”极致削减 HBM 带宽（256 路由专家占 256 卡，另设 64 张卡专职承载高频路由专家的冗余副本与始终激活的共享专家副本），此时全走点对点 IBGDA 直传而不再受节点组约束，直接令 <code>eff_groups=1, eff_nodes=1</code> 在全集群范围执行全局贪心复制与单槽分配，获得比局部节点约束更低的全局负载极差。</li>
+</ul>
+</li>
+</ol>
+<h4 id="32-从周期性静态重排到步级实时均衡deepep-v25--moonep--ultraep">3.2 从周期性静态重排到步级实时均衡（DeepEP V2.5+ / MoonEP / UltraEP）</h4>
+<p>周期性 EPLB（如每 10 分钟或 1000 步重排一次权重）在面对<strong>非平稳瞬态突发流量（Non-stationary Bursts）<strong>或 RL 训练分布快速漂移时存在滞后性，重排瞬间搬移专家权重还会产生微秒至毫秒级停顿。最新一代基础设施（<code>MoonEP</code>、<code>UltraEP</code> <code>arXiv:2606.04101</code> 及 <code>DeepEP V2.5/V2.6</code> 内置的 <code>lb_*</code> 原语）进一步演进为</strong>步级实时动态冗余</strong>：在每层门控产出 <code>topk_idx</code> 后，立即用微秒级 GPU 规划核（<code>lb_get_redundancy_mapping</code>）根据当前步真实精确负载算出过载专家，在<strong>机内高速 NVLink 域</strong>内异步将过载专家的权重与量化缩放因子预取推送至空闲对等卡的冗余槽（<code>lb_prefetch_weights</code>），令每张卡严格固定计算 $S \times K$ 个词元（消除动态形状显存碎片与 OOM），训练反向传播时再通过 <code>lb_reduce_grads</code> 将冗余槽算出的 <code>FP32</code> 梯度经 NVLink 累加回原主卡专家。</p>
+<hr />
+<h3 id="4-可运行-python-3-标准库仿真eptp-通信账本同轨-ib-去重与官方-eplb-算法精确复现">4. 可运行 Python 3 标准库仿真：EP/TP 通信账本、同轨 IB 去重与官方 EPLB 算法精确复现</h3>
+<p>以下代码仅使用 Python 3 标准库（<code>typing</code>），完整实现了纯 TP 与纯 EP 的通信量及细粒度矩阵切分对比、DeepEP 节点受限同轨去重流量计算、与 <code>deepseek-ai/EPLB</code> 官方仓库 <code>README</code> 逐元素完全一致的分层/全局负载均衡器，以及解码双微批重叠（TBO）流水收益核验：</p>
+<pre tabindex="0" aria-label="python代码或示意图"><code class="language-python">from typing import Dict, List, Tuple
+
+
+def comm_volume_and_gemm_shape(
+    tokens_total: int,
+    hidden_dim: int,
+    moe_inter_dim: int,
+    world_size: int,
+    top_k: int,
+    fp8_dispatch: bool = True,
+) -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Compare per-GPU comm bytes and per-expert GEMM width between Pure TP and Pure EP.&quot;&quot;&quot;
+    bf16_b = 2.0
+    disp_b = (1.0 + 4.0 / 128.0) if fp8_dispatch else bf16_b  # FP8 payload + 1xFP32 scale per 128 elems
+
+    # Pure TP across world_size: Ring All-Reduce after W_down transfers 2 * (N-1)/N * (T * H * 2B)
+    tp_comm_mib = (2.0 * (world_size - 1) / world_size) * (tokens_total * hidden_dim * bf16_b) / (1024 ** 2)
+    tp_inter_slice = moe_inter_dim / world_size
+
+    # Pure EP (coupled with DP=N on tokens so each GPU starts with T_local = T / N tokens):
+    t_local = tokens_total / world_size
+    ep_disp_mib = ((world_size - 1) / world_size) * (t_local * top_k * hidden_dim * disp_b) / (1024 ** 2)
+    ep_comb_mib = ((world_size - 1) / world_size) * (t_local * top_k * hidden_dim * bf16_b) / (1024 ** 2)
+    ep_comm_mib = ep_disp_mib + ep_comb_mib
+
+    return {
+        &quot;tp_comm_mib&quot;: tp_comm_mib,
+        &quot;ep_comm_mib&quot;: ep_comm_mib,
+        &quot;comm_ratio_tp_over_ep&quot;: tp_comm_mib / ep_comm_mib,
+        &quot;tp_inter_slice&quot;: tp_inter_slice,
+        &quot;ep_inter_full&quot;: float(moe_inter_dim),
+    }
+
+
+def rail_dedup_ib_traffic_mib(
+    t_local: int,
+    hidden_dim: int,
+    top_k: int,
+    num_nodes: int,
+    max_routed_nodes_m: int,
+    disp_bytes_per_elem: float = 1.0 + 4.0 / 128.0,
+) -&gt; Tuple[float, float]:
+    &quot;&quot;&quot;Compare naive duplicate cross-node IB sends vs DeepEP rail-aligned IB-&gt;NVLink deduplicated forwarding.&quot;&quot;&quot;
+    # When top_k=8 experts span M=4 nodes (avg 2 experts/node), naive P2P sends all remote expert copies over IB;
+    # DeepEP sends at most 1 copy per target node over IB (rail-aligned GPU index) and fans out via 3.2x faster NVLink.
+    remote_node_prob = (num_nodes - 1) / num_nodes
+    naive_ib_mib = t_local * (top_k * remote_node_prob) * hidden_dim * disp_bytes_per_elem / (1024 ** 2)
+    rail_ib_mib = t_local * (max_routed_nodes_m * remote_node_prob) * hidden_dim * disp_bytes_per_elem / (1024 ** 2)
+    return naive_ib_mib, rail_ib_mib
+
+
+def balanced_packing(weights: List[float], num_packs: int) -&gt; Tuple[List[int], List[int]]:
+    &quot;&quot;&quot;Exact stdlib port of deepseek-ai/EPLB balanced_packing (cardinality-constrained LPT).&quot;&quot;&quot;
+    n = len(weights)
+    assert n % num_packs == 0
+    items_per_pack = n // num_packs
+    if items_per_pack == 1:
+        return list(range(n)), [0] * n
+
+    order = sorted(range(n), key=lambda idx: weights[idx], reverse=True)
+    pack_index = [-1] * n
+    rank_in_pack = [-1] * n
+    pack_weights = [0.0] * num_packs
+    pack_items = [0] * num_packs
+
+    for item in order:
+        pack = min(
+            (p for p in range(num_packs) if pack_items[p] &lt; items_per_pack),
+            key=lambda p: pack_weights[p],
+        )
+        pack_index[item] = pack
+        rank_in_pack[item] = pack_items[pack]
+        pack_weights[pack] += weights[item]
+        pack_items[pack] += 1
+    return pack_index, rank_in_pack
+
+
+def replicate_experts(weights: List[float], num_phy: int) -&gt; Tuple[List[int], List[int], List[int]]:
+    &quot;&quot;&quot;Exact stdlib port of deepseek-ai/EPLB replicate_experts (D&#x27;Hondt greedy max(w_e / c_e)).&quot;&quot;&quot;
+    num_log = len(weights)
+    assert num_phy &gt;= num_log
+    phy2log = list(range(num_phy))
+    rank = [0] * num_phy
+    logcnt = [1] * num_log
+    for i in range(num_log, num_phy):
+        best = max(range(num_log), key=lambda idx: weights[idx] / logcnt[idx])
+        phy2log[i] = best
+        rank[i] = logcnt[best]
+        logcnt[best] += 1
+    return phy2log, rank, logcnt
+
+
+def _invert_perm(perm: List[int]) -&gt; List[int]:
+    inv = [0] * len(perm)
+    for idx, val in enumerate(perm):
+        inv[val] = idx
+    return inv
+
+
+def rebalance_experts_eplb(
+    weights_by_layer: List[List[float]],
+    num_replicas: int,
+    num_groups: int,
+    num_nodes: int,
+    num_gpus: int,
+) -&gt; Tuple[List[List[int]], List[List[List[int]]], List[List[int]]]:
+    &quot;&quot;&quot;Exact stdlib port of deepseek-ai/EPLB rebalance_experts (hierarchical vs global fallback).&quot;&quot;&quot;
+    use_hier = (num_groups % num_nodes == 0)
+    eff_groups = num_groups if use_hier else 1
+    eff_nodes = num_nodes if use_hier else 1
+
+    phy2log_all: List[List[int]] = []
+    phyrank_all: List[List[int]] = []
+    logcnt_all: List[List[int]] = []
+
+    for w in weights_by_layer:
+        num_log = len(w)
+        assert num_log % eff_groups == 0 and num_replicas % num_gpus == 0 and num_gpus % eff_nodes == 0
+        group_size = num_log // eff_groups
+        groups_per_node = eff_groups // eff_nodes
+        phy_per_gpu = num_replicas // num_gpus
+        gpus_per_node = num_gpus // eff_nodes
+        log_per_node = num_log // eff_nodes
+        phy_per_node = num_replicas // eff_nodes
+
+        # Step 1: Pack expert groups evenly onto server nodes to preserve node-limited routing locality
+        group_loads = [sum(w[g * group_size : (g + 1) * group_size]) for g in range(eff_groups)]
+        g_pack, g_rank = balanced_packing(group_loads, eff_nodes)
+        log2mlog = [0] * num_log
+        for g in range(eff_groups):
+            base = (g_pack[g] * groups_per_node + g_rank[g]) * group_size
+            for off in range(group_size):
+                log2mlog[g * group_size + off] = base + off
+        mlog2log = _invert_perm(log2mlog)
+
+        # Steps 2 &amp; 3: Replicate hot experts within each node, then pack physical replicas onto GPUs
+        pphy2log = [0] * num_replicas
+        pphyrank = [0] * num_replicas
+        mlogcnt_flat = [0] * num_log
+
+        for node in range(eff_nodes):
+            node_weights = [w[mlog2log[node * log_per_node + j]] for j in range(log_per_node)]
+            phy2mlog, phyrank, mlogcnt = replicate_experts(node_weights, phy_per_node)
+            for j in range(log_per_node):
+                mlogcnt_flat[node * log_per_node + j] = mlogcnt[j]
+
+            tokens_per_phy = [node_weights[phy2mlog[p]] / mlogcnt[phy2mlog[p]] for p in range(phy_per_node)]
+            p_pack, p_rank = balanced_packing(tokens_per_phy, gpus_per_node)
+            phy2pphy = [p_pack[p] * phy_per_gpu + p_rank[p] for p in range(phy_per_node)]
+            pphy2phy = _invert_perm(phy2pphy)
+
+            for slot in range(phy_per_node):
+                raw_phy = pphy2phy[slot]
+                global_mlog = node * log_per_node + phy2mlog[raw_phy]
+                pphy2log[node * phy_per_node + slot] = mlog2log[global_mlog]
+                pphyrank[node * phy_per_node + slot] = phyrank[raw_phy]
+
+        logcnt = [mlogcnt_flat[log2mlog[idx]] for idx in range(num_log)]
+        phy2log_all.append(pphy2log)
+        phyrank_all.append(pphyrank)
+        logcnt_all.append(logcnt)
+
+    max_cnt = max(max(c) for c in logcnt_all)
+    log2phy_all: List[List[List[int]]] = []
+    for l_idx, w in enumerate(weights_by_layer):
+        table = [[-1] * max_cnt for _ in range(len(w))]
+        for phy_id, (log_id, r_id) in enumerate(zip(phy2log_all[l_idx], phyrank_all[l_idx])):
+            table[log_id][r_id] = phy_id
+        log2phy_all.append(table)
+
+    return phy2log_all, log2phy_all, logcnt_all
+
+
+def gpu_imbalance_ratio(weights: List[float], phy2log: List[int], logcnt: List[int], num_gpus: int) -&gt; Tuple[float, float]:
+    &quot;&quot;&quot;Compute max_gpu_load / mean_gpu_load before (naive contiguous placement) and after EPLB.&quot;&quot;&quot;
+    naive_per_gpu = len(weights) // num_gpus
+    naive_loads = [sum(weights[g * naive_per_gpu : (g + 1) * naive_per_gpu]) for g in range(num_gpus)]
+    naive_ratio = max(naive_loads) / (sum(naive_loads) / num_gpus)
+
+    phy_per_gpu = len(phy2log) // num_gpus
+    eplb_loads = [
+        sum(weights[log_id] / logcnt[log_id] for log_id in phy2log[g * phy_per_gpu : (g + 1) * phy_per_gpu])
+        for g in range(num_gpus)
+    ]
+    eplb_ratio = max(eplb_loads) / (sum(eplb_loads) / num_gpus)
+    return naive_ratio, eplb_ratio
+
+
+# --- Verification 1: DeepSeek-V3 Scale Comm &amp; Fine-Grained GEMM Shape (N=64 GPUs, H=7168, d_ff=2048, K=8) ---
+stats_64 = comm_volume_and_gemm_shape(
+    tokens_total=4096 * 64, hidden_dim=7168, moe_inter_dim=2048, world_size=64, top_k=8, fp8_dispatch=True
+)
+assert stats_64[&quot;tp_inter_slice&quot;] == 32.0 and stats_64[&quot;ep_inter_full&quot;] == 2048.0
+assert stats_64[&quot;comm_ratio_tp_over_ep&quot;] &gt; 10.0
+
+naive_ib, rail_ib = rail_dedup_ib_traffic_mib(
+    t_local=4096, hidden_dim=7168, top_k=8, num_nodes=8, max_routed_nodes_m=4
+)
+assert abs(naive_ib / rail_ib - 2.0) &lt; 1e-9
+
+# --- Verification 2: Exact Match Against Official deepseek-ai/EPLB Ground Truth &amp; Skewed Load Balancing ---
+official_weights = [
+    [90, 132, 40, 61, 104, 165, 39, 4, 73, 56, 183, 86],
+    [20, 107, 104, 64, 19, 197, 187, 157, 172, 86, 16, 27],
+]
+expected_phy2log = [
+    [5, 6, 5, 7, 8, 4, 3, 4, 10, 9, 10, 2, 0, 1, 11, 1],
+    [7, 10, 6, 8, 6, 11, 8, 9, 2, 4, 5, 1, 5, 0, 3, 1],
+]
+phy2log, log2phy, logcnt = rebalance_experts_eplb(
+    official_weights, num_replicas=16, num_groups=4, num_nodes=2, num_gpus=8
+)
+assert phy2log == expected_phy2log
+
+skewed_layer = [[420, 35, 30, 28, 310, 40, 25, 22, 260, 45, 38, 32, 190, 29, 26, 20]]
+phy_h, _, cnt_h = rebalance_experts_eplb(skewed_layer, num_replicas=24, num_groups=4, num_nodes=2, num_gpus=8)
+# Global policy triggers when num_groups % num_nodes != 0 (e.g., num_groups=1 across 2 nodes)
+phy_g, _, cnt_g = rebalance_experts_eplb(skewed_layer, num_replicas=24, num_groups=1, num_nodes=2, num_gpus=8)
+naive_imb, hier_imb = gpu_imbalance_ratio(skewed_layer[0], phy_h[0], cnt_h[0], num_gpus=8)
+_, global_imb = gpu_imbalance_ratio(skewed_layer[0], phy_g[0], cnt_g[0], num_gpus=8)
+assert naive_imb &gt; 2.3 and hier_imb &lt; 1.18 and global_imb &lt; hier_imb
+
+# --- Verification 3: Two-Batch Overlap (TBO) Decoding Latency Hiding ---
+t_attn_us, t_disp_us, t_moe_us, t_comb_us = 420.0, 155.0, 95.0, 273.0  # DeepEP EP32 decode regime
+serial_2mb_us = 2.0 * (t_attn_us + t_disp_us + t_moe_us + t_comb_us)
+tbo_steady_2mb_us = 2.0 * max(t_attn_us, t_disp_us + t_moe_us + t_comb_us)
+tbo_speedup = serial_2mb_us / tbo_steady_2mb_us
+assert tbo_speedup &gt; 1.75
+
+print(
+    f&quot;EP64 vs TP64 (K=8, H=7168): TP_comm={stats_64[&#x27;tp_comm_mib&#x27;]:.1f} MiB (d_ff/64={int(stats_64[&#x27;tp_inter_slice&#x27;])}) &quot;
+    f&quot;vs EP_comm={stats_64[&#x27;ep_comm_mib&#x27;]:.1f} MiB (full d_ff={int(stats_64[&#x27;ep_inter_full&#x27;])}, {stats_64[&#x27;comm_ratio_tp_over_ep&#x27;]:.2f}x less comm)&quot;
+)
+print(f&quot;Node-limited M=4 IB traffic per rank: Naive={naive_ib:.2f} MiB vs Rail-IB-&gt;NVLink={rail_ib:.2f} MiB (2.00x IB saving)&quot;)
+print(f&quot;Official EPLB phy2log exact match: Layer0={phy2log[0]}, Layer1={phy2log[1]}&quot;)
+print(
+    f&quot;Skewed 16-expert GPU max/mean load: Naive={naive_imb:.3f} -&gt; EPLB-Hierarchical={hier_imb:.3f} -&gt; EPLB-Global={global_imb:.3f}&quot;
+)
+print(
+    f&quot;Decode 2-microbatch latency: Serial={serial_2mb_us:.1f} us vs Steady-TBO={tbo_steady_2mb_us:.1f} us ({tbo_speedup:.2f}x throughput)&quot;
+)
+print(&quot;All MoE Expert Parallelism, DeepEP rail forwarding, EPLB exact placement, and TBO overlap checks passed.&quot;)
+</code></pre>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">EP64 vs TP64 (K=8, H=7168): TP_comm=7056.0 MiB (d_ff/64=32) vs EP_comm=668.4 MiB (full d_ff=2048, 10.56x less comm)
+Node-limited M=4 IB traffic per rank: Naive=202.12 MiB vs Rail-IB-&gt;NVLink=101.06 MiB (2.00x IB saving)
+Official EPLB phy2log exact match: Layer0=[5, 6, 5, 7, 8, 4, 3, 4, 10, 9, 10, 2, 0, 1, 11, 1], Layer1=[7, 10, 6, 8, 6, 11, 8, 9, 2, 4, 5, 1, 5, 0, 3, 1]
+Skewed 16-expert GPU max/mean load: Naive=2.348 -&gt; EPLB-Hierarchical=1.166 -&gt; EPLB-Global=1.115
+Decode 2-microbatch latency: Serial=1886.0 us vs Steady-TBO=1046.0 us (1.80x throughput)
+All MoE Expert Parallelism, DeepEP rail forwarding, EPLB exact placement, and TBO overlap checks passed.
+</code></pre>
+<hr />
+</div></section>
+
+<section class="supplementary-section"><h3>常见误区</h3><div class="prose"><ul>
+<li><strong>误区一：“MoE 模型每个 Token 只激活 Top-$K$（比如 256 选 8，仅 $3.1%$）的参数，所以做张量并行（TP）时的跨卡通信量也只有稠密模型的 $3.1%$。”</strong>
+事实：<strong>恰恰相反，纯 TP 的通信量与激活专家数 $K$ 完全无关！</strong> 在纯 TP 下，虽然只有被选中的专家参与局部矩阵计算，但每个词元分散在 $N$ 张卡上的部分和（Partial Sums）在离开 MoE 层前仍需对完整批次执行一次全量 <code>All-Reduce</code>（单卡传输约 $2TH$ 元素）。只有改用<strong>专家并行（EP）配合 DP Attention</strong>，让每张卡仅负责 $T/N$ 个输入词元并只把词元发往被选中的 $K$ 个专家，单卡通信量才会按 $K/N$ 比例真正随稀疏度下降。</li>
+<li><strong>误区二：“DeepEP 既然在预填充阶段用‘IB 发往目标节点 + NVLink 机内转发’吞吐那么高，解码（Decoding）阶段直接复用同一套内核就行。”</strong>
+事实：<strong>大批量吞吐优化与小批量微秒级延迟优化在系统机制上水火不容！</strong> 两阶段转发虽然省带宽，但多出一次机内跳转同步延迟，且 Normal 模式依赖 GPU 向 CPU 回传动态接收词元数来分配紧凑显存，这会直接打断 <code>CUDA Graph</code> 录制并引入严重的 Host 同步泡。解码期单卡词元极少、带宽远未饱和而延迟极其敏感，必须切换为预分配固定容量缓冲区（<code>do_cpu_sync=False</code>）加 <code>IBGDA / NCCL Gin</code> 点对点直驱模式。</li>
+<li><strong>误区三：“EPLB 给热门专家复制了 3 个物理副本后，Router 选 Top-$K$ 时这个热门专家被选中的概率就会翻 3 倍，从而改变模型输出分布。”</strong>
+事实：<strong>EPLB 对模型数学输出是严格无损等价（Bitwise / Mathematically Preserving）的！</strong> 门控路由器（Router）始终只在原始 $E_{\text{log}}$ 个<strong>逻辑专家</strong>上计算分数并选出 Top-$K$ 逻辑 ID 及权重；直到进入底层通信分发前，系统才查 <code>log2phy</code> 表将命中的热门逻辑专家词元按轮询或均匀随机**分流（Load-split）**到它的 3 个完全克隆的物理权重副本之一去执行计算，每个词元依然只算一次该专家、乘一次原始门控权重。</li>
+</ul>
+<hr />
+</div></section>
+<section class="supplementary-section"><h3>参考</h3><div class="prose references-prose"><ul>
+<li>选题线索：<a href="https://github.com/MarsChange/Learning-For-LLM-Intern/blob/14a045e05751f1a7d781832f7a942fe319874a2a/%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%9E%84/MoE/MoE%20%E5%92%8C%20Expert%20Parallelism.md" target="_blank" rel="noopener noreferrer">MarsChange/Learning-For-LLM-Intern（<code>模型架构/MoE/MoE 和 Expert Parallelism.md</code>）</a>（固定 commit <code>14a045e0</code>）与 <a href="https://github.com/zhaochenyang20/Awesome-ML-SYS-Tutorial/blob/5cb285c055c7b0745c594056cfe6aebdc0ce0a8f/rlhf/sys-design/readme-4.md" target="_blank" rel="noopener noreferrer">zhaochenyang20/Awesome-ML-SYS-Tutorial（<code>rlhf/sys-design/readme-4.md</code>）</a>（固定 commit <code>5cb285c0</code>），结合原论文与官方开源源码核实扩展。</li>
+<li>DeepSeek-AI, <a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener noreferrer">DeepSeek-V3 Technical Report</a>（<code>arXiv:2412.19437v1</code>，第 3.2.2 节跨节点 All-to-All 非对称转发、第 3.4 节 Prefill/Decode 部署与冗余专家、第 3.5 节通信硬件设计建议）。</li>
+<li>Zhao et al. (DeepSeek-AI), <a href="https://github.com/deepseek-ai/DeepEP/blob/091d508330867de3e77c00c2c1afda14bb6e1219/README.md" target="_blank" rel="noopener noreferrer">deepseek-ai/DeepEP: An Efficient Expert-Parallel Communication Library</a>（V2.6 固定 commit <code>091d5083</code> 及 V1 架构快照 commit <code>567632dd</code>）：Normal / Low-Latency 双模式内核、IBGDA 与 NCCL Gin 后端、零 SM 接收钩子及动态冗余权重预取/梯度归约 API。</li>
+<li>DeepSeek-AI, <a href="https://github.com/deepseek-ai/EPLB/blob/d52c72d5b2f2fb4c41afbf8eb21366820239913d/eplb.py" target="_blank" rel="noopener noreferrer">deepseek-ai/EPLB: Expert Parallelism Load Balancer (<code>eplb.py</code>)</a>（固定 commit <code>d52c72d5</code>）：<code>balanced_packing</code>、<code>replicate_experts</code> 与分层/全局重平衡官方实现。</li>
+<li>实时在线均衡与推理引擎实践：<a href="https://github.com/MoonshotAI/MoonEP/blob/d86fda40329de4002e0cade6817df7b4b5512ee5/README.md" target="_blank" rel="noopener noreferrer">MoonshotAI/MoonEP</a>（固定 commit <code>d86fda40</code>）、<a href="https://arxiv.org/abs/2606.04101" target="_blank" rel="noopener noreferrer">UltraEP: Unleash MoE Training and Inference on Rack-Scale Nodes with Near-Optimal Load Balancing</a>（<code>arXiv:2606.04101</code>）以及 <a href="https://github.com/fancyboi999/ai-engineering-from-scratch-zh/blob/11726b0c3b0aecfd6d1ad9c44d364f7d59340685/manuals/sglang-101/sections/6-2-moe-serving-deepep-and-eplb.md" target="_blank" rel="noopener noreferrer">SGLang MoE Serving, DeepEP &amp; EPLB 工程手册</a>（固定 commit <code>11726b0c</code>）（核查日期：2026-12-05）。</li>
+</ul>
+</div></section>
+        </div>
+      </details>
+<section class="followups" id="followups" aria-labelledby="followups-title"><div class="followups-heading"><h2 id="followups-title">追问</h2><p>每个追答均可单独展开。</p></div><article class="followup" aria-labelledby="followup-1">
+          <div class="followup-label">追问 01</div><h3 id="followup-1">为什么在大规模集群服务中，扩大专家并行度（比如把 Decode 从 <code>EP16</code> 盲目扩到 <code>EP32</code> 甚至更高）反而可能让生产吞吐下降？工程上该如何根据 Batch Size 选择最优 EP 规模？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：为什么在大规模集群服务中，扩大专家并行度（比如把 Decode 从 EP16 盲目扩到 EP32 甚至更高）反而可能让生产吞吐下降？工程上该如何根据 Batch Size 选择最优 EP 规模？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>机内 NVLink 局部性稀释与尾延迟放大</strong>：每扩大一倍跨机 EP，专家分布就更分散，原本留在高带宽机内 NVLink 域的词元流量比例成倍萎缩（例如单机 8 卡下，EP16 约有一半路由流量留在 NVLink 机内，扩至 EP32 后仅剩约四分之一留在机内，四分之三被迫挤上慢速跨机 RDMA 链路）。当单卡解码 Batch 极小（如 $B=8$）时，单卡减少一半专家权重读取带来的 HBM 收益足以压过 RDMA 小包延迟；但当生产并发提升至中等批量（如 $B=32$）时，跨机 RDMA 拥塞与多节点同步长尾反而成为主导瓶颈（如蚂蚁集团在 H20 部署 DeepSeek-R1 实测：<code>B=8</code> 时 EP32 略快于 EP16，而在生产甜点 <code>B=32</code> 时 EP32 吞吐反而较 EP16 倒退约 $13%$）。</li>
+<li><strong>爆炸半径（Blast Radius）与容错边界</strong>：跨机 EP 组内的所有节点处于强耦合同步环中，单张网卡抖动或单台宿主机故障会拖垮整个 EP 实例。因此工程选型应在满足单卡 KV Cache 预算与 TPOT（每输出词元耗时）SLO 的前提下，通过基准压测寻找“HBM 权重读取收益”与“跨机 RDMA 流量代价”的拐点，而非无脑拉满最大 EP。</li>
+</ol>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-2">
+          <div class="followup-label">追问 02</div><h3 id="followup-2">在 SGLang / vLLM 等现代推理引擎中开启在线 EPLB 重平衡，或者在 RL 后训练（如 <code>veRL</code>）向开启了 EPLB 的推理引擎热更新权重时，系统层面如何避免推理中断与权重校验错位？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：在 SGLang / vLLM 等现代推理引擎中开启在线 EPLB 重平衡，或者在 RL 后训练（如 veRL）向开启了 EPLB 的推理引擎热更新权重时，系统层面如何避免推理中断与权重校验错位？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>在线无感平滑切换（Non-blocking Async Weight Migration）</strong>：若在重排周期到达时阻塞主计算流去跨卡拷贝数十 GB 的专家权重，会引发百毫秒级的请求毛刺。生产级引擎在后台 CPU 线程异步运行 <code>rebalance_experts</code> 算出新旧物理槽位差分后，在独立低优先级 CUDA 通信流上按层分步 P2P 预拷贝新增或迁移的专家权重，待全部就绪后仅在相邻迭代（Forward Pass 边界）<strong>原子切换指针与路由映射表 <code>log2phy</code></strong>，实现零请求停顿。</li>
+<li><strong>RL 训推热更新的逻辑-物理重映射契约</strong>：在强化学习训推分离或共卡重分片中，Actor 训练端维护的是未经复制的<strong>标准逻辑专家权重 <code>[E_log, ...]</code></strong>，而推理端因开启 EPLB 持有重排且带多副本的<strong>物理专家张量 <code>[E_phy, ...]</code></strong>（甚至为适配 DeepEP / MXFP4 对隐藏维做了额外对齐填充）。因此 <code>CheckpointEngine</code> 在同步新策略权重时，必须要么在传输前 <code>reset</code> 推理端映射，要么依据推理端当前活跃的 <code>phy2log</code> 映射表将每个逻辑专家的新参数精准广播覆写至其对应的<strong>全部物理副本槽位</strong>，否则会出现旧策略副本与新策略副本同层混跑的隐蔽静默精度事故。</li>
+</ol>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-3">
+          <div class="followup-label">追问 03</div><h3 id="followup-3">DeepSeek-V3 在硬件设计建议中明确指出“每次用掉 20 个昂贵的 GPU SM 专门做通信转发是对 Tensor Core 的极大浪费”——工业界目前有哪些卸载或缩减通信 SM 占用的前沿方案？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：DeepSeek-V3 在硬件设计建议中明确指出“每次用掉 20 个昂贵的 GPU SM 专门做通信转发是对 Tensor Core 的极大浪费”——工业界目前有哪些卸载或缩减通信 SM 占用的前沿方案？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>TMA 硬件拷贝引擎与零拷贝视图（Zero-Copy &amp; TMA Offload）</strong>：Hopper / Blackwell 架构配备了独立的张量内存加速器（TMA）与异步拷贝引擎（Copy Engine）。<code>DeepEP</code> 的 <code>Hybrid-EP</code> / <code>Zero-copy</code> 分支与 <code>MoonEP</code> 通过消除 PyTorch 用户张量与通信缓冲区之间的显存二次搬运（直接将词元 RDMA 写入远端按专家排好序的目标槽位并返回零拷贝 Buffer View），配合 TMA 异步多播加载，将 Normal 模式的通信 SM 占用大幅压缩至个位数，甚至在纯机内 NVLink <code>BucketBuffer</code> 集合通信中实现 <code>num_sms = 0</code>。</li>
+<li><strong>SM-Free 网络协处理器与单批细粒度信号重叠（LL-SBO）</strong>：如蚂蚁集团贡献的 <code>Normal-SMFree</code> 与 <code>LL-SBO</code> 方案所示，一方面通过将通信控制面与网卡 DMA 词元搬运彻底解耦，释放全部计算 SM 给 GEMM；另一方面无需强凑双微批（避免小并发下强拆双批导致 GEMM 算力利用率减半），直接在单个批次内利用细粒度完成信号，令专家的 <code>Down-Projection GEMM</code> 按分块一边产出结果一边触发 <code>Combine Send</code> 跨网回传，在中小并发下同样实现通信延迟隐藏。</li>
+</ol>
+<hr />
+</div></div></details>
+        </article></section>
+    </main>
+    <footer class="page-footer"><span>ENGINEERING-0047 · 单题笔记</span><a href="../questions/engineering-0047-moe-expert-parallelism-deepep-eplb.md" target="_blank" rel="noopener noreferrer">查看题目原文 ↗</a></footer>
+  </div>
+  <dialog class="media-dialog" id="media-dialog" aria-labelledby="media-title"><div class="media-dialog-header"><h2 id="media-title">图片与流程图</h2><button type="button" class="button" id="close-media">关闭</button></div><div class="media-scroll" id="media-content"></div></dialog>
+  <script type="application/json" id="page-data">{"questionId": "engineering-0047", "language": "zh"}</script>
+  <script>
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const { questionId, language } = JSON.parse($('#page-data').textContent);
+  const embedded = window.parent !== window;
+  if (embedded) document.body.classList.add('embedded-question');
+  function notifyWorkspace(type, extra = {}) {
+    if (!embedded) return;
+    const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+    window.parent.postMessage({ type, questionId, ...extra }, targetOrigin);
+  }
+  const suffix = language === 'zh' ? '' : `:${language}`;
+  const draftKey = `agent-interview:${questionId}${suffix}:answer:v2`;
+  const legacyKey = `agent-interview:${questionId}${suffix}:v1`;
+  const input = $('#my-answer');
+  let draft = { text: '', updatedAt: null };
+  let storageAvailable = true;
+  // Preserve an earlier prototype's draft without reviving its review controls.
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey) || 'null');
+    if (stored && typeof stored.text === 'string') {
+      draft = { text: stored.text, updatedAt: stored.updatedAt ?? null };
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+      if (legacy && typeof legacy.note === 'string') draft.text = legacy.note;
+    }
+  } catch { storageAvailable = false; }
+  input.value = draft.text;
+  function renderDraft() {
+    $('#word-count').textContent = `${Array.from(draft.text).length} 字`;
+    $('#draft-state').textContent = !storageAvailable ? '仅本次页面保留' : draft.text ? '已自动保存' : '尚未记录';
+    $('#draft-hint').textContent = storageAvailable ? '仅保存在当前浏览器，刷新后保留。' : '浏览器暂不支持保存，请自行复制回答以免丢失。';
+  }
+  input.addEventListener('input', () => {
+    draft = { text: input.value, updatedAt: Date.now() };
+    try { localStorage.setItem(draftKey, JSON.stringify(draft)); storageAvailable = true; }
+    catch { storageAvailable = false; }
+    renderDraft();
+    notifyWorkspace('interview:draft-saved');
+  });
+  renderDraft();
+  $('#reference-answer').addEventListener('toggle', event => {
+    $('#answer-toggle-label').textContent = event.target.open ? '收起答案' : '展开答案';
+  });
+  $$('.followup-answer').forEach(details => details.addEventListener('toggle', () => {
+    details.querySelector('[data-followup-label]').textContent = details.open ? '收起追答' : '展开追答';
+  }));
+  const mediaDialog = $('#media-dialog');
+  let mediaTrigger = null;
+  $$('[data-image-preview]').forEach(button => button.addEventListener('click', () => {
+    const source = button.querySelector('img');
+    const image = new Image();
+    image.src = source.src;
+    image.alt = source.alt;
+    $('#media-content').replaceChildren(image);
+    mediaTrigger = button;
+    mediaDialog.showModal();
+    document.body.style.overflow = 'hidden';
+    $('#close-media').focus();
+  }));
+  $('#close-media').addEventListener('click', () => mediaDialog.close());
+  mediaDialog.addEventListener('close', () => {
+    document.body.style.overflow = '';
+    mediaTrigger?.focus();
+  });
+  let printStates = null;
+  window.addEventListener('beforeprint', () => {
+    if (!printStates) printStates = $$('details').map(details => [details, details.open]);
+    $('#print-draft').textContent = input.value.trim() ? input.value : '（尚未作答）';
+    $$('details').forEach(details => { details.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    printStates?.forEach(([details, open]) => { details.open = open; });
+    printStates = null;
+  });
+  $('#print-page').addEventListener('click', () => window.print());
+  if (embedded) document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.download || link.target === '_blank' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    const file = decodeURIComponent(url.pathname.split('/').pop());
+    if (/^(?:agent|llm|rag|engineering|product)-\d{4}-.+\.html$/.test(file)) {
+      event.preventDefault();
+      notifyWorkspace('interview:navigate', { file });
+    } else if (file === 'index.html') {
+      event.preventDefault();
+      notifyWorkspace('interview:home');
+    }
+  });
+  notifyWorkspace('interview:ready');
+})();
+
+  </script>
+
+</body>
+</html>
