@@ -1708,6 +1708,17 @@
       "images": 0
     },
     {
+      "id": "llm-0052",
+      "file": "llm-0052-prm-test-time-scaling-dvts-pure-prime.html",
+      "source": "questions/llm-0052-prm-test-time-scaling-dvts-pure-prime.md",
+      "source_sha256": "cd8d0fbe53ae2483163ed483039babadb468561342e59e03b8651d6305371ce8",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 3,
+      "images": 0
+    },
+    {
       "id": "product-0001",
       "file": "product-0001-ai-scenario-prioritization.html",
       "source": "questions/product-0001-ai-scenario-prioritization.md",
