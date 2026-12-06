@@ -1246,6 +1246,17 @@
       "images": 0
     },
     {
+      "id": "engineering-0048",
+      "file": "engineering-0048-zero-fsdp2-megatron-tp-sp-selective-recomp.html",
+      "source": "questions/engineering-0048-zero-fsdp2-megatron-tp-sp-selective-recomp.md",
+      "source_sha256": "74615b197c859c0f49316e0a482407d53a9ebb60de9102712a76fbaa1452fd4f",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 3,
+      "images": 0
+    },
+    {
       "id": "llm-0001",
       "file": "llm-0001-lora-fine-tuning.html",
       "source": "questions/llm-0001-lora-fine-tuning.md",
