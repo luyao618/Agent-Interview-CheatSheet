@@ -2,7 +2,7 @@
 
 > 按**分类 + 序号**排列，点击题目标题即可跳转到对应题解。
 
-**题目总数：220** ｜ 索引来源：[`index.json`](index.json)
+**题目总数：221** ｜ 索引来源：[`index.json`](index.json)
 
 ## 按能力路径浏览
 
@@ -46,7 +46,7 @@
 | 🧠 大模型基础与原理 | 43 | [查看 ↓](#-大模型基础与原理) |
 | 🤖 Agent 架构与编排 | 67 | [查看 ↓](#-agent-架构与编排) |
 | 🔍 检索增强生成 | 49 | [查看 ↓](#-检索增强生成) |
-| ⚙️ 工程化、部署、性能、成本 | 46 | [查看 ↓](#-工程化部署性能成本) |
+| ⚙️ 工程化、部署、性能、成本 | 47 | [查看 ↓](#-工程化部署性能成本) |
 | 📦 AI 产品与落地 | 15 | [查看 ↓](#-ai-产品与落地) |
 
 ---
@@ -239,7 +239,7 @@
 
 ## ⚙️ 工程化、部署、性能、成本
 
-<sub>分类 ID：`engineering` ｜ 共 46 题</sub>
+<sub>分类 ID：`engineering` ｜ 共 47 题</sub>
 
 | # | 题目 | 难度 |
 | :---: | :--- | :---: |
@@ -289,6 +289,7 @@
 | 44 | [AI 文本检测器的分数能否证明作者身份，如何评估误报并设计合理使用边界？](questions/engineering-0044-ai-text-detector-reliability.md) | 🟡 进阶 |
 | 45 | [大模型 RL 后训练基础设施（veRL / HybridFlow、训推不一致校正与异步 Agentic RL）是如何协同实现训推共卡重分片、三策略重要性采样与流式部分采样的？](questions/engineering-0046-rl-post-training-infra-hybridflow-mismatch-async.md) | 🔴 困难 |
 | 46 | [大规模 MoE 专家并行基础设施（Expert Parallelism、DeepEP 与 EPLB）是如何协同解决跨机 All-to-All 通信瓶颈、计算通信重叠与动态热点专家倾斜的？](questions/engineering-0047-moe-expert-parallelism-deepep-eplb.md) | 🔴 困难 |
+| 47 | [分布式训练状态分片与张量并行演进（ZeRO-1/2/3、PyTorch FSDP2、Megatron TP+SP 与选择性激活重计算）是如何协同消除显存冗余、分配器跨流膨胀与通信瓶颈的？](questions/engineering-0048-zero-fsdp2-megatron-tp-sp-selective-recomp.md) | 🔴 困难 |
 
 <div align="right"><a href="#-ai-题典--目录">↑ 返回顶部</a></div>
 

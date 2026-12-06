@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="先独立回答，再展开参考答案与追答。分布式训练状态分片与张量并行演进（ZeRO-1/2/3、PyTorch FSDP2、Megatron TP+SP 与选择性激活重计算）是如何协同消除显存冗余、分配器跨流膨胀与通信瓶颈的？">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="source-file" content="questions/engineering-0048-zero-fsdp2-megatron-tp-sp-selective-recomp.md">
+  <meta name="source-sha256" content="74615b197c859c0f49316e0a482407d53a9ebb60de9102712a76fbaa1452fd4f">
+  <meta name="generator" content="scripts/gen_html.py">
+  <title>分布式训练状态分片与张量并行演进（ZeRO-1/2/3、PyTorch FSDP2、Megatron TP+SP 与选择性激活重计算）是如何协同消除显存冗余、分配器跨流膨胀与通信瓶颈的？ · AI 题典</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgYXJpYS1oaWRkZW49InRydWUiPgogIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjNDU2MmRlIi8+CiAgPHBhdGggZD0iTTIwIDEyYy00LTIuNS04LTMtMTItMXYxOGM0LTIgOC0xLjUgMTIgMSA0LTIuNSA4LTMgMTItMVYxMWMtNC0yLTgtMS41LTEyIDFabTAgMHYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMS41IDE2aDRNMTEuNSAyMGg0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPgogIDxwYXRoIGQ9Ik0yMy41IDE2LjdjMC0yLjggNS0yLjggNS0uMiAwIDEuOC0yLjUgMS45LTIuNSAzLjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI2IiBjeT0iMjMiIHI9Ii45NSIgZmlsbD0iI2ZmZiIvPgo8L3N2Zz4K">
+  <style>
+:root {
+      --bg: #f4f6fb; --paper: #fff; --ink: #202d48; --muted: #606e86;
+      --blue: #4562de; --blue-dark: #3450c6; --wash: #e9eeff; --line: #dfe5ef;
+      --green: #247a70; --green-wash: #edf7f4; --amber: #986324; --amber-wash: #faf2e5;
+      --sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Avenir Next", "Trebuchet MS", var(--sans);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow: 0 8px 28px #202d4805;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.85 var(--sans); -webkit-font-smoothing: antialiased; }
+    button, textarea { font: inherit; }
+    button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: var(--blue); text-underline-offset: 4px; text-decoration-color: #becaf3; }
+    a:hover { text-decoration-color: var(--blue); }
+    a, button, textarea, summary { outline-offset: 5px; }
+    :focus-visible { outline: 3px solid #7790f6; }
+    ::selection { background: #dce4ff; }
+    [hidden] { display: none !important; }
+    svg { flex-shrink: 0; }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .mono { font-family: var(--mono); }
+    .page { max-width: 956px; margin: 0 auto; padding: 0 38px; }
+    .page-header { padding: 29px 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+    .page-id { color: var(--muted); font: 11px var(--mono); letter-spacing: .11em; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 12px; line-height: 1.6; transition: background .15s, border-color .15s; }
+    .button:hover { background: var(--wash); border-color: #c2cef5; }
+    .button.primary { color: white; border-color: var(--blue); background: var(--blue); }
+    .button.primary:hover { background: var(--blue-dark); }
+    button:disabled { cursor: default; opacity: .4; }
+    .question { padding: 34px 0 29px; }
+    .question-label { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+    .question-label::before { content: ""; display: block; width: 5px; height: 13px; background: var(--blue); border-radius: 2px; }
+    h1 { font-size: clamp(29px, 4.2vw, 44px); font-weight: 650; line-height: 1.48; letter-spacing: -1.25px; margin: 16px 0 17px; }
+    h1 em { color: var(--blue); font-family: var(--display); font-style: normal; font-weight: 700; font-size: 1.1em; letter-spacing: -1.5px; }
+    .question-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; }
+    .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #9ba8c0; }
+    .question-instruction { font-size: 13px; color: var(--muted); margin: 21px 0 0; }
+    .draft { padding: 22px 24px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; }
+    .draft-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .draft h2 { font-size: 17px; font-weight: 600; margin: 0; }
+    .draft-state { color: var(--muted); font-size: 10px; text-align: right; }
+    textarea { width: 100%; min-height: 138px; display: block; resize: vertical; background: #fbfcff; border: 1px solid var(--line); border-radius: 8px; padding: 15px 17px; color: var(--ink); font-size: 14px; line-height: 1.95; }
+    textarea::placeholder { color: #78859b; }
+    textarea:focus { border-color: #8c9eec; }
+    .draft-footer { display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: var(--muted); margin-top: 10px; }
+    .draft-footer p { margin: 0; }
+    .print-draft { display: none; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    .reference-answer { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; margin-top: 22px; overflow: clip; }
+    .answer-summary { display: flex; align-items: center; gap: 16px; padding: 23px 24px; }
+    .answer-summary:hover { background: #f9faff; }
+    .answer-badge { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--blue); background: var(--wash); font-size: 16px; font-weight: 500; }
+    .answer-summary h2 { font-size: 18px; font-weight: 600; margin: 0; }
+    .answer-summary-description { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
+    .disclosure-action { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-shrink: 0; color: var(--blue); font-size: 12px; }
+    .chevron { width: 15px; height: 15px; transition: transform .2s; }
+    details[open] > summary .chevron { transform: rotate(180deg); }
+    .answer-body { border-top: 1px solid var(--line); padding: 28px 28px 30px; }
+    .answer-source { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 10px; color: var(--muted); margin: 0 0 18px; }
+    .source-badge { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 9px; }
+    .answer-lead { background: #eff3ff; border-left: 3px solid var(--blue); padding: 20px 23px; border-radius: 0 8px 8px 0; margin: 0 0 28px; }
+    .answer-lead strong { display: block; font-size: 19px; line-height: 1.65; font-weight: 600; margin-bottom: 8px; }
+    .answer-lead p { margin: 0; font-size: 14px; line-height: 1.95; color: #536482; }
+    .answer-section + .answer-section { margin-top: 27px; }
+    .answer-section h3 { font-size: 17px; font-weight: 600; margin: 0 0 13px; }
+    .answer-section p { font-size: 14px; color: var(--muted); line-height: 1.95; margin: 0 0 17px; }
+    .answer-section strong { color: #344867; font-weight: 600; }
+    .answer-list { margin: 0; padding-left: 20px; display: grid; gap: 9px; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .answer-list code { font: .88em var(--mono); background: #eef2fa; color: #526893; padding: 2px 4px; border-radius: 3px; }
+    .answer-boundary { font-size: 12px; line-height: 1.9; color: #61718b; padding: 16px 18px; margin: 21px 0 0; border-radius: 7px; background: var(--bg); }
+    .references { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 17px; }
+    .references h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; }
+    .references a { display: block; font-size: 11px; line-height: 1.85; margin-top: 8px; overflow-wrap: anywhere; }
+    .source-note { color: var(--muted); font-size: 10px; margin: 15px 0 0; }
+    .followups { margin-top: 38px; }
+    .followups-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .followups-heading h2 { font-size: 21px; font-weight: 600; margin: 0; }
+    .followups-heading p { color: var(--muted); font-size: 11px; margin: 0; }
+    .followup { padding: 23px 0; border-bottom: 1px solid var(--line); }
+    .followup-label { font-size: 10px; font-weight: 500; letter-spacing: .04em; color: var(--muted); margin-bottom: 5px; }
+    .followup h3 { font-size: 17px; line-height: 1.75; font-weight: 550; margin: 0 0 10px; }
+    .followup-answer > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.8; color: var(--blue); padding: 3px 0; }
+    .followup-answer > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .followup-response { border-left: 2px solid #b8c6ef; padding: 16px 21px; margin-top: 13px; background: #edf1fa; border-radius: 0 7px 7px 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .response-label { color: var(--blue); font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .followup-response p { margin: 0 0 12px; }
+    .followup-response p:last-child { margin: 0; }
+    .comparison { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; margin: 15px 0; }
+    .comparison th, .comparison td { padding: 9px 11px; border-bottom: 1px solid #d7dfef; vertical-align: top; }
+    .comparison th { color: #4e6286; font-weight: 500; background: #e5ebf7; }
+    .comparison td:first-child { font-family: var(--display); font-weight: 600; color: #4e6286; }
+    .page-footer { padding: 24px 0 37px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--muted); }
+    .page-footer a { color: var(--muted); }
+    .noscript { font-size: 12px; color: var(--muted); padding: 12px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .lab{border:1px solid #dbe2f1;border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:var(--shadow)}.lab-task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fbfcff;border-bottom:1px solid var(--line);padding:16px 21px;font-size:11px}.task-text{display:flex;align-items:center;gap:10px;line-height:1.8}.task-label{flex-shrink:0;border:1px solid var(--line);background:white;border-radius:4px;font-size:9px;padding:1px 6px;color:var(--muted)}.demo-tag{font:9px var(--mono);color:#8994a8;white-space:nowrap}.lab-main{display:grid;grid-template-columns:1.13fr 1fr;min-height:268px}.loop-pane{padding:25px 21px 17px;display:flex;flex-direction:column;justify-content:center;position:relative}.loop-eyebrow{display:flex;align-items:center;gap:5px;font-size:9px;color:#8b96aa;margin-bottom:23px;letter-spacing:.04em}.loop-eyebrow .dot{width:5px;height:5px;background:#5e79e4;border-radius:50%}.nodes{display:flex;align-items:center;justify-content:space-between;gap:0}.node{padding:14px 5px 12px;flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);position:relative;transition:background .18s,border-color .18s,box-shadow .18s}.node:hover{background:#f7f9ff;border-color:#b9c7f2}.node[aria-pressed="true"]{border-color:#788eeb;background:#eff3ff;box-shadow:0 0 0 3px #4562de0b;color:var(--blue)}.node[data-stage="observation"][aria-pressed="true"]{background:var(--amber-wash);border-color:#cbaa76;color:var(--amber);box-shadow:0 0 0 3px #98632409}.node-icon{display:flex;align-items:center;justify-content:center;margin:0 auto 11px;width:29px;height:29px;color:currentColor}.node-icon .icon{width:25px;height:25px;stroke-width:1.45}.node-name{font:600 11px var(--display);display:block}.node-cn{font-size:10px;margin-top:3px;display:block}.node-connector{flex:0 0 24px;color:#b8c4dc;text-align:center;font-size:16px}.loop-back{height:45px;margin:0 12%;position:relative;color:#a2b2d8}.loop-back svg{width:100%;height:100%;display:block;overflow:visible}.loop-back span{position:absolute;top:19px;left:50%;transform:translateX(-50%);padding:0 6px;white-space:nowrap;font-size:8px;color:#8190af;background:white}.loop-exit{display:flex;justify-content:center;align-items:center;gap:8px;font-size:9px;color:#8c97aa;padding-top:7px}.final-pill{padding:3px 8px;border:1px solid var(--line);border-radius:4px;font:9px var(--mono);color:#6f7c92}.loop-pane.is-final .final-pill{background:var(--green-wash);color:var(--green);border-color:#b8d9cf}.trace-pane{background:#f7f9fd;border-left:1px solid var(--line);padding:24px;min-width:0;display:flex;flex-direction:column}.trace-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.trace-kind{font:10px var(--mono);letter-spacing:.08em;color:var(--blue)}.round-label{font-size:9px;color:var(--muted);background:#eaf0fa;padding:2px 7px;border-radius:4px}.trace-pane h3{font-size:16px;margin:0 0 9px;font-weight:600;line-height:1.5}.trace-content{font-size:14px;color:#606e86;line-height:1.9;margin:0;overflow-wrap:anywhere}.trace-code{background:#edf1f8;border-radius:7px;padding:13px;font:11px/1.85 var(--mono);color:#466090;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px}.trace-note{margin-top:auto;padding-top:17px;font-size:10px;color:#63728d;display:flex;align-items:flex-start;gap:6px;line-height:1.8}.trace-note .icon{width:12px;height:12px;margin-top:2px}.lab-controls{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);background:#fff}.scenario-switch{display:flex;background:#f1f4f9;border-radius:6px;padding:3px}.scenario-switch button{font-size:10px;border:0;background:transparent;border-radius:4px;padding:5px 9px;color:#7c879b;white-space:nowrap}.scenario-switch button[aria-pressed="true"]{background:white;color:var(--ink);box-shadow:0 1px 4px #202d4810}.trace-controls{display:flex;align-items:center;gap:8px}.step-count{font:9px var(--mono);color:#7a879e;white-space:nowrap;margin-right:4px}.icon-button{background:transparent;border:1px solid var(--line);border-radius:6px;display:inline-flex;justify-content:center;align-items:center;width:29px;height:29px;color:var(--muted)}.icon-button:hover{background:var(--wash)}.icon-button .icon{width:13px;height:13px}.lab-controls .button{font-size:10px;padding:6px 11px;border-radius:6px}.lab-caption{font-size:11px;line-height:1.9;color:#7c889e;margin:11px 3px 0}.lab-caption b{font-weight:500;color:#536683}
+
+    .lab { box-shadow: none; }
+    .lab-task { font-size: 11px; }
+    .lab-main { grid-template-columns: 1.07fr 1fr; }
+    .loop-pane { padding: 23px 17px 18px; }
+    .node-connector { flex-basis: 19px; }
+    .trace-pane { padding: 22px 21px; }
+    .trace-pane h4 { font-size: 15px; font-weight: 600; line-height: 1.65; margin: 0 0 10px; }
+    .trace-content { font-size: 13px; }
+    .lab-caption { margin-bottom: 0; }
+    @media (max-width: 700px) {
+      .page { padding: 0 22px; }
+      .page-header { padding: 21px 0 17px; }
+      .question { padding-top: 28px; }
+      h1 { font-size: 34px; letter-spacing: -.8px; margin: 15px 0; }
+      .question-instruction { font-size: 12px; margin-top: 19px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 22px 24px; }
+      .node-connector { flex-basis: 24px; }
+      .trace-pane { border-left: 0; border-top: 1px solid var(--line); min-height: 210px; }
+      .trace-content { font-size: 14px; }
+      .demo-tag { display: none; }
+      .lab-controls { padding: 12px; gap: 13px; flex-wrap: wrap; }
+      .scenario-switch button { font-size: 10px; padding: 5px 7px; }
+      .trace-controls { gap: 6px; }
+      .step-count { font-size: 8px; margin-right: 0; }
+      .lab-controls .button { padding: 6px 9px; font-size: 10px; }
+      .followups-heading p { font-size: 10px; }
+    }
+    @media (max-width: 460px) {
+      .page { padding: 0 19px; }
+      .page-id { font-size: 10px; }
+      .page-header .button { padding: 7px 11px; font-size: 11px; }
+      h1 { font-size: 31px; }
+      .question-label { font-size: 11px; }
+      .question-meta { font-size: 10px; }
+      .question { padding-bottom: 24px; }
+      .draft { padding: 18px 17px 13px; }
+      .draft-header { gap: 10px; }
+      .draft h2 { font-size: 16px; }
+      .draft-state { font-size: 9px; }
+      textarea { min-height: 159px; font-size: 16px; padding: 12px 13px; line-height: 1.85; }
+      textarea::placeholder { font-size: 13px; }
+      .draft-footer { font-size: 9px; }
+      .reference-answer { margin-top: 18px; }
+      .answer-summary { padding: 19px 17px; gap: 11px; }
+      .answer-badge { width: 31px; height: 31px; border-radius: 7px; font-size: 14px; }
+      .answer-summary h2 { font-size: 16px; }
+      .answer-summary-description { display: none; }
+      .disclosure-action { font-size: 11px; gap: 4px; }
+      .answer-body { padding: 22px 16px; }
+      .answer-source { font-size: 9px; gap: 7px; }
+      .answer-lead { padding: 16px; }
+      .answer-lead strong { font-size: 17px; }
+      .answer-lead p { font-size: 13px; }
+      .answer-section h3 { font-size: 16px; }
+      .answer-section p, .answer-list { font-size: 13px; }
+      .answer-list { padding-left: 18px; }
+      .answer-boundary { font-size: 11px; padding: 13px; }
+      .lab-task { padding: 12px; font-size: 10px; }
+      .task-text { align-items: flex-start; gap: 6px; }
+      .task-label { font-size: 8px; margin-top: 3px; }
+      .loop-pane { padding: 21px 12px 17px; }
+      .node-connector { flex-basis: 16px; }
+      .node-name { font-size: 10px; }
+      .trace-pane { padding: 19px 17px; }
+      .trace-note { font-size: 9px; }
+      .lab-controls { justify-content: flex-start; padding: 11px; }
+      .trace-controls { width: 100%; justify-content: flex-end; }
+      .trace-controls .step-count { margin-right: auto; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 31px; }
+      .followups-heading { padding-bottom: 13px; gap: 14px; }
+      .followups-heading h2 { font-size: 19px; }
+      .followups-heading p { font-size: 9px; }
+      .followup { padding: 20px 0; }
+      .followup h3 { font-size: 16px; line-height: 1.8; }
+      .followup-response { padding: 14px 15px; font-size: 13px; }
+      .comparison th, .comparison td { padding: 8px 6px; font-size: 11px; }
+      .comparison td:first-child { overflow-wrap: anywhere; }
+      .page-footer { font-size: 9px; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: white; font-size: 11px; }
+      .page { padding: 0; max-width: none; }
+      .page-header { padding: 0 0 12px; }
+      .page-header .button, .question-instruction, textarea, .draft-state, .draft-footer, .disclosure-action, .chevron, .answer-summary-description, .followup-answer > summary, .lab-controls, .trace-pane, .noscript, .page-footer { display: none !important; }
+      .question { padding: 20px 0; }
+      h1 { font-size: 29px; margin: 10px 0; }
+      .draft { padding: 15px 18px; margin-bottom: 18px; break-inside: avoid; }
+      .print-draft { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin: 10px 0 0; }
+      .reference-answer { border: 0; margin-top: 20px; overflow: visible; }
+      .answer-summary { padding: 0 0 14px; }
+      .answer-summary h2 { font-size: 19px; }
+      .answer-body { padding: 19px 0 0; }
+      .answer-lead, .answer-section, .references, .followup { break-inside: avoid; }
+      .answer-lead { padding: 13px 17px; }
+      .answer-section + .answer-section { margin-top: 20px; }
+      .answer-section h3 { font-size: 15px; }
+      .answer-list, .answer-section p { font-size: 12px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 20px 45px; }
+      .node { color: var(--ink) !important; background: white !important; border-color: var(--line) !important; box-shadow: none !important; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 26px; }
+      .followups-heading p { display: none; }
+      .followup { padding: 17px 0; }
+      .followup h3 { font-size: 14px; }
+      .followup-response { font-size: 12px; margin-top: 10px; padding: 12px 16px; }
+    }
+
+/* Markdown content shares the approved single-question layout. */
+.question-context { margin-top: 19px; font-size: 14px; color: var(--muted); line-height: 1.95; }
+.question-context > :first-child { margin-top: 0; }
+.question-context > :last-child { margin-bottom: 0; }
+h1.long-title { font-size: clamp(27px, 3.3vw, 36px); line-height: 1.65; }
+.prose { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.95; color: #53627a; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { color: var(--ink); font-weight: 600; line-height: 1.7; margin: 25px 0 12px; }
+.prose h2, .prose h3 { font-size: 18px; }
+.prose h4, .prose h5, .prose h6 { font-size: 16px; }
+.prose p { margin: 13px 0; }
+.prose strong { color: #344867; font-weight: 600; }
+.prose ul, .prose ol { padding-left: 24px; margin: 13px 0; }
+.prose li + li { margin-top: 5px; }
+.prose li > p { margin: 5px 0; }
+.prose code { font-family: var(--mono); font-size: .88em; background: #eef2fa; padding: 2px 5px; border-radius: 4px; color: #465d85; }
+.prose pre { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 18px; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fd; color: #435572; font: 12px/1.75 var(--mono); tab-size: 4; white-space: pre; overflow-wrap: normal; }
+.prose pre code { background: transparent; padding: 0; color: inherit; border-radius: 0; font: inherit; }
+.prose blockquote { padding: 11px 18px; border-left: 3px solid #aabbed; background: #f1f4fd; margin: 17px 0; border-radius: 0 6px 6px 0; }
+.prose blockquote p { margin: 4px 0; }
+.prose .table-wrap { max-width: 100%; overflow-x: auto; margin: 19px 0; border: 1px solid var(--line); border-radius: 7px; }
+.prose table { border-collapse: collapse; width: 100%; min-width: 430px; font-size: 12px; text-align: left; }
+.prose th, .prose td { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { background: #eff3fb; font-weight: 600; color: #455b7f; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose img { max-width: 100%; height: auto; display: block; margin: 19px auto; }
+.prose .diagram { margin: 21px 0; }
+.prose .diagram img { width: 100%; margin: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.prose details { border: 1px solid var(--line); border-radius: 8px; padding: 13px 17px; margin: 18px 0; }
+.prose details > summary { list-style: disclosure-closed; display: list-item; color: var(--blue); font-size: 12px; }
+.prose details[open] > summary { list-style: disclosure-open; margin-bottom: 15px; }
+.answer-version + .answer-version, .supplementary-section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 23px; }
+.answer-version h3.answer-author { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+.supplementary-section > h3 { font-size: 17px; font-weight: 600; margin: 0 0 14px; }
+.question-supplement { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+.missing-response { font-size: 12px; color: var(--muted); }
+.references-prose { font-size: 12px; }
+@media (max-width: 460px) {
+  .question-context, .prose { font-size: 13px; }
+  h1.long-title { font-size: 27px; }
+  .prose h2, .prose h3 { font-size: 16px; }
+  .prose h4, .prose h5, .prose h6 { font-size: 15px; }
+  .prose pre { padding: 13px; font-size: 11px; }
+  .prose details { padding: 12px; }
+  .prose ul, .prose ol { padding-left: 19px; }
+}
+@media print {
+  h1.long-title { font-size: 25px; }
+  .prose { font-size: 11px; }
+  .prose h2, .prose h3 { font-size: 15px; break-after: avoid; }
+  .prose pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8px; line-height: 1.5; }
+  .prose .table-wrap { overflow: visible; }
+  .prose table { min-width: 0; font-size: 9px; table-layout: fixed; }
+  .prose th, .prose td { padding: 6px 8px; overflow-wrap: anywhere; }
+  .prose pre code { overflow-wrap: anywhere; }
+  .prose img { max-height: 225mm; object-fit: contain; }
+  .prose .diagram { break-inside: avoid; }
+  .prose details { overflow: visible; }
+  .followup { break-inside: auto; }
+  .followup h3 { break-after: avoid; }
+}
+
+
+/* Large source images and diagrams remain readable without expanding the page. */
+.media-trigger { display: block; width: 100%; border: 0; background: transparent; padding: 0; text-align: center; cursor: zoom-in; }
+.media-trigger-label { display: block; font-size: 11px; color: var(--blue); margin: 8px 0 14px; }
+.prose .diagram .media-trigger img { max-height: 530px; object-fit: contain; width: 100%; }
+.media-dialog { width: min(1200px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+.media-dialog::backdrop { background: #25355d70; backdrop-filter: blur(3px); }
+.media-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 15px; border-bottom: 1px solid var(--line); }
+.media-dialog-header h2 { font-size: 14px; font-weight: 500; margin: 0; }
+.media-scroll { max-height: calc(100dvh - 116px); overflow: auto; overscroll-behavior: contain; padding: 20px; background: #fbfcff; }
+.media-scroll img { display: block; max-width: none; width: auto; height: auto; margin: 0 auto; background: white; }
+@media print { .media-dialog, .media-trigger-label { display: none !important; } .media-trigger { cursor: default; } .prose .diagram .media-trigger img { max-height: 210mm; } }
+
+.question-page-location { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.standalone-home { color: var(--muted); font-size: 11px; text-decoration: none; }
+.standalone-home:hover { color: var(--blue); }
+.embedded-question .standalone-home { display: none; }
+@media print { .standalone-home { display: none; } }
+
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-5 2 4 4 0 0 0-1 7 4 4 0 0 0 4 6 3 3 0 0 0 5 1V4a3 3 0 0 0-3 0Zm6 0a3 3 0 0 1 5 2 4 4 0 0 1 1 7 4 4 0 0 1-4 6 3 3 0 0 1-5 1M8 8a3 3 0 0 0 4 3m4-3a3 3 0 0 1-4 3M6 14a3 3 0 0 1 3 3m9-3a3 3 0 0 0-3 3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="m8 4-6 8 6 8m8-16 6 8-6 8M14 3l-4 18"/></symbol>
+    <symbol id="i-observe" viewBox="0 0 24 24"><path d="M3 5h18v13H3zM7 22h10M12 18v4m-5-12 3 3 7-7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></symbol>
+  </defs></svg>
+
+  <div class="page">
+    <header class="page-header">
+      <div class="question-page-location"><a class="standalone-home" href="index.html#home">← 学习主页</a><span class="page-id">ENGINEERING-0048</span></div>
+      <button type="button" class="button" id="print-page" title="打印题目、我的回答和全部参考答案"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>打印</button>
+    </header>
+    <main>
+      <section class="question" aria-labelledby="question-title">
+        <div class="question-label">题目</div>
+        <h1 id="question-title" class="long-title">分布式训练状态分片与张量并行演进（ZeRO-1/2/3、PyTorch FSDP2、Megatron TP+SP 与选择性激活重计算）是如何协同消除显存冗余、分配器跨流膨胀与通信瓶颈的？</h1>
+        <div class="question-meta"><span>工程化、部署、性能、成本</span><span class="meta-dot" aria-hidden="true"></span><span>困难</span><span class="meta-dot" aria-hidden="true"></span><span>工程师</span></div>
+<div class="question-context prose"><p>在百亿至万亿参数大模型的预训练与长上下文微调中，单卡显存同时承受着**模型静态状态（参数、梯度、优化器状态）<strong>与</strong>动态中间激活（Activations）**的双重挤压，而跨机低带宽网络（RDMA/InfiniBand）与机内高带宽互联（NVLink/NVSwitch）又相差近一个数量级。围绕从 <strong>数据并行状态分片（DDP $\to$ ZeRO-1/2/3 $\to$ ZeRO++ / HSDP）$\to$ PyTorch FSDP1 到 FSDP2 的底层内存与张量抽象重构 $\to$ Megatron 张量并行（TP）、经典序列并行（SP）与选择性激活重计算（Selective Activation Recomputation）</strong> 的核心系统演进，请回答以下三个递进问题：</p>
+<ol>
+<li><strong>ZeRO-1/2/3 状态显存账本与通信原语拆解，以及跨机低带宽下的 HSDP / ZeRO++ 优化</strong>：在混合精度 AdamW 训练（参数量 $\Psi$，数据并行度 $N_d$）下，为什么 DDP 稳态模型状态需要 $16\Psi$ 字节，而 ZeRO-1、ZeRO-2、ZeRO-3 的稳态显存与每步集合通信量分别是多少？为什么 ZeRO-1/2 在消减 $4\times / 8\times$ 状态显存的同时<strong>没有增加任何总通信字节数</strong>，而 ZeRO-3 仅增加 $1.5\times$ 通信却在实际 <code>nvidia-smi</code> 中观测到显著高于 $\frac{16\Psi}{N_d}$ 的峰值显存？在跨机低带宽集群上，<strong>HSDP（2D 混合分片）</strong> 与 <strong>ZeRO++（<code>qwZ</code>、<code>hpZ</code>、<code>qgZ</code>）</strong> 是如何将跨节点通信量压缩 $4\times$ 乃至限制在节点内部的？</li>
+<li><strong>为什么 PyTorch 要废弃基于 <code>FlatParameter</code> 的 FSDP1 并全面转向基于 <code>DTensor</code> 的 FSDP2（<code>fully_shard</code>）？</strong> 请从底层参数表示、多维并行组合性（如冻结部分参数、逐层异构混合精度、免通信分片 Checkpoint）以及 <strong>CUDA 缓存分配器（Caching Allocator）跨流生命周期管理</strong> 剖析 FSDP1 的痛点：为什么 FSDP1 依赖 <code>recordStream</code> 会在快 CPU 线程下触发流间内存池失控膨胀与阻塞式 <code>cudaMalloc retry</code>（被迫引入 CPU 限速器），而 FSDP2 如何通过流间显式 <code>CUDA Event</code> 队列与 <code>untyped_storage().resize_(0)</code> 实现零 <code>recordStream</code>、零 CPU 同步的确定性峰值显存？</li>
+<li><strong>Megatron 张量并行（TP）为什么要与经典序列并行（SP）及选择性激活重计算（Selective Recomputation）联合设计？</strong> 请推导单层 Transformer 的精确激活显存公式 $sbh\left(34 + \frac{5as}{h}\right)$：为什么纯 TP（列并行接行并行）每层前反向各需 2 次 <code>All-Reduce</code>，却把 LayerNorm 与 Dropout 的 $10sbh$ 激活留作未分片冗余？结合共轭算子 $(g, \bar{g})$ 证明 <strong>TP + SP 将 <code>All-Reduce</code> 拆解为 <code>All-Gather + Reduce-Scatter</code> 后为何通信字节数完全不变却把非矩阵乘激活砍掉 $t$ 倍</strong>，并对比全量重计算、经典选择性重计算与现代 <strong>TorchTitan <code>torch_remat</code> 区域策略（如 MoE <code>w13</code> 重算）</strong> 的算力-显存权衡。</li>
+</ol>
+<p>本题由公开面试题/系统设计整理扩展改编，不是已核实的企业真题；不采信脱离具体条件的性能收益承诺。</p>
+</div>
+        <p class="question-instruction">先试着回答，再展开下方的参考答案。</p>
+      </section>
+      <section class="draft" aria-labelledby="draft-title">
+        <div class="draft-header"><h2 id="draft-title"><label for="my-answer">我的回答</label></h2><span class="draft-state" id="draft-state" role="status" aria-live="polite">尚未记录</span></div>
+        <textarea id="my-answer" aria-describedby="draft-hint" placeholder="写下你的回答，或先口述，再记录要点……" spellcheck="false"></textarea>
+        <div class="draft-footer"><p id="draft-hint">仅保存在当前浏览器，刷新后保留。</p><span id="word-count">0 字</span></div>
+        <p class="print-draft" id="print-draft"></p>
+      </section>
+      <noscript><p class="noscript">参考答案和追答可以直接展开。启用 JavaScript 后可自动保存回答和打印全部答案。</p></noscript>
+      <details class="reference-answer" id="reference-answer">
+        <summary class="answer-summary">
+          <span class="answer-badge" aria-hidden="true">答</span>
+          <div><h2>参考答案</h2><p class="answer-summary-description">先独立思考，再点开对照。</p></div>
+          <span class="disclosure-action"><span id="answer-toggle-label">展开答案</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </summary>
+        <div class="answer-body">
+<section class="answer-version"><p class="answer-source"><span class="source-badge">AI 参考答案</span><span>gemini-4-carbon</span><span>2026-12-07</span></p><div class="prose"><p><strong>大规模分布式训练消除显存墙与通信墙的核心工程脉络，是“按数据生命周期拆解集合通信、用逐参数 <code>DTensor</code> 与显式存储缩放取代扁平拼接缓冲、并将激活张量按‘字节/FLOPs 比值’做精准分片或重算”：（1）在模型状态轴上，混合精度 AdamW 每参数占 $2\text{B}\text{（BF16 权重）}+2\text{B}\text{（BF16 梯度）}+12\text{B}\text{（FP32 主权重与一二阶矩 }m,v\text{）}=16\Psi$ 字节；将 Ring <code>All-Reduce</code>（通信量 $2M=4\Psi$ 字节，$M=2\Psi$）拆解为等价的 <code>Reduce-Scatter</code>（$M$）与 <code>All-Gather</code>（$M$）两半后，ZeRO-1/2 借“只归约本卡负责更新的分片、更新后再聚合权重”在不增加哪怕 1 字节总通信量（仍为 $2M$）的前提下将稳态压至 $(4+\frac{12}{N_d})\Psi$ 与 $(2+\frac{14}{N_d})\Psi$，ZeRO-3 进一步在每次前向和反向按层动态 <code>All-Gather</code> 权重并用完即弃，以 $3M$（$1.5\times$ DDP）通信换取 $\frac{16\Psi}{N_d}$ 线性缩放（峰值需额外计入双缓冲在途完整层参数与单层完整梯度桶），跨机场景则通过 HSDP 2D 网格（机内分片、机间复制）或 ZeRO++（INT8 前向权重 <code>qwZ</code> + 机内二级副本免跨机反向 <code>hpZ</code> + INT4 两跳 <code>All-to-All</code> 精确梯度归约 <code>qgZ</code>）把跨节点流量从 $3M$ 压至 $0.75M$；（2）在框架演进轴上，FSDP1 将多参数强行拍平拼接为 <code>FlatParameter</code> 破坏了逐参数冻结/量化与多维并行正交性，且在通信流生产、默认计算流消费的模型下依赖 <code>recordStream</code>——当快 CPU 线程超前发射内核时，生产者流专属缓存池无法及时回收复用，诱发严重的虚高预留显存乃至全局阻塞的 <code>cudaMalloc retry</code>；PyTorch FSDP2（<code>fully_shard</code>）改用第 0 维分片的原生 <code>DTensor</code>，在默认流上通过 <code>untyped_storage().resize_(full/0)</code> 原地伸缩生命周期，并用 <code>AllGatherState</code> 单槽位 <code>CUDA Event</code> 衔接替代 <code>recordStream</code> 与 CPU 限速器，达成更低且完全确定的显存上界；（3）在激活与层内并行轴上，单层激活 $sbh(34 + 5as/h)$ 中纯 TP 无法切分逐元素区间的 $10sbh$，Megatron 序列并行（SP）利用 <code>All-Reduce = Reduce-Scatter + All-Gather</code> 的带宽等价性让激活在 LayerNorm/Dropout 区间沿序列维切分为 $s/t$，零额外通信即将激活压至 $\frac{sbh}{t}(34 + 5as/h)$；再叠加仅重算“高显存占比、低计算量”注意力分数的选择性重计算（或 FlashAttention / TorchTitan MoE <code>w13</code> 区域重算），仅付约 $2%\sim 4%$ 算力代价即可削减逾 $5\times$ 激活显存。</strong></p>
+<p>在深入推导之前，建议结合题库内已有相关题目串联完整的分布式系统知识图谱：关于跨节点深度切分的流水线并行（GPipe、1F1B、Zero Bubble 与双向重叠 DualPipe），请参阅 <a href="llm-0049-pipeline-parallelism-1f1b-zero-bubble-dualpipe.html">llm-0049</a>；关于超长上下文在注意力内部沿序列切分的 Ring Attention、DeepSpeed-Ulysses 与 2D 混合序列并行（USP，即 Context Parallelism），请参阅 <a href="llm-0033-ring-attention-ulysses-sequence-parallelism.html">llm-0033</a>；关于细粒度 MoE 模型的专家并行（EP、DeepEP 与 EPLB）及 <code>EP × FSDP2</code> 正交梯度边界，请参阅 <a href="engineering-0047-moe-expert-parallelism-deepep-eplb.html">engineering-0047</a>；关于矩阵正交化优化器 Muon 在 ZeRO-1 下的聚合机制、微缩放低比特浮点（FP8 / NVFP4）与推理静态显存预算，请参阅 <a href="llm-0050-muon-newton-schulz-muonclip-optimizer.html">llm-0050</a>、<a href="llm-0048-fp8-nvfp4-mxfp4-microscaling-training-inference.html">llm-0048</a> 与 <a href="llm-0016-quantization-local-memory-budget.html">llm-0016</a>；关于 RL 后训练中 FSDP 训练态向 TP 推理态共卡重分片（3D-HybridEngine），请参阅 <a href="engineering-0046-rl-post-training-infra-hybridflow-mismatch-async.html">engineering-0046</a>。</p>
+<hr />
+<h3 id="1-zero-123hsdp-与-zero状态显存账本与集合通信原语拆解">1. ZeRO-1/2/3、HSDP 与 ZeRO++：状态显存账本与集合通信原语拆解</h3>
+<h4 id="11-为什么混合精度训练是-16psi以及为什么拆开-all-reduce-就能白省-8times-显存">1.1 为什么混合精度训练是 $16\Psi$，以及为什么拆开 <code>All-Reduce</code> 就能白省 $8\times$ 显存？</h4>
+<p>设模型参数总量为 $\Psi$，前反向计算采用 <code>BF16/FP16</code>（单元素 $2\text{ B}$，整套半精度模型体积记为 $M = 2\Psi$ 字节），优化器采用标准混合精度 AdamW（Rajbhandari et al., <code>arXiv:1910.02054</code>）：为了防止极小学习率更新量 $\Delta w = -\eta \frac{\hat{m}}{\sqrt{\hat{v}}+\epsilon}$ 在半精度尾数下发生下溢归零（Swamping），必须维护 <code>FP32</code> 主权重副本（$4\Psi$）、<code>FP32</code> 一阶动量 $m$（$4\Psi$）与 <code>FP32</code> 二阶方差 $v$（$4\Psi$），合计优化器状态 $K\Psi = 12\Psi$ 字节，加上 <code>BF16</code> 参数（$2\Psi$）与 <code>BF16</code> 梯度（$2\Psi$），单卡完整副本共需 <strong>$2\Psi + 2\Psi + 12\Psi = 16\Psi$ 字节</strong>。</p>
+<p>理解 ZeRO 通信效率的第一性原理在于：<strong>带宽最优的 Ring <code>All-Reduce</code> 在物理实现上本就是由 1 次 <code>Reduce-Scatter</code>（每卡收发 $\frac{N_d-1}{N_d}M \approx M$ 字节，使 Rank $i$ 拿到第 $i$ 片的完整全局规约和）紧接 1 次 <code>All-Gather</code>（每卡再收发 $\approx M$ 字节拼回全量）串联而成，总通信体积为 $2\frac{N_d-1}{N_d}M \approx 2M$（即 $4\Psi$ 字节）</strong>。普通 DDP 因为每张卡都要各自冗余更新全量参数，被迫在梯度阶段跑完整个 <code>All-Reduce</code>；而一旦按 DP Rank 分片优化器责任，通信时序即可无损重排：</p>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">策略阶段</th>
+<th style="text-align:left">分片对象</th>
+<th style="text-align:left">单卡稳态显存（字节）</th>
+<th style="text-align:left">单卡真实峰值状态显存（含瞬态缓冲）</th>
+<th style="text-align:left">每步单卡通信原语拆解（以 $M=2\Psi$ 计，渐近值）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>标准 DDP</strong></td>
+<td style="text-align:left">无（全量复制）</td>
+<td style="text-align:left">$16\Psi$</td>
+<td style="text-align:left">$16\Psi + B_{\text{bucket}}$</td>
+<td style="text-align:left">反向梯度 <code>All-Reduce</code> = <strong>$2M$</strong>（$4\Psi\text{ B}$）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>ZeRO-1 ($P_{os}$)</strong></td>
+<td style="text-align:left">优化器状态（$12\Psi$）</td>
+<td style="text-align:left">$\left(4 + \frac{12}{N_d}\right)\Psi \approx 4\Psi$</td>
+<td style="text-align:left">$\left(4 + \frac{12}{N_d}\right)\Psi$</td>
+<td style="text-align:left">反向梯度 <code>Reduce-Scatter</code>（$M$）+ 更新后参数 <code>All-Gather</code>（$M$）= <strong>$2M$（$1.0\times$）</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>ZeRO-2 ($P_{os+g}$)</strong></td>
+<td style="text-align:left">优化器 + 梯度（$14\Psi$）</td>
+<td style="text-align:left">$\left(2 + \frac{14}{N_d}\right)\Psi \approx 2\Psi$</td>
+<td style="text-align:left">$\left(2 + \frac{14}{N_d}\right)\Psi + M_{\text{layer}}$</td>
+<td style="text-align:left">反向逐层梯度算完即 <code>Reduce-Scatter</code> 后释放（$M$）+ 更新后参数 <code>All-Gather</code>（$M$）= <strong>$2M$（$1.0\times$）</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>ZeRO-3 / FSDP ($P_{os+g+p}$)</strong></td>
+<td style="text-align:left">全部三态（$16\Psi$）</td>
+<td style="text-align:left">$\frac{16}{N_d}\Psi$</td>
+<td style="text-align:left">$\frac{16}{N_d}\Psi + k_{\text{pre}} M_{\text{layer}} + M_{\text{grad_layer}}$</td>
+<td style="text-align:left">前向权重 <code>All-Gather</code>（$M$）+ 反向权重 <code>All-Gather</code>（$M$）+ 反向梯度 <code>Reduce-Scatter</code>（$M$）= <strong>$3M$（$1.5\times$）</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>ZeRO++</strong>（跨机维度）</td>
+<td style="text-align:left">三态 + 机内二级副本 <code>hpZ</code></td>
+<td style="text-align:left">$\left(\frac{16}{N_d} + \frac{2}{G_{\text{intra}}}\right)\Psi$</td>
+<td style="text-align:left">同上 + 量化重排临时缓冲</td>
+<td style="text-align:left"><code>qwZ</code> 前向 INT8 <code>AG</code>（$0.5M$）+ <code>hpZ</code> 反向跨机 <code>AG</code>（<strong>$0$</strong>）+ <code>qgZ</code> INT4 <code>A2A</code>（$0.25M$）= <strong>$0.75M$（省 $4\times$）</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li><strong>面试必答陷阱：为什么 <code>nvidia-smi</code> 看到的 ZeRO-3 / FSDP 峰值显存远高于纸面稳态 $\frac{16\Psi}{N_d}$？</strong>
+稳态公式只统计了 Step 间隔期的静态分片。在热路径执行某层（参数体积 $M_{\text{layer}}$）时，为了掩盖通信延迟必须开启预取（Prefetching，$k_{\text{pre}}=2$ 即当前层计算缓冲区 + 下一层在途 <code>All-Gather</code> 缓冲区），反向时还要同时驻留当前层未分片的完整梯度等待 <code>Reduce-Scatter</code>，外加激活显存、NCCL 通信通道缓冲区以及 CUDA 缓存分配器块对齐碎片。若包装粒度过粗（如把整个 Embedding + LM Head 或数个巨型层打成一个单元），瞬态工作区 $3 M_{\text{unit}}$ 就会直接撑爆 HBM。</li>
+<li><strong>跨机带宽墙治理：HSDP（2D Hybrid Sharding）与 ZeRO++ 三剑客</strong>：
+当集群扩展到数百张卡、单卡微批次被迫变小时，ZeRO-3 每层横跨低速机间网络（IB/RoCE）的 2 次权重 <code>All-Gather</code> 难以被计算完全掩盖：
+<ul>
+<li><strong>HSDP（2D <code>DeviceMesh(dp_replicate, dp_shard)</code>）</strong>：顺应物理拓扑，仅在节点内（如 $G_{\text{intra}}=8$ 张 NVSwitch 互联 GPU）执行 <code>ZeRO-3</code> 分片（<code>All-Gather</code> 与 <code>Reduce-Scatter</code> 全锁死在机内高带宽域），跨节点仅在每次梯度累积的<strong>最后一个微批次</strong>于独立 <code>all_reduce_stream</code> 上做一次分片梯度的跨机 <code>All-Reduce</code>（代价是模型须放进单机 8 卡总显存）。</li>
+<li><strong>ZeRO++（Wang et al., <code>arXiv:2306.10209</code>）</strong>：当超大模型单机放不下必须跨机 ZeRO-3 时，针对三次集合通信逐一击破：① <strong><code>qwZ</code>（前向权重 INT8 分块量化）</strong>：将前向 <code>All-Gather</code> 压缩为 <code>INT8</code>（$M \to 0.5M$）；② <strong><code>hpZ</code>（层级权重分区，对应 FSDP2 的 <code>reshard_after_forward: int = 8</code>）</strong>：前向算完后不切回全局 $1/N_d$，而是保留单机内完整的二级分区（每卡多花 $2\Psi/8$ 显存），使反向传播权重 <code>All-Gather</code> 100% 转化为机内 NVLink 通信（跨机流量 <strong>$M \to 0$</strong>）；③ <strong><code>qgZ</code>（基于两跳 All-to-All 的 INT4 量化梯度通信）</strong>：若直接在树/环状 <code>Reduce-Scatter</code> 中做 <code>INT4</code> 逐跳累加，多次“量化 $\to$ 求和 $\to$ 再量化”会严重放大舍入误差导致训练发散；<code>qgZ</code> 改为先在机内 NVLink 做高精度归约，再通过切片重排与单次跨机 <code>INT4 All-to-All</code> 直达目标节点，在目标卡反量化回高精度后再求和，零多跳误差累积地将跨机梯度流量压至 <strong>$0.25M$</strong>，实现 $3M \to 0.75M$ 的 <strong>$4\times$ 跨机流量削减</strong>。</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h3 id="2-从-fsdp1-到-pytorch-fsdp2fully_sharddtensor-重构与零-recordstream-确定性显存">2. 从 FSDP1 到 PyTorch FSDP2（<code>fully_shard</code>）：<code>DTensor</code> 重构与零 <code>recordStream</code> 确定性显存</h3>
+<p>Meta 在 PyTorch 2.4~2.6 与官方预训练框架 <code>TorchTitan</code> 中彻底重写了 FSDP 架构（FSDP2：<code>torch.distributed.fsdp.fully_shard</code>）。两代架构的核心工程差异直击大模型系统的底层痛点：</p>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">FSDP1 (FlatParameter + recordStream 隐患):
+  多个 nn.Parameter ──► 强行拍平拼接为 1D FlatParameter (破坏逐参数冻结/LoRA/FP8 异构属性，Checkpoint 需额外通信拆拼)
+  AllGather 通信流分配块 B ──► 计算流消费 B (打上 recordStream) ──► 快 CPU 线程连跑 8 层后 GPU 才算完第 1 层！
+  └─► 通信流专属内存池无法复用旧块被迫狂调新块 ──► 抢光计算流激活显存 ──► 触发全局同步阻塞的 cudaMalloc retry!
+
+FSDP2 (Per-Parameter DTensor + Resize + 显式 CUDA Event 队列):
+  每个 nn.Parameter 独立表示为 dim-0 Shard(0) 的 DTensor (动态类交换 FSDPModule，免通信 Sharded State Dict)
+  AllGather 仅维护固定槽位缓冲 (prev_all_gather_state.event 门控复用，零 recordStream、零 CPU 同步阻塞！)
+  └─► copy_out 拷入默认流 unsharded_param [storage.resize_(full)] ──► 前向算完默认流立即 storage.resize_(0) 确定性归零!
+</code></pre>
+<ol>
+<li><strong>告别 <code>FlatParameter</code>：为什么逐参数 <code>DTensor</code> 对现代训练至关重要？</strong>
+<ul>
+<li><strong>FSDP1 的刚性束缚</strong>：FSDP1 将包装单元内所有参数拍平拼接成单一一维 <code>FlatParameter</code> 以合并通信。这导致同一单元内<strong>无法优雅混用冻结参数与可训练参数</strong>（如多模态冻结 ViT 部分层或 DoRA/LoRA 微调）、无法对不同参数施加异构量化/精度策略（如线性层用微缩放 <code>FP8/MXFP8</code> 而归一化层用 <code>FP32</code>），且保存/加载 <code>state_dict</code> 与接入 <code>Tensor Parallel</code> 时的 2D 分片切片逻辑高达数千行脆弱代码。</li>
+<li><strong>FSDP2 的组合式契约（<code>@contract</code> + 动态子类化）</strong>：对照 <code>pytorch/pytorch</code> 的 <code>_fully_shard</code> 源码，<code>fully_shard(module)</code> 不再包裹一层多余的 <code>nn.Module</code> 外壳（保持 <code>named_parameters()</code> 参数名丝毫不变），而是动态构造继承自 <code>(FSDPModule, type(module))</code> 的新类替换 <code>module.__class__</code>，并将每个参数独立表示为沿第 0 维分片的 <code>DTensor(..., placements=[Shard(0)])</code>。通信合并改由 <code>_fsdp_collectives.py</code> 中的 <code>torch._foreach_copy_</code> 将一组 <code>DTensor</code> 本地分片批量拷入单块连续缓冲区完成：既保住了单次大包 <code>all_gather_into_tensor</code> 的带宽效率，又天然支持无损挂载 <code>Meta-Device</code> 延迟初始化（先在 <code>meta</code> 设备零显存建图并完成 <code>fully_shard</code> 分片，再调 <code>model.to_empty(device=&quot;cuda&quot;)</code> 仅分配本卡 $1/N_d$ 显存）、免通信直接存取分布式 Checkpoint（DCP），以及与 <code>TP / EP / CP</code> 在多维 <code>DeviceMesh</code> 上任意正交组合。</li>
+</ul>
+</li>
+<li><strong>根治 CUDA Caching Allocator 跨流显存虚胖与 <code>cudaMalloc retry</code></strong>：
+<ul>
+<li><strong>FSDP1 的跨流生命周期灾难（Zhao et al., <code>arXiv:2304.11277</code> §3.4）</strong>：PyTorch 缓存分配器在 <strong>CPU 线程发起分配请求的瞬间</strong>就必须决定复用哪个空闲内存块，且内存池严格按 Stream 隔离。FSDP1 在独立的生产者流（<code>all_gather</code> 流）分配完整权重张量，交给默认计算流消费并调用 <code>tensor.record_stream(compute_stream)</code> 防止提前踩踏。当 Python/CPU 线程远快于 GPU 矩阵计算超前入队（Run-ahead）时，GPU 尚未跑完前几层，生产者流此前分配的所有块都因 <code>recordStream</code> 未到期而禁止复用，被迫不断向驱动申请新显存块；更致命的是，这些块日后即便释放也归属于生产者流内存池，默认计算流分配激活时根本拿不到，最终触发极其昂贵的全设备同步清空缓存（<code>cudaFree</code> + <code>cudaMalloc retry</code>），吞吐断崖式暴跌！FSDP1 被迫引入 <code>limit_all_gathers</code> 在 CPU 侧强行同步阻塞线程以限速（最多允许 2 个在途 All-Gather）。</li>
+<li><strong>FSDP2 的零 <code>recordStream</code>、零 CPU 同步设计</strong>：对照 <code>_fsdp_param_group.py</code> 与 <code>_fsdp_param.py</code>，FSDP2 将“跨流通信缓冲”与“默认流模型参数”彻底解耦：① 通信侧通过 <code>FSDPCommContext.all_gather_state</code> 保存上一层 <code>AllGatherResult</code> 引用及其 <code>copy_out</code> 完成事件 <code>event</code>，下一层发起预取前由通信流在 GPU 侧执行 <code>wait_event(prev_event)</code> 后安全释放复用旧缓冲，全程最多同时存活 2 块通信缓冲，<strong>既不需要 <code>recordStream</code> 也不阻塞任何 CPU 线程（对 <code>CUDA Graph</code> 与 <code>torch.compile</code> 极其友好）</strong>；② 参数侧在默认流中通过 <code>untyped_storage().resize_(full_size)</code> 动态注水承载 <code>copy_out</code> 数据，本层前向一结束立即在默认流同步调用 <code>untyped_storage().resize_(0)</code> 原地归零释放回默认流内存池供下一层激活无缝复用（在 <code>TorchTitan</code> Llama-7B 8xH100 实测中，FSDP2 比 FSDP1 峰值显存再降 $7%$ 且获得更高 MFU）。</li>
+<li><strong>统一 <code>BACKWARD_PRE</code> 预取修复嵌套死锁</strong>：FSDP1 曾提供 <code>BACKWARD_POST</code> 选项但会在嵌套模块场景下因反向钩子顺序错乱导致预取错位；FSDP2 直接移除该选项，基于前向真实执行轨迹记录 <code>post_forward_order</code> 栈，强制采用唯一正确的 <code>BACKWARD_PRE</code> 反向预取重叠上一层 <code>Reduce-Scatter</code> 与下一层 <code>All-Gather</code>。</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h3 id="3-megatron-tp--经典序列并行sp-选择性激活重计算激活显存的精确手术刀">3. Megatron TP + 经典序列并行（SP）+ 选择性激活重计算：激活显存的精确手术刀</h3>
+<h4 id="31-单层激活公式-sbh34--5ash-精确账本与为什么纯-tp-留了-10sbh-尾巴">3.1 单层激活公式 $sbh(34 + 5as/h)$ 精确账本与为什么纯 TP 留了 $10sbh$ 尾巴</h4>
+<p>ZeRO / FSDP 只切分与输入长度无关的模型参数状态，<strong>完全不减少随微批次 $b$、序列长度 $s$、隐藏维 $h$、注意力头数 $a$ 暴涨的前向保存激活（Saved Tensors for Backward）</strong>。按照 Korthikanti et al.（Megatron-LM SP 论文，<code>arXiv:2205.05198</code> §4.1）在 16-bit 精度（每元素 $2\text{ B}$，Dropout 掩码每元素 $1\text{ B}$）下的严格推导，单层标准 Transformer 为反向传播必须驻留的激活由三部分相加而成：</p>
+<ol>
+<li><strong>Attention 块（共 $11sbh + 5as^2b$ 字节）</strong>：QKV 共享输入（$2sbh$）+ $QK^\top$ 所需的 $Q, K$（$4sbh$）+ Softmax 输出概率矩阵（$2as^2b$）+ Attention Dropout 掩码（$1as^2b$）+ 乘以 $V$ 所需的 Dropout 输出（$2as^2b$）与 $V$ 张量（$2sbh$）+ 输出投影输入（$2sbh$）+ 残差 Dropout 掩码（$1sbh$）。</li>
+<li><strong>MLP 块（共 $19sbh$ 字节）</strong>：第一线性层 $h \to 4h$ 输入（$2sbh$）+ 激活函数 GeLU 输入（$8sbh$）+ 第二线性层 $4h \to h$ 输入（$8sbh$）+ 残差 Dropout 掩码（$1sbh$）（注：若为现代 Llama/Qwen 的 SwiGLU，门控双支路会令 MLP 激活系数进一步升高）。</li>
+<li><strong>两个 LayerNorm / RMSNorm（共 $4sbh$ 字节）</strong>：每个归一化层各自保存其输入张量 $2sbh$。</li>
+</ol>
+<p>三项合计得到著名的无并行单层激活基准：<strong>$M_{\text{act}} = sbh\left(34 + \frac{5as}{h}\right)$ 字节</strong>。当引入并行度为 $t$ 的标准 <strong>Megatron 张量并行（Pure TP：QKV 与 MLP 上投影按列切分无通信，Attention 输出投影与 MLP 下投影按行切分并在出口做 <code>All-Reduce</code>）</strong> 时：Attention 与 MLP 内部的矩阵乘及分数项被均摊为 $\frac{1}{t}$，但处于两个 <code>All-Reduce</code> 之间的 <strong>2 个 LayerNorm（$4sbh$）、2 个残差 Dropout 掩码（$2sbh$）以及 Attention/MLP 入口在 <code>All-Reduce</code> 后各卡完全相同的输入副本（$4sbh$），合计整整 $10sbh$ 字节在 $t$ 张卡上完全重复存储</strong>，单层激活停滞在 $sbh\left(10 + \frac{24}{t} + \frac{5as}{ht}\right)$！当 $t=8$ 时，$10sbh$ 顽固下界直接占了除注意力分数外激活总量的 $10 / (10 + 3) = \mathbf{76.9%}$。</p>
+<h4 id="32-序列并行sp的共轭算子-g-barg-带宽守恒与选择性重计算演进">3.2 序列并行（SP）的共轭算子 $(g, \bar{g})$ 带宽守恒与选择性重计算演进</h4>
+<ol>
+<li><strong>为什么 TP + SP 不多花 1 字节通信就能把 $10sbh$ 也除以 $t$？</strong>
+既然 LayerNorm、残差相加与 Dropout 在序列位置 $s$ 上彼此完全独立（逐词元操作），完全没必要在行并行层出口做完整的 <code>All-Reduce</code> 还原出 $[b, s, h]$！Megatron <strong>Sequence Parallelism（SP）</strong> 在 TP 组内将非 TP 区间的激活沿序列维切分为 $[b, s/t, h]$，并引入一对互为反向传播共轭的通信算子 $(g, \bar{g})$：
+<ul>
+<li><strong>进入列并行层前（算子 $g$）</strong>：前向执行 <strong><code>All-Gather</code></strong>（拼回完整 $[b, s, h]$ 喂给列并行 GEMM，且利用重叠技术无需额外保存完整副本），反向传播自动对应 <strong><code>Reduce-Scatter</code></strong>（汇总各卡对输入的梯度分片）；</li>
+<li><strong>离开行并行层后（算子 $\bar{g}$）</strong>：前向不再做 <code>All-Reduce</code>，而是只做一半——执行 <strong><code>Reduce-Scatter</code></strong> 直接产出序列分片 $[b, s/t, h]$ 交给本地 LayerNorm 与 Dropout，反向传播自动对应 <strong><code>All-Gather</code></strong>。</li>
+<li><strong>通信带宽严格等价证明</strong>：在纯 TP 中，单层正反向共有 4 次 Ring <code>All-Reduce</code>（前向 2 次、反向 2 次），每次通信量 $2\frac{t-1}{t}sbh$，总计 $8\frac{t-1}{t}sbh$；在 <code>TP + SP</code> 中，4 次 <code>All-Reduce</code> 恰好被一对一拆解为 <strong>4 次 <code>All-Gather</code> + 4 次 <code>Reduce-Scatter</code></strong>，每次通信量均为 $\frac{t-1}{t}sbh$，总字节数依然精确等于 <strong>$8\frac{t-1}{t}sbh$（零额外带宽开销！）</strong>，同时 LayerNorm 与 Dropout 计算量也降为 $1/t$，单层激活彻底降为 $\frac{sbh}{t}\left(34 + \frac{5as}{h}\right)$！（注：切勿将此处配合 TP 切分逐元素层的经典 Megatron <code>SP</code> 与切分注意力内部 $QK^\top V$ 的长上下文 <code>Context Parallelism</code> <a href="llm-0033-ring-attention-ulysses-sequence-parallelism.html">llm-0033</a> 混为一谈，二者在现代 5D 并行中互补共存。）</li>
+</ul>
+</li>
+<li><strong>从经典选择性重计算到 FlashAttention 与 TorchTitan <code>torch_remat</code> 区域策略</strong>：
+全量激活重计算（Full Checkpointing）虽然把单层激活压到仅存层输入 $\frac{2sbh}{t}$，但反向传播要整层重跑一遍全部线性大矩阵乘，白白增加 <strong>$30%\sim 39%$ 的额外 FLOPs 开销</strong>。系统优化的黄金准则是<strong>按“节省显存字节 / 重算 FLOPs 比值”排序，只重算高显存、低算力的算子</strong>：</li>
+</ol>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">激活内存优化配置（以 GPT-3 $h=12288, a=96, s=2048, t=8$ 为例，此时 $\frac{5as}{h}=80$）</th>
+<th style="text-align:left">单层激活显存闭式公式（字节）</th>
+<th style="text-align:center">GPT-3 单层系数（$\times sbh$）</th>
+<th style="text-align:center">反向重算额外 FLOPs 代价</th>
+<th style="text-align:left">现代演进与工程落点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>Pure TP（无重算）</strong></td>
+<td style="text-align:left">$sbh\left(10 + \frac{24}{t} + \frac{5as}{ht}\right)$</td>
+<td style="text-align:center">$23.00$</td>
+<td style="text-align:center">$0%$</td>
+<td style="text-align:left">$10sbh$ 未分片 + $O(s^2)$ 分数矩阵迅速 OOM</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>TP + SP（无重算）</strong></td>
+<td style="text-align:left">$\frac{sbh}{t}\left(34 + \frac{5as}{h}\right)$</td>
+<td style="text-align:center">$14.25$</td>
+<td style="text-align:center">$0%$</td>
+<td style="text-align:left">零通信增量消除了 $10sbh$ 冗余，但长序列下 $\frac{5as}{ht}$ 仍占 $70%$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>TP + SP + 选择性重计算（Selective AC）</strong></td>
+<td style="text-align:left"><strong>$\frac{34 sbh}{t}$</strong></td>
+<td style="text-align:center"><strong>$4.25$（省 $5.41\times$）</strong></td>
+<td style="text-align:center"><strong>仅 $\approx 2.7%$</strong></td>
+<td style="text-align:left">仅丢弃并重算 $QK^\top \to \text{Softmax} \to \text{Dropout} \to \cdot V$，显存彻底与 $s$ 呈线性且与头数 $a$ 解耦（现代直接由 <strong>FlashAttention</strong> 片上 SRAM 在线重算原生融合实现！）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>TP + SP + 全量重计算（Full AC）</strong></td>
+<td style="text-align:left">$\frac{2 sbh}{t}$（对应 ZeRO-R $P_a$）</td>
+<td style="text-align:center">$0.25$</td>
+<td style="text-align:center">高达 $33%\sim 39%$</td>
+<td style="text-align:left">重算全部 QKV/MLP 巨型 GEMM，严重拉低集群 MFU，仅在极限显存急救时按层开启</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>TorchTitan <code>DefaultActivationRematConfig</code></strong></td>
+<td style="text-align:left">语义区域级精确控权 + <code>block_overrides</code></td>
+<td style="text-align:center">按需裁剪峰值块</td>
+<td style="text-align:center">最小化按层按算子损耗</td>
+<td style="text-align:left">FlashAttention 已消去 $5as^2b$ 后，MoE 路由专家 <code>w13</code> 分组投影（随 Top-$K$ 膨胀）成为新大头；默认仅重算 <code>*routed_experts.w13.*</code> 而保留 <code>w2</code> 与 <code>All-to-All</code> 通信输出，并支持仅对少数层开重算或异步 <code>CPU Offload</code>（末层留 GPU 防同步气泡）</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h3 id="4-可运行-python-3-标准库仿真zerofsdp2-显存通信账本跨流分配器生命周期与-tpsp-数值等价验证">4. 可运行 Python 3 标准库仿真：ZeRO/FSDP2 显存通信账本、跨流分配器生命周期与 TP+SP 数值等价验证</h3>
+<p>以下脚本仅使用 Python 3 标准库（<code>typing</code>），端到端复现并断言核验了：（1）<code>DDP / ZeRO-1/2/3 / FSDP2 / ZeRO++</code> 在 7.5B 模型 64 卡下的精确稳态/峰值显存与通信倍数；（2）快 CPU 超前入队时 FSDP1 无同步限速下的流内存池失控膨胀 vs FSDP2 基于 <code>AllGatherState</code> 事件门控与 <code>resize_(0)</code> 的确定性显存上界；（3）Korthikanti et al. 在 GPT-3 175B 配置下各并行与选择性重计算组合的精确激活缩减倍数；（4）纯 TP（<code>All-Reduce</code>）与 <code>TP + SP</code>（<code>All-Gather + Reduce-Scatter</code>）在分片矩阵前向传播上的严格数值等价与通信元素数守恒：</p>
+<pre tabindex="0" aria-label="python代码或示意图"><code class="language-python">from typing import Dict, List, Tuple
+
+
+def zero_state_and_comm_budget(
+    num_params: int,
+    dp_degree: int,
+    layer_params: int = 0,
+    inflight_all_gathers: int = 2,
+    bytes_per_elem: int = 2,
+) -&gt; Dict[str, Dict[str, float]]:
+    &quot;&quot;&quot;Compute steady-state &amp; peak model-state memory (bytes) and per-step comm volume (bytes).
+
+    Follows Rajbhandari et al. (ZeRO, arXiv:1910.02054) mixed-precision Adam accounting:
+    2B param + 2B grad + 12B FP32 master weight &amp; moments (m, v) = 16 * Psi bytes,
+    plus ZeRO++ (Wang et al., arXiv:2306.10209 Table 1) cross-node communication breakdown.
+    &quot;&quot;&quot;
+    assert num_params &gt; 0 and dp_degree &gt;= 1 and bytes_per_elem == 2
+    psi = float(num_params)
+    rf = (dp_degree - 1.0) / dp_degree  # exact ring collective factor (N-1)/N
+    model_bytes = bytes_per_elem * psi  # M = 2 * Psi bytes for BF16/FP16 weights
+
+    # Transient workspace for ZeRO-3 / FSDP2: inflight unsharded layer params + 1 layer unsharded grad
+    fsdp_workspace = inflight_all_gathers * (bytes_per_elem * layer_params) + bytes_per_elem * layer_params
+
+    return {
+        &quot;DDP&quot;: {
+            &quot;steady_bytes&quot;: 16.0 * psi,
+            &quot;peak_state_bytes&quot;: 16.0 * psi,
+            &quot;comm_bytes_asymptotic&quot;: 2.0 * model_bytes,       # 2 * M = 4 * Psi bytes
+            &quot;comm_bytes_exact_ring&quot;: 2.0 * rf * model_bytes,  # RS + AG
+        },
+        &quot;ZeRO-1&quot;: {
+            &quot;steady_bytes&quot;: (4.0 + 12.0 / dp_degree) * psi,
+            &quot;peak_state_bytes&quot;: (4.0 + 12.0 / dp_degree) * psi,
+            &quot;comm_bytes_asymptotic&quot;: 2.0 * model_bytes,
+            &quot;comm_bytes_exact_ring&quot;: 2.0 * rf * model_bytes,  # Grad AR (or RS + Param AG)
+        },
+        &quot;ZeRO-2&quot;: {
+            &quot;steady_bytes&quot;: (2.0 + 14.0 / dp_degree) * psi,
+            &quot;peak_state_bytes&quot;: (2.0 + 14.0 / dp_degree) * psi + bytes_per_elem * layer_params,
+            &quot;comm_bytes_asymptotic&quot;: 2.0 * model_bytes,
+            &quot;comm_bytes_exact_ring&quot;: 2.0 * rf * model_bytes,  # Grad RS + Updated-Param AG
+        },
+        &quot;ZeRO-3_FSDP2&quot;: {
+            &quot;steady_bytes&quot;: (16.0 / dp_degree) * psi,
+            &quot;peak_state_bytes&quot;: (16.0 / dp_degree) * psi + fsdp_workspace,
+            &quot;comm_bytes_asymptotic&quot;: 3.0 * model_bytes,       # 1.5x DDP: Fwd AG + Bwd AG + Grad RS
+            &quot;comm_bytes_exact_ring&quot;: 3.0 * rf * model_bytes,
+        },
+        &quot;ZeRO++&quot;: {
+            # Secondary intra-node partition (hpZ) adds 2*Psi / intra_node_gpus; cross-node comm drops 4x:
+            # 0.5M (INT8 Fwd AG: qwZ) + 0 (intra-node Bwd AG: hpZ) + 0.25M (INT4 2-hop All-to-All: qgZ) = 0.75M
+            &quot;steady_bytes&quot;: (16.0 / dp_degree + 2.0 / min(dp_degree, 8)) * psi,
+            &quot;peak_state_bytes&quot;: (16.0 / dp_degree + 2.0 / min(dp_degree, 8)) * psi + fsdp_workspace,
+            &quot;comm_bytes_asymptotic&quot;: 0.75 * model_bytes,
+            &quot;comm_bytes_exact_ring&quot;: 0.75 * rf * model_bytes,
+        },
+    }
+
+
+def simulate_allocator_lifetime(
+    num_layers: int,
+    layer_param_mb: int,
+    cpu_ahead_steps: int,
+    mode: str,
+) -&gt; Dict[str, int]:
+    &quot;&quot;&quot;Contrast FSDP1 multi-stream recordStream hazard vs FSDP2 deterministic event-queue free.
+
+    cpu_ahead_steps: how many layers CPU enqueue runs ahead before GPU compute finishes a layer.
+    &quot;&quot;&quot;
+    assert mode in (&quot;fsdp1_no_limiter&quot;, &quot;fsdp2_deterministic&quot;)
+    all_gather_pool_free: List[int] = []
+    in_use_ag_blocks: List[Tuple[int, int]] = []  # (gpu_finish_step, size_mb)
+    unsharded_param_live_mb = 0
+    peak_reserved_mb = 0
+    total_allocated_from_cuda_mb = 0
+
+    for cpu_step in range(num_layers):
+        gpu_done_step = cpu_step - cpu_ahead_steps
+        # Reclaim blocks whose GPU consumer events have completed
+        still_busy: List[Tuple[int, int]] = []
+        for finish_step, sz in in_use_ag_blocks:
+            if finish_step &lt;= gpu_done_step:
+                all_gather_pool_free.append(sz)
+            else:
+                still_busy.append((finish_step, sz))
+        in_use_ag_blocks = still_busy
+
+        if mode == &quot;fsdp1_no_limiter&quot;:
+            # CPU races ahead without blocking on copy_out event: every layer grabs a fresh AG block
+            # while recordStream prevents immediate reuse until GPU catches up cpu_ahead_steps later!
+            if all_gather_pool_free:
+                block_mb = all_gather_pool_free.pop()
+            else:
+                block_mb = layer_param_mb
+                total_allocated_from_cuda_mb += block_mb
+            in_use_ag_blocks.append((cpu_step, block_mb))
+            live_mb = sum(sz for _, sz in in_use_ag_blocks) + sum(all_gather_pool_free)
+            peak_reserved_mb = max(peak_reserved_mb, live_mb)
+        else:
+            # FSDP2 (_fsdp_param_group.py): holds at most 1 current + 1 prefetched AllGatherState,
+            # waits on prev_all_gather_state.event before reusing buffer (zero recordStream / CPU sync),
+            # and frees unsharded_param deterministically on default stream via storage.resize_(0)!
+            max_ag_buffers = 2
+            while len(in_use_ag_blocks) &gt;= max_ag_buffers:
+                _, freed = in_use_ag_blocks.pop(0)
+                all_gather_pool_free.append(freed)
+            if not all_gather_pool_free:
+                total_allocated_from_cuda_mb += layer_param_mb
+                all_gather_pool_free.append(layer_param_mb)
+            block_mb = all_gather_pool_free.pop()
+            in_use_ag_blocks.append((cpu_step, block_mb))
+            # Default stream resize_(full) -&gt; compute -&gt; resize_(0): 1 active layer param at a time
+            unsharded_param_live_mb = layer_param_mb
+            live_mb = total_allocated_from_cuda_mb + unsharded_param_live_mb
+            peak_reserved_mb = max(peak_reserved_mb, live_mb)
+
+    return {
+        &quot;peak_reserved_mb&quot;: peak_reserved_mb,
+        &quot;cuda_malloc_pool_mb&quot;: total_allocated_from_cuda_mb,
+    }
+
+
+def megatron_layer_activation_bytes(
+    seq_len: int,
+    micro_batch: int,
+    hidden_dim: int,
+    num_heads: int,
+    tp_degree: int = 1,
+    sequence_parallel: bool = False,
+    recompute_mode: str = &quot;none&quot;,
+) -&gt; float:
+    &quot;&quot;&quot;Exact per-layer Transformer activation formulas from Korthikanti et al. (arXiv:2205.05198 Table 2).&quot;&quot;&quot;
+    assert recompute_mode in (&quot;none&quot;, &quot;selective&quot;, &quot;full&quot;)
+    sbh = float(seq_len * micro_batch * hidden_dim)
+    attn_score_ratio = 5.0 * num_heads * seq_len / hidden_dim  # 5 * a * s / h
+
+    if recompute_mode == &quot;full&quot;:
+        # Store only layer input hidden state: 2*s*b*h (or 2*s*b*h/t with Sequence Parallelism / ZeRO-R P_a)
+        return (2.0 * sbh / tp_degree) if sequence_parallel else (2.0 * sbh)
+
+    if tp_degree == 1:
+        return sbh * 34.0 if recompute_mode == &quot;selective&quot; else sbh * (34.0 + attn_score_ratio)
+
+    if not sequence_parallel:
+        # Pure TP leaves LayerNorms &amp; Dropouts (10*s*b*h) unsharded!
+        if recompute_mode == &quot;none&quot;:
+            return sbh * (10.0 + 24.0 / tp_degree + attn_score_ratio / tp_degree)
+        return sbh * (10.0 + 24.0 / tp_degree)
+
+    # TP + Sequence Parallelism: splits the remaining 10*s*b*h along sequence dimension s/t
+    if recompute_mode == &quot;none&quot;:
+        return sbh * (34.0 + attn_score_ratio) / tp_degree
+    return sbh * (34.0 / tp_degree)
+
+
+def verify_tp_sp_numerical_equivalence(
+    x: List[List[float]],
+    w_col: List[List[float]],
+    w_row: List[List[float]],
+    tp_degree: int = 2,
+) -&gt; Tuple[List[List[float]], List[List[float]], int, int]:
+    &quot;&quot;&quot;Verify exact equivalence of Pure TP (All-Reduce) vs TP+SP (All-Gather + Reduce-Scatter) on MLP.&quot;&quot;&quot;
+    seq_len = len(x)
+    hidden = len(x[0])
+    ffn_dim = len(w_col[0])
+    assert seq_len % tp_degree == 0 and ffn_dim % tp_degree == 0
+
+    def matmul(a: List[List[float]], b: List[List[float]]) -&gt; List[List[float]]:
+        m, k, n = len(a), len(a[0]), len(b[0])
+        return [[sum(a[i][p] * b[p][j] for p in range(k)) for j in range(n)] for i in range(m)]
+
+    def relu_sq(mat: List[List[float]]) -&gt; List[List[float]]:
+        return [[max(0.0, v) ** 2 for v in row] for row in mat]
+
+    # 1) Pure TP: each rank holds full sequence X [S, H], shards W_col by columns and W_row by rows
+    ffn_chunk = ffn_dim // tp_degree
+    pure_tp_partials: List[List[List[float]]] = []
+    pure_tp_comm_elems = 0
+    for r in range(tp_degree):
+        w_c_shard = [row[r * ffn_chunk : (r + 1) * ffn_chunk] for row in w_col]
+        w_r_shard = w_row[r * ffn_chunk : (r + 1) * ffn_chunk]
+        u_local = relu_sq(matmul(x, w_c_shard))
+        y_partial = matmul(u_local, w_r_shard)  # [S, H]
+        pure_tp_partials.append(y_partial)
+        # Ring All-Reduce on [S, H]: 2 * (t - 1) / t * S * H elements moved per rank
+        pure_tp_comm_elems += int(round(2 * (tp_degree - 1) / tp_degree * seq_len * hidden))
+
+    y_pure_tp = [
+        [sum(pure_tp_partials[r][i][j] for r in range(tp_degree)) for j in range(hidden)]
+        for i in range(seq_len)
+    ]
+
+    # 2) TP + SP: each rank holds sequence shard X_r [S/t, H];
+    # Forward: g = All-Gather(X_r) -&gt; ColParallel -&gt; ReLU^2 -&gt; RowParallel -&gt; g_bar = Reduce-Scatter(Y_partial)
+    seq_chunk = seq_len // tp_degree
+    x_seq_shards = [x[r * seq_chunk : (r + 1) * seq_chunk] for r in range(tp_degree)]
+    tp_sp_comm_elems = 0
+    sp_partials: List[List[List[float]]] = []
+    for r in range(tp_degree):
+        # All-Gather reconstructs full X [S, H]; moves (t - 1)/t * S * H elements per rank
+        x_gathered = [row for shard in x_seq_shards for row in shard]
+        tp_sp_comm_elems += int(round((tp_degree - 1) / tp_degree * seq_len * hidden))
+        w_c_shard = [row[r * ffn_chunk : (r + 1) * ffn_chunk] for row in w_col]
+        w_r_shard = w_row[r * ffn_chunk : (r + 1) * ffn_chunk]
+        sp_partials.append(matmul(relu_sq(matmul(x_gathered, w_c_shard)), w_r_shard))
+
+    # Reduce-Scatter sums partials and keeps sequence slice r on rank r; moves (t - 1)/t * S * H per rank
+    y_sp_shards: List[List[List[float]]] = []
+    for r in range(tp_degree):
+        tp_sp_comm_elems += int(round((tp_degree - 1) / tp_degree * seq_len * hidden))
+        shard_out = [
+            [sum(sp_partials[src][r * seq_chunk + si][j] for src in range(tp_degree)) for j in range(hidden)]
+            for si in range(seq_chunk)
+        ]
+        y_sp_shards.append(shard_out)
+
+    y_tp_sp = [row for shard in y_sp_shards for row in shard]
+    return y_pure_tp, y_tp_sp, pure_tp_comm_elems, tp_sp_comm_elems
+
+
+# --- Verification 1: ZeRO-1/2/3, FSDP2 &amp; ZeRO++ Memory and Communication Ledger ---
+# 7.5B model across N_d = 64 GPUs (matches Rajbhandari et al. Figure 1 benchmark: 120 GB -&gt; 1.875 GB)
+z_7_5b = zero_state_and_comm_budget(num_params=7_500_000_000, dp_degree=64, layer_params=200_000_000)
+gb = 1e9
+assert abs(z_7_5b[&quot;DDP&quot;][&quot;steady_bytes&quot;] / gb - 120.0) &lt; 1e-6
+assert abs(z_7_5b[&quot;ZeRO-1&quot;][&quot;steady_bytes&quot;] / gb - 31.40625) &lt; 1e-6
+assert abs(z_7_5b[&quot;ZeRO-2&quot;][&quot;steady_bytes&quot;] / gb - 16.640625) &lt; 1e-6
+assert abs(z_7_5b[&quot;ZeRO-3_FSDP2&quot;][&quot;steady_bytes&quot;] / gb - 1.875) &lt; 1e-6
+# Peak state exceeds steady 16*Psi/N_d due to inflight All-Gather + unsharded gradient workspace
+assert z_7_5b[&quot;ZeRO-3_FSDP2&quot;][&quot;peak_state_bytes&quot;] &gt; z_7_5b[&quot;ZeRO-3_FSDP2&quot;][&quot;steady_bytes&quot;]
+# Communication ratios: ZeRO-1 == ZeRO-2 == DDP (2M); ZeRO-3 == 1.5x DDP (3M); ZeRO++ == 0.25x ZeRO-3 (0.75M)
+assert z_7_5b[&quot;ZeRO-1&quot;][&quot;comm_bytes_asymptotic&quot;] == z_7_5b[&quot;DDP&quot;][&quot;comm_bytes_asymptotic&quot;]
+assert z_7_5b[&quot;ZeRO-2&quot;][&quot;comm_bytes_asymptotic&quot;] == z_7_5b[&quot;DDP&quot;][&quot;comm_bytes_asymptotic&quot;]
+assert abs(z_7_5b[&quot;ZeRO-3_FSDP2&quot;][&quot;comm_bytes_asymptotic&quot;] / z_7_5b[&quot;DDP&quot;][&quot;comm_bytes_asymptotic&quot;] - 1.5) &lt; 1e-9
+assert abs(z_7_5b[&quot;ZeRO++&quot;][&quot;comm_bytes_asymptotic&quot;] / z_7_5b[&quot;ZeRO-3_FSDP2&quot;][&quot;comm_bytes_asymptotic&quot;] - 0.25) &lt; 1e-9
+
+# --- Verification 2: FSDP1 CPU Run-Ahead Memory Bloat vs FSDP2 Deterministic Storage Resize ---
+sim_fsdp1 = simulate_allocator_lifetime(num_layers=32, layer_param_mb=512, cpu_ahead_steps=8, mode=&quot;fsdp1_no_limiter&quot;)
+sim_fsdp2 = simulate_allocator_lifetime(num_layers=32, layer_param_mb=512, cpu_ahead_steps=8, mode=&quot;fsdp2_deterministic&quot;)
+assert sim_fsdp1[&quot;peak_reserved_mb&quot;] == 8 * 512  # 4096 MB bloated pool due to CPU +8 run-ahead!
+assert sim_fsdp2[&quot;peak_reserved_mb&quot;] == 3 * 512  # 1536 MB deterministic bound (2 AG buffers + 1 unsharded param)
+
+# --- Verification 3: GPT-3 175B Activation Memory Reduction (Korthikanti et al. arXiv:2205.05198 Sec 5) ---
+# GPT-3 config from paper: a=96, s=2048, b=1, h=12288, t=8 -&gt; 5*a*s/h = 5*96*2048/12288 = 80.0
+act_no_mp = megatron_layer_activation_bytes(2048, 1, 12288, 96, tp_degree=1, sequence_parallel=False, recompute_mode=&quot;none&quot;)
+act_tp = megatron_layer_activation_bytes(2048, 1, 12288, 96, tp_degree=8, sequence_parallel=False, recompute_mode=&quot;none&quot;)
+act_tp_sp = megatron_layer_activation_bytes(2048, 1, 12288, 96, tp_degree=8, sequence_parallel=True, recompute_mode=&quot;none&quot;)
+act_tp_sel = megatron_layer_activation_bytes(2048, 1, 12288, 96, tp_degree=8, sequence_parallel=False, recompute_mode=&quot;selective&quot;)
+act_tp_sp_sel = megatron_layer_activation_bytes(2048, 1, 12288, 96, tp_degree=8, sequence_parallel=True, recompute_mode=&quot;selective&quot;)
+act_tp_sp_full = megatron_layer_activation_bytes(2048, 1, 12288, 96, tp_degree=8, sequence_parallel=True, recompute_mode=&quot;full&quot;)
+
+# Verify exact coefficient factors per s*b*h: no_mp=114, tp=23, tp+sp=14.25, tp+sel=13, tp+sp+sel=4.25, tp+sp+full=0.25
+sbh_gpt3 = 2048 * 1 * 12288
+assert abs(act_no_mp / sbh_gpt3 - 114.0) &lt; 1e-9
+assert abs(act_tp / sbh_gpt3 - 23.0) &lt; 1e-9
+assert abs(act_tp_sp / sbh_gpt3 - 14.25) &lt; 1e-9
+assert abs(act_tp_sel / sbh_gpt3 - 13.0) &lt; 1e-9
+assert abs(act_tp_sp_sel / sbh_gpt3 - 4.25) &lt; 1e-9
+assert abs(act_tp_sp_full / sbh_gpt3 - 0.25) &lt; 1e-9
+# TP + SP + Selective Recomputation slashes activation memory by &gt;5.4x vs Pure TP (23.0 -&gt; 4.25)!
+assert (act_tp / act_tp_sp_sel) &gt; 5.4
+
+# --- Verification 4: Numerical &amp; Bandwidth Equivalence of Pure TP vs TP + Sequence Parallelism ---
+x_demo = [[0.5, -0.3, 0.8, 0.2], [-0.4, 0.9, 0.1, -0.6], [0.7, 0.2, -0.5, 0.4], [-0.2, -0.7, 0.6, 0.3]]
+w_col_demo = [
+    [0.4, -0.2, 0.5, 0.1, -0.3, 0.6],
+    [-0.5, 0.7, -0.1, 0.3, 0.2, -0.4],
+    [0.3, 0.1, -0.6, 0.8, -0.2, 0.5],
+    [0.2, -0.4, 0.3, -0.5, 0.7, 0.1],
+]
+w_row_demo = [
+    [0.6, -0.1, 0.2, 0.4],
+    [-0.3, 0.5, 0.7, -0.2],
+    [0.2, -0.6, 0.4, 0.3],
+    [0.5, 0.2, -0.3, -0.4],
+    [-0.4, 0.3, 0.1, 0.6],
+    [0.1, -0.5, -0.2, 0.7],
+]
+y_tp, y_sp, comm_tp, comm_sp = verify_tp_sp_numerical_equivalence(x_demo, w_col_demo, w_row_demo, tp_degree=2)
+max_diff = max(abs(a - b) for row_a, row_b in zip(y_tp, y_sp) for a, b in zip(row_a, row_b))
+assert max_diff &lt; 1e-12 and comm_tp == comm_sp
+
+print(
+    f&quot;7.5B (N_d=64) Steady State GB: DDP={z_7_5b[&#x27;DDP&#x27;][&#x27;steady_bytes&#x27;]/gb:.2f}, &quot;
+    f&quot;ZeRO-1={z_7_5b[&#x27;ZeRO-1&#x27;][&#x27;steady_bytes&#x27;]/gb:.3f}, ZeRO-2={z_7_5b[&#x27;ZeRO-2&#x27;][&#x27;steady_bytes&#x27;]/gb:.3f}, &quot;
+    f&quot;ZeRO-3/FSDP2={z_7_5b[&#x27;ZeRO-3_FSDP2&#x27;][&#x27;steady_bytes&#x27;]/gb:.3f} (Peak={z_7_5b[&#x27;ZeRO-3_FSDP2&#x27;][&#x27;peak_state_bytes&#x27;]/gb:.3f})&quot;
+)
+print(
+    f&quot;Step Comm Volume (vs DDP=1.00x): ZeRO-1={z_7_5b[&#x27;ZeRO-1&#x27;][&#x27;comm_bytes_asymptotic&#x27;]/z_7_5b[&#x27;DDP&#x27;][&#x27;comm_bytes_asymptotic&#x27;]:.2f}x, &quot;
+    f&quot;ZeRO-2={z_7_5b[&#x27;ZeRO-2&#x27;][&#x27;comm_bytes_asymptotic&#x27;]/z_7_5b[&#x27;DDP&#x27;][&#x27;comm_bytes_asymptotic&#x27;]:.2f}x, &quot;
+    f&quot;ZeRO-3/FSDP2={z_7_5b[&#x27;ZeRO-3_FSDP2&#x27;][&#x27;comm_bytes_asymptotic&#x27;]/z_7_5b[&#x27;DDP&#x27;][&#x27;comm_bytes_asymptotic&#x27;]:.2f}x, &quot;
+    f&quot;ZeRO++={z_7_5b[&#x27;ZeRO++&#x27;][&#x27;comm_bytes_asymptotic&#x27;]/z_7_5b[&#x27;DDP&#x27;][&#x27;comm_bytes_asymptotic&#x27;]:.3f}x&quot;
+)
+print(
+    f&quot;Allocator Peak Reserved (32 layers x 512MB, CPU +8 ahead): &quot;
+    f&quot;FSDP1_NoLimiter={sim_fsdp1[&#x27;peak_reserved_mb&#x27;]}MB vs FSDP2_Deterministic={sim_fsdp2[&#x27;peak_reserved_mb&#x27;]}MB&quot;
+)
+print(
+    f&quot;GPT-3 Layer Activation (MB, s=2048, h=12288, t=8): PureTP={act_tp/1e6:.1f} -&gt; &quot;
+    f&quot;TP+SP={act_tp_sp/1e6:.1f} -&gt; TP+SP+Selective={act_tp_sp_sel/1e6:.1f} ({act_tp/act_tp_sp_sel:.2f}x saving)&quot;
+)
+print(
+    f&quot;TP vs TP+SP Equivalence: max_diff={max_diff:.2e}, per_rank_comm_elems={comm_tp} == {comm_sp}&quot;
+)
+print(&quot;All ZeRO/FSDP2 memory-comm, allocator lifetime, TP+SP equivalence, and selective recomputation checks passed.&quot;)
+</code></pre>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">7.5B (N_d=64) Steady State GB: DDP=120.00, ZeRO-1=31.406, ZeRO-2=16.641, ZeRO-3/FSDP2=1.875 (Peak=3.075)
+Step Comm Volume (vs DDP=1.00x): ZeRO-1=1.00x, ZeRO-2=1.00x, ZeRO-3/FSDP2=1.50x, ZeRO++=0.375x
+Allocator Peak Reserved (32 layers x 512MB, CPU +8 ahead): FSDP1_NoLimiter=4096MB vs FSDP2_Deterministic=1536MB
+GPT-3 Layer Activation (MB, s=2048, h=12288, t=8): PureTP=578.8 -&gt; TP+SP=358.6 -&gt; TP+SP+Selective=107.0 (5.41x saving)
+TP vs TP+SP Equivalence: max_diff=0.00e+00, per_rank_comm_elems=32 == 32
+All ZeRO/FSDP2 memory-comm, allocator lifetime, TP+SP equivalence, and selective recomputation checks passed.
+</code></pre>
+<hr />
+</div></section>
+
+<section class="supplementary-section"><h3>常见误区</h3><div class="prose"><ul>
+<li><strong>误区一：“ZeRO-1、ZeRO-2、ZeRO-3 用通信换显存，因此从 DDP 切到 ZeRO-1 或 ZeRO-2 也会显著增加每步的总通信字节数。”</strong>
+事实：<strong>在带宽最优的 Ring 集合通信下，ZeRO-1 与 ZeRO-2 的每步总通信量与标准 DDP 完全相等（均为 $2M = 4\Psi$ 字节）！</strong> DDP 执行一次完整的梯度 <code>All-Reduce</code>（等价于 <code>Reduce-Scatter</code> + <code>All-Gather</code> 共 $2M$）；ZeRO-1/2 只是把后半段无用的“梯度 <code>All-Gather</code>”省掉，改成了优化器各自原地更新 $1/N_d$ 参数分片后的“权重 <code>All-Gather</code>”，总字节数分毫不差却白省了 $4\times \sim 8\times$ 状态显存。只有到了连静态参数都切碎的 <strong>ZeRO-3 / FSDP</strong>，才因前反向都需动态聚合权重而将总通信量提升至 $3M$（即 DDP 的 $1.5\times$）。</li>
+<li><strong>误区二：“既然我的 70B 模型参数按 ZeRO-3 稳态公式 $\frac{16\Psi}{N_d}$ 算出来每张 80GB 显卡只占不到 18GB，为什么把输入序列长度从 4K 拉到 32K 后还是立刻报 CUDA OOM？再加大 DP 卡数分片就能解决吧？”</strong>
+事实：<strong>ZeRO-1/2/3 与 FSDP 分片的仅仅是与序列长度无关的“模型静态状态”，完全不会分片随序列长度 $s$ 增长的“中间激活显存”！</strong> 当序列长度拉大 8 倍时，OOM 的元凶是单层激活项 $sbh(34 + 5as/h)$（或 MoE 路由专家扩展激活）的暴涨以及跨流碎片，单纯增加普通 DP 卡数对单卡单样本激活峰值毫无帮助。正确的解法是启用 <strong>FlashAttention + 选择性激活重计算（Selective AC）</strong>、在机内打开 <strong>TP + 序列并行（SP）</strong>，并在超长上下文（如 $\ge 32\text{K}\sim 128\text{K}$）下引入跨卡切分序列的 <strong>Context Parallelism（Ring Attention / Ulysses）</strong>。</li>
+<li><strong>误区三：“PyTorch FSDP2 只是把 FSDP1 换了个更简洁的装饰器 API，底层显存占用和基于 <code>FlatParameter</code> 的 FSDP1 没有本质区别。”</strong>
+事实：<strong>FSDP2 是从张量抽象到流内存管理器的彻底重构！</strong> FSDP1 的一维拼接 <code>FlatParameter</code> 不仅令逐参数冻结、LoRA 与异构量化举步维艰，更因跨流依赖 <code>recordStream</code> 在 CPU 快速超前调度时引发严重的缓存分配器内存池膨胀与全局卡顿的 <code>cudaMalloc retry</code>；FSDP2 改用逐参数 <code>DTensor</code> 结合默认流 <code>untyped_storage().resize_(0)</code> 与 GPU 侧 <code>AllGatherState</code> 事件门控，在不引入任何 CPU 同步阻塞的前提下彻底消灭了 <code>recordStream</code>，实现了更低、无抖动的确定性显存占用及免通信分布式 Checkpoint。</li>
+</ul>
+<hr />
+</div></section>
+<section class="supplementary-section"><h3>参考</h3><div class="prose references-prose"><ul>
+<li>选题线索：<a href="https://github.com/Question406/LLM-interview-handbook/blob/ff48b0ccb31c5361ff54cdc5f7b0ca13479e5952/content/handbooks/us-tech/questions/systems/sys-zero-stages.md" target="_blank" rel="noopener noreferrer">Question406/LLM-interview-handbook（<code>sys-zero-stages.md</code> / <code>sys-allreduce-reducescatter.md</code> / <code>nvidia-tensor-parallel.md</code>）</a>（固定 commit <code>ff48b0cc</code>）与 <a href="https://github.com/adongwanai/AgentGuide/blob/50d80d9a31cabc2d9238757a445cf6ff9a41a9fc/docs/04-interview/23-frontier-interview-guides/ai-infra.md" target="_blank" rel="noopener noreferrer">adongwanai/AgentGuide（<code>docs/04-interview/23-frontier-interview-guides/ai-infra.md</code>）</a>（固定 commit <code>50d80d9a</code>），结合原论文与官方开源源码核实扩展。</li>
+<li>ZeRO 与 ZeRO++ 通信压缩：Rajbhandari et al., <a href="https://arxiv.org/abs/1910.02054" target="_blank" rel="noopener noreferrer">ZeRO: Memory Optimizations Toward Training Trillion Parameter Models</a>（SC 2020，<code>arXiv:1910.02054</code>）；Ren et al., <a href="https://arxiv.org/abs/2101.06840" target="_blank" rel="noopener noreferrer">ZeRO-Offload: Democratizing Billion-Scale Model Training</a>（USENIX ATC 2021，<code>arXiv:2101.06840</code>）；Wang et al., <a href="https://arxiv.org/abs/2306.10209" target="_blank" rel="noopener noreferrer">ZeRO++: Extremely Efficient Collective Communication for Giant Model Training</a>（<code>arXiv:2306.10209</code>）。</li>
+<li>PyTorch FSDP1 与 FSDP2 / TorchTitan 官方源码：Zhao et al., <a href="https://arxiv.org/abs/2304.11277" target="_blank" rel="noopener noreferrer">PyTorch FSDP: Experiences on Scaling Fully Sharded Data Parallel</a>（VLDB 2023，<code>arXiv:2304.11277</code>）；PyTorch v2.6 FSDP2 实现 <a href="https://github.com/pytorch/pytorch/blob/1eba9b3aa3c43f86f4a2c807ac8e12c4a7767340/torch/distributed/fsdp/_fully_shard/_fsdp_param_group.py" target="_blank" rel="noopener noreferrer">pytorch/pytorch (<code>_fsdp_param_group.py</code> &amp; <code>_fsdp_param.py</code>)</a>（固定 tag/commit <code>1eba9b3a</code>）；Meta 官方预训练框架 <a href="https://github.com/pytorch/torchtitan/blob/0421ac3f16f8f7efa9923dfaf76d5bbae84fd639/torchtitan/distributed/FSDP.md" target="_blank" rel="noopener noreferrer">pytorch/torchtitan (<code>FSDP.md</code> / <code>PARALLELISM_CONTEXT.md</code> / <code>ACTIVATION_REMAT.md</code>)</a>（固定 commit <code>0421ac3f</code>）。</li>
+<li>Megatron 张量并行、序列并行与选择性激活重计算：Shoeybi et al., <a href="https://arxiv.org/abs/1909.08053" target="_blank" rel="noopener noreferrer">Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism</a>（<code>arXiv:1909.08053</code>）；Korthikanti et al., <a href="https://arxiv.org/abs/2205.05198" target="_blank" rel="noopener noreferrer">Reducing Activation Recomputation in Large Transformer Models</a>（MLSys 2023，<code>arXiv:2205.05198</code>）（核查日期：2026-12-07）。</li>
+</ul>
+</div></section>
+        </div>
+      </details>
+<section class="followups" id="followups" aria-labelledby="followups-title"><div class="followups-heading"><h2 id="followups-title">追问</h2><p>每个追答均可单独展开。</p></div><article class="followup" aria-labelledby="followup-1">
+          <div class="followup-label">追问 01</div><h3 id="followup-1">为什么在千卡级 3D/4D 并行（<code>TP × PP × DP</code>）预训练稠密百亿/千亿模型时，通常只把 <code>TP</code> 锁死在单机 8 卡 NVLink 域内，且在开启 <code>PP</code> 时优先搭配 <code>ZeRO-1</code> 而非无脑全开 <code>ZeRO-3 / FSDP</code>？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：为什么在千卡级 3D/4D 并行（TP × PP × DP）预训练稠密百亿/千亿模型时，通常只把 TP 锁死在单机 8 卡 NVLink 域内，且在开启 PP 时优先搭配 ZeRO-1 而非无脑全开 ZeRO-3 / FSDP？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>TP 的关键路径阻塞与算术强度红线</strong>：<code>TP</code> 每层正反向共有 4 次位于计算关键路径上的集合通信（无法像 <code>DP</code> 梯度归约那样轻易藏在反向尾部），计算与通信耗时比约为 $\frac{T_{\text{GEMM}}}{T_{\text{comm}}} \propto \frac{h}{\text{TP}} \cdot \frac{B_{\text{link}}}{\text{Peak FLOPs}}$（微批次 $b$ 与序列长度 $s$ 在分子分母同阶相消，拉长序列救不了跨机 TP！）。一旦 <code>TP</code> 跨出单机 NVSwitch 落到慢一个数量级的机间 IB 网络，或 <code>TP</code> 过大把矩阵维度 $h/\text{TP}$ 切得太碎喂不饱 Tensor Core，MFU 会立即雪崩。虽然现代异步张量并行（<code>Async-TP</code> / <code>TransformerEngine Userbuffers</code>）通过将 <code>All-Gather / Reduce-Scatter</code> 与分块 GEMM 流水融合隐藏了机内通信，但仍强依赖高带宽低延迟的 NVLink/NVSwitch 支撑。</li>
+<li><strong>PP 微批次累加与 ZeRO-3 的通信乘数冲突</strong>：当开启流水线并行（<code>PP</code>）并切分为 $M$ 个微批次（如 $M=32$ 或 $64$ 以压低气泡）时，<code>ZeRO-1</code> 整个 Step 仅在全部 $M$ 个微批次跑完后做一次跨 DP 归约/同步（通信量与 $M$ 无关）；若直接全开朴素 <code>ZeRO-3</code>，默认每个微批次前反向都要重新跨网 <code>All-Gather</code> 权重，通信量瞬间暴涨 $M$ 倍！若确需 <code>PP + FSDP2</code> 组合，必须关闭微批次间的重复分片（<code>reshard_after_forward=False</code> 或仅在首个微批次 <code>unshard</code>、末个微批次 <code>reshard</code> 并结合 <code>HSDP</code> 限制在机内分片）。</li>
+</ol>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-2">
+          <div class="followup-label">追问 02</div><h3 id="followup-2">当 GPU 显存实在放不下时，把状态卸载到主机内存（<code>ZeRO-Offload</code> 优化器卸载 vs 参数卸载 vs <code>TorchTitan</code> 激活异步 CPU Offload）各自的吞吐悬崖在哪里？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：当 GPU 显存实在放不下时，把状态卸载到主机内存（ZeRO-Offload 优化器卸载 vs 参数卸载 vs TorchTitan 激活异步 CPU Offload）各自的吞吐悬崖在哪里？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>优化器卸载（Optimizer Offload）与参数卸载（Parameter Offload）的天壤之别</strong>：PCIe Gen4/Gen5 带宽（约 $32\sim 64\text{ GB/s}$，Grace-Hopper NVLink-C2C 除外）比 HBM3（$3.35\text{ TB/s}$）低近两个数量级。<code>ZeRO-Offload</code> 仅将 $12\Psi$ 优化器状态与梯度更新放在 CPU（配合 SIMD <code>DeepSpeedCPUAdam</code>），<strong>每整个优化器 Step（含梯度累积 $G_{\text{acc}}$ 步）才走一次 PCIe 搬运</strong>，只要调大梯度累积步数即可将 PCIe 耗时摊薄到可忽略；反之，若开启<strong>参数级 Offload</strong>，每层每个微批次的前反向都要走 PCIe 搬运权重，极易彻底沦为 PCIe 带宽受限（GPU 利用率跌至个位数）。</li>
+<li><strong>激活值异步卸载（Activation Offloading）的最后一块（Last Block）陷阱</strong>：对照 <code>TorchTitan</code> 的 <code>ACTIVATION_OFFLOAD.md</code>，利用独立 H2D/D2H CUDA Stream 与 <code>saved_tensors_hooks</code> 在前向后台将保留激活拷入 Pinned CPU DRAM、反向提前预取回 GPU，可在不付 $33%$ 重算算力的前提下削减峰值显存。但<strong>整个模型（或每个 PP Stage）最后执行的那一层绝对不能开激活卸载</strong>——因为前向一结束立刻紧接该层的反向传播，时间线上没有任何中间计算可掩盖往返 PCIe 拷贝，强行卸载末层只会凭空制造一段纯 PCIe 阻塞气泡（故需通过 <code>block_overrides</code> 显式将末层保留在 GPU 上）。</li>
+</ol>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-3">
+          <div class="followup-label">追问 03</div><h3 id="followup-3">在集成多维并行（如 <code>TP + CP + EP + FSDP2</code>）时，优化器梯度裁剪（<code>clip_grad_norm_</code>）与分布式随机数种子（RNG）有哪些极易踩坑的正确性不变量？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：在集成多维并行（如 TP + CP + EP + FSDP2）时，优化器梯度裁剪（clip_grad_norm_）与分布式随机数种子（RNG）有哪些极易踩坑的正确性不变量？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>多维分片下的全局梯度 L2 范数去重归约</strong>：计算全局梯度裁剪系数 $\text{total_norm} = \sqrt{\sum_p |g_p|_2^2}$ 时，若某参数同时沿 <code>TP</code>（列/行切分）和 <code>FSDP2</code>（<code>Shard(0)</code>）分片，各卡持有的本地梯度互不重叠，必须先在 <code>FSDP</code> 域和 <code>TP</code> 域分别做平方和 <code>All-Reduce</code>；但对于未按 <code>TP</code> 切分的复制参数（如传统未开 SP 的 LayerNorm 权重，或 <code>HSDP</code> 的跨机复制维 <code>dp_replicate</code>），其梯度在复制组内完全相同，<strong>绝不能在复制维重复求和</strong>！FSDP2 借助 <code>DTensor</code> 的 <code>placements</code> 元数据（<code>Shard</code> vs <code>Replicate</code>）让 <code>torch.nn.utils.clip_grad_norm_</code> 自动推导正确的跨轴归约域，而 MoE 场景还须额外汇总 <code>EP</code> 域内各专有路由专家的梯度范数。</li>
+<li><strong>不同并行轴的 RNG 状态隔离</strong>：<code>Dropout</code> 掩码与权重初始化对随机数流有截然相反的契约——在纯 <code>TP</code> 重复区间内各 TP Rank 必须使用<strong>相同</strong>种子以保持残差分支一致；而在 <code>TP</code> 分片注意力头内部、以及开启 <code>SP / CP / DP</code> 切分不同样本或不同序列片段时，各 Rank 必须维护<strong>互异</strong>的偏移种子（否则不同序列切片会采样出完全雷同的 Dropout 模式，破坏正则化独立性）。</li>
+</ol>
+<hr />
+</div></div></details>
+        </article></section>
+    </main>
+    <footer class="page-footer"><span>ENGINEERING-0048 · 单题笔记</span><a href="../questions/engineering-0048-zero-fsdp2-megatron-tp-sp-selective-recomp.md" target="_blank" rel="noopener noreferrer">查看题目原文 ↗</a></footer>
+  </div>
+  <dialog class="media-dialog" id="media-dialog" aria-labelledby="media-title"><div class="media-dialog-header"><h2 id="media-title">图片与流程图</h2><button type="button" class="button" id="close-media">关闭</button></div><div class="media-scroll" id="media-content"></div></dialog>
+  <script type="application/json" id="page-data">{"questionId": "engineering-0048", "language": "zh"}</script>
+  <script>
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const { questionId, language } = JSON.parse($('#page-data').textContent);
+  const embedded = window.parent !== window;
+  if (embedded) document.body.classList.add('embedded-question');
+  function notifyWorkspace(type, extra = {}) {
+    if (!embedded) return;
+    const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+    window.parent.postMessage({ type, questionId, ...extra }, targetOrigin);
+  }
+  const suffix = language === 'zh' ? '' : `:${language}`;
+  const draftKey = `agent-interview:${questionId}${suffix}:answer:v2`;
+  const legacyKey = `agent-interview:${questionId}${suffix}:v1`;
+  const input = $('#my-answer');
+  let draft = { text: '', updatedAt: null };
+  let storageAvailable = true;
+  // Preserve an earlier prototype's draft without reviving its review controls.
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey) || 'null');
+    if (stored && typeof stored.text === 'string') {
+      draft = { text: stored.text, updatedAt: stored.updatedAt ?? null };
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+      if (legacy && typeof legacy.note === 'string') draft.text = legacy.note;
+    }
+  } catch { storageAvailable = false; }
+  input.value = draft.text;
+  function renderDraft() {
+    $('#word-count').textContent = `${Array.from(draft.text).length} 字`;
+    $('#draft-state').textContent = !storageAvailable ? '仅本次页面保留' : draft.text ? '已自动保存' : '尚未记录';
+    $('#draft-hint').textContent = storageAvailable ? '仅保存在当前浏览器，刷新后保留。' : '浏览器暂不支持保存，请自行复制回答以免丢失。';
+  }
+  input.addEventListener('input', () => {
+    draft = { text: input.value, updatedAt: Date.now() };
+    try { localStorage.setItem(draftKey, JSON.stringify(draft)); storageAvailable = true; }
+    catch { storageAvailable = false; }
+    renderDraft();
+    notifyWorkspace('interview:draft-saved');
+  });
+  renderDraft();
+  $('#reference-answer').addEventListener('toggle', event => {
+    $('#answer-toggle-label').textContent = event.target.open ? '收起答案' : '展开答案';
+  });
+  $$('.followup-answer').forEach(details => details.addEventListener('toggle', () => {
+    details.querySelector('[data-followup-label]').textContent = details.open ? '收起追答' : '展开追答';
+  }));
+  const mediaDialog = $('#media-dialog');
+  let mediaTrigger = null;
+  $$('[data-image-preview]').forEach(button => button.addEventListener('click', () => {
+    const source = button.querySelector('img');
+    const image = new Image();
+    image.src = source.src;
+    image.alt = source.alt;
+    $('#media-content').replaceChildren(image);
+    mediaTrigger = button;
+    mediaDialog.showModal();
+    document.body.style.overflow = 'hidden';
+    $('#close-media').focus();
+  }));
+  $('#close-media').addEventListener('click', () => mediaDialog.close());
+  mediaDialog.addEventListener('close', () => {
+    document.body.style.overflow = '';
+    mediaTrigger?.focus();
+  });
+  let printStates = null;
+  window.addEventListener('beforeprint', () => {
+    if (!printStates) printStates = $$('details').map(details => [details, details.open]);
+    $('#print-draft').textContent = input.value.trim() ? input.value : '（尚未作答）';
+    $$('details').forEach(details => { details.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    printStates?.forEach(([details, open]) => { details.open = open; });
+    printStates = null;
+  });
+  $('#print-page').addEventListener('click', () => window.print());
+  if (embedded) document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.download || link.target === '_blank' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    const file = decodeURIComponent(url.pathname.split('/').pop());
+    if (/^(?:agent|llm|rag|engineering|product)-\d{4}-.+\.html$/.test(file)) {
+      event.preventDefault();
+      notifyWorkspace('interview:navigate', { file });
+    } else if (file === 'index.html') {
+      event.preventDefault();
+      notifyWorkspace('interview:home');
+    }
+  });
+  notifyWorkspace('interview:ready');
+})();
+
+  </script>
+
+</body>
+</html>

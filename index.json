@@ -4911,6 +4911,29 @@
       "source": "公开大模型后训练与奖励建模面试题库（Question406/LLM-interview-handbook 与 adongwanai/AgentGuide PRM vs ORM 专题）扩展改编；Let's Verify Step by Step（arXiv:2305.20050）、Math-Shepherd（arXiv:2312.08935）、Compute-Optimal TTS（arXiv:2408.03314 / arXiv:2502.06703）、Implicit PRM & PRIME（arXiv:2412.01981 / arXiv:2502.01456）、PURE（arXiv:2504.15275）及官方源码核实（见参考）",
       "updated": "2026-12-06",
       "answers_count": 1
+    },
+    {
+      "id": "engineering-0048",
+      "title": "分布式训练状态分片与张量并行演进（ZeRO-1/2/3、PyTorch FSDP2、Megatron TP+SP 与选择性激活重计算）是如何协同消除显存冗余、分配器跨流膨胀与通信瓶颈的？",
+      "category": "engineering",
+      "category_label": "工程化、部署、性能、成本",
+      "tags": [
+        "zero",
+        "fsdp2",
+        "dtensor",
+        "tensor-parallelism",
+        "sequence-parallelism",
+        "activation-checkpointing"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开大模型系统与分布式训练面试题库（Question406/LLM-interview-handbook sys-zero-stages / nvidia-tensor-parallel 与 adongwanai/AgentGuide AI Infra 专题）扩展改编；ZeRO（arXiv:1910.02054）、ZeRO++（arXiv:2306.10209）、PyTorch FSDP（arXiv:2304.11277）、Megatron SP & Selective Recomputation（arXiv:2205.05198）及 PyTorch v2.6 FSDP2 / TorchTitan 官方源码核实（见参考）",
+      "file": "engineering-0048-zero-fsdp2-megatron-tp-sp-selective-recomp.md",
+      "language": "zh",
+      "updated": "2026-12-07",
+      "answers_count": 1
     }
   ]
 }
