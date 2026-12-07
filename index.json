@@ -4934,6 +4934,29 @@
       "language": "zh",
       "updated": "2026-12-07",
       "answers_count": 1
+    },
+    {
+      "id": "rag-0053",
+      "title": "轻量与神经启发图谱检索（LightRAG、HippoRAG 1/2 与 DRIFT Search）是如何通过双层键值索引、海马体个性化 PageRank 与局全局混合树突破重型 GraphRAG 瓶颈的？",
+      "category": "rag",
+      "category_label": "检索增强生成",
+      "tags": [
+        "lightrag",
+        "hipporag",
+        "personalized-pagerank",
+        "drift-search",
+        "graphrag",
+        "incremental-indexing"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开 RAG 与知识图谱面试题库（youngyangyang04/llm-master 与 CodingZY 图检索专题）扩展改编；LightRAG（EMNLP 2025, arXiv:2410.05779）、HippoRAG 1/2（NeurIPS 2024 arXiv:2405.14831 / ICML 2025 arXiv:2502.14802）、Microsoft GraphRAG DRIFT Search 及官方源码核实（见参考）",
+      "file": "rag-0053-lightrag-hipporag-ppr-drift-graph-rag.md",
+      "language": "zh",
+      "updated": "2026-12-08",
+      "answers_count": 1
     }
   ]
 }

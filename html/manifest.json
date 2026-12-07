@@ -2432,6 +2432,17 @@
       "missing_followup_answers": 0,
       "code_blocks": 3,
       "images": 0
+    },
+    {
+      "id": "rag-0053",
+      "file": "rag-0053-lightrag-hipporag-ppr-drift-graph-rag.html",
+      "source": "questions/rag-0053-lightrag-hipporag-ppr-drift-graph-rag.md",
+      "source_sha256": "202c6a24da65ac6658b73126d7bd642a152412259703924d47e6c272c915d7ee",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 3,
+      "images": 0
     }
   ]
 }
