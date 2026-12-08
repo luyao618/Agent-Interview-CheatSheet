@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="先独立回答，再展开参考答案与追答。解耦式与编译型 Agent 规划架构（ReWOO、LLMCompiler 与 Plan-and-Act）是如何通过证据占位符、流式 DAG 指令调度与接地合成计划突破 ReAct 串行冗余与长程失焦瓶颈的？">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="source-file" content="questions/agent-0072-rewoo-llmcompiler-plan-and-act-dag.md">
+  <meta name="source-sha256" content="69d630bddb3b9265eda69da7fd7e9efd12bf36bb6101004793e8e0ecc6c775d1">
+  <meta name="generator" content="scripts/gen_html.py">
+  <title>解耦式与编译型 Agent 规划架构（ReWOO、LLMCompiler 与 Plan-and-Act）是如何通过证据占位符、流式 DAG 指令调度与接地合成计划突破 ReAct 串行冗余与长程失焦瓶颈的？ · AI 题典</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgYXJpYS1oaWRkZW49InRydWUiPgogIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjNDU2MmRlIi8+CiAgPHBhdGggZD0iTTIwIDEyYy00LTIuNS04LTMtMTItMXYxOGM0LTIgOC0xLjUgMTIgMSA0LTIuNSA4LTMgMTItMVYxMWMtNC0yLTgtMS41LTEyIDFabTAgMHYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMS41IDE2aDRNMTEuNSAyMGg0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPgogIDxwYXRoIGQ9Ik0yMy41IDE2LjdjMC0yLjggNS0yLjggNS0uMiAwIDEuOC0yLjUgMS45LTIuNSAzLjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI2IiBjeT0iMjMiIHI9Ii45NSIgZmlsbD0iI2ZmZiIvPgo8L3N2Zz4K">
+  <style>
+:root {
+      --bg: #f4f6fb; --paper: #fff; --ink: #202d48; --muted: #606e86;
+      --blue: #4562de; --blue-dark: #3450c6; --wash: #e9eeff; --line: #dfe5ef;
+      --green: #247a70; --green-wash: #edf7f4; --amber: #986324; --amber-wash: #faf2e5;
+      --sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Avenir Next", "Trebuchet MS", var(--sans);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow: 0 8px 28px #202d4805;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.85 var(--sans); -webkit-font-smoothing: antialiased; }
+    button, textarea { font: inherit; }
+    button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: var(--blue); text-underline-offset: 4px; text-decoration-color: #becaf3; }
+    a:hover { text-decoration-color: var(--blue); }
+    a, button, textarea, summary { outline-offset: 5px; }
+    :focus-visible { outline: 3px solid #7790f6; }
+    ::selection { background: #dce4ff; }
+    [hidden] { display: none !important; }
+    svg { flex-shrink: 0; }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .mono { font-family: var(--mono); }
+    .page { max-width: 956px; margin: 0 auto; padding: 0 38px; }
+    .page-header { padding: 29px 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+    .page-id { color: var(--muted); font: 11px var(--mono); letter-spacing: .11em; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 12px; line-height: 1.6; transition: background .15s, border-color .15s; }
+    .button:hover { background: var(--wash); border-color: #c2cef5; }
+    .button.primary { color: white; border-color: var(--blue); background: var(--blue); }
+    .button.primary:hover { background: var(--blue-dark); }
+    button:disabled { cursor: default; opacity: .4; }
+    .question { padding: 34px 0 29px; }
+    .question-label { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+    .question-label::before { content: ""; display: block; width: 5px; height: 13px; background: var(--blue); border-radius: 2px; }
+    h1 { font-size: clamp(29px, 4.2vw, 44px); font-weight: 650; line-height: 1.48; letter-spacing: -1.25px; margin: 16px 0 17px; }
+    h1 em { color: var(--blue); font-family: var(--display); font-style: normal; font-weight: 700; font-size: 1.1em; letter-spacing: -1.5px; }
+    .question-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; }
+    .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #9ba8c0; }
+    .question-instruction { font-size: 13px; color: var(--muted); margin: 21px 0 0; }
+    .draft { padding: 22px 24px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; }
+    .draft-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .draft h2 { font-size: 17px; font-weight: 600; margin: 0; }
+    .draft-state { color: var(--muted); font-size: 10px; text-align: right; }
+    textarea { width: 100%; min-height: 138px; display: block; resize: vertical; background: #fbfcff; border: 1px solid var(--line); border-radius: 8px; padding: 15px 17px; color: var(--ink); font-size: 14px; line-height: 1.95; }
+    textarea::placeholder { color: #78859b; }
+    textarea:focus { border-color: #8c9eec; }
+    .draft-footer { display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: var(--muted); margin-top: 10px; }
+    .draft-footer p { margin: 0; }
+    .print-draft { display: none; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    .reference-answer { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; margin-top: 22px; overflow: clip; }
+    .answer-summary { display: flex; align-items: center; gap: 16px; padding: 23px 24px; }
+    .answer-summary:hover { background: #f9faff; }
+    .answer-badge { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--blue); background: var(--wash); font-size: 16px; font-weight: 500; }
+    .answer-summary h2 { font-size: 18px; font-weight: 600; margin: 0; }
+    .answer-summary-description { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
+    .disclosure-action { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-shrink: 0; color: var(--blue); font-size: 12px; }
+    .chevron { width: 15px; height: 15px; transition: transform .2s; }
+    details[open] > summary .chevron { transform: rotate(180deg); }
+    .answer-body { border-top: 1px solid var(--line); padding: 28px 28px 30px; }
+    .answer-source { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 10px; color: var(--muted); margin: 0 0 18px; }
+    .source-badge { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 9px; }
+    .answer-lead { background: #eff3ff; border-left: 3px solid var(--blue); padding: 20px 23px; border-radius: 0 8px 8px 0; margin: 0 0 28px; }
+    .answer-lead strong { display: block; font-size: 19px; line-height: 1.65; font-weight: 600; margin-bottom: 8px; }
+    .answer-lead p { margin: 0; font-size: 14px; line-height: 1.95; color: #536482; }
+    .answer-section + .answer-section { margin-top: 27px; }
+    .answer-section h3 { font-size: 17px; font-weight: 600; margin: 0 0 13px; }
+    .answer-section p { font-size: 14px; color: var(--muted); line-height: 1.95; margin: 0 0 17px; }
+    .answer-section strong { color: #344867; font-weight: 600; }
+    .answer-list { margin: 0; padding-left: 20px; display: grid; gap: 9px; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .answer-list code { font: .88em var(--mono); background: #eef2fa; color: #526893; padding: 2px 4px; border-radius: 3px; }
+    .answer-boundary { font-size: 12px; line-height: 1.9; color: #61718b; padding: 16px 18px; margin: 21px 0 0; border-radius: 7px; background: var(--bg); }
+    .references { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 17px; }
+    .references h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; }
+    .references a { display: block; font-size: 11px; line-height: 1.85; margin-top: 8px; overflow-wrap: anywhere; }
+    .source-note { color: var(--muted); font-size: 10px; margin: 15px 0 0; }
+    .followups { margin-top: 38px; }
+    .followups-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .followups-heading h2 { font-size: 21px; font-weight: 600; margin: 0; }
+    .followups-heading p { color: var(--muted); font-size: 11px; margin: 0; }
+    .followup { padding: 23px 0; border-bottom: 1px solid var(--line); }
+    .followup-label { font-size: 10px; font-weight: 500; letter-spacing: .04em; color: var(--muted); margin-bottom: 5px; }
+    .followup h3 { font-size: 17px; line-height: 1.75; font-weight: 550; margin: 0 0 10px; }
+    .followup-answer > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.8; color: var(--blue); padding: 3px 0; }
+    .followup-answer > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .followup-response { border-left: 2px solid #b8c6ef; padding: 16px 21px; margin-top: 13px; background: #edf1fa; border-radius: 0 7px 7px 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .response-label { color: var(--blue); font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .followup-response p { margin: 0 0 12px; }
+    .followup-response p:last-child { margin: 0; }
+    .comparison { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; margin: 15px 0; }
+    .comparison th, .comparison td { padding: 9px 11px; border-bottom: 1px solid #d7dfef; vertical-align: top; }
+    .comparison th { color: #4e6286; font-weight: 500; background: #e5ebf7; }
+    .comparison td:first-child { font-family: var(--display); font-weight: 600; color: #4e6286; }
+    .page-footer { padding: 24px 0 37px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--muted); }
+    .page-footer a { color: var(--muted); }
+    .noscript { font-size: 12px; color: var(--muted); padding: 12px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .lab{border:1px solid #dbe2f1;border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:var(--shadow)}.lab-task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fbfcff;border-bottom:1px solid var(--line);padding:16px 21px;font-size:11px}.task-text{display:flex;align-items:center;gap:10px;line-height:1.8}.task-label{flex-shrink:0;border:1px solid var(--line);background:white;border-radius:4px;font-size:9px;padding:1px 6px;color:var(--muted)}.demo-tag{font:9px var(--mono);color:#8994a8;white-space:nowrap}.lab-main{display:grid;grid-template-columns:1.13fr 1fr;min-height:268px}.loop-pane{padding:25px 21px 17px;display:flex;flex-direction:column;justify-content:center;position:relative}.loop-eyebrow{display:flex;align-items:center;gap:5px;font-size:9px;color:#8b96aa;margin-bottom:23px;letter-spacing:.04em}.loop-eyebrow .dot{width:5px;height:5px;background:#5e79e4;border-radius:50%}.nodes{display:flex;align-items:center;justify-content:space-between;gap:0}.node{padding:14px 5px 12px;flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);position:relative;transition:background .18s,border-color .18s,box-shadow .18s}.node:hover{background:#f7f9ff;border-color:#b9c7f2}.node[aria-pressed="true"]{border-color:#788eeb;background:#eff3ff;box-shadow:0 0 0 3px #4562de0b;color:var(--blue)}.node[data-stage="observation"][aria-pressed="true"]{background:var(--amber-wash);border-color:#cbaa76;color:var(--amber);box-shadow:0 0 0 3px #98632409}.node-icon{display:flex;align-items:center;justify-content:center;margin:0 auto 11px;width:29px;height:29px;color:currentColor}.node-icon .icon{width:25px;height:25px;stroke-width:1.45}.node-name{font:600 11px var(--display);display:block}.node-cn{font-size:10px;margin-top:3px;display:block}.node-connector{flex:0 0 24px;color:#b8c4dc;text-align:center;font-size:16px}.loop-back{height:45px;margin:0 12%;position:relative;color:#a2b2d8}.loop-back svg{width:100%;height:100%;display:block;overflow:visible}.loop-back span{position:absolute;top:19px;left:50%;transform:translateX(-50%);padding:0 6px;white-space:nowrap;font-size:8px;color:#8190af;background:white}.loop-exit{display:flex;justify-content:center;align-items:center;gap:8px;font-size:9px;color:#8c97aa;padding-top:7px}.final-pill{padding:3px 8px;border:1px solid var(--line);border-radius:4px;font:9px var(--mono);color:#6f7c92}.loop-pane.is-final .final-pill{background:var(--green-wash);color:var(--green);border-color:#b8d9cf}.trace-pane{background:#f7f9fd;border-left:1px solid var(--line);padding:24px;min-width:0;display:flex;flex-direction:column}.trace-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.trace-kind{font:10px var(--mono);letter-spacing:.08em;color:var(--blue)}.round-label{font-size:9px;color:var(--muted);background:#eaf0fa;padding:2px 7px;border-radius:4px}.trace-pane h3{font-size:16px;margin:0 0 9px;font-weight:600;line-height:1.5}.trace-content{font-size:14px;color:#606e86;line-height:1.9;margin:0;overflow-wrap:anywhere}.trace-code{background:#edf1f8;border-radius:7px;padding:13px;font:11px/1.85 var(--mono);color:#466090;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px}.trace-note{margin-top:auto;padding-top:17px;font-size:10px;color:#63728d;display:flex;align-items:flex-start;gap:6px;line-height:1.8}.trace-note .icon{width:12px;height:12px;margin-top:2px}.lab-controls{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);background:#fff}.scenario-switch{display:flex;background:#f1f4f9;border-radius:6px;padding:3px}.scenario-switch button{font-size:10px;border:0;background:transparent;border-radius:4px;padding:5px 9px;color:#7c879b;white-space:nowrap}.scenario-switch button[aria-pressed="true"]{background:white;color:var(--ink);box-shadow:0 1px 4px #202d4810}.trace-controls{display:flex;align-items:center;gap:8px}.step-count{font:9px var(--mono);color:#7a879e;white-space:nowrap;margin-right:4px}.icon-button{background:transparent;border:1px solid var(--line);border-radius:6px;display:inline-flex;justify-content:center;align-items:center;width:29px;height:29px;color:var(--muted)}.icon-button:hover{background:var(--wash)}.icon-button .icon{width:13px;height:13px}.lab-controls .button{font-size:10px;padding:6px 11px;border-radius:6px}.lab-caption{font-size:11px;line-height:1.9;color:#7c889e;margin:11px 3px 0}.lab-caption b{font-weight:500;color:#536683}
+
+    .lab { box-shadow: none; }
+    .lab-task { font-size: 11px; }
+    .lab-main { grid-template-columns: 1.07fr 1fr; }
+    .loop-pane { padding: 23px 17px 18px; }
+    .node-connector { flex-basis: 19px; }
+    .trace-pane { padding: 22px 21px; }
+    .trace-pane h4 { font-size: 15px; font-weight: 600; line-height: 1.65; margin: 0 0 10px; }
+    .trace-content { font-size: 13px; }
+    .lab-caption { margin-bottom: 0; }
+    @media (max-width: 700px) {
+      .page { padding: 0 22px; }
+      .page-header { padding: 21px 0 17px; }
+      .question { padding-top: 28px; }
+      h1 { font-size: 34px; letter-spacing: -.8px; margin: 15px 0; }
+      .question-instruction { font-size: 12px; margin-top: 19px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 22px 24px; }
+      .node-connector { flex-basis: 24px; }
+      .trace-pane { border-left: 0; border-top: 1px solid var(--line); min-height: 210px; }
+      .trace-content { font-size: 14px; }
+      .demo-tag { display: none; }
+      .lab-controls { padding: 12px; gap: 13px; flex-wrap: wrap; }
+      .scenario-switch button { font-size: 10px; padding: 5px 7px; }
+      .trace-controls { gap: 6px; }
+      .step-count { font-size: 8px; margin-right: 0; }
+      .lab-controls .button { padding: 6px 9px; font-size: 10px; }
+      .followups-heading p { font-size: 10px; }
+    }
+    @media (max-width: 460px) {
+      .page { padding: 0 19px; }
+      .page-id { font-size: 10px; }
+      .page-header .button { padding: 7px 11px; font-size: 11px; }
+      h1 { font-size: 31px; }
+      .question-label { font-size: 11px; }
+      .question-meta { font-size: 10px; }
+      .question { padding-bottom: 24px; }
+      .draft { padding: 18px 17px 13px; }
+      .draft-header { gap: 10px; }
+      .draft h2 { font-size: 16px; }
+      .draft-state { font-size: 9px; }
+      textarea { min-height: 159px; font-size: 16px; padding: 12px 13px; line-height: 1.85; }
+      textarea::placeholder { font-size: 13px; }
+      .draft-footer { font-size: 9px; }
+      .reference-answer { margin-top: 18px; }
+      .answer-summary { padding: 19px 17px; gap: 11px; }
+      .answer-badge { width: 31px; height: 31px; border-radius: 7px; font-size: 14px; }
+      .answer-summary h2 { font-size: 16px; }
+      .answer-summary-description { display: none; }
+      .disclosure-action { font-size: 11px; gap: 4px; }
+      .answer-body { padding: 22px 16px; }
+      .answer-source { font-size: 9px; gap: 7px; }
+      .answer-lead { padding: 16px; }
+      .answer-lead strong { font-size: 17px; }
+      .answer-lead p { font-size: 13px; }
+      .answer-section h3 { font-size: 16px; }
+      .answer-section p, .answer-list { font-size: 13px; }
+      .answer-list { padding-left: 18px; }
+      .answer-boundary { font-size: 11px; padding: 13px; }
+      .lab-task { padding: 12px; font-size: 10px; }
+      .task-text { align-items: flex-start; gap: 6px; }
+      .task-label { font-size: 8px; margin-top: 3px; }
+      .loop-pane { padding: 21px 12px 17px; }
+      .node-connector { flex-basis: 16px; }
+      .node-name { font-size: 10px; }
+      .trace-pane { padding: 19px 17px; }
+      .trace-note { font-size: 9px; }
+      .lab-controls { justify-content: flex-start; padding: 11px; }
+      .trace-controls { width: 100%; justify-content: flex-end; }
+      .trace-controls .step-count { margin-right: auto; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 31px; }
+      .followups-heading { padding-bottom: 13px; gap: 14px; }
+      .followups-heading h2 { font-size: 19px; }
+      .followups-heading p { font-size: 9px; }
+      .followup { padding: 20px 0; }
+      .followup h3 { font-size: 16px; line-height: 1.8; }
+      .followup-response { padding: 14px 15px; font-size: 13px; }
+      .comparison th, .comparison td { padding: 8px 6px; font-size: 11px; }
+      .comparison td:first-child { overflow-wrap: anywhere; }
+      .page-footer { font-size: 9px; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: white; font-size: 11px; }
+      .page { padding: 0; max-width: none; }
+      .page-header { padding: 0 0 12px; }
+      .page-header .button, .question-instruction, textarea, .draft-state, .draft-footer, .disclosure-action, .chevron, .answer-summary-description, .followup-answer > summary, .lab-controls, .trace-pane, .noscript, .page-footer { display: none !important; }
+      .question { padding: 20px 0; }
+      h1 { font-size: 29px; margin: 10px 0; }
+      .draft { padding: 15px 18px; margin-bottom: 18px; break-inside: avoid; }
+      .print-draft { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin: 10px 0 0; }
+      .reference-answer { border: 0; margin-top: 20px; overflow: visible; }
+      .answer-summary { padding: 0 0 14px; }
+      .answer-summary h2 { font-size: 19px; }
+      .answer-body { padding: 19px 0 0; }
+      .answer-lead, .answer-section, .references, .followup { break-inside: avoid; }
+      .answer-lead { padding: 13px 17px; }
+      .answer-section + .answer-section { margin-top: 20px; }
+      .answer-section h3 { font-size: 15px; }
+      .answer-list, .answer-section p { font-size: 12px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 20px 45px; }
+      .node { color: var(--ink) !important; background: white !important; border-color: var(--line) !important; box-shadow: none !important; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 26px; }
+      .followups-heading p { display: none; }
+      .followup { padding: 17px 0; }
+      .followup h3 { font-size: 14px; }
+      .followup-response { font-size: 12px; margin-top: 10px; padding: 12px 16px; }
+    }
+
+/* Markdown content shares the approved single-question layout. */
+.question-context { margin-top: 19px; font-size: 14px; color: var(--muted); line-height: 1.95; }
+.question-context > :first-child { margin-top: 0; }
+.question-context > :last-child { margin-bottom: 0; }
+h1.long-title { font-size: clamp(27px, 3.3vw, 36px); line-height: 1.65; }
+.prose { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.95; color: #53627a; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { color: var(--ink); font-weight: 600; line-height: 1.7; margin: 25px 0 12px; }
+.prose h2, .prose h3 { font-size: 18px; }
+.prose h4, .prose h5, .prose h6 { font-size: 16px; }
+.prose p { margin: 13px 0; }
+.prose strong { color: #344867; font-weight: 600; }
+.prose ul, .prose ol { padding-left: 24px; margin: 13px 0; }
+.prose li + li { margin-top: 5px; }
+.prose li > p { margin: 5px 0; }
+.prose code { font-family: var(--mono); font-size: .88em; background: #eef2fa; padding: 2px 5px; border-radius: 4px; color: #465d85; }
+.prose pre { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 18px; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fd; color: #435572; font: 12px/1.75 var(--mono); tab-size: 4; white-space: pre; overflow-wrap: normal; }
+.prose pre code { background: transparent; padding: 0; color: inherit; border-radius: 0; font: inherit; }
+.prose blockquote { padding: 11px 18px; border-left: 3px solid #aabbed; background: #f1f4fd; margin: 17px 0; border-radius: 0 6px 6px 0; }
+.prose blockquote p { margin: 4px 0; }
+.prose .table-wrap { max-width: 100%; overflow-x: auto; margin: 19px 0; border: 1px solid var(--line); border-radius: 7px; }
+.prose table { border-collapse: collapse; width: 100%; min-width: 430px; font-size: 12px; text-align: left; }
+.prose th, .prose td { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { background: #eff3fb; font-weight: 600; color: #455b7f; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose img { max-width: 100%; height: auto; display: block; margin: 19px auto; }
+.prose .diagram { margin: 21px 0; }
+.prose .diagram img { width: 100%; margin: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.prose details { border: 1px solid var(--line); border-radius: 8px; padding: 13px 17px; margin: 18px 0; }
+.prose details > summary { list-style: disclosure-closed; display: list-item; color: var(--blue); font-size: 12px; }
+.prose details[open] > summary { list-style: disclosure-open; margin-bottom: 15px; }
+.answer-version + .answer-version, .supplementary-section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 23px; }
+.answer-version h3.answer-author { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+.supplementary-section > h3 { font-size: 17px; font-weight: 600; margin: 0 0 14px; }
+.question-supplement { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+.missing-response { font-size: 12px; color: var(--muted); }
+.references-prose { font-size: 12px; }
+@media (max-width: 460px) {
+  .question-context, .prose { font-size: 13px; }
+  h1.long-title { font-size: 27px; }
+  .prose h2, .prose h3 { font-size: 16px; }
+  .prose h4, .prose h5, .prose h6 { font-size: 15px; }
+  .prose pre { padding: 13px; font-size: 11px; }
+  .prose details { padding: 12px; }
+  .prose ul, .prose ol { padding-left: 19px; }
+}
+@media print {
+  h1.long-title { font-size: 25px; }
+  .prose { font-size: 11px; }
+  .prose h2, .prose h3 { font-size: 15px; break-after: avoid; }
+  .prose pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8px; line-height: 1.5; }
+  .prose .table-wrap { overflow: visible; }
+  .prose table { min-width: 0; font-size: 9px; table-layout: fixed; }
+  .prose th, .prose td { padding: 6px 8px; overflow-wrap: anywhere; }
+  .prose pre code { overflow-wrap: anywhere; }
+  .prose img { max-height: 225mm; object-fit: contain; }
+  .prose .diagram { break-inside: avoid; }
+  .prose details { overflow: visible; }
+  .followup { break-inside: auto; }
+  .followup h3 { break-after: avoid; }
+}
+
+
+/* Large source images and diagrams remain readable without expanding the page. */
+.media-trigger { display: block; width: 100%; border: 0; background: transparent; padding: 0; text-align: center; cursor: zoom-in; }
+.media-trigger-label { display: block; font-size: 11px; color: var(--blue); margin: 8px 0 14px; }
+.prose .diagram .media-trigger img { max-height: 530px; object-fit: contain; width: 100%; }
+.media-dialog { width: min(1200px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+.media-dialog::backdrop { background: #25355d70; backdrop-filter: blur(3px); }
+.media-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 15px; border-bottom: 1px solid var(--line); }
+.media-dialog-header h2 { font-size: 14px; font-weight: 500; margin: 0; }
+.media-scroll { max-height: calc(100dvh - 116px); overflow: auto; overscroll-behavior: contain; padding: 20px; background: #fbfcff; }
+.media-scroll img { display: block; max-width: none; width: auto; height: auto; margin: 0 auto; background: white; }
+@media print { .media-dialog, .media-trigger-label { display: none !important; } .media-trigger { cursor: default; } .prose .diagram .media-trigger img { max-height: 210mm; } }
+
+.question-page-location { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.standalone-home { color: var(--muted); font-size: 11px; text-decoration: none; }
+.standalone-home:hover { color: var(--blue); }
+.embedded-question .standalone-home { display: none; }
+@media print { .standalone-home { display: none; } }
+
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-5 2 4 4 0 0 0-1 7 4 4 0 0 0 4 6 3 3 0 0 0 5 1V4a3 3 0 0 0-3 0Zm6 0a3 3 0 0 1 5 2 4 4 0 0 1 1 7 4 4 0 0 1-4 6 3 3 0 0 1-5 1M8 8a3 3 0 0 0 4 3m4-3a3 3 0 0 1-4 3M6 14a3 3 0 0 1 3 3m9-3a3 3 0 0 0-3 3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="m8 4-6 8 6 8m8-16 6 8-6 8M14 3l-4 18"/></symbol>
+    <symbol id="i-observe" viewBox="0 0 24 24"><path d="M3 5h18v13H3zM7 22h10M12 18v4m-5-12 3 3 7-7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></symbol>
+  </defs></svg>
+
+  <div class="page">
+    <header class="page-header">
+      <div class="question-page-location"><a class="standalone-home" href="index.html#home">← 学习主页</a><span class="page-id">AGENT-0072</span></div>
+      <button type="button" class="button" id="print-page" title="打印题目、我的回答和全部参考答案"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>打印</button>
+    </header>
+    <main>
+      <section class="question" aria-labelledby="question-title">
+        <div class="question-label">题目</div>
+        <h1 id="question-title" class="long-title">解耦式与编译型 Agent 规划架构（ReWOO、LLMCompiler 与 Plan-and-Act）是如何通过证据占位符、流式 DAG 指令调度与接地合成计划突破 ReAct 串行冗余与长程失焦瓶颈的？</h1>
+        <div class="question-meta"><span>Agent 架构与编排</span><span class="meta-dot" aria-hidden="true"></span><span>困难</span><span class="meta-dot" aria-hidden="true"></span><span>工程师</span></div>
+<div class="question-context prose"><p>在多跳工具调用与跨页面长周期任务中，经典的交错式 <code>ReAct</code>（Thought–Action–Observation）循环面临三大工程瓶颈：（1）每次工具返回后都必须把系统提示词、Few-shot 示例及全部历史轨迹重新送入无状态 LLM API，导致输入 Token 随步数呈二次方膨胀；（2）本可并发执行的独立工具调用被迫串行排队，且受限于阻塞式规划延迟；（3）在 30~50 步网页/GUI 交互中，单一模型同时承担高层战略与海量底层 HTML 解析，极易中途失焦或因静态计划脱离真实环境而卡死。围绕从 <strong>静态无观测解耦规划（ReWOO）$\to$ 编译器级流式 DAG 并发调度与动态重编译（LLMCompiler）$\to$ 长程接地合成计划训练与状态携带重规划（Plan-and-Act）</strong> 的演进机制，请回答以下三个递进问题：</p>
+<ol>
+<li><strong>ReWOO（Reasoning WithOut Observation）的二次方提示冗余消除与规划器蒸馏机制</strong>：请推导 $k$ 步交错式 TAO 循环与 <code>ReWOO</code>（<code>Planner–Worker–Solver</code>）的输入 Token 复杂度解析式，说明 <code>#E_s</code> 证据变量占位符如何在不暴露运行时观测的前提下表达跨步数据依赖；为什么将参数化“可预见推理（Foreseeable Reasoning）”与非参数化工具返回彻底解耦后，能够把百亿/千亿大模型的规划能力高保真蒸馏卸载到 7B 级小模型上？其静态蓝图的失效边界在哪里？</li>
+<li><strong>LLMCompiler 的流式 DAG 指令流水线、变量替换陷阱与加速比上下界</strong>：<code>LLMCompiler</code> 如何借鉴现代编译器指令调度，通过 <code>Function Calling Planner</code>、<code>Task Fetching Unit</code>（TFU）与并发 <code>Executor</code> 协同工作？请结合源码剖析：（a）<code>StreamingGraphParser</code> 如何边生成 Token 边向异步队列发射任务以掩盖规划延迟，以及为何在替换 <code>$1</code>、<code>$10</code> 等依赖占位符时必须按任务 ID <strong>严格逆序</strong>遍历？（b）推导 $N$ 路并行负载下批处理与流式规划相对于 ReAct 的加速比模型 $\gamma$、理论上下界 $[\gamma_{\min}, \gamma_{\max}]$ 及 <code>join()</code> 动态重编译（<code>Finish</code> vs <code>Replan</code>）触发协议。</li>
+<li><strong>Plan-and-Act 在长程动态环境中的接地合成数据管线与状态携带重规划</strong>：面对 <code>WebArena</code> 等环境观测高度动态且缺乏人工规划标注的长程任务，为什么直接让教师 LLM 凭空看用户指令写训练计划会严重失配？<code>Plan-and-Act</code> 如何通过<strong>反向工程接地计划生成（Grounded Plan Generation）</strong>、解决 $1:8$ 样本失衡的<strong>合成计划扩展</strong>与**故障导向定向增强（Targeted Augmentation）<strong>训练专用 Planner，并在运行时利用 <code>Executor</code> HTML 垃圾回收与</strong>携带关键发现的动态重规划（State-Carrying Dynamic Replanning）**替代重型外部记忆模块？</li>
+</ol>
+<p>本题由公开面试题/系统设计整理扩展改编，不是已核实的企业真题；不采信脱离具体条件的性能收益承诺。</p>
+</div>
+        <p class="question-instruction">先试着回答，再展开下方的参考答案。</p>
+      </section>
+      <section class="draft" aria-labelledby="draft-title">
+        <div class="draft-header"><h2 id="draft-title"><label for="my-answer">我的回答</label></h2><span class="draft-state" id="draft-state" role="status" aria-live="polite">尚未记录</span></div>
+        <textarea id="my-answer" aria-describedby="draft-hint" placeholder="写下你的回答，或先口述，再记录要点……" spellcheck="false"></textarea>
+        <div class="draft-footer"><p id="draft-hint">仅保存在当前浏览器，刷新后保留。</p><span id="word-count">0 字</span></div>
+        <p class="print-draft" id="print-draft"></p>
+      </section>
+      <noscript><p class="noscript">参考答案和追答可以直接展开。启用 JavaScript 后可自动保存回答和打印全部答案。</p></noscript>
+      <details class="reference-answer" id="reference-answer">
+        <summary class="answer-summary">
+          <span class="answer-badge" aria-hidden="true">答</span>
+          <div><h2>参考答案</h2><p class="answer-summary-description">先独立思考，再点开对照。</p></div>
+          <span class="disclosure-action"><span id="answer-toggle-label">展开答案</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </summary>
+        <div class="answer-body">
+<section class="answer-version"><p class="answer-source"><span class="source-badge">AI 参考答案</span><span>gemini-4-carbon</span><span>2026-12-09</span></p><div class="prose"><p><strong>从 <code>ReAct</code> 走向 <code>ReWOO</code>、<code>LLMCompiler</code> 与 <code>Plan-and-Act</code> 的核心工程演进，本质是将“单线程交错即兴循环”重构为“高层依赖图编译 + 异步数据流并发调度 + 环境接地的状态演进重规划”：（1）Token 复杂度与参数专精上，交错式 TAO 在 $k$ 步内将静态上下文与示例重复计费 $k$ 次、历史轨迹累加 $\mathcal{O}(k^2)$ 次，而 <code>ReWOO</code> 用 <code>#E_s</code> 符号占位符将推理与观测剥离为仅 2 次 LLM 调用（<code>Planner</code> 产出带 <code>#E_s</code> 引用的蓝图 $\to$ 无 LLM 的 <code>Worker</code> 按序/并发回填证据 $\to$ <code>Solver</code> 审慎综合），将输入 Token 压降至关于 $k$ 的严格线性函数，并因训练 <code>Planner</code> 时零外部观测噪声干扰，顺畅实现 <code>175B -&gt; 7B</code> 规划器微调卸载；（2）端到端延迟与条件分支上，<code>LLMCompiler</code> 引入类 CPU 指令流水的三段架构——<code>StreamingGraphParser</code> 按换行符实时解析流式输出的 <code>&lt;idx&gt;. tool(args)</code> 推入队列，<code>TaskFetchingUnit</code> 基于 <code>asyncio.Event</code> 就绪信号贪心派发所有前置依赖满足的任务并发执行，并按依赖编号逆序（如先换 <code>$10</code> 再换 <code>$1</code>）回填实参以防前缀误伤，最后由虚拟汇合节点 <code>join()</code> 裁决直接输出 <code>Finish</code> 或仅携带增量上下文触发 <code>Replan</code>，在工具耗时主导时逼近 $N\times$ 加速上界并规避静态计划卡死；（3）超长程动态环境落地上，针对通用模型不会做领域规划且缺乏训练数据的痛点，<code>Plan-and-Act</code> 先采集通过结果奖励模型（ORM）过滤的真实成功动作轨迹，让教师模型</strong>逆向对齐反推<strong>与底层动作显式绑定的接地高层计划，再经 $10\text{K}$ 计划扩增与验证集失败模式定向增广解决 <code>Planner:Executor = 1:8</code> 的数据饥渴；运行时 <code>Executor</code> 每步执行完即做 HTML 垃圾回收防窗口撑爆，而动态 <code>Replanner</code> 将页面新发现的实体状态直接写进下一步计划文本中，免除额外记忆组件即可稳健跑通数十步交互。</strong></p>
+<p>在展开三大架构细节前，建议结合题库内已有相关题目建立完整坐标系：关于 <code>ReAct</code> 基础循环、长轨迹上下文膨胀治理与 <code>Loop vs Graph</code> 控制流光谱，请参阅 <a href="agent-0025-react-pattern-working-principle.html">agent-0025</a>、<a href="agent-0039-react-trajectory-context-cost.html">agent-0039</a> 与 <a href="agent-0036-loop-vs-graph-engineering.html">agent-0036</a>；关于通用任务拆解原则、单轮原生并行 <code>Tool Calling</code> 的读写幂等保护以及用模型生成代码编排工具的 <code>Code Mode</code> 边界，请参阅 <a href="agent-0013-task-decomposition.html">agent-0013</a>、<a href="agent-0032-parallel-tool-calling.html">agent-0032</a> 与 <a href="agent-0057-code-mode-tool-orchestration.html">agent-0057</a>；关于降低 Agent Token 消耗的全链路方法与离线搜索最优工作流图的 <code>ADAS / AFlow</code>，请参阅 <a href="agent-0038-reduce-agent-token-cost.html">agent-0038</a> 与 <a href="agent-0065-workflow-search-aflow-adas.html">agent-0065</a>。</p>
+<hr />
+<h3 id="1-rewoo剥离观测的二次方冗余消除与可预见推理蒸馏">1. ReWOO：剥离观测的二次方冗余消除与可预见推理蒸馏</h3>
+<h4 id="11-交错式-tao-与-plan-work-solve-的输入-token-解析对比">1.1 交错式 TAO 与 Plan-Work-Solve 的输入 Token 解析对比</h4>
+<p>在无状态商业模型服务（或跨轮 KV Cache 因工具等待超时失效的场景）下，假设系统提示词为 $C$、Few-shot 示例集为 $\bm{S}$、用户问题为 $Q$，记序列 $p$ 的词元长度为 $\Theta(p)$。在经典的 $k$ 步交错式 <strong>TAO（ReAct）</strong> 范式中，第 $j$ 步生成的 $(T_j, A_j)$ 及环境返回的观测 $O_j$ 会不断追加并被后续每一步重复读取（Xu et al., <code>arXiv:2305.18323</code> Eq. 1）：
+$$\texttt{#Token}<em>{I}^{\texttt{TAO}} = \Theta(C + \bm{S} + Q) + \sum</em>{j=1}^{k-1} \Theta!\left(C + \bm{S} + Q + \sum_{t=1}^{j}(T_t + A_t + O_t)\right) = k\big[\Theta(Q) + \Theta(C) + \Theta(\bm{S})\big] + \sum_{j=1}^{k-1} (k - j)\Theta(T_j + A_j + O_j)$$
+可以看到：通常体积庞大的系统提示与示例 $\Theta(C + \bm{S})$ 被无意义地重复计费了 $k$ 次，而中间轨迹与冗长工具观测则随步数呈 <strong>$\mathcal{O}(k^2)$ 二次方累积</strong>！</p>
+<p>相比之下，<strong>ReWOO</strong>（对应官方仓库 <code>billxbf/ReWOO/algos/PWS.py</code>）将系统彻底拆分为 <strong><code>Planner -&gt; Worker -&gt; Solver</code></strong> 三段流水线：</p>
+<ol>
+<li><strong><code>Planner</code>（单次蓝图生成）</strong>：仅看问题 $Q$，利用**可预见推理（Foreseeable Reasoning）**一次性输出连续二元组序列 ${(P_1, \texttt{#E1}), \dots, (P_k, \texttt{#Ek})}$，其中后续步骤的指令可直接引用前置证据符号（如 <code>#E2 = Search[capital of #E1]</code>，构建静态隐式 DAG）；</li>
+<li><strong><code>Worker</code>（零主模型开销执行）</strong>：解析器按拓扑序执行工具调用，用正则 <code>r&quot;#E\d+&quot;</code> 将实参中的 <code>#E_s</code> 替换为前序 <code>worker_evidences[&quot;#Es&quot;]</code> 的真实返回字符串，全程无需唤醒主推理 LLM；</li>
+<li><strong><code>Solver</code>（单次审慎综合）</strong>：将问题 $Q$ 与配对好的 $\sum_{j=1}^k (P_j + E_j)$ 一次性喂给求解器（显式提示 <em>“use the provided plans and evidence with caution”</em>，以便在个别工具返回空值或超时时靠模型内生知识优雅降级）。</li>
+</ol>
+<p>由此，<code>ReWOO</code> 的总输入词元严格收敛为关于 $k$ 的一次线性函数（<code>arXiv:2305.18323</code> Eq. 2）：
+$$\texttt{#Token}<em>{I}^{\texttt{ReWOO}} = \Theta(C</em>{\text{planner}} + \bm{S} + Q) + \Theta!\left(C_{\text{solver}} + Q + \sum_{j=1}^{k}(P_j + E_j)\right) \approx 2\Theta(Q) + 2\Theta(C) + \Theta(\bm{S}) + \sum_{j=1}^{k}\Theta(P_j + E_j)$$</p>
+<h4 id="12-为什么解耦观测让小模型蒸馏更干净以及静态蓝图的硬边界">1.2 为什么解耦观测让小模型蒸馏更干净，以及静态蓝图的硬边界</h4>
+<p>传统微调 <code>ReAct</code> 全轨迹时，模型被迫同时拟合外部搜索引擎/API 返回的大量非参数化噪声文本，极易过拟合特定知识片段并在换工具集时泛化崩塌。<code>ReWOO</code> 的 <code>Planner</code> 输入输出完全不含任何外部工具返回——论文仅从 <code>175B</code> 教师生成的 4000 条蓝图中用拒绝采样（Rejection Sampling，过滤最终答对样本）筛出约 2000 条纯净 <code>(Q -&gt; Plan, #E)</code> 指令对，微调 <code>LLaMA-7B</code>（LoRA）即可在 HotpotQA 上逼近教师水平并实现约 $5\times$ Token 削减。</p>
+<p>然而，<strong>ReWOO 的致命软肋在于“开环静态假设（Open-Loop Assumption）”</strong>：如果第 1 步搜索结果为空、返回了需要二次消歧的多个同名实体，或者下一步到底该调几个分支工具取决于第 1 步返回列表的长度，<code>Planner</code> 事先写死的 <code>#E2</code> 就会直接传入报错文本导致全链失效。</p>
+<hr />
+<h3 id="2-llmcompiler流式-dag-指令调度逆序掩码替换与加速比分析">2. LLMCompiler：流式 DAG 指令调度、逆序掩码替换与加速比分析</h3>
+<h4 id="21-三段编译器流水线与-taskfetchingunit-源码级机制">2.1 三段编译器流水线与 <code>TaskFetchingUnit</code> 源码级机制</h4>
+<p>为同时兼顾最大并行吞吐与运行时自适应分支，Kim et al.（UC Berkeley, ICML 2024, <code>arXiv:2312.04511</code>）提出 <strong>LLMCompiler</strong>，将函数调用编排映射为现代处理器乱序/数据流执行引擎（对照官方源码 <code>SqueezeAILab/LLMCompiler/src/llm_compiler/</code>）：</p>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">[Streamed Function Calling Planner]                 [Task Fetching Unit (TFU)]              [Async Executor]
+逐行流式吐出带 $id 依赖的指令流:                    维护 asyncio.Event 就绪表:              协程池并发执行无依赖任务:
+1. search(&quot;MSFT market cap&quot;)  ──(遇到 \n 立即入队!)──► deps=[] 就绪! 立即 create_task ──────► Tool 1 ──┐ (耗时掩盖后续
+2. search(&quot;AAPL market cap&quot;)  ──(遇到 \n 立即入队!)──► deps=[] 就绪! 立即 create_task ──────► Tool 2 ──┤  规划生成延迟!)
+3. math_ratio($1, $2)         ──(入队挂起等待)──────► 等待 Event[1]&amp;Event[2] 置位; 逆序替换 ──► Tool 3 ◄─┘
+4. join() &lt;END_OF_PLAN&gt;       ──(哨兵 None 封口)────► 汇总全部 T-A-O 触发 Joinner LLM ──► Finish(ans) 或 Replan(增量图)!
+</code></pre>
+<p>其核心源码工程细节包含三项关键设计：</p>
+<ol>
+<li><strong>严格单调递增 ID 与无环保证（<code>output_parser.py</code>）</strong>：每个动作格式为 <code>&lt;idx&gt;. &lt;tool_name&gt;(&lt;args&gt;)</code>，其中 <code>idx</code> 严格递增；依赖提取函数 <code>_get_dependencies_from_graph</code> 仅在 <code>range(1, idx)</code> 前缀范围内扫描正则 <code>r&quot;\$\{?(\d+)\}?&quot;</code>（末尾 <code>join()</code> 默认依赖 <code>1..idx-1</code> 全部节点），<strong>在语法层面天然杜绝了前向引用与依赖死锁环（Cycle-Free DAG）</strong>。</li>
+<li><strong>流式指令流水线（<code>StreamingGraphParser</code> + <code>aschedule</code>）</strong>：若等 Planner 把十几步复杂 DAG 全部生成完再启动工具，首包规划耗时 $T_P$ 会严重阻塞关键路径。<code>StreamingGraphParser.ingest_token</code> 在流式回调中每遇到换行符 <code>\n</code> 就立即匹配实例化一个 <code>Task</code> 推入 <code>asyncio.Queue</code>；<code>TaskFetchingUnit.aschedule</code> 边监听队列边检查 <code>all(tasks_done[d].is_set() for d in task.dependencies)</code>，使早期慢速 I/O 工具（如检索、SQL、数学求解）与后续规划词元生成在时间轴上高度重叠（论文实测额外带来最高 $1.3\times$ 延迟收益）。</li>
+<li><strong>占位符逆序替换防前缀污染（<code>task_fetching_unit.py</code>）</strong>：当某任务同时依赖第 <code>1</code> 步和第 <code>10</code> 步（如实参字符串为 <code>&quot;$1 / $10&quot;</code>）且兼容 <code>${1}</code> 与 <code>$1</code> 两种写法时，若按升序先替换 <code>$1</code> 为 <code>&quot;3.1T&quot;</code>，字符串中的 <code>&quot;$10&quot;</code> 会瞬间被截断污染成荒谬的 <code>&quot;3.1T0&quot;</code>！因此源码在 <code>_replace_arg_mask_with_real_value</code> 中强制执行 <code>for dependency in sorted(dependencies, reverse=True):</code>，先替换高位编号 <code>$10</code> 再替换低位 <code>$1</code>，这是手写 DAG 编排器极易踩中的经典 Bug。</li>
+</ol>
+<h4 id="22-端到端延迟加速比模型-gamma-与-join-动态重编译">2.2 端到端延迟加速比模型 $\gamma$ 与 <code>join()</code> 动态重编译</h4>
+<p>设某可并行工作负载包含 $N$ 个独立工具任务，$T_P^R(P_i)$、$T_P^C(P_i)$ 分别为 ReAct 与 LLMCompiler 生成第 $i$ 个任务规划的耗时，$T_E(E_i)$ 为工具执行耗时（忽略微秒级 TFU 轮询开销）。根据论文 Appendix E.1 推导：</p>
+<ul>
+<li><strong>ReAct 串行总延迟</strong>：$T^R = \sum_{i=1}^{N}\big(T_P^R(P_i) + T_E(E_i)\big)$；</li>
+<li><strong>LLMCompiler 批处理总延迟</strong>（受最慢木桶任务 Straggler 制约）：$T^C = \sum_{i=1}^{N} T_P^C(P_i) + \max_{k \in {1,\dots,N}} T_E(E_k)$；</li>
+<li><strong>LLMCompiler 流式规划延迟</strong>（当早期任务均在规划结束前跑完时）：$T^{SC} = \sum_{i=1}^{N} T_P^C(P_i) + T_E(E_N) \le T^C$。</li>
+</ul>
+<p>由此得到相对加速比 $\gamma = \frac{T^R}{T^C}$ 的两个清晰渐近边界：
+$$\gamma = \frac{\sum_{i=1}^{N}\big(T_P^R(P_i) + T_E(E_i)\big)}{\sum_{i=1}^{N} T_P^C(P_i) + \max_{k} T_E(E_k)} \implies \begin{cases} \gamma_{\max} \approx \dfrac{\sum_{i=1}^N T_E(E_i)}{\max_k T_E(E_k)} = N &amp; \text{（同质慢速外部工具 I/O 主导：} T_E \gg T_P\text{）} \[8pt] \gamma_{\min} \approx \dfrac{\sum_{i=1}^N T_P^R(P_i)}{\sum_{i=1}^N T_P^C(P_i)} \approx 1 &amp; \text{（本地微秒级函数、LLM 规划耗时主导：} T_P \gg T_E\text{）} \end{cases}$$
+当遇到运行时条件分支（如 <code>Game of 24</code> 或多跳探索，事先不知道第 1 轮搜索结果需要展开哪几个子查询）时，Planner 仅将当前确定的第一层并发任务编译至 <code>join()</code>；<code>LLMCompiler.join</code> 汇总本轮已完成节点的 <code>(Thought, Action, Observation)</code>，输出 <code>Action: Finish(answer)</code> 直接结案，或输出 <code>Action: Replan(thought)</code> 将已执行上下文格式化为 <code>Previous Plan</code> 送回重规划系统提示词（严令 <em>“NEVER repeat the actions already executed”</em>），在受控 <code>max_replans</code> 轮次内完成局部动态重编译。</p>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">架构范式</th>
+<th style="text-align:left">LLM 调用轮数（$k$ 步无重规划）</th>
+<th style="text-align:left">跨工具并发能力</th>
+<th style="text-align:left">运行时动态应变能力</th>
+<th style="text-align:left">核心瓶颈与适用甜点区</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>ReAct（交错循环）</strong></td>
+<td style="text-align:left">$k + 1$ 次（串行阻塞）</td>
+<td style="text-align:left">默认串行（现代模型仅单轮同层可并发）</td>
+<td style="text-align:left">极强（每步紧贴最新观测即兴转向）</td>
+<td style="text-align:left">输入 Token $\mathcal{O}(k^2)$ 膨胀、长程易迷失；适合 $\le 5$ 步高不确定探索</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>ReWOO（<code>P-W-S</code>）</strong></td>
+<td style="text-align:left">固定 <strong>2 次</strong>（Planner + Solver）</td>
+<td style="text-align:left">支持（按 <code>#E_s</code> 静态依赖拓扑分层并发）</td>
+<td style="text-align:left"><strong>无</strong>（纯开环静态蓝图，仅靠 Solver 兜底）</td>
+<td style="text-align:left">中途搜空或需动态分支即卡壳；适合工具契约稳定、成本敏感的多源问答</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>LLMCompiler</strong></td>
+<td style="text-align:left">每轮重编译 <strong>2 次</strong>（流式 Planner + Joinner）</td>
+<td style="text-align:left"><strong>极强</strong>（流式边规划边派发跨层异步 DAG）</td>
+<td style="text-align:left">强（<code>join()</code> 按需触发局部 <code>Replan</code>）</td>
+<td style="text-align:left">需维护 DAG 解析器与重规划预算；适合含复杂菱形依赖与慢 I/O 的复合工具编排</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Plan-and-Act</strong></td>
+<td style="text-align:left">高层 Planner/Replanner + 逐步 Executor</td>
+<td style="text-align:left">聚焦长序列逐步环境交互</td>
+<td style="text-align:left"><strong>极强</strong>（状态携带重规划 + 接地微调）</td>
+<td style="text-align:left">需合成轨迹微调双模型；适合 $30+$ 步 Web / GUI 动态 DOM 导航</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h3 id="3-plan-and-act长程动态环境下的接地合成计划与状态携带重规划">3. Plan-and-Act：长程动态环境下的接地合成计划与状态携带重规划</h3>
+<h4 id="31-为什么凭空正向写计划会失配反向工程接地合成数据三部曲">3.1 为什么“凭空正向写计划”会失配？反向工程接地合成数据三部曲</h4>
+<p>在 <code>WebArena</code> / <code>WebVoyager</code> 等长达数十步的真实网页交互中，直接对通用底座做零样本 <code>Plan-and-Execute</code> 提示，成功率仅从 <code>9.85%</code> 微升至 <code>14.21%</code>（Erdogan et al., ICML 2025, <code>arXiv:2503.09572</code> Table 1）——因为通用预训练模型既没见过目标私有站点（如 CMS 后台、GitLab）的真实页面结构，也没受过“高层意图拆分 vs 底层 DOM 点击解耦”的专项训练。然而，若天真地让教师 LLM 仅看用户指令（如*“给该仓库贡献最多的开发者点关注”*）直接正向生成合成计划去微调 Planner，产出的计划往往严重脱离网页真实交互路径（例如臆造根本不存在的“按贡献数排序筛选框”）。</p>
+<p><strong>Plan-and-Act</strong> 设计了一套可扩展的<strong>环境接地合成数据生成管线（Grounded Synthetic Data Pipeline）</strong>：</p>
+<ol>
+<li><strong>动作轨迹采集与 ORM 过滤（Action Trajectory Generation）</strong>：以少量种子查询提示 LLM 扩写新任务并筛除不可行指令，交由探索 Actor 在真实网页环境中交互采集轨迹，再用结果监督奖励模型（ORM）严格过滤保留真正成功的轨迹；</li>
+<li><strong>逆向工程接地计划生成（Reverse-Engineered Grounded Plan Generation）</strong>：把<strong>完整成功的底层动作与 HTML 轨迹</strong>喂给教师模型，令其<strong>反向工程（Reverse-Engineer）<strong>抽象出结构化高层计划，并</strong>强制为每个高层计划步骤显式标注对应的底层轨迹动作索引区间（Action Alignment Span）</strong>——确保每一条合成计划在真实环境中 100% 物理可执行；同时将中途触发查询改写或跨页聚合的片段单独提取为动态重规划训练样本；</li>
+<li><strong>合成计划扩展 + 故障导向定向增强（Synthetic Plan Expansion &amp; Targeted Augmentation）</strong>：由于 1 条平均 8 步的成功轨迹能产出 <strong>8 条 <code>Executor</code> 训练样本，却只能产出 1 条 <code>Planner</code> 样本（严重的 $1:8$ 数据饥渴失衡）</strong>，直接微调会导致 Planner 过拟合而收益停滞。团队先以接地 <code>(Query, Plan)</code> 对为隐式结构锚点做无模拟器扩增生成 $10,000$ 条新问答计划对（耗时不足 1 小时），再在验证集上对失败案例做自动故障分类，针对薄弱网站节点定向增广 $5,000$ 条困难计划样本，驱动 <code>WebArena-Lite</code> 任务成功率一路跃升至 <code>53.94%</code>（<code>WebVoyager</code> 文本模态达 <code>81.36%</code>）。</li>
+</ol>
+<h4 id="32-executor-html-垃圾回收与计划即工作记忆的动态重规划">3.2 Executor HTML 垃圾回收与“计划即工作记忆”的动态重规划</h4>
+<p>在运行时，<code>Plan-and-Act</code> 通过精巧的职责切分化解了长程上下文腐化（Context Rot）：</p>
+<ul>
+<li><strong><code>Executor</code> 专注单步翻译与即时垃圾回收（Garbage Collection）</strong>：<code>Executor</code> 仅负责对照当前计划步和<strong>当前帧 HTML</strong> 输出具体点击/输入动作；动作一旦执行完毕，<strong>立即丢弃上一页庞大冗余的历史 HTML 树</strong>，使执行器峰值上下文始终受限于单页 DOM 大小而非随步数线性堆积。</li>
+<li><strong>携带关键状态的动态重规划（State-Carrying Dynamic Replanning）</strong>：每当环境状态更新，动态 <code>Replanner</code> 接收原始指令、历史计划动作摘要与最新观测，重新生成剩余计划。更重要的是，<strong>演进中的高层计划本身天然充当了压缩工作记忆（Working Memory）</strong>——例如初始计划只能笼统写*“Step 2: 找出榜首贡献者并关注”<em>；当第 1 步点开 Contributors 页面观测到榜首是 <code>@alice_dev</code> 后，即使第 1 页的 HTML 被垃圾回收丢弃，<code>Replanner</code> 也会把该关键实体直接固化进更新后的剩余计划（</em>“Step 1: 进入 <code>@alice_dev</code> 主页并点击 Follow”*），无需挂载笨重的外部向量记忆库即可在跨页面跳转中精准保持长程状态一致性。</li>
+</ul>
+<hr />
+<h3 id="4-可运行-python-3-标准库仿真rewoo-token-复杂度llmcompiler-流式-dag-与逆序替换">4. 可运行 Python 3 标准库仿真：ReWOO Token 复杂度、LLMCompiler 流式 DAG 与逆序替换</h3>
+<p>以下脚本仅依赖 Python 3 标准库（<code>re</code>、<code>dataclasses</code>、<code>typing</code>），复现并断言验证了：（1）<code>ReWOO</code> 与交错式 <code>ReAct</code> 的输入 Token 解析式对比；（2）<code>LLMCompiler</code> 批处理 vs 流式 <code>StreamingGraphParser</code> 调度的端到端耗时加速比，以及逆序替换防范 <code>$1</code> 截断污染 <code>$10</code> 的源码边界；（3）<code>Plan-and-Act</code> 的 HTML 垃圾回收与状态携带动态重规划：</p>
+<pre tabindex="0" aria-label="python代码或示意图"><code class="language-python">import re
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional, Tuple
+
+
+def compare_input_token_complexity(
+    k_steps: int,
+    theta_q: int,
+    theta_c: int,
+    theta_s: int,
+    theta_tao: int,
+    theta_pe: int,
+) -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Verify ReWOO Eq. (1) &amp; Eq. (2) input token counts (Xu et al., arXiv:2305.18323).
+
+    TAO (ReAct): iterative sum_{j=0}^{k-1} [Theta(C+S+Q) + j * Theta(TAO)]
+    ReWOO: Planner Theta(C_plan + S + Q) + Solver Theta(C_solve + Q + k * Theta(PE))
+    &quot;&quot;&quot;
+    tao_iterative = sum(
+        (theta_c + theta_s + theta_q) + j * theta_tao for j in range(k_steps)
+    )
+    tao_closed = (
+        k_steps * (theta_q + theta_c + theta_s)
+        + (k_steps * (k_steps - 1) // 2) * theta_tao
+    )
+    assert tao_iterative == tao_closed
+
+    rewoo_tokens = (theta_c + theta_s + theta_q) + (
+        theta_c + theta_q + k_steps * theta_pe
+    )
+    rewoo_closed = 2 * theta_q + 2 * theta_c + theta_s + k_steps * theta_pe
+    assert rewoo_tokens == rewoo_closed
+
+    return {
+        &quot;tao_tokens&quot;: float(tao_closed),
+        &quot;rewoo_tokens&quot;: float(rewoo_closed),
+        &quot;saving_ratio&quot;: tao_closed / rewoo_closed,
+    }
+
+
+@dataclass
+class CompilerTask:
+    idx: int
+    name: str
+    raw_args: str
+    emit_time: float
+    exec_duration: float
+    dependencies: List[int] = field(default_factory=list)
+    resolved_args: str = &quot;&quot;
+    start_time: float = 0.0
+    finish_time: float = 0.0
+    observation: Optional[str] = None
+    is_join: bool = False
+
+
+ID_PATTERN = re.compile(r&quot;\$\{?(\d+)\}?&quot;)
+
+
+def parse_dependencies(idx: int, name: str, raw_args: str) -&gt; List[int]:
+    &quot;&quot;&quot;Mirror LLMCompiler output_parser.py dependency extraction with forward-ref guard.&quot;&quot;&quot;
+    if name == &quot;join&quot;:
+        return list(range(1, idx))
+    refs = [int(m) for m in ID_PATTERN.findall(raw_args)]
+    assert all(1 &lt;= r &lt; idx for r in refs), f&quot;Invalid or cyclic reference in task {idx}: {refs}&quot;
+    return sorted(set(refs))
+
+
+def replace_arg_masks(raw_args: str, dependencies: List[int], tasks: Dict[int, CompilerTask], buggy_ascending: bool = False) -&gt; str:
+    &quot;&quot;&quot;Mirror LLMCompiler task_fetching_unit.py _replace_arg_mask_with_real_value.
+
+    Sorting dependencies in descending order prevents `$1` from corrupting `$10`!
+    &quot;&quot;&quot;
+    out = raw_args
+    order = sorted(dependencies, reverse=not buggy_ascending)
+    for dep in order:
+        obs = str(tasks[dep].observation)
+        for mask in (f&quot;${{{dep}}}&quot;, f&quot;${dep}&quot;):
+            if mask in out:
+                out = out.replace(mask, obs)
+    return out
+
+
+def simulate_llm_compiler_schedule(
+    plan_specs: List[Tuple[int, str, str, float, float]],
+    tool_outputs: Dict[int, str],
+    streaming_planner: bool,
+) -&gt; Tuple[float, Dict[int, CompilerTask]]:
+    &quot;&quot;&quot;Simulate event-driven TaskFetchingUnit with batch vs streamed Planner (arXiv:2312.04511).&quot;&quot;&quot;
+    total_plan_time = sum(spec[3] for spec in plan_specs)
+    cum_emit = 0.0
+    tasks: Dict[int, CompilerTask] = {}
+
+    for idx, name, raw_args, gen_dt, exec_dt in plan_specs:
+        cum_emit += gen_dt
+        emit_t = cum_emit if streaming_planner else total_plan_time
+        deps = parse_dependencies(idx, name, raw_args)
+        tasks[idx] = CompilerTask(
+            idx=idx,
+            name=name,
+            raw_args=raw_args,
+            emit_time=emit_t,
+            exec_duration=exec_dt,
+            dependencies=deps,
+            is_join=(name == &quot;join&quot;),
+        )
+
+    for idx in sorted(tasks):
+        t = tasks[idx]
+        dep_ready = max((tasks[d].finish_time for d in t.dependencies), default=0.0)
+        t.start_time = max(t.emit_time, dep_ready)
+        t.resolved_args = replace_arg_masks(t.raw_args, t.dependencies, tasks)
+        if not t.is_join:
+            t.observation = tool_outputs[idx]
+            t.finish_time = t.start_time + t.exec_duration
+        else:
+            t.observation = &quot;JOIN_READY&quot;
+            t.finish_time = t.start_time + t.exec_duration
+
+    makespan = max(t.finish_time for t in tasks.values())
+    return makespan, tasks
+
+
+def simulate_plan_and_act_web_run(dynamic_replan: bool) -&gt; Dict[str, object]:
+    &quot;&quot;&quot;Simulate Plan-and-Act (arXiv:2503.09572) Executor HTML GC &amp; state-carrying Replanner.&quot;&quot;&quot;
+    # Initial Planner knows high-level intent, NOT runtime contributor username or empty-filter fallback
+    plan = [
+        &quot;Open project Contributors tab&quot;,
+        &quot;Follow top contributor on their profile&quot;,
+    ]
+    executor_active_html_tokens = 0
+    raw_traj_html_tokens = 0
+    followed_user = None
+
+    # Step 1: Executor translates high-level step 1 given 4200-token DOM, then garbage-collects old HTML
+    dom_step1_tokens = 4200
+    raw_traj_html_tokens += dom_step1_tokens
+    executor_active_html_tokens = dom_step1_tokens  # current turn only
+    observed_top_user = &quot;@alice_dev&quot;
+    executor_active_html_tokens = 0  # Executor GC drops step-1 raw HTML before step 2
+
+    if dynamic_replan:
+        # Dynamic Replanner absorbs runtime discovery (&quot;@alice_dev&quot;) directly into the updated plan!
+        plan = [f&quot;Navigate to {observed_top_user} profile and click Follow&quot;]
+
+    # Step 2: Profile page DOM no longer lists the Contributors ranking table
+    dom_step2_tokens = 3800
+    raw_traj_html_tokens += dom_step2_tokens
+    executor_active_html_tokens = dom_step2_tokens
+    current_plan_step = plan[-1]
+    if &quot;@alice_dev&quot; in current_plan_step:
+        followed_user = &quot;@alice_dev&quot;
+
+    return {
+        &quot;success&quot;: followed_user == &quot;@alice_dev&quot;,
+        &quot;followed_user&quot;: followed_user,
+        &quot;peak_executor_html_tokens&quot;: max(dom_step1_tokens, dom_step2_tokens),
+        &quot;unpruned_react_html_tokens&quot;: raw_traj_html_tokens,
+    }
+
+
+# --- Verification 1: ReWOO Quadratic vs Linear Input Token Complexity (k=6 steps) ---
+tok_stats = compare_input_token_complexity(
+    k_steps=6, theta_q=60, theta_c=350, theta_s=900, theta_tao=220, theta_pe=220
+)
+# TAO = 6*(60+350+900) + 15*220 = 7860 + 3300 = 11160; ReWOO = 120 + 700 + 900 + 1320 = 3040 (3.67x saving)
+assert tok_stats[&quot;tao_tokens&quot;] == 11160.0 and tok_stats[&quot;rewoo_tokens&quot;] == 3040.0
+assert tok_stats[&quot;saving_ratio&quot;] &gt; 3.6
+
+# --- Verification 2: LLMCompiler DAG Parallelism, Streamed Pipelining &amp; $10 vs $1 Substitution ---
+# 10 tasks + join: tasks 1..9 quick lookups, task 10 depends on $1 and $2, task 11 compares $1 and $10
+dag_specs = [
+    (1, &quot;search&quot;, &#x27;&quot;MSFT market cap&quot;&#x27;, 0.25, 1.20),
+    (2, &quot;search&quot;, &#x27;&quot;AAPL market cap&quot;&#x27;, 0.25, 1.00),
+    (3, &quot;search&quot;, &#x27;&quot;NVDA market cap&quot;&#x27;, 0.20, 0.90),
+    (4, &quot;search&quot;, &#x27;&quot;GOOG market cap&quot;&#x27;, 0.20, 0.80),
+    (5, &quot;search&quot;, &#x27;&quot;AMZN market cap&quot;&#x27;, 0.20, 0.70),
+    (6, &quot;search&quot;, &#x27;&quot;META market cap&quot;&#x27;, 0.20, 0.60),
+    (7, &quot;search&quot;, &#x27;&quot;TSLA market cap&quot;&#x27;, 0.20, 0.50),
+    (8, &quot;search&quot;, &#x27;&quot;AVGO market cap&quot;&#x27;, 0.20, 0.50),
+    (9, &quot;search&quot;, &#x27;&quot;TSM market cap&quot;&#x27;, 0.20, 0.50),
+    (10, &quot;math_sum&quot;, &#x27;&quot;$1 + $2&quot;&#x27;, 0.25, 0.60),
+    (11, &quot;ratio&quot;, &#x27;&quot;$1 / $10&quot;&#x27;, 0.25, 0.40),
+    (12, &quot;join&quot;, &quot;&quot;, 0.10, 0.80),
+]
+mock_obs = {
+    1: &quot;3.1T&quot;, 2: &quot;3.4T&quot;, 3: &quot;3.3T&quot;, 4: &quot;2.2T&quot;, 5: &quot;2.1T&quot;,
+    6: &quot;1.5T&quot;, 7: &quot;0.8T&quot;, 8: &quot;0.8T&quot;, 9: &quot;0.9T&quot;, 10: &quot;6.5T&quot;, 11: &quot;0.477&quot;,
+}
+react_serial_latency = sum(gen_t + exec_t for _, _, _, gen_t, exec_t in dag_specs[:-1]) + 0.80
+batch_lat, batch_tasks = simulate_llm_compiler_schedule(dag_specs, mock_obs, streaming_planner=False)
+stream_lat, stream_tasks = simulate_llm_compiler_schedule(dag_specs, mock_obs, streaming_planner=True)
+
+assert stream_lat &lt; batch_lat &lt; react_serial_latency
+# Verify descending placeholder replacement keeps &quot;$10&quot; intact (&quot;3.1T / 6.5T&quot;), whereas ascending corrupts &quot;$10&quot; into &quot;3.1T0&quot;!
+assert stream_tasks[11].resolved_args == &#x27;&quot;3.1T / 6.5T&quot;&#x27;
+corrupted_args = replace_arg_masks(&#x27;&quot;$1 / $10&quot;&#x27;, [1, 10], stream_tasks, buggy_ascending=True)
+assert corrupted_args == &#x27;&quot;3.1T / 3.1T0&quot;&#x27;
+
+# --- Verification 3: Plan-and-Act Executor HTML Garbage Collection &amp; Dynamic Replanning ---
+static_run = simulate_plan_and_act_web_run(dynamic_replan=False)
+dynamic_run = simulate_plan_and_act_web_run(dynamic_replan=True)
+assert not static_run[&quot;success&quot;] and dynamic_run[&quot;success&quot;]
+assert dynamic_run[&quot;peak_executor_html_tokens&quot;] == 4200 &lt; dynamic_run[&quot;unpruned_react_html_tokens&quot;] == 8000
+
+print(
+    f&quot;ReWOO vs ReAct input tokens (k=6): TAO={int(tok_stats[&#x27;tao_tokens&#x27;])} vs &quot;
+    f&quot;ReWOO={int(tok_stats[&#x27;rewoo_tokens&#x27;])} ({tok_stats[&#x27;saving_ratio&#x27;]:.2f}x reduction)&quot;
+)
+print(
+    f&quot;11-task DAG latency: ReAct_Serial={react_serial_latency:.2f}s -&gt; &quot;
+    f&quot;LLMCompiler_Batch={batch_lat:.2f}s -&gt; Streamed={stream_lat:.2f}s &quot;
+    f&quot;({react_serial_latency / stream_lat:.2f}x speedup)&quot;
+)
+print(
+    f&quot;Placeholder safety ($1 vs $10): Descending={stream_tasks[11].resolved_args} &quot;
+    f&quot;vs Buggy_Ascending={corrupted_args}&quot;
+)
+print(
+    f&quot;Plan-and-Act Web run: Static_Success={static_run[&#x27;success&#x27;]} vs Dynamic_Success={dynamic_run[&#x27;success&#x27;]} &quot;
+    f&quot;(Peak Executor HTML={dynamic_run[&#x27;peak_executor_html_tokens&#x27;]} vs Unpruned={dynamic_run[&#x27;unpruned_react_html_tokens&#x27;]} tokens)&quot;
+)
+print(&quot;All ReWOO token complexity, LLMCompiler streamed DAG scheduling, and Plan-and-Act checks passed.&quot;)
+</code></pre>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">ReWOO vs ReAct input tokens (k=6): TAO=11160 vs ReWOO=3040 (3.67x reduction)
+11-task DAG latency: ReAct_Serial=10.90s -&gt; LLMCompiler_Batch=5.50s -&gt; Streamed=3.95s (2.76x speedup)
+Placeholder safety ($1 vs $10): Descending=&quot;3.1T / 6.5T&quot; vs Buggy_Ascending=&quot;3.1T / 3.1T0&quot;
+Plan-and-Act Web run: Static_Success=False vs Dynamic_Success=True (Peak Executor HTML=4200 vs Unpruned=8000 tokens)
+All ReWOO token complexity, LLMCompiler streamed DAG scheduling, and Plan-and-Act checks passed.
+</code></pre>
+<hr />
+</div></section>
+
+<section class="supplementary-section"><h3>常见误区</h3><div class="prose"><ul>
+<li><strong>误区一：“<code>ReWOO</code> 全面优于 <code>ReAct</code>，只要把线上 Agent 改成 <code>Planner–Worker–Solver</code> 就能白拿 $5\times$ 降本和更高准确率。”</strong>
+事实：<strong><code>ReWOO</code> 的高收益建立在“任务路径在看到观测前即可预见（Foreseeable）”这一强假设之上！</strong> 在未知代码库排障、交互式网页点击或探索性检索中，第 2 步查什么完全取决于第 1 步返回了什么报错或链接——此时纯开环静态 <code>ReWOO</code> 的计划命中率会断崖式下跌，必须引入 <code>LLMCompiler</code> 的 <code>join() -&gt; Replan</code> 闭环或 <code>Plan-and-Act</code> 的逐步动态重规划。</li>
+<li><strong>误区二：“<code>LLMCompiler</code> 编译出包含 $N$ 个并发工具调用的计划图，端到端延迟就能稳定加速 $N$ 倍。”</strong>
+事实：<strong>并行加速比严格受阿姆达尔定律（规划与汇总串行开销 $T_P$）及木桶效应（最慢长尾任务 $\max_k T_E(E_k)$）双重制约！</strong> 如论文实测所示，在工具本身极快（几毫秒本地函数）时，LLM 规划与最终回答的串行生成时间占比超过一半，加速比 $\gamma_{\min} \to 1$；即便工具较慢，并发分支中最慢的 Straggler 节点（均值近 $2\times$ 平均耗时）也会卡住 <code>join()</code> 屏障，因此必须开启 <code>StreamingGraphParser</code> 流水线化并配合单工具超时降级。</li>
+<li><strong>误区三：“做 <code>Plan-and-Act</code> 双模型微调时，直接拿 GPT-4 等强模型根据用户指令批量写几万条步骤计划，就能训出优秀的领域 Planner。”</strong>
+事实：<strong>脱离环境真实执行轨迹“闭门造车”生成的合成计划存在严重的环境失配幻觉（Un-grounded Hallucination）！</strong> 强模型并不知晓目标内部系统或特定网页有哪些真实按钮与跳转约束；<code>Plan-and-Act</code> 证明必须先收集经结果验证通过的真实环境交互轨迹，再由教师模型<strong>逆向工程反推高层计划并强制对齐底层动作区间</strong>，同时通过计划扩增弥补 $1:8$ 的 <code>Planner/Executor</code> 样本失衡，才能训出真正可落地的长程规划器。</li>
+</ul>
+<hr />
+</div></section>
+<section class="supplementary-section"><h3>参考</h3><div class="prose references-prose"><ul>
+<li>选题线索：<a href="https://github.com/rohitg00/ai-engineering-from-scratch/blob/37de61e822a7b7054554a94e099cd3bf65d6427b/phases/14-agent-engineering/02-rewoo-plan-and-execute/docs/en.md" target="_blank" rel="noopener noreferrer">rohitg00/ai-engineering-from-scratch（<code>phases/14-agent-engineering/02-rewoo-plan-and-execute/docs/en.md</code>）</a>（固定 commit <code>37de61e8</code>）与 <a href="https://github.com/mindcarver/91ai/blob/686945ccd346df9292a686f336f6b8b8ade0a8d6/docs/agent/agent-design-patterns/08-parallel-planning-rewoo-llmcompiler.md" target="_blank" rel="noopener noreferrer">mindcarver/91ai（<code>docs/agent/agent-design-patterns/08-parallel-planning-rewoo-llmcompiler.md</code>）</a>（固定 commit <code>686945cc</code>），结合原论文与官方开源源码核实扩展。</li>
+<li>ReWOO 原论文与官方实现：Xu et al., <a href="https://arxiv.org/abs/2305.18323" target="_blank" rel="noopener noreferrer">ReWOO: Decoupling Reasoning from Observations for Efficient Augmented Language Models</a>（<code>arXiv:2305.18323</code>）；官方源码 <a href="https://github.com/billxbf/ReWOO/blob/9cd0283043ff4be0c9d614fda2789d143ca6ffd1/algos/PWS.py" target="_blank" rel="noopener noreferrer">billxbf/ReWOO (<code>algos/PWS.py</code>)</a>（固定 commit <code>9cd02830</code>）。</li>
+<li>LLMCompiler 原论文与官方实现：Kim et al., <a href="https://arxiv.org/abs/2312.04511" target="_blank" rel="noopener noreferrer">An LLM Compiler for Parallel Function Calling (ICML 2024)</a>（<code>arXiv:2312.04511v3</code>）；官方源码 <a href="https://github.com/SqueezeAILab/LLMCompiler/blob/a00c9d35507507da70e8c637eee64efc8c1857ae/src/llm_compiler/task_fetching_unit.py" target="_blank" rel="noopener noreferrer">SqueezeAILab/LLMCompiler (<code>task_fetching_unit.py</code>, <code>planner.py</code>, <code>output_parser.py</code>)</a>（固定 commit <code>a00c9d35</code>）。</li>
+<li>Plan-and-Act 原论文：Erdogan et al., <a href="https://arxiv.org/abs/2503.09572" target="_blank" rel="noopener noreferrer">Plan-and-Act: Improving Planning of Agents for Long-Horizon Tasks (ICML 2025)</a>（<code>arXiv:2503.09572v2</code>）；Wang et al., <a href="https://arxiv.org/abs/2305.04091" target="_blank" rel="noopener noreferrer">Plan-and-Solve Prompting</a>（<code>arXiv:2305.04091</code>）（核查日期：2026-12-09）。</li>
+</ul>
+</div></section>
+        </div>
+      </details>
+<section class="followups" id="followups" aria-labelledby="followups-title"><div class="followups-heading"><h2 id="followups-title">追问</h2><p>每个追答均可单独展开。</p></div><article class="followup" aria-labelledby="followup-1">
+          <div class="followup-label">追问 01</div><h3 id="followup-1">既然现代前沿大模型原生支持单轮 <code>Parallel Tool Calling</code>（一次返回多个 <code>tool_calls</code> 数组），生产系统还有必要引入 <code>LLMCompiler</code> 或 <code>ReWOO</code> 吗？边界在哪里？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：既然现代前沿大模型原生支持单轮 Parallel Tool Calling（一次返回多个 tool_calls 数组），生产系统还有必要引入 LLMCompiler 或 ReWOO 吗？边界在哪里？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>原生 <code>Parallel Tool Calling</code> 只能表达“单层无依赖扇出（Depth-1 Fan-out）”，无法表达“跨层有向无环图（Multi-hop DAG）”</strong>：若任务结构为“并发查 A 和 B $\to$ 用 A、B 结果调 C 计算比值 $\to$ 同时查独立数据源 D $\to$ 汇总 A/B/C/D”，原生并行工具调用至少需要 <strong>2~3 个完整的客户端—大模型串行往返轮次（RTT）</strong>，且若 D 耗时很长，还会因分层同步屏障（Barrier）产生等待气泡；而 <code>LLMCompiler</code> 在<strong>第 1 次</strong>流式规划中即可一次性绘出完整跨层 DAG，由本地微秒级 <code>TaskFetchingUnit</code> 异步驱动 A、B、D 同时起跑，A、B 一完立即毫秒级衔接 C，无需再次请求大模型。</li>
+<li><strong>选型分界线</strong>：当绝大部分请求只需 $1\sim 2$ 跳简单扇出、且推理网关开启了高命中率 Prefix Caching 时，直接使用原生 <code>Parallel Tool Calling</code> 维护成本最低；当业务存在固定拓扑深层多跳依赖、下游工具 I/O 延迟较高（数百毫秒至数秒），或希望用微调 7B/8B 专用小模型低成本接管编排层时，流式 DAG 规划器具有显著的端到端 P95 延迟与成本优势。</li>
+</ol>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-2">
+          <div class="followup-label">追问 02</div><h3 id="followup-2">在 <code>LLMCompiler</code> 或 <code>ReWOO</code> 的并发 DAG 执行过程中，如果某个上游节点返回空结果、超时报错或类型不匹配，下游依赖节点和 <code>Replanner</code> 应该如何做故障隔离与幂等恢复？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：在 LLMCompiler 或 ReWOO 的并发 DAG 执行过程中，如果某个上游节点返回空结果、超时报错或类型不匹配，下游依赖节点和 Replanner 应该如何做故障隔离与幂等恢复？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>三态结果传播与短路剪枝（Short-Circuit Cancellation）</strong>：<code>TaskFetchingUnit</code> 不应把上游异常堆栈当作普通字符串强行拼进 <code>$1</code> 喂给下游写操作或计算工具（否则会触发级联脏写或语法崩溃）。工程上应将节点状态建模为 <code>SUCCESS | ERROR | SKIPPED</code>：若上游节点 <code>1</code> 经退避重试后仍为 <code>ERROR</code>，所有传递依赖 <code>1</code> 的下游节点立即自动标记为 <code>SKIPPED</code>（不发起外部调用），而无依赖关系的旁路兄弟分支（如节点 <code>2</code>、<code>3</code>）继续正常并发完成以保住局部进度。</li>
+<li><strong><code>Joinner</code> 增量重编译与写操作幂等锚定</strong>：当全图收敛至 <code>join()</code> 时，系统把已成功的节点结果与失败节点的 <code>ERROR</code> 摘要一并交给 <code>Replanner</code>，生成改走备用工具或调整查询词的新子图（严禁重跑已成功节点）；若图中包含具有外部副作用的写工具，必须绑定由 <code>(session_id, plan_epoch, task_idx)</code> 派生的确定性幂等键，防止重规划或网络超时重试引发重复扣款或重复建单。</li>
+</ol>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-3">
+          <div class="followup-label">追问 03</div><h3 id="followup-3">开启推理引擎自动前缀缓存（Automatic Prefix Caching, APC / RadixAttention）后，<code>ReWOO</code> 相比 <code>ReAct</code> 的 $5\times$ 输入 Token 节省比例会发生什么变化？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：开启推理引擎自动前缀缓存（Automatic Prefix Caching, APC / RadixAttention）后，ReWOO 相比 ReAct 的 $5\times$ 输入 Token 节省比例会发生什么变化？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>KV Cache 命中大幅削弱了静态前缀重复预填充的算力差距，但无法消除端到端串行排队延迟</strong>：在无缓存计费模型下，<code>ReAct</code> 每步重发 $\Theta(C + \bm{S} + Q)$ 都要全额重算 Prefill；而在支持 APC 的引擎上，只要多步循环的会话间隔未超过缓存驱逐 TTL 且前缀未被改写，前 $j-1$ 步的上下文均以约 $10%\sim 20%$ 的缓存读取单价命中复用，此时 <code>ReAct</code> 每步真实新增 Prefill 仅剩最新一轮 $(T_{j-1} + A_{j-1} + O_{j-1})$，<code>ReWOO</code> 在纯算力账单上的倍数优势会从 $5\times$ 收敛至约 $1.3\times\sim 2\times$（主要省在少生成中间冗余 Thought 词元及省去多次解码启动开销）。</li>
+<li><strong>不可替代的三大剩余收益</strong>：即便有 100% 理想 Prefix Cache，解耦式 DAG 规划依然保有三项 <code>ReAct</code> 无法通过缓存弥补的核心优势——① <strong>墙钟时间（Wall-Clock Latency）压缩</strong>（消除 $k$ 次模型自回归解码与工具串行等待的累加）；② <strong>超长 HTML/日志场景下的注意力聚焦</strong>（如 <code>Plan-and-Act</code> 主动丢弃旧帧 DOM 防止物理显存溢出与注意力分散，而一旦裁剪中间历史就会立刻击穿 <code>ReAct</code> 的前缀缓存）；③ <strong>异构大小模型解耦路由</strong>（小模型高频规划/执行 + 大模型低频兜底）。</li>
+</ol>
+<hr />
+</div></div></details>
+        </article></section>
+    </main>
+    <footer class="page-footer"><span>AGENT-0072 · 单题笔记</span><a href="../questions/agent-0072-rewoo-llmcompiler-plan-and-act-dag.md" target="_blank" rel="noopener noreferrer">查看题目原文 ↗</a></footer>
+  </div>
+  <dialog class="media-dialog" id="media-dialog" aria-labelledby="media-title"><div class="media-dialog-header"><h2 id="media-title">图片与流程图</h2><button type="button" class="button" id="close-media">关闭</button></div><div class="media-scroll" id="media-content"></div></dialog>
+  <script type="application/json" id="page-data">{"questionId": "agent-0072", "language": "zh"}</script>
+  <script>
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const { questionId, language } = JSON.parse($('#page-data').textContent);
+  const embedded = window.parent !== window;
+  if (embedded) document.body.classList.add('embedded-question');
+  function notifyWorkspace(type, extra = {}) {
+    if (!embedded) return;
+    const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+    window.parent.postMessage({ type, questionId, ...extra }, targetOrigin);
+  }
+  const suffix = language === 'zh' ? '' : `:${language}`;
+  const draftKey = `agent-interview:${questionId}${suffix}:answer:v2`;
+  const legacyKey = `agent-interview:${questionId}${suffix}:v1`;
+  const input = $('#my-answer');
+  let draft = { text: '', updatedAt: null };
+  let storageAvailable = true;
+  // Preserve an earlier prototype's draft without reviving its review controls.
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey) || 'null');
+    if (stored && typeof stored.text === 'string') {
+      draft = { text: stored.text, updatedAt: stored.updatedAt ?? null };
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+      if (legacy && typeof legacy.note === 'string') draft.text = legacy.note;
+    }
+  } catch { storageAvailable = false; }
+  input.value = draft.text;
+  function renderDraft() {
+    $('#word-count').textContent = `${Array.from(draft.text).length} 字`;
+    $('#draft-state').textContent = !storageAvailable ? '仅本次页面保留' : draft.text ? '已自动保存' : '尚未记录';
+    $('#draft-hint').textContent = storageAvailable ? '仅保存在当前浏览器，刷新后保留。' : '浏览器暂不支持保存，请自行复制回答以免丢失。';
+  }
+  input.addEventListener('input', () => {
+    draft = { text: input.value, updatedAt: Date.now() };
+    try { localStorage.setItem(draftKey, JSON.stringify(draft)); storageAvailable = true; }
+    catch { storageAvailable = false; }
+    renderDraft();
+    notifyWorkspace('interview:draft-saved');
+  });
+  renderDraft();
+  $('#reference-answer').addEventListener('toggle', event => {
+    $('#answer-toggle-label').textContent = event.target.open ? '收起答案' : '展开答案';
+  });
+  $$('.followup-answer').forEach(details => details.addEventListener('toggle', () => {
+    details.querySelector('[data-followup-label]').textContent = details.open ? '收起追答' : '展开追答';
+  }));
+  const mediaDialog = $('#media-dialog');
+  let mediaTrigger = null;
+  $$('[data-image-preview]').forEach(button => button.addEventListener('click', () => {
+    const source = button.querySelector('img');
+    const image = new Image();
+    image.src = source.src;
+    image.alt = source.alt;
+    $('#media-content').replaceChildren(image);
+    mediaTrigger = button;
+    mediaDialog.showModal();
+    document.body.style.overflow = 'hidden';
+    $('#close-media').focus();
+  }));
+  $('#close-media').addEventListener('click', () => mediaDialog.close());
+  mediaDialog.addEventListener('close', () => {
+    document.body.style.overflow = '';
+    mediaTrigger?.focus();
+  });
+  let printStates = null;
+  window.addEventListener('beforeprint', () => {
+    if (!printStates) printStates = $$('details').map(details => [details, details.open]);
+    $('#print-draft').textContent = input.value.trim() ? input.value : '（尚未作答）';
+    $$('details').forEach(details => { details.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    printStates?.forEach(([details, open]) => { details.open = open; });
+    printStates = null;
+  });
+  $('#print-page').addEventListener('click', () => window.print());
+  if (embedded) document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.download || link.target === '_blank' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    const file = decodeURIComponent(url.pathname.split('/').pop());
+    if (/^(?:agent|llm|rag|engineering|product)-\d{4}-.+\.html$/.test(file)) {
+      event.preventDefault();
+      notifyWorkspace('interview:navigate', { file });
+    } else if (file === 'index.html') {
+      event.preventDefault();
+      notifyWorkspace('interview:home');
+    }
+  });
+  notifyWorkspace('interview:ready');
+})();
+
+  </script>
+
+</body>
+</html>
