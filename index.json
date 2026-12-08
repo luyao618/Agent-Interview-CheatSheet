@@ -4957,6 +4957,28 @@
       "language": "zh",
       "updated": "2026-12-08",
       "answers_count": 1
+    },
+    {
+      "id": "agent-0072",
+      "title": "解耦式与编译型 Agent 规划架构（ReWOO、LLMCompiler 与 Plan-and-Act）是如何通过证据占位符、流式 DAG 指令调度与接地合成计划突破 ReAct 串行冗余与长程失焦瓶颈的？",
+      "category": "agent",
+      "category_label": "Agent 架构与编排",
+      "tags": [
+        "rewoo",
+        "llmcompiler",
+        "plan-and-act",
+        "dag-scheduling",
+        "decoupled-planning"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开 AI Agent 系统设计与架构面试题库（rohitg00/ai-engineering-from-scratch 与 mindcarver/91ai 解耦与并行规划专题）扩展改编；ReWOO（arXiv:2305.18323）、LLMCompiler（ICML 2024, arXiv:2312.04511）、Plan-and-Act（ICML 2025, arXiv:2503.09572）及官方源码核实（见参考）",
+      "file": "agent-0072-rewoo-llmcompiler-plan-and-act-dag.md",
+      "language": "zh",
+      "updated": "2026-12-09",
+      "answers_count": 1
     }
   ]
 }

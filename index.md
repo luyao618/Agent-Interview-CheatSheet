@@ -2,7 +2,7 @@
 
 > 按**分类 + 序号**排列，点击题目标题即可跳转到对应题解。
 
-**题目总数：222** ｜ 索引来源：[`index.json`](index.json)
+**题目总数：223** ｜ 索引来源：[`index.json`](index.json)
 
 ## 按能力路径浏览
 
@@ -44,7 +44,7 @@
 | 分类 | 数量 | 快速跳转 |
 | :--- | :---: | :--- |
 | 🧠 大模型基础与原理 | 43 | [查看 ↓](#-大模型基础与原理) |
-| 🤖 Agent 架构与编排 | 67 | [查看 ↓](#-agent-架构与编排) |
+| 🤖 Agent 架构与编排 | 68 | [查看 ↓](#-agent-架构与编排) |
 | 🔍 检索增强生成 | 50 | [查看 ↓](#-检索增强生成) |
 | ⚙️ 工程化、部署、性能、成本 | 47 | [查看 ↓](#-工程化部署性能成本) |
 | 📦 AI 产品与落地 | 15 | [查看 ↓](#-ai-产品与落地) |
@@ -105,7 +105,7 @@
 
 ## 🤖 Agent 架构与编排
 
-<sub>分类 ID：`agent` ｜ 共 67 题</sub>
+<sub>分类 ID：`agent` ｜ 共 68 题</sub>
 
 | # | 题目 | 难度 |
 | :---: | :--- | :---: |
@@ -176,6 +176,7 @@
 | 65 | [如何把 Agent 工作流设计变成搜索问题，ADAS 与 AFlow 的探索、评估和停止条件如何不同？](questions/agent-0065-workflow-search-aflow-adas.md) | 🔴 困难 |
 | 66 | [递归改进与进化搜索怎样优化 Harness，为什么保留多样候选可能优于只保留当前最高分？](questions/agent-0066-recursive-harness-evolution.md) | 🔴 困难 |
 | 67 | [类操作系统与时序图谱 Agent 记忆架构（MemGPT / Letta、Mem0 与 Zep / Graphiti）是如何通过虚拟上下文分页、双阶段增量巩固与双时态边失效突破被动 RAG 瓶颈的？](questions/agent-0071-agent-memory-os-memgpt-mem0-graphiti.md) | 🔴 困难 |
+| 68 | [解耦式与编译型 Agent 规划架构（ReWOO、LLMCompiler 与 Plan-and-Act）是如何通过证据占位符、流式 DAG 指令调度与接地合成计划突破 ReAct 串行冗余与长程失焦瓶颈的？](questions/agent-0072-rewoo-llmcompiler-plan-and-act-dag.md) | 🔴 困难 |
 
 <div align="right"><a href="#-ai-题典--目录">↑ 返回顶部</a></div>
 

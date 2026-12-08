@@ -740,6 +740,17 @@
       "images": 0
     },
     {
+      "id": "agent-0072",
+      "file": "agent-0072-rewoo-llmcompiler-plan-and-act-dag.html",
+      "source": "questions/agent-0072-rewoo-llmcompiler-plan-and-act-dag.md",
+      "source_sha256": "69d630bddb3b9265eda69da7fd7e9efd12bf36bb6101004793e8e0ecc6c775d1",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 3,
+      "images": 0
+    },
+    {
       "id": "engineering-0001",
       "file": "engineering-0001-redis-distributed-lock-failover.html",
       "source": "questions/engineering-0001-redis-distributed-lock-failover.md",
