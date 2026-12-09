@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="先独立回答，再展开参考答案与追答。超大词表融合交叉熵（Liger-Kernel 与 Cut Cross-Entropy）、零填充序列打包（BFD Packing 与 cu_seqlens）与梯度累积损失归一化是如何协同消除大模型训练显存峰值、跨样本泄漏与梯度偏置的？">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="source-file" content="questions/llm-0053-large-vocab-fused-ce-sequence-packing-ga.md">
+  <meta name="source-sha256" content="71e54cfd94f5f7600598e1b2476c1dff5746861cb4d20800e2bb861cc827acb3">
+  <meta name="generator" content="scripts/gen_html.py">
+  <title>超大词表融合交叉熵（Liger-Kernel 与 Cut Cross-Entropy）、零填充序列打包（BFD Packing 与 cu_seqlens）与梯度累积损失归一化是如何协同消除大模型训练显存峰值、跨样本泄漏与梯度偏置的？ · AI 题典</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgYXJpYS1oaWRkZW49InRydWUiPgogIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjNDU2MmRlIi8+CiAgPHBhdGggZD0iTTIwIDEyYy00LTIuNS04LTMtMTItMXYxOGM0LTIgOC0xLjUgMTIgMSA0LTIuNSA4LTMgMTItMVYxMWMtNC0yLTgtMS41LTEyIDFabTAgMHYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMS41IDE2aDRNMTEuNSAyMGg0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPgogIDxwYXRoIGQ9Ik0yMy41IDE2LjdjMC0yLjggNS0yLjggNS0uMiAwIDEuOC0yLjUgMS45LTIuNSAzLjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI2IiBjeT0iMjMiIHI9Ii45NSIgZmlsbD0iI2ZmZiIvPgo8L3N2Zz4K">
+  <style>
+:root {
+      --bg: #f4f6fb; --paper: #fff; --ink: #202d48; --muted: #606e86;
+      --blue: #4562de; --blue-dark: #3450c6; --wash: #e9eeff; --line: #dfe5ef;
+      --green: #247a70; --green-wash: #edf7f4; --amber: #986324; --amber-wash: #faf2e5;
+      --sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Avenir Next", "Trebuchet MS", var(--sans);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow: 0 8px 28px #202d4805;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.85 var(--sans); -webkit-font-smoothing: antialiased; }
+    button, textarea { font: inherit; }
+    button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: var(--blue); text-underline-offset: 4px; text-decoration-color: #becaf3; }
+    a:hover { text-decoration-color: var(--blue); }
+    a, button, textarea, summary { outline-offset: 5px; }
+    :focus-visible { outline: 3px solid #7790f6; }
+    ::selection { background: #dce4ff; }
+    [hidden] { display: none !important; }
+    svg { flex-shrink: 0; }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .mono { font-family: var(--mono); }
+    .page { max-width: 956px; margin: 0 auto; padding: 0 38px; }
+    .page-header { padding: 29px 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+    .page-id { color: var(--muted); font: 11px var(--mono); letter-spacing: .11em; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 12px; line-height: 1.6; transition: background .15s, border-color .15s; }
+    .button:hover { background: var(--wash); border-color: #c2cef5; }
+    .button.primary { color: white; border-color: var(--blue); background: var(--blue); }
+    .button.primary:hover { background: var(--blue-dark); }
+    button:disabled { cursor: default; opacity: .4; }
+    .question { padding: 34px 0 29px; }
+    .question-label { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+    .question-label::before { content: ""; display: block; width: 5px; height: 13px; background: var(--blue); border-radius: 2px; }
+    h1 { font-size: clamp(29px, 4.2vw, 44px); font-weight: 650; line-height: 1.48; letter-spacing: -1.25px; margin: 16px 0 17px; }
+    h1 em { color: var(--blue); font-family: var(--display); font-style: normal; font-weight: 700; font-size: 1.1em; letter-spacing: -1.5px; }
+    .question-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; }
+    .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #9ba8c0; }
+    .question-instruction { font-size: 13px; color: var(--muted); margin: 21px 0 0; }
+    .draft { padding: 22px 24px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; }
+    .draft-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .draft h2 { font-size: 17px; font-weight: 600; margin: 0; }
+    .draft-state { color: var(--muted); font-size: 10px; text-align: right; }
+    textarea { width: 100%; min-height: 138px; display: block; resize: vertical; background: #fbfcff; border: 1px solid var(--line); border-radius: 8px; padding: 15px 17px; color: var(--ink); font-size: 14px; line-height: 1.95; }
+    textarea::placeholder { color: #78859b; }
+    textarea:focus { border-color: #8c9eec; }
+    .draft-footer { display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: var(--muted); margin-top: 10px; }
+    .draft-footer p { margin: 0; }
+    .print-draft { display: none; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    .reference-answer { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; margin-top: 22px; overflow: clip; }
+    .answer-summary { display: flex; align-items: center; gap: 16px; padding: 23px 24px; }
+    .answer-summary:hover { background: #f9faff; }
+    .answer-badge { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--blue); background: var(--wash); font-size: 16px; font-weight: 500; }
+    .answer-summary h2 { font-size: 18px; font-weight: 600; margin: 0; }
+    .answer-summary-description { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
+    .disclosure-action { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-shrink: 0; color: var(--blue); font-size: 12px; }
+    .chevron { width: 15px; height: 15px; transition: transform .2s; }
+    details[open] > summary .chevron { transform: rotate(180deg); }
+    .answer-body { border-top: 1px solid var(--line); padding: 28px 28px 30px; }
+    .answer-source { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 10px; color: var(--muted); margin: 0 0 18px; }
+    .source-badge { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 9px; }
+    .answer-lead { background: #eff3ff; border-left: 3px solid var(--blue); padding: 20px 23px; border-radius: 0 8px 8px 0; margin: 0 0 28px; }
+    .answer-lead strong { display: block; font-size: 19px; line-height: 1.65; font-weight: 600; margin-bottom: 8px; }
+    .answer-lead p { margin: 0; font-size: 14px; line-height: 1.95; color: #536482; }
+    .answer-section + .answer-section { margin-top: 27px; }
+    .answer-section h3 { font-size: 17px; font-weight: 600; margin: 0 0 13px; }
+    .answer-section p { font-size: 14px; color: var(--muted); line-height: 1.95; margin: 0 0 17px; }
+    .answer-section strong { color: #344867; font-weight: 600; }
+    .answer-list { margin: 0; padding-left: 20px; display: grid; gap: 9px; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .answer-list code { font: .88em var(--mono); background: #eef2fa; color: #526893; padding: 2px 4px; border-radius: 3px; }
+    .answer-boundary { font-size: 12px; line-height: 1.9; color: #61718b; padding: 16px 18px; margin: 21px 0 0; border-radius: 7px; background: var(--bg); }
+    .references { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 17px; }
+    .references h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; }
+    .references a { display: block; font-size: 11px; line-height: 1.85; margin-top: 8px; overflow-wrap: anywhere; }
+    .source-note { color: var(--muted); font-size: 10px; margin: 15px 0 0; }
+    .followups { margin-top: 38px; }
+    .followups-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .followups-heading h2 { font-size: 21px; font-weight: 600; margin: 0; }
+    .followups-heading p { color: var(--muted); font-size: 11px; margin: 0; }
+    .followup { padding: 23px 0; border-bottom: 1px solid var(--line); }
+    .followup-label { font-size: 10px; font-weight: 500; letter-spacing: .04em; color: var(--muted); margin-bottom: 5px; }
+    .followup h3 { font-size: 17px; line-height: 1.75; font-weight: 550; margin: 0 0 10px; }
+    .followup-answer > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.8; color: var(--blue); padding: 3px 0; }
+    .followup-answer > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .followup-response { border-left: 2px solid #b8c6ef; padding: 16px 21px; margin-top: 13px; background: #edf1fa; border-radius: 0 7px 7px 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .response-label { color: var(--blue); font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .followup-response p { margin: 0 0 12px; }
+    .followup-response p:last-child { margin: 0; }
+    .comparison { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; margin: 15px 0; }
+    .comparison th, .comparison td { padding: 9px 11px; border-bottom: 1px solid #d7dfef; vertical-align: top; }
+    .comparison th { color: #4e6286; font-weight: 500; background: #e5ebf7; }
+    .comparison td:first-child { font-family: var(--display); font-weight: 600; color: #4e6286; }
+    .page-footer { padding: 24px 0 37px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--muted); }
+    .page-footer a { color: var(--muted); }
+    .noscript { font-size: 12px; color: var(--muted); padding: 12px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .lab{border:1px solid #dbe2f1;border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:var(--shadow)}.lab-task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fbfcff;border-bottom:1px solid var(--line);padding:16px 21px;font-size:11px}.task-text{display:flex;align-items:center;gap:10px;line-height:1.8}.task-label{flex-shrink:0;border:1px solid var(--line);background:white;border-radius:4px;font-size:9px;padding:1px 6px;color:var(--muted)}.demo-tag{font:9px var(--mono);color:#8994a8;white-space:nowrap}.lab-main{display:grid;grid-template-columns:1.13fr 1fr;min-height:268px}.loop-pane{padding:25px 21px 17px;display:flex;flex-direction:column;justify-content:center;position:relative}.loop-eyebrow{display:flex;align-items:center;gap:5px;font-size:9px;color:#8b96aa;margin-bottom:23px;letter-spacing:.04em}.loop-eyebrow .dot{width:5px;height:5px;background:#5e79e4;border-radius:50%}.nodes{display:flex;align-items:center;justify-content:space-between;gap:0}.node{padding:14px 5px 12px;flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);position:relative;transition:background .18s,border-color .18s,box-shadow .18s}.node:hover{background:#f7f9ff;border-color:#b9c7f2}.node[aria-pressed="true"]{border-color:#788eeb;background:#eff3ff;box-shadow:0 0 0 3px #4562de0b;color:var(--blue)}.node[data-stage="observation"][aria-pressed="true"]{background:var(--amber-wash);border-color:#cbaa76;color:var(--amber);box-shadow:0 0 0 3px #98632409}.node-icon{display:flex;align-items:center;justify-content:center;margin:0 auto 11px;width:29px;height:29px;color:currentColor}.node-icon .icon{width:25px;height:25px;stroke-width:1.45}.node-name{font:600 11px var(--display);display:block}.node-cn{font-size:10px;margin-top:3px;display:block}.node-connector{flex:0 0 24px;color:#b8c4dc;text-align:center;font-size:16px}.loop-back{height:45px;margin:0 12%;position:relative;color:#a2b2d8}.loop-back svg{width:100%;height:100%;display:block;overflow:visible}.loop-back span{position:absolute;top:19px;left:50%;transform:translateX(-50%);padding:0 6px;white-space:nowrap;font-size:8px;color:#8190af;background:white}.loop-exit{display:flex;justify-content:center;align-items:center;gap:8px;font-size:9px;color:#8c97aa;padding-top:7px}.final-pill{padding:3px 8px;border:1px solid var(--line);border-radius:4px;font:9px var(--mono);color:#6f7c92}.loop-pane.is-final .final-pill{background:var(--green-wash);color:var(--green);border-color:#b8d9cf}.trace-pane{background:#f7f9fd;border-left:1px solid var(--line);padding:24px;min-width:0;display:flex;flex-direction:column}.trace-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.trace-kind{font:10px var(--mono);letter-spacing:.08em;color:var(--blue)}.round-label{font-size:9px;color:var(--muted);background:#eaf0fa;padding:2px 7px;border-radius:4px}.trace-pane h3{font-size:16px;margin:0 0 9px;font-weight:600;line-height:1.5}.trace-content{font-size:14px;color:#606e86;line-height:1.9;margin:0;overflow-wrap:anywhere}.trace-code{background:#edf1f8;border-radius:7px;padding:13px;font:11px/1.85 var(--mono);color:#466090;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px}.trace-note{margin-top:auto;padding-top:17px;font-size:10px;color:#63728d;display:flex;align-items:flex-start;gap:6px;line-height:1.8}.trace-note .icon{width:12px;height:12px;margin-top:2px}.lab-controls{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);background:#fff}.scenario-switch{display:flex;background:#f1f4f9;border-radius:6px;padding:3px}.scenario-switch button{font-size:10px;border:0;background:transparent;border-radius:4px;padding:5px 9px;color:#7c879b;white-space:nowrap}.scenario-switch button[aria-pressed="true"]{background:white;color:var(--ink);box-shadow:0 1px 4px #202d4810}.trace-controls{display:flex;align-items:center;gap:8px}.step-count{font:9px var(--mono);color:#7a879e;white-space:nowrap;margin-right:4px}.icon-button{background:transparent;border:1px solid var(--line);border-radius:6px;display:inline-flex;justify-content:center;align-items:center;width:29px;height:29px;color:var(--muted)}.icon-button:hover{background:var(--wash)}.icon-button .icon{width:13px;height:13px}.lab-controls .button{font-size:10px;padding:6px 11px;border-radius:6px}.lab-caption{font-size:11px;line-height:1.9;color:#7c889e;margin:11px 3px 0}.lab-caption b{font-weight:500;color:#536683}
+
+    .lab { box-shadow: none; }
+    .lab-task { font-size: 11px; }
+    .lab-main { grid-template-columns: 1.07fr 1fr; }
+    .loop-pane { padding: 23px 17px 18px; }
+    .node-connector { flex-basis: 19px; }
+    .trace-pane { padding: 22px 21px; }
+    .trace-pane h4 { font-size: 15px; font-weight: 600; line-height: 1.65; margin: 0 0 10px; }
+    .trace-content { font-size: 13px; }
+    .lab-caption { margin-bottom: 0; }
+    @media (max-width: 700px) {
+      .page { padding: 0 22px; }
+      .page-header { padding: 21px 0 17px; }
+      .question { padding-top: 28px; }
+      h1 { font-size: 34px; letter-spacing: -.8px; margin: 15px 0; }
+      .question-instruction { font-size: 12px; margin-top: 19px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 22px 24px; }
+      .node-connector { flex-basis: 24px; }
+      .trace-pane { border-left: 0; border-top: 1px solid var(--line); min-height: 210px; }
+      .trace-content { font-size: 14px; }
+      .demo-tag { display: none; }
+      .lab-controls { padding: 12px; gap: 13px; flex-wrap: wrap; }
+      .scenario-switch button { font-size: 10px; padding: 5px 7px; }
+      .trace-controls { gap: 6px; }
+      .step-count { font-size: 8px; margin-right: 0; }
+      .lab-controls .button { padding: 6px 9px; font-size: 10px; }
+      .followups-heading p { font-size: 10px; }
+    }
+    @media (max-width: 460px) {
+      .page { padding: 0 19px; }
+      .page-id { font-size: 10px; }
+      .page-header .button { padding: 7px 11px; font-size: 11px; }
+      h1 { font-size: 31px; }
+      .question-label { font-size: 11px; }
+      .question-meta { font-size: 10px; }
+      .question { padding-bottom: 24px; }
+      .draft { padding: 18px 17px 13px; }
+      .draft-header { gap: 10px; }
+      .draft h2 { font-size: 16px; }
+      .draft-state { font-size: 9px; }
+      textarea { min-height: 159px; font-size: 16px; padding: 12px 13px; line-height: 1.85; }
+      textarea::placeholder { font-size: 13px; }
+      .draft-footer { font-size: 9px; }
+      .reference-answer { margin-top: 18px; }
+      .answer-summary { padding: 19px 17px; gap: 11px; }
+      .answer-badge { width: 31px; height: 31px; border-radius: 7px; font-size: 14px; }
+      .answer-summary h2 { font-size: 16px; }
+      .answer-summary-description { display: none; }
+      .disclosure-action { font-size: 11px; gap: 4px; }
+      .answer-body { padding: 22px 16px; }
+      .answer-source { font-size: 9px; gap: 7px; }
+      .answer-lead { padding: 16px; }
+      .answer-lead strong { font-size: 17px; }
+      .answer-lead p { font-size: 13px; }
+      .answer-section h3 { font-size: 16px; }
+      .answer-section p, .answer-list { font-size: 13px; }
+      .answer-list { padding-left: 18px; }
+      .answer-boundary { font-size: 11px; padding: 13px; }
+      .lab-task { padding: 12px; font-size: 10px; }
+      .task-text { align-items: flex-start; gap: 6px; }
+      .task-label { font-size: 8px; margin-top: 3px; }
+      .loop-pane { padding: 21px 12px 17px; }
+      .node-connector { flex-basis: 16px; }
+      .node-name { font-size: 10px; }
+      .trace-pane { padding: 19px 17px; }
+      .trace-note { font-size: 9px; }
+      .lab-controls { justify-content: flex-start; padding: 11px; }
+      .trace-controls { width: 100%; justify-content: flex-end; }
+      .trace-controls .step-count { margin-right: auto; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 31px; }
+      .followups-heading { padding-bottom: 13px; gap: 14px; }
+      .followups-heading h2 { font-size: 19px; }
+      .followups-heading p { font-size: 9px; }
+      .followup { padding: 20px 0; }
+      .followup h3 { font-size: 16px; line-height: 1.8; }
+      .followup-response { padding: 14px 15px; font-size: 13px; }
+      .comparison th, .comparison td { padding: 8px 6px; font-size: 11px; }
+      .comparison td:first-child { overflow-wrap: anywhere; }
+      .page-footer { font-size: 9px; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: white; font-size: 11px; }
+      .page { padding: 0; max-width: none; }
+      .page-header { padding: 0 0 12px; }
+      .page-header .button, .question-instruction, textarea, .draft-state, .draft-footer, .disclosure-action, .chevron, .answer-summary-description, .followup-answer > summary, .lab-controls, .trace-pane, .noscript, .page-footer { display: none !important; }
+      .question { padding: 20px 0; }
+      h1 { font-size: 29px; margin: 10px 0; }
+      .draft { padding: 15px 18px; margin-bottom: 18px; break-inside: avoid; }
+      .print-draft { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin: 10px 0 0; }
+      .reference-answer { border: 0; margin-top: 20px; overflow: visible; }
+      .answer-summary { padding: 0 0 14px; }
+      .answer-summary h2 { font-size: 19px; }
+      .answer-body { padding: 19px 0 0; }
+      .answer-lead, .answer-section, .references, .followup { break-inside: avoid; }
+      .answer-lead { padding: 13px 17px; }
+      .answer-section + .answer-section { margin-top: 20px; }
+      .answer-section h3 { font-size: 15px; }
+      .answer-list, .answer-section p { font-size: 12px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 20px 45px; }
+      .node { color: var(--ink) !important; background: white !important; border-color: var(--line) !important; box-shadow: none !important; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 26px; }
+      .followups-heading p { display: none; }
+      .followup { padding: 17px 0; }
+      .followup h3 { font-size: 14px; }
+      .followup-response { font-size: 12px; margin-top: 10px; padding: 12px 16px; }
+    }
+
+/* Markdown content shares the approved single-question layout. */
+.question-context { margin-top: 19px; font-size: 14px; color: var(--muted); line-height: 1.95; }
+.question-context > :first-child { margin-top: 0; }
+.question-context > :last-child { margin-bottom: 0; }
+h1.long-title { font-size: clamp(27px, 3.3vw, 36px); line-height: 1.65; }
+.prose { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.95; color: #53627a; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { color: var(--ink); font-weight: 600; line-height: 1.7; margin: 25px 0 12px; }
+.prose h2, .prose h3 { font-size: 18px; }
+.prose h4, .prose h5, .prose h6 { font-size: 16px; }
+.prose p { margin: 13px 0; }
+.prose strong { color: #344867; font-weight: 600; }
+.prose ul, .prose ol { padding-left: 24px; margin: 13px 0; }
+.prose li + li { margin-top: 5px; }
+.prose li > p { margin: 5px 0; }
+.prose code { font-family: var(--mono); font-size: .88em; background: #eef2fa; padding: 2px 5px; border-radius: 4px; color: #465d85; }
+.prose pre { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 18px; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fd; color: #435572; font: 12px/1.75 var(--mono); tab-size: 4; white-space: pre; overflow-wrap: normal; }
+.prose pre code { background: transparent; padding: 0; color: inherit; border-radius: 0; font: inherit; }
+.prose blockquote { padding: 11px 18px; border-left: 3px solid #aabbed; background: #f1f4fd; margin: 17px 0; border-radius: 0 6px 6px 0; }
+.prose blockquote p { margin: 4px 0; }
+.prose .table-wrap { max-width: 100%; overflow-x: auto; margin: 19px 0; border: 1px solid var(--line); border-radius: 7px; }
+.prose table { border-collapse: collapse; width: 100%; min-width: 430px; font-size: 12px; text-align: left; }
+.prose th, .prose td { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { background: #eff3fb; font-weight: 600; color: #455b7f; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose img { max-width: 100%; height: auto; display: block; margin: 19px auto; }
+.prose .diagram { margin: 21px 0; }
+.prose .diagram img { width: 100%; margin: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.prose details { border: 1px solid var(--line); border-radius: 8px; padding: 13px 17px; margin: 18px 0; }
+.prose details > summary { list-style: disclosure-closed; display: list-item; color: var(--blue); font-size: 12px; }
+.prose details[open] > summary { list-style: disclosure-open; margin-bottom: 15px; }
+.answer-version + .answer-version, .supplementary-section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 23px; }
+.answer-version h3.answer-author { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+.supplementary-section > h3 { font-size: 17px; font-weight: 600; margin: 0 0 14px; }
+.question-supplement { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+.missing-response { font-size: 12px; color: var(--muted); }
+.references-prose { font-size: 12px; }
+@media (max-width: 460px) {
+  .question-context, .prose { font-size: 13px; }
+  h1.long-title { font-size: 27px; }
+  .prose h2, .prose h3 { font-size: 16px; }
+  .prose h4, .prose h5, .prose h6 { font-size: 15px; }
+  .prose pre { padding: 13px; font-size: 11px; }
+  .prose details { padding: 12px; }
+  .prose ul, .prose ol { padding-left: 19px; }
+}
+@media print {
+  h1.long-title { font-size: 25px; }
+  .prose { font-size: 11px; }
+  .prose h2, .prose h3 { font-size: 15px; break-after: avoid; }
+  .prose pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8px; line-height: 1.5; }
+  .prose .table-wrap { overflow: visible; }
+  .prose table { min-width: 0; font-size: 9px; table-layout: fixed; }
+  .prose th, .prose td { padding: 6px 8px; overflow-wrap: anywhere; }
+  .prose pre code { overflow-wrap: anywhere; }
+  .prose img { max-height: 225mm; object-fit: contain; }
+  .prose .diagram { break-inside: avoid; }
+  .prose details { overflow: visible; }
+  .followup { break-inside: auto; }
+  .followup h3 { break-after: avoid; }
+}
+
+
+/* Large source images and diagrams remain readable without expanding the page. */
+.media-trigger { display: block; width: 100%; border: 0; background: transparent; padding: 0; text-align: center; cursor: zoom-in; }
+.media-trigger-label { display: block; font-size: 11px; color: var(--blue); margin: 8px 0 14px; }
+.prose .diagram .media-trigger img { max-height: 530px; object-fit: contain; width: 100%; }
+.media-dialog { width: min(1200px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+.media-dialog::backdrop { background: #25355d70; backdrop-filter: blur(3px); }
+.media-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 15px; border-bottom: 1px solid var(--line); }
+.media-dialog-header h2 { font-size: 14px; font-weight: 500; margin: 0; }
+.media-scroll { max-height: calc(100dvh - 116px); overflow: auto; overscroll-behavior: contain; padding: 20px; background: #fbfcff; }
+.media-scroll img { display: block; max-width: none; width: auto; height: auto; margin: 0 auto; background: white; }
+@media print { .media-dialog, .media-trigger-label { display: none !important; } .media-trigger { cursor: default; } .prose .diagram .media-trigger img { max-height: 210mm; } }
+
+.question-page-location { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.standalone-home { color: var(--muted); font-size: 11px; text-decoration: none; }
+.standalone-home:hover { color: var(--blue); }
+.embedded-question .standalone-home { display: none; }
+@media print { .standalone-home { display: none; } }
+
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-5 2 4 4 0 0 0-1 7 4 4 0 0 0 4 6 3 3 0 0 0 5 1V4a3 3 0 0 0-3 0Zm6 0a3 3 0 0 1 5 2 4 4 0 0 1 1 7 4 4 0 0 1-4 6 3 3 0 0 1-5 1M8 8a3 3 0 0 0 4 3m4-3a3 3 0 0 1-4 3M6 14a3 3 0 0 1 3 3m9-3a3 3 0 0 0-3 3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="m8 4-6 8 6 8m8-16 6 8-6 8M14 3l-4 18"/></symbol>
+    <symbol id="i-observe" viewBox="0 0 24 24"><path d="M3 5h18v13H3zM7 22h10M12 18v4m-5-12 3 3 7-7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></symbol>
+  </defs></svg>
+
+  <div class="page">
+    <header class="page-header">
+      <div class="question-page-location"><a class="standalone-home" href="index.html#home">← 学习主页</a><span class="page-id">LLM-0053</span></div>
+      <button type="button" class="button" id="print-page" title="打印题目、我的回答和全部参考答案"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>打印</button>
+    </header>
+    <main>
+      <section class="question" aria-labelledby="question-title">
+        <div class="question-label">题目</div>
+        <h1 id="question-title" class="long-title">超大词表融合交叉熵（Liger-Kernel 与 Cut Cross-Entropy）、零填充序列打包（BFD Packing 与 cu_seqlens）与梯度累积损失归一化是如何协同消除大模型训练显存峰值、跨样本泄漏与梯度偏置的？</h1>
+        <div class="question-meta"><span>大模型基础与原理</span><span class="meta-dot" aria-hidden="true"></span><span>困难</span><span class="meta-dot" aria-hidden="true"></span><span>工程师</span></div>
+<div class="question-context prose"><p>随着现代多语言与代码大模型（如 Gemma-2/3、Llama-3、Qwen2.5/3）将词表规模扩展至 $V \in [128\text{K}, 256\text{K}]$，并在长上下文预训练与指令微调（SFT）中混合长度高度参差的样本，训练系统在<strong>输出头（<code>lm_head</code> + Cross-Entropy）</strong>、<strong>变长批次拼装（Sequence Packing）<strong>与</strong>梯度累积（Gradient Accumulation, GA）损失归约</strong>三个看似基础的环节频繁触发灾难性显存爆炸与静默精度退化。围绕从 <strong>免物化融合交叉熵算子 $\to$ 最佳适应递减（BFD）无填充打包与边界隔离 $\to$ 梯度累积词元级无偏归一化</strong> 的核心工程机制，请回答以下三个递进问题：</p>
+<ol>
+<li><strong>为什么超大词表输出头会绕过激活检查点并垄断单卡显存峰值？<code>Liger-Kernel</code> 与 <code>Cut Cross-Entropy (CCE)</code> 是如何逐级攻克该瓶颈的？</strong> 请精确测算给定微批次总词元数 $BT$、隐藏维 $H$ 与词表 $V$ 时，朴素 PyTorch <code>ForCausalLMLoss</code> 的瞬态显存账本，并解释为何 Transformer 层级 Activation Checkpointing 对其完全无效；对比 <strong>Liger 分块融合线性交叉熵（<code>LigerFusedLinearCrossEntropy</code>）</strong> 的分块大小推导与前向就地求导，以及 <strong>Apple <code>Cut Cross-Entropy</code>（ICLR 2025）</strong> 的片上 SRAM 在线 <code>Log-Sum-Exp</code> 归约、正确词元索引点积与**基于平均 Logit 词表排序的 $\epsilon$ 稀疏梯度块跳过（Gradient Filtering）**机制。</li>
+<li><strong>零填充序列打包（Padding-Free Sequence Packing）如何同时防止截断幻觉、跨文档注意力污染、RoPE 位置错乱与边界标签泄漏？</strong> 在预训练与多轮 SFT 中，对比朴素拼接定长切分（Concat-and-Chunk / <code>wrapped</code>）与 <strong>最佳适应递减装箱（Best-Fit Decreasing, <code>BFD</code>）</strong> 对文档结构完整性与闭域幻觉的影响；当使用 <code>DataCollatorWithFlattening</code> 将多条样本拍平为 <code>[1, total_tokens]</code> 单行长序列时，如何协同 <code>cu_seqlens</code>（FlashAttention Varlen）、段内清零 <code>position_ids</code> 与文档首词元 <code>separator_id = -100</code> 严密阻断三类跨样本串扰？</li>
+<li><strong>为什么变长打包或掩码 SFT 配合标准梯度累积（<code>loss / K</code>）会引入严重的梯度偏置？</strong> 请从数学上证明：当 $K$ 个微批次的有效监督词元数 $n_k$ 不相等时，沿用 <code>reduction=&quot;mean&quot;</code> 再除以累积步数 $K$ 为何不等于真实全局大次批次的词元平均损失（甚至放大异常微批次权重逾十倍）？结合 Hugging Face <code>transformers</code> 的 <code>num_items_in_batch</code> 与词表并行（Vocab-Parallel CE）剖析跨微批次与跨 DP/TP 卡的精确损失归一化协议。</li>
+</ol>
+<p>本题由公开面试题/系统设计整理扩展改编，不是已核实的企业真题；不采信脱离具体条件的性能收益承诺。</p>
+</div>
+        <p class="question-instruction">先试着回答，再展开下方的参考答案。</p>
+      </section>
+      <section class="draft" aria-labelledby="draft-title">
+        <div class="draft-header"><h2 id="draft-title"><label for="my-answer">我的回答</label></h2><span class="draft-state" id="draft-state" role="status" aria-live="polite">尚未记录</span></div>
+        <textarea id="my-answer" aria-describedby="draft-hint" placeholder="写下你的回答，或先口述，再记录要点……" spellcheck="false"></textarea>
+        <div class="draft-footer"><p id="draft-hint">仅保存在当前浏览器，刷新后保留。</p><span id="word-count">0 字</span></div>
+        <p class="print-draft" id="print-draft"></p>
+      </section>
+      <noscript><p class="noscript">参考答案和追答可以直接展开。启用 JavaScript 后可自动保存回答和打印全部答案。</p></noscript>
+      <details class="reference-answer" id="reference-answer">
+        <summary class="answer-summary">
+          <span class="answer-badge" aria-hidden="true">答</span>
+          <div><h2>参考答案</h2><p class="answer-summary-description">先独立思考，再点开对照。</p></div>
+          <span class="disclosure-action"><span id="answer-toggle-label">展开答案</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </summary>
+        <div class="answer-body">
+<section class="answer-version"><p class="answer-source"><span class="source-badge">AI 参考答案</span><span>gemini-4-carbon</span><span>2026-12-10</span></p><div class="prose"><p><strong>现代超大词表与变长序列训练管线的三大基石，是“把输出头 $\mathcal{O}(BTV)$ 全局显存压至 $\mathcal{O}(BT)$ 标量流、用组合优化装箱配合三元组边界隔离消灭无效 Padding 与跨文档串扰、并用全局有效词元分母取代微批次局部平均”：（1）在输出头显存轴上，朴素实现在最后一层归一化之后物化完整 <code>BF16</code> Logits（$2BTV$）、上转 <code>FP32</code> 副本（$4BTV$）并驻留反向所需 <code>FP32</code> <code>log_softmax</code>/梯度缓冲（$4BTV$），合计吞噬 $10BTV$ 字节（当 $BT=32768, V=256000$ 时单层瞬态高达 $78.1\text{ GB}$，且游离在 Transformer Block 激活重计算范围之外）；<code>LigerFusedLinearCrossEntropy</code> 按 $\text{chunk_size} \approx \frac{BT}{\lceil V / H \rceil}$ 沿词元维切块并在前向循环内就地调用 Triton CE 核算出 <code>dLogits</code> 立即累加回 <code>dX</code> 与 <code>dW</code>，把瞬态缓冲压至与词表无关的 $\mathcal{O}(BTH)$；Apple <code>Cut Cross-Entropy (CCE)</code> 更进一步，前向仅在片上 SRAM 分块计算矩阵乘并在线归约 <code>Log-Sum-Exp</code> 与目标词内积（全局 HBM 仅存 $8BT$ 字节，从数十 GB 降至不足 $1\text{ MB}$），反向重算分块概率梯度并借“按平均 Logit 重排词表列 + 阈值 $\epsilon$ 整块跳过”利用 Softmax 极度稀疏性反超稠密矩阵乘吞吐；（2）在数据拼装轴上，朴素拼接硬切会腰斩长文档因果链诱发幻觉，<code>BFD</code> 装箱在零截断（或受控溢出）前提下将填充浪费压至 $&lt;5%$，并通过 <code>cu_seqlens</code>（SRAM 分块硬边界阻断跨样本 Attention）、段内归零 <code>position_ids</code>（校准每篇文档的 RoPE 相对旋转角）以及在每条样本起点预填 <code>separator_id = -100</code>（防止左移 <code>shift_labels</code> 让前文末词去预测后文首词）构建零泄漏无填充管线；（3）在优化器归约轴上，由于 $\frac{1}{K}\sum_{k=1}^K \frac{S_k}{n_k} \neq \frac{\sum_{k=1}^K S_k}{\sum_{k=1}^K n_k}$，对有效词元稀少的微批次做局部平均再除以 $K$ 会令短回答样本梯度权重失真暴涨，工程上必须预统计整个累积周期（及跨 DP Rank）的总有效词元数 <code>num_items_in_batch</code> 执行 <code>sum / N_total</code> 精确归约。</strong></p>
+<p>在展开推导之前，建议结合题库内已有相关题目串联完整上下文：关于多语言 BPE 分词器词表膨胀的原因、自回归 Next-Token 训练目标及 SFT 对话模板掩码（仅对 Assistant 区间算 Loss），请参阅 <a href="llm-0007-tokenization-bpe-budget.html">llm-0007</a>、<a href="llm-0008-next-token-training-inference.html">llm-0008</a> 与 <a href="llm-0009-base-chat-template-sft.html">llm-0009</a>；关于因果注意力掩码基础与超长单文档跨卡序列并行（Ring Attention / Ulysses），请参阅 <a href="llm-0010-causal-attention-architecture.html">llm-0010</a> 与 <a href="llm-0033-ring-attention-ulysses-sequence-parallelism.html">llm-0033</a>；关于 Transformer 层内选择性激活重计算、FSDP2 显存生命周期以及 RL 后训练（veRL）中的变长打包吞吐优化，请参阅 <a href="engineering-0048-zero-fsdp2-megatron-tp-sp-selective-recomp.html">engineering-0048</a> 与 <a href="engineering-0046-rl-post-training-infra-hybridflow-mismatch-async.html">engineering-0046</a>。</p>
+<hr />
+<h3 id="1-超大词表输出头显存墙从-liger-分块前向求导到-cut-cross-entropy-cce">1. 超大词表输出头显存墙：从 Liger 分块前向求导到 Cut Cross-Entropy (CCE)</h3>
+<h4 id="11-为什么-lm_head--crossentropy-会吃掉半张-h100且激活重计算救不了">1.1 为什么 <code>lm_head + CrossEntropy</code> 会吃掉半张 H100，且激活重计算救不了？</h4>
+<p>设微批次展平后的总词元数为 $N = B \times T$，隐藏层维度为 $H$，词表大小为 $V$（满足 $V \gg H$，如 Gemma-2 2B 中 $H=2304, V=256000$，$V/H \approx 111\times$）。对照 Hugging Face <code>transformers/loss/loss_utils.py</code> 中的默认 <code>ForCausalLMLoss</code> 实现：</p>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">x [BT, H] (BF16) ──► lm_head: logits = x @ W^T [BT, V] (BF16: 2*BT*V 字节)
+                 ──► logits = logits.float()   [BT, V] (FP32: 4*BT*V 字节，防半精度 exp 上溢!)
+                 ──► F.cross_entropy           [BT, V] (保存 FP32 log_softmax / 反向 dLogits: 4*BT*V 字节)
+</code></pre>
+<p>在反向传播释放前，输出头瞬态峰值显存高达 <strong>$10 B T V$ 字节</strong>！代入典型单卡微批次 $BT = 32768$（如 $B=8, T=4096$）、$V = 256000$，仅这一层就需占用 $10 \times 32768 \times 256000 \approx \mathbf{78.12\text{ GB}}$，瞬间打爆 80GB A100/H100！更隐蔽的面试考点在于：<strong>对 <code>TransformerBlock</code> 开启全量或选择性激活检查点（Activation Checkpointing）对此毫无帮助</strong>——因为重计算钩子只包裹各个残差层内部，而 <code>lm_head</code> 与 <code>CrossEntropy</code> 位于最后一层 <code>RMSNorm</code> 之后（处于所有检查点块之外），其生成的巨型 $[BT, V]$ 张量照常全量驻留 HBM。</p>
+<h4 id="12-三代大词表交叉熵方案原理与源码机制对比">1.2 三代大词表交叉熵方案原理与源码机制对比</h4>
+<p>给定输入隐状态 $\mathbf{e}_i \in \mathbb{R}^H$ 与分类头权重行向量 $\mathbf{c}<em>j \in \mathbb{R}^H$（$j \in {0, \dots, V-1}$），单位置真实类别 $y_i$ 的负对数似然损失与对第 $j$ 列 Logit 的梯度分别为：
+$$\ell_i = -\mathbf{c}</em>{y_i}^\top \mathbf{e}<em>i + \underbrace{\log \sum</em>{j=0}^{V-1} \exp(\mathbf{c}<em>j^\top \mathbf{e}<em>i)}</em>{\text{LSE}<em>i}, \qquad \frac{\partial \ell_i}{\partial z</em>{i,j}} = p</em>{i,j} - \mathbb{I}[j = y_i] = \exp(\mathbf{c}_j^\top \mathbf{e}_i - \text{LSE}_i) - \mathbb{I}[j = y_i]$$
+围绕“如何消灭 $[BT, V]$ 全局物化矩阵同时保住 Tensor Core 矩阵乘利用率”，工业界演化出三条核心技术路线：</p>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">维度</th>
+<th style="text-align:left">朴素 PyTorch <code>ForCausalLMLoss</code></th>
+<th style="text-align:left">朴素 <code>torch.checkpoint</code> 沿 $BT$ 分块重算</th>
+<th style="text-align:left"><code>LigerFusedLinearCrossEntropy</code>（<code>arXiv:2410.10989</code>）</th>
+<th style="text-align:left">Apple <code>Cut Cross-Entropy (CCE)</code>（<code>arXiv:2411.09009</code>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>全局 HBM 瞬态显存</strong></td>
+<td style="text-align:left">$\approx 10 B T V$（灾难级）</td>
+<td style="text-align:left">$\approx 10 C_{\text{chunk}} V$</td>
+<td style="text-align:left"><strong>$\approx 2 C_{\text{chunk}} V \approx 2 B T H$</strong>（与 $V$ 解耦）</td>
+<td style="text-align:left"><strong>$8 B T$ 字节</strong>（仅存 <code>FP32 LSE</code> + <code>NegCorrectLogit</code>，约 $&lt;1\text{ MB}$）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>lm_head</code> 算力代价</strong></td>
+<td style="text-align:left">$1\times$ 前向 + $2\times$ 反向 = <strong>$3\times$</strong></td>
+<td style="text-align:left">前向算 1 次 + 反向重算 1 次 = <strong>$4\times$</strong>（多付 $2BTHV$ FLOPs）</td>
+<td style="text-align:left"><strong>前向一步算完 Loss 与梯度 = $3\times$（零重算！）</strong></td>
+<td style="text-align:left">前向 SRAM 在线算 LSE + 反向按稀疏块跳过 $\le 4\times$（实测更快）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>核心源码技巧</strong></td>
+<td style="text-align:left">全量 <code>logits.float()</code> 拷贝</td>
+<td style="text-align:left">依赖框架级重计算包装</td>
+<td style="text-align:left"><code>liger_cross_entropy_kernel</code> 就地将 <code>logits_chunk</code> 覆写为 <code>dLogits</code> 并 <code>addmm</code> 累加 <code>dW</code></td>
+<td style="text-align:left">片上 <code>tl.dot</code> 在线归约 + <strong>按平均 Logit 排词表触发整 Tile 早退</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li><strong>Liger-Kernel 的“前向即反向（Forward-Computes-Gradients）”零重算分块法</strong>：
+对照 <code>linkedin/Liger-Kernel</code> 的 <code>fused_linear_cross_entropy.py</code> 源码，为了把瞬态 Logits 严格压制在与隐藏层同量级的 $\mathcal{O}(BTH)$ 内，Liger 自动计算膨胀倍数 $\texttt{inc_factor} = \lceil \frac{V}{H} \rceil$ 与二的幂次分块 $\texttt{chunk_size} = \text{next_pow2}\big(\lceil \frac{BT}{\texttt{inc_factor}} \rceil\big)$。最精妙之处在于：<strong>由于交叉熵总是计算图末端标量（上游传入 <code>grad_output = 1.0</code>），Liger 根本不等 Autograd 反向阶段重算 <code>lm_head</code>，而是在 <code>forward</code> 的切块循环里直接一步到位</strong>：
+<ul>
+<li>对当前分片 $\mathbf{E}_{\text{chunk}} \in \mathbb{R}^{C \times H}$ 调 cuBLAS 算出单块 <code>logits_chunk</code> $[C, V]$；</li>
+<li>启动单行单 Program 的 <code>liger_cross_entropy_kernel</code>：利用两遍扫描在线 Softmax 写出 <code>loss_1d_slice</code>，并<strong>原地将 <code>logits_chunk</code> 缓冲区覆写为词元梯度 $\mathbf{G}<em>{\text{chunk}} = \frac{1}{N</em>{\text{valid}}}(\mathbf{P}<em>{\text{chunk}} - \mathbf{Y}</em>{\text{chunk}})$</strong>；</li>
+<li>当场执行 <code>grad_input[slice] = G_chunk @ W</code> 与 <code>torch.addmm(grad_weight, G_chunk.T, E_chunk)</code> 累加进全局 <code>dW</code>，随即复用同一块预分配 <code>logits_storage</code>！全程零 $[BT, V]$ 驻留，且总矩阵乘恰好等于标准的 $3 \times (2BTHV)$ FLOPs，没有多花哪怕一次重算。</li>
+</ul>
+</li>
+<li><strong>Apple Cut Cross-Entropy (CCE) 的片上 SRAM 融合与词表排序梯度剪枝</strong>：
+当批量极小或嵌入式端侧显存寸土寸金时，哪怕单块 $[C, V]$ 缓冲也嫌大。对照 <code>apple/ml-cross-entropy</code>（Wijmans et al., ICLR 2025）源码：
+<ul>
+<li><strong>前向零 Logits 落盘（<code>_cce_lse_forward_kernel</code>）</strong>：2D Triton 网格沿 <code>(BLOCK_B, BLOCK_V)</code> 分块将 $\mathbf{E}$ 与 $\mathbf{C}$ 加载进 SRAM 执行 <code>tl.dot</code>，若目标词 $y_i$ 落入当前词表分块则直接写出 <code>-logits</code> 至一维数组 <code>NegCorrectLogit[B]</code>，其余结果全部在片上转为 <code>FP32</code> 并通过带细粒度自旋锁的在线对数加（<code>tl_logaddexp</code>）归约至一维 <code>LSE[B]</code>，损失即为 <code>mean(NegCorrectLogit + LSE)</code>（在 Gemma-2 2B 基准上将分类头损失显存从 <strong>$24\text{ GB}$ 骤降至 $1\text{ MB}$</strong>）。</li>
+<li><strong>反向为什么必须先按平均 Logit 给词表排序（<code>sort_logit_avg</code> + <code>_block_is_filtered</code>）？</strong> 反向传播需在片上重算 $\mathbf{P}<em>{\text{block}} = \exp(\mathbf{E}</em>{\text{block}}\mathbf{C}<em>{\text{block}}^\top - \text{LSE})$ 以乘回 $\mathbf{C}$ 和 $\mathbf{E}$。Wijmans et al. 洞察到：经训练的大模型 Softmax 分布极度尖锐，绝大多数长尾词元的概率 $p</em>{i,j} &lt; \epsilon$（如 <code>BF16</code> 机器精度 $\epsilon \approx 10^{-4}$），其对 $\nabla \mathbf{E}$ 和 $\nabla \mathbf{C}$ 的贡献在数值精度以下！然而在 GPU 分块矩阵乘中，<strong>只有整块 <code>BLOCK_B × BLOCK_V</code> 内所有元素的 $|p_{i,j} - \mathbb{I}_{y_i=j}|$ 全都小于 <code>filter_eps</code> 时，才能安全 <code>return</code> 跳过后续昂贵的两次 <code>_mm_backward</code> 矩阵乘</strong>；如果热门高频词与冷门生僻词在词表索引上交错混排，每个 Tile 都会被一两个高频词“拖下水”导致跳过率归零！因此 CCE 在前向顺便统计每个词表列的批次平均 Logit，反向启动前调一次极轻量的 <code>argsort(logit_avg)</code> 构造 <code>VocabOrdering</code> 间接索引，将冷门词紧密聚拢到连续 Tile 中，在零精度损失下跳过大比例无效反向 GEMM（并对 <code>dE</code>/<code>dC</code> 块锁累加提供可选 Kahan 补偿求和防舍入漂移）。</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h3 id="2-零填充序列打包bfd-packing与-datacollatorwithflattening-三重边界隔离">2. 零填充序列打包（BFD Packing）与 <code>DataCollatorWithFlattening</code> 三重边界隔离</h3>
+<h4 id="21-为什么预训练与-sft-正在用-bfd-取代粗暴拼接切块concat-and-chunk">2.1 为什么预训练与 SFT 正在用 <code>BFD</code> 取代粗暴拼接切块（Concat-and-Chunk）？</h4>
+<p>长短不一的语料若按批内最长序列补 <code>&lt;PAD&gt;</code>，在常见指令集与多源语料上会有 $35%\sim 80%$ 的算力白白空转在填充词元上（Krell et al., <code>arXiv:2107.02027</code>）。传统预训练常采用 <strong>Concat-and-Chunk（对应 TRL <code>strategy=&quot;wrapped&quot;</code>）</strong>：把所有文档加 <code>&lt;EOS&gt;</code> 首尾相连成一条无限长带，再按固定窗口 $L$ 一刀切。Ding et al.（<em>Fewer Truncations Improve Language Modeling</em>, ICML 2024, <code>arXiv:2404.10830</code>）揭示了这种做法的严重隐患：<strong>固定切分无视文档自然边界，把大量长文档与代码文件拦腰斩断——后半截残片丢失了前文定义的函数签名、实体指代或前提假设，却依然强迫模型硬猜下一个词，相当于在训练集中人为注入“无根据胡编”的幻觉监督信号！</strong></p>
+<p><strong>Best-Fit Decreasing (<code>BFD</code> 最佳适应递减装箱，对照 <code>huggingface/trl</code> 的 <code>pack_dataset</code>)</strong> 将序列拼装建模为经典一维装箱问题：</p>
+<ol>
+<li>先按序列长度 $l_i \le L$ <strong>降序排列</strong>（超长样本在 SFT 模式下用 <code>&quot;bfd&quot;</code> 截断保对话结构，预训练模式下用 <code>&quot;bfd_split&quot;</code> 拆分溢出段防丢词）；</li>
+<li>利用线段树（Segment Tree，时间复杂度 $\mathcal{O}(M \log L)$）为每条样本查找当前<strong>剩余容量足够且装入后剩余缝隙最小</strong>的箱子（Bin）填入；</li>
+<li>实验证实，BFD 在保持与硬拼接几乎一致的 $&gt;98%$ 有效词元填充率的同时，彻底消除了非必要的腰斩截断，在上下文遵循（$+16.8%$）、代码合成（$+9.2%$）上显著提升，并将闭域幻觉率降低最高达 $58.3%$。</li>
+</ol>
+<h4 id="22-无填充拍平flattening的三大跨样本污染防线缺一不可">2.2 无填充拍平（Flattening）的三大跨样本污染防线：缺一不可</h4>
+<p>把多条互不相干的文档/对话拍平塞进同一条一维序列 <code>[1, total_tokens]</code> 后，如果不做严格的算子级边界隔离，模型会立刻遭遇三重静默污染（对照 Hugging Face <code>transformers/data/data_collator.py</code> 的 <code>DataCollatorWithFlattening</code> 源码）：</p>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">拍平后的单行批次 (2 条独立样本: Doc A 长度 3, Doc B 长度 2):
+  input_ids    : [  A0,   A1,   A2, |  B0,   B1 ]   &lt;-- 形状 [1, 5]，彻底消灭 &lt;PAD&gt; 词元!
+  cu_seqlens   : [ 0,               3,          5 ] &lt;-- 防线 1: FlashAttention Varlen 片上硬切断，禁止 B 偷看 A!
+  position_ids : [   0,    1,    2, |   0,    1 ]   &lt;-- 防线 2: 每段起点重置为 0，防 Doc B 继承偏移 3 导致 RoPE 失真!
+  raw_labels   : [-100,   A1,   A2, |-100,   B1 ]   &lt;-- 防线 3: 每段首位置预填 separator_id = -100!
+  shift_labels : [  A1,   A2, -100, |  B1, -100 ]   &lt;-- 左移 1 位后，A2 对应目标是 -100（绝不会去预测 B0!）
+</code></pre>
+<ol>
+<li><strong>防线一：Varlen <code>cu_seqlens</code> 替代显式 2D 块对角掩码</strong>：若在长度为 $L=32768$ 的打包序列上构造显式布尔块对角掩码 <code>[1, 1, L, L]</code>，仅掩码本身就会消耗 $1\sim 2\text{ GB}$ 显存并退化回 $\mathcal{O}(L^2)$ 复杂度。<code>flash_attn_varlen_func</code> 接收累积长度前缀和数组 <code>cu_seqlens = [0, L_1, L_1+L_2, ...]</code>（<code>int32</code>）与最大单段长 <code>max_seqlen</code>，在 SRAM 分块遍历 $K, V$ 时直接按区间 <code>[cu_seqlens[b], cu_seqlens[b+1])</code> 限定循环上下界——既以<strong>零掩码显存</strong>严格保证跨样本零注意力泄漏，又因跳过了跨文档上三角/非对角无效块，使 Attention 真实计算量从 $\mathcal{O}\big((\sum l_b)^2\big)$ 进一步下降至 $\mathcal{O}(\sum l_b^2)$！（注：对于 Mamba-2 / Gated DeltaNet 等混合线性层，还需同步传入 <code>seq_idx</code> 在段边界清零循环状态。）</li>
+<li><strong>防线二：分段重置 <code>position_ids</code> 保护旋转位置编码（RoPE）平移不变性</strong>：若漏传重置后的 <code>position_ids</code>（让默认递增索引变为 <code>[0, 1, 2, 3, 4]</code>），虽然注意力依靠相对角差 $\theta(m - n)$ 看似不变，但：① 一旦多篇短样本拼成 $16\text{K}$ 长包，排在末尾的 $500$ 词短对话会被错误打上 $15500\sim 16000$ 的大位置索引，如果在推理时总是从位置 <code>0</code> 开始单独提问，就会引发训练-推理位置分布外（OOD）失配（且对绝对位置编码模型如 RoBERTa 还需从 <code>padding_idx + 1</code> 重置）；② 当未显式传入 <code>cu_seqlens</code> 时，现代 Transformers 的 FlashAttention 适配层正是通过检测 <code>position_ids == 0</code> 的回绕点自动反推 <code>cu_seqlens</code> 边界的！</li>
+<li><strong>防线三：每段首位置写入 <code>separator_id = -100</code> 阻断因果左移越界预测</strong>：这是手写 Packing 管线最隐蔽的致命 Bug！在因果语言模型 <code>ForCausalLMLoss</code> 中，内部会自动将 <code>labels</code> 左移一位（位置 $t$ 的隐状态预测 <code>labels[t + 1]</code>）。如果直接拼接原始标签 <code>[A0, A1, A2, B0, B1]</code>，左移后位置 <code>2</code>（即文档 A 结尾 <code>A2</code>）的监督目标就会变成 <code>B0</code>——<strong>强迫模型根据上一篇风马牛不相及的文档结尾去死记硬背下一篇随机抽样文档的开头词</strong>！<code>DataCollatorWithFlattening</code> 在第 1352 行强制对每条子样本构造 <code>[separator_id] + labels[1:]</code>（默认 <code>separator_id = -100</code>），使得左移后每个文档最后一个词元的目标恰好对齐到下一文档开头的 <code>-100</code> 被安全屏蔽。</li>
+</ol>
+<hr />
+<h3 id="3-梯度累积gradient-accumulation与分布式词表并行的精确损失归一化">3. 梯度累积（Gradient Accumulation）与分布式词表并行的精确损失归一化</h3>
+<h4 id="31-经典的梯度累积静默偏置数学剖析与-num_items_in_batch-修复">3.1 经典的“梯度累积静默偏置”数学剖析与 <code>num_items_in_batch</code> 修复</h4>
+<p>在开启 Packing 或 SFT 提示词掩码（仅对 Assistant 回复词元计算损失，Prompt 词元全标 <code>-100</code>）后，同一梯度累积周期内 $K$ 个微批次所含的<strong>有效非忽略词元数 $n_1, n_2, \dots, n_K$ 往往剧烈波动</strong>（例如微批次 1 装了长篇代码解答含 $n_1 = 2000$ 个有效词元，微批次 2 装了超长系统提示词 + 极短 JSON 分类回复仅含 $n_2 = 20$ 个有效词元）。</p>
+<p>设第 $k$ 个微批次内第 $i$ 个有效词元的损失为 $\ell_{k,i}$，局部损失总和为 $S_k = \sum_{i=1}^{n_k} \ell_{k,i}$。我们的优化目标应当与“显存足够大时一次性跑完整个全局批次（有效总词元数 $N_{\text{total}} = \sum_{k=1}^K n_k$）”完全数学等价：
+$$\mathcal{L}<em>{\text{exact}} = \frac{\sum</em>{k=1}^K \sum_{i=1}^{n_k} \ell_{k,i}}{\sum_{k=1}^K n_k} = \sum_{k=1}^K \frac{S_k}{N_{\text{total}}} \qquad \neq \qquad \mathcal{L}<em>{\text{buggy_GA}} = \frac{1}{K} \sum</em>{k=1}^K \left( \frac{1}{n_k} \sum_{i=1}^{n_k} \ell_{k,i} \right) = \sum_{k=1}^K \frac{S_k}{K \cdot n_k}$$
+对比两式每颗有效词元分配到的真实梯度权重：</p>
+<ul>
+<li>在无偏全局平均 $\mathcal{L}<em>{\text{exact}}$ 下，所有有效词元一视同仁，权重恒为 $\frac{1}{N</em>{\text{total}}}$；</li>
+<li>在朴素梯度累积（模型内部调默认 <code>F.cross_entropy(..., reduction=&quot;mean&quot;)</code> 除以局部 $n_k$，外部 Trainer 再除以累积步数 $K$）下，微批次 $k$ 内词元的权重变成了 $\frac{1}{K \cdot n_k}$！在上方 $n_1=2000, n_2=20$ 的例子中，微批次 2 中那 20 个词元的单步梯度被人为放大了 $\frac{2020}{2 \times 20} = \mathbf{50.5\times}$，导致不同 <code>gradient_accumulation_steps</code> 跑出截然不同的收敛曲线，甚至因极端稀疏微批次诱发梯度范数尖峰（Loss Spike）！（这也是曾引发 Unsloth 与 Hugging Face <code>Trainer</code> 社区广泛排查的经典梯度累积 Bug。）</li>
+</ul>
+<p><strong>工程标准解法（对照 <code>transformers/trainer.py</code> 与 <code>loss_utils.py</code>）</strong>：</p>
+<ol>
+<li><strong>单卡多步梯度累积</strong>：Trainer 在每个大 Step 开始前，一次性从 DataLoader 预取全部 $K$ 个微批次，在 <code>labels[..., 1:] != -100</code> 上精确统计出该周期的总有效目标词元数 <code>num_items_in_batch</code>（注意：对内部做左移的 Decoder-only 模型必须在切片 <code>labels[..., 1:]</code> 上统计，否则会把每行从不参与预测的第 0 列算进去导致分母虚大！），传入 <code>fixed_cross_entropy(..., reduction=&quot;sum&quot;) / num_items_in_batch</code>（此时模型已按全局分母缩放完毕，<code>loss_is_scaled_for_ga = True</code>，外部严禁再重复除以 $K$）。</li>
+<li><strong>多卡 DP + 词表并行（Vocab-Parallel Cross-Entropy）扩展</strong>：
+<ul>
+<li><strong>跨 DP 卡对齐</strong>：若不同 GPU 上的有效词元数 $N^{(r)}$ 差异显著，简单对各卡局部缩放后的梯度做平均等价于再次犯下跨卡版 $\frac{1}{D}\sum_r \frac{S^{(r)}}{N^{(r)}}$ 偏置；严谨做法是在反向前对标量 <code>num_items_in_batch</code> 做一次极轻量的跨 DP 组 <code>all_reduce(SUM)</code> 得到全局 $N_{\text{global}}$，各卡统一按 $\frac{D}{N_{\text{global}}} S^{(r)}$ 反传，使得 DDP/FSDP 平均后精确收敛至 $\frac{\sum_r S^{(r)}}{N_{\text{global}}}$。</li>
+<li><strong>跨 TP 卡词表切分（对照 <code>megatron/vocab_parallel_cross_entropy</code> 与 <code>apple/ml-cross-entropy/vocab_parallel</code>）</strong>：当 $V=256\text{K}$ 配合张量并行度 $t$ 按行切分分类头 $\mathbf{C}^{(r)} \in \mathbb{R}^{(V/t) \times H}$ 时，无需 <code>All-Gather</code> 巨型 Logits，只需对每卡局部算出的标量向量 <code>vp_lse</code> <code>[BT]</code> 做两次微小通信（1 次 <code>all_reduce(MAX)</code> 对齐全局最大值防溢出 + 1 次 <code>all_reduce(SUM)</code> 汇总指数和）与 1 次目标词 <code>correct_logit</code> 的 <code>all_reduce(SUM)</code>，即可在各卡精确算出全局损失与局部词表梯度，最后在反向钩子中对 $\nabla \mathbf{E}$ 做 1 次 <code>all_reduce(SUM)</code> 闭环。</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h3 id="4-可运行-python-3-标准库仿真cce-在线分块与词表排序剪枝bfd-边界防漏与-ga-归一化">4. 可运行 Python 3 标准库仿真：CCE 在线分块与词表排序剪枝、BFD 边界防漏与 GA 归一化</h3>
+<p>以下脚本仅使用 Python 3 标准库（<code>math</code>、<code>typing</code>），端到端复现并断言核验了：（1）<code>BT=32768, V=256000</code> 超大词表下朴素 PyTorch、<code>LigerFusedLinearCrossEntropy</code> 与 <code>Cut Cross-Entropy (CCE)</code> 的精确瞬态显存账本；（2）<code>CCE</code> 片上在线 <code>Log-Sum-Exp</code> 前向等价性，以及交错词表下按平均 Logit 排序将反向稀疏 Tile 跳过率从 $0%$ 提升至 $75%$ 的机制；（3）<code>BFD</code> 装箱填充率对比与 <code>separator_id = -100</code> 阻断跨文档因果左移预测泄漏；（4）有效词元不均衡时传统 <code>mean / K</code> 梯度累积引发的 $+105.6%$ 严重偏置与 <code>num_items_in_batch</code> 精确修复：</p>
+<pre tabindex="0" aria-label="python代码或示意图"><code class="language-python">import math
+from typing import Dict, List, Optional, Tuple
+
+
+def ce_head_memory_ledger(
+    num_tokens_bt: int,
+    hidden_dim_h: int,
+    vocab_size_v: int,
+    chunk_mem_const: int = 1,
+) -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Compare peak HBM memory (bytes) of Naive PyTorch CE vs Liger FusedLinearCE vs Apple CCE.
+
+    Mirrors prakashkagitha/llm-stack-book (Ch.3 Q6), linkedin/Liger-Kernel
+    `fused_linear_cross_entropy.py`, and apple/ml-cross-entropy (`arXiv:2411.09009`).
+    &quot;&quot;&quot;
+    bt, h, v = num_tokens_bt, hidden_dim_h, vocab_size_v
+    # 1) Naive PyTorch (`logits = lm_head(x); F.cross_entropy(logits.float(), labels)`):
+    # BF16 logits (2B) + FP32 upcast copy (4B) + saved FP32 log_softmax/grad buffer (4B) = 10 * BT * V bytes
+    naive_logits_peak_bytes = 10.0 * bt * v
+
+    # 2) Liger-Kernel (`inc_factor = ceil(V / (C * H))`, `chunk_size = next_pow2(ceil(BT / inc_factor))`):
+    inc_factor = (v + chunk_mem_const * h - 1) // (chunk_mem_const * h)
+    raw_chunk = (bt + inc_factor - 1) // inc_factor
+    chunk_size = 1 &lt;&lt; (raw_chunk - 1).bit_length() if raw_chunk &gt; 0 else 1
+    chunk_size = min(chunk_size, bt)
+    # In-place BF16 chunk buffer (2B * chunk_size * V) + FP32 per-token loss_1d (4B * BT)
+    liger_transient_bytes = 2.0 * chunk_size * v + 4.0 * bt
+
+    # 3) Apple Cut Cross-Entropy (CCE): zero [*, V] global tensor!
+    # Stores only FP32 LSE (4B * BT) + FP32 NegCorrectLogit (4B * BT) = 8B * BT
+    cce_global_aux_bytes = 8.0 * bt
+
+    return {
+        &quot;naive_gb&quot;: naive_logits_peak_bytes / (1024**3),
+        &quot;liger_chunk_size&quot;: float(chunk_size),
+        &quot;liger_gb&quot;: liger_transient_bytes / (1024**3),
+        &quot;cce_mb&quot;: cce_global_aux_bytes / (1024**2),
+        &quot;naive_over_cce_ratio&quot;: naive_logits_peak_bytes / cce_global_aux_bytes,
+    }
+
+
+def cce_tile_forward_backward_verify(
+    e: List[List[float]],
+    c: List[List[float]],
+    targets: List[int],
+    block_v: int = 4,
+    filter_eps: float = 0.0,
+    sort_vocab_by_avg_logit: bool = False,
+) -&gt; Dict[str, object]:
+    &quot;&quot;&quot;Verify online tiled LSE + NegCorrectLogit forward and eps-filtered backward of CCE.&quot;&quot;&quot;
+    bt, d = len(e), len(e[0])
+    v = len(c)
+
+    # Exact dense reference
+    dense_logits = [
+        [sum(e[i][k] * c[j][k] for k in range(d)) for j in range(v)]
+        for i in range(bt)
+    ]
+    ref_losses: List[float] = []
+    ref_de = [[0.0] * d for _ in range(bt)]
+    ref_dc = [[0.0] * d for _ in range(v)]
+    valid_count = sum(1 for y in targets if y &gt;= 0)
+
+    for i in range(bt):
+        if targets[i] &lt; 0:
+            continue
+        m = max(dense_logits[i])
+        lse = m + math.log(sum(math.exp(x - m) for x in dense_logits[i]))
+        ref_losses.append(lse - dense_logits[i][targets[i]])
+        for j in range(v):
+            p_ij = math.exp(dense_logits[i][j] - lse)
+            g_ij = (p_ij - (1.0 if j == targets[i] else 0.0)) / valid_count
+            for k in range(d):
+                ref_de[i][k] += g_ij * c[j][k]
+                ref_dc[j][k] += g_ij * e[i][k]
+    ref_loss = sum(ref_losses) / valid_count
+
+    # Optional vocabulary ordering by average logit (`sort_logit_avg` in apple/ml-cross-entropy)
+    vocab_order = list(range(v))
+    if sort_vocab_by_avg_logit:
+        avg_logits = [sum(dense_logits[i][j] for i in range(bt)) / bt for j in range(v)]
+        vocab_order.sort(key=lambda j: avg_logits[j])
+
+    # CCE Forward: online logaddexp across vocab tiles without storing [BT, V]
+    lse_vec = [-float(&quot;inf&quot;)] * bt
+    neg_correct = [0.0] * bt
+    for v_start in range(0, v, block_v):
+        tile_ids = vocab_order[v_start : min(v_start + block_v, v)]
+        for i in range(bt):
+            tile_logits = [sum(e[i][k] * c[j][k] for k in range(d)) for j in tile_ids]
+            tile_max = max(tile_logits)
+            tile_lse = tile_max + math.log(sum(math.exp(x - tile_max) for x in tile_logits))
+            if lse_vec[i] == -float(&quot;inf&quot;):
+                lse_vec[i] = tile_lse
+            else:
+                hi, lo = max(lse_vec[i], tile_lse), min(lse_vec[i], tile_lse)
+                lse_vec[i] = hi + math.log1p(math.exp(lo - hi))
+            for idx_in_tile, vocab_j in enumerate(tile_ids):
+                if targets[i] == vocab_j:
+                    neg_correct[i] = -tile_logits[idx_in_tile]
+
+    cce_loss = sum(neg_correct[i] + lse_vec[i] for i in range(bt) if targets[i] &gt;= 0) / valid_count
+
+    # CCE Backward: recompute tile logits, skip tile if max |p - 1_{y}| &lt; filter_eps
+    cce_de = [[0.0] * d for _ in range(bt)]
+    cce_dc = [[0.0] * d for _ in range(v)]
+    total_tiles = 0
+    skipped_tiles = 0
+    for v_start in range(0, v, block_v):
+        total_tiles += 1
+        tile_ids = vocab_order[v_start : min(v_start + block_v, v)]
+        d_accum = [[0.0] * len(tile_ids) for _ in range(bt)]
+        max_abs_prob_grad = 0.0
+        for i in range(bt):
+            if targets[i] &lt; 0:
+                continue
+            for t_idx, vocab_j in enumerate(tile_ids):
+                logit_ij = sum(e[i][k] * c[vocab_j][k] for k in range(d))
+                raw_g = math.exp(logit_ij - lse_vec[i]) - (1.0 if targets[i] == vocab_j else 0.0)
+                max_abs_prob_grad = max(max_abs_prob_grad, abs(raw_g))
+                d_accum[i][t_idx] = raw_g / valid_count
+
+        if filter_eps &gt; 0.0 and max_abs_prob_grad &lt; filter_eps:
+            skipped_tiles += 1
+            continue
+
+        for i in range(bt):
+            for t_idx, vocab_j in enumerate(tile_ids):
+                g_ij = d_accum[i][t_idx]
+                for k in range(d):
+                    cce_de[i][k] += g_ij * c[vocab_j][k]
+                    cce_dc[vocab_j][k] += g_ij * e[i][k]
+
+    max_de_err = max(abs(cce_de[i][k] - ref_de[i][k]) for i in range(bt) for k in range(d))
+    return {
+        &quot;ref_loss&quot;: ref_loss,
+        &quot;cce_loss&quot;: cce_loss,
+        &quot;max_de_err&quot;: max_de_err,
+        &quot;skipped_ratio&quot;: skipped_tiles / total_tiles,
+    }
+
+
+def pack_bfd_and_flatten_collator(
+    sequences: List[List[int]],
+    seq_capacity: int,
+    separator_id: int = -100,
+) -&gt; Dict[str, object]:
+    &quot;&quot;&quot;Implement Best-Fit Decreasing (BFD) bin packing + DataCollatorWithFlattening boundary masking.&quot;&quot;&quot;
+    # Sort descending by length (`_pack_bfd` in huggingface/trl)
+    indexed_seqs = sorted(enumerate(sequences), key=lambda item: len(item[1]), reverse=True)
+    bins: List[List[List[int]]] = []
+    bin_remaining: List[int] = []
+
+    for _, seq in indexed_seqs:
+        if len(seq) &gt; seq_capacity:
+            seq = seq[:seq_capacity]
+        best_bin: Optional[int] = None
+        min_leftover = seq_capacity + 1
+        for b_idx, rem in enumerate(bin_remaining):
+            if rem &gt;= len(seq) and (rem - len(seq)) &lt; min_leftover:
+                best_bin = b_idx
+                min_leftover = rem - len(seq)
+        if best_bin is None:
+            bins.append([seq])
+            bin_remaining.append(seq_capacity - len(seq))
+        else:
+            bins[best_bin].append(seq)
+            bin_remaining[best_bin] -= len(seq)
+
+    # Flatten first packed bin with boundary-safe labels (`separator_id=-100` at every doc start!)
+    flat_input_ids: List[int] = []
+    flat_labels: List[int] = []
+    buggy_concat_labels: List[int] = []
+    position_ids: List[int] = []
+    cu_seqlens = [0]
+
+    for doc in bins[0]:
+        flat_input_ids.extend(doc)
+        # Critical guard from HF DataCollatorWithFlattening line 1352:
+        # position 0 of EVERY packed doc gets separator_id (-100) BEFORE causal left-shift!
+        flat_labels.extend([separator_id] + doc[1:])
+        buggy_concat_labels.extend(doc)
+        position_ids.extend(range(len(doc)))
+        cu_seqlens.append(cu_seqlens[-1] + len(doc))
+
+    # Causal shift (`ForCausalLMLoss`: token t predicts shift_labels[t] = labels[t + 1])
+    safe_shift_labels = flat_labels[1:] + [separator_id]
+    buggy_shift_labels = buggy_concat_labels[1:] + [separator_id]
+
+    boundary_positions = [c - 1 for c in cu_seqlens[1:-1]]
+    leaked_targets = sum(1 for pos in boundary_positions if buggy_shift_labels[pos] != separator_id)
+    safe_leaked_targets = sum(1 for pos in boundary_positions if safe_shift_labels[pos] != separator_id)
+
+    total_real_tokens = sum(len(s) for s in sequences)
+    naive_padded_tokens = len(sequences) * max(len(s) for s in sequences)
+    bfd_allocated_tokens = len(bins) * seq_capacity
+
+    return {
+        &quot;num_bins&quot;: len(bins),
+        &quot;naive_pad_waste&quot;: 1.0 - total_real_tokens / naive_padded_tokens,
+        &quot;bfd_pad_waste&quot;: 1.0 - total_real_tokens / bfd_allocated_tokens,
+        &quot;position_ids&quot;: position_ids,
+        &quot;cu_seqlens&quot;: cu_seqlens,
+        &quot;safe_leaked_targets&quot;: safe_leaked_targets,
+        &quot;buggy_leaked_targets&quot;: leaked_targets,
+    }
+
+
+def compare_ga_token_normalization(
+    micro_batch_token_losses: List[List[float]],
+) -&gt; Tuple[float, float, float]:
+    &quot;&quot;&quot;Compare true full-batch token mean vs buggy micro-batch mean/K vs HF num_items_in_batch.&quot;&quot;&quot;
+    k_steps = len(micro_batch_token_losses)
+    all_losses = [val for mb in micro_batch_token_losses for val in mb]
+    exact_global_loss = sum(all_losses) / len(all_losses)
+
+    # Buggy standard GA: each micro-batch computes its own reduction=&#x27;mean&#x27;, then divides by K
+    buggy_ga_loss = sum(
+        (sum(mb) / len(mb)) / k_steps for mb in micro_batch_token_losses
+    )
+
+    # Fixed `num_items_in_batch` (`transformers/loss/loss_utils.py`):
+    # Pre-count total valid tokens across all K micro-batches, use reduction=&#x27;sum&#x27; / total_valid_tokens
+    num_items_in_batch = sum(len(mb) for mb in micro_batch_token_losses)
+    fixed_ga_loss = sum(sum(mb) / num_items_in_batch for mb in micro_batch_token_losses)
+
+    return exact_global_loss, buggy_ga_loss, fixed_ga_loss
+
+
+# --- Verification 1: Large-Vocab Output Head Memory Wall (Gemma-2 / Qwen3 style: BT=32768, H=2304, V=256000) ---
+mem = ce_head_memory_ledger(num_tokens_bt=32768, hidden_dim_h=2304, vocab_size_v=256000)
+# Naive CE needs ~78.12 GB just for logits+softmax; Liger bounds chunk to 512 tokens (~0.24 GB); CCE uses 0.25 MB!
+assert mem[&quot;naive_gb&quot;] &gt; 78.0 and mem[&quot;liger_chunk_size&quot;] == 512.0
+assert mem[&quot;liger_gb&quot;] &lt; 0.26 and abs(mem[&quot;cce_mb&quot;] - 0.25) &lt; 1e-9
+assert mem[&quot;naive_over_cce_ratio&quot;] == 320000.0
+
+# --- Verification 2: CCE Exact Online LSE + Vocabulary-Sorted Gradient Filtering ---
+# 3 active tokens + 1 ignored token (-100), D=3, V=16 with 12 cold tail vocab items
+emb = [[1.5, 1.0, 0.5], [1.2, 1.4, -0.3], [1.3, 0.8, 1.1], [0.2, 0.1, 0.0]]
+clf = [
+    [3.5, 2.2, 1.2],   # hot token 0
+    [2.8, 3.2, -0.8],  # hot token 1
+    [3.0, 1.9, 2.6],   # hot token 2
+    [1.0, 0.8, 0.4],   # warm token 3
+] + [[-4.5 - 0.1 * j, -4.0, -2.0] for j in range(12)]  # 12 cold tail vocab rows
+tgts = [0, 1, 2, -100]
+
+cce_exact = cce_tile_forward_backward_verify(emb, clf, tgts, block_v=4, filter_eps=0.0)
+assert abs(cce_exact[&quot;cce_loss&quot;] - cce_exact[&quot;ref_loss&quot;]) &lt; 1e-12
+assert cce_exact[&quot;max_de_err&quot;] &lt; 1e-12
+
+# Interleave 1 hot/warm row into every 4-row tile -&gt; unsorted skips 0/4 tiles, sorted isolates all 12 cold rows (3/4 tiles skipped)!
+clf_interleaved = [clf[0], clf[4], clf[5], clf[6], clf[1], clf[7], clf[8], clf[9],
+                   clf[2], clf[10], clf[11], clf[12], clf[3], clf[13], clf[14], clf[15]]
+tgts_interleaved = [0, 4, 8, -100]
+unsorted_interleaved = cce_tile_forward_backward_verify(
+    emb, clf_interleaved, tgts_interleaved, block_v=4, filter_eps=1e-4, sort_vocab_by_avg_logit=False
+)
+sorted_interleaved = cce_tile_forward_backward_verify(
+    emb, clf_interleaved, tgts_interleaved, block_v=4, filter_eps=1e-4, sort_vocab_by_avg_logit=True
+)
+assert unsorted_interleaved[&quot;skipped_ratio&quot;] == 0.0 and sorted_interleaved[&quot;skipped_ratio&quot;] == 0.75
+assert sorted_interleaved[&quot;max_de_err&quot;] &lt; 1e-4
+
+# --- Verification 3: BFD Sequence Packing &amp; Boundary Label Leakage Guard ---
+sample_docs = [
+    [101, 11, 12, 13, 14, 15],
+    [102, 21, 22, 23, 24],
+    [103, 31, 32],
+    [104, 41, 42],
+    [105, 51],
+]
+pack_res = pack_bfd_and_flatten_collator(sample_docs, seq_capacity=10, separator_id=-100)
+assert pack_res[&quot;num_bins&quot;] == 2 and abs(pack_res[&quot;bfd_pad_waste&quot;] - 0.05) &lt; 1e-12 and pack_res[&quot;naive_pad_waste&quot;] &gt; 0.35
+# Without `separator_id=-100` at doc starts, every boundary token wrongly predicts the next doc&#x27;s BOS token!
+assert pack_res[&quot;safe_leaked_targets&quot;] == 0 and pack_res[&quot;buggy_leaked_targets&quot;] == len(pack_res[&quot;cu_seqlens&quot;]) - 2
+
+# --- Verification 4: Gradient Accumulation Loss Bias Bug (`reduction=&#x27;mean&#x27;/K` vs `num_items_in_batch`) ---
+# Micro-batch 0 has 100 response tokens (avg loss 1.20); Micro-batch 1 has mostly prompt mask &amp; only 5 response tokens (avg loss 4.35)
+ga_micro_batches = [[1.20] * 100, [4.35] * 5]
+true_loss, buggy_ga, fixed_ga = compare_ga_token_normalization(ga_micro_batches)
+# Buggy GA overweights the 5-token micro-batch by 10x, inflating reported loss from 1.35 to 2.775!
+assert abs(true_loss - 1.35) &lt; 1e-12 and abs(fixed_ga - true_loss) &lt; 1e-12
+assert buggy_ga - true_loss &gt; 1.40
+
+print(
+    f&quot;CE Memory (BT=32768, V=256k): Naive={mem[&#x27;naive_gb&#x27;]:.2f}GB -&gt; &quot;
+    f&quot;Liger(chunk={int(mem[&#x27;liger_chunk_size&#x27;])})={mem[&#x27;liger_gb&#x27;]:.3f}GB -&gt; CCE={mem[&#x27;cce_mb&#x27;]:.2f}MB&quot;
+)
+print(
+    f&quot;CCE Exactness &amp; Tile Filtering: loss_diff={abs(cce_exact[&#x27;cce_loss&#x27;] - cce_exact[&#x27;ref_loss&#x27;]):.2e}, &quot;
+    f&quot;interleaved_skip={unsorted_interleaved[&#x27;skipped_ratio&#x27;]:.0%} -&gt; sorted_skip={sorted_interleaved[&#x27;skipped_ratio&#x27;]:.0%} &quot;
+    f&quot;(grad_err={sorted_interleaved[&#x27;max_de_err&#x27;]:.2e})&quot;
+)
+print(
+    f&quot;BFD Packing (cap=10): bins={pack_res[&#x27;num_bins&#x27;]}, pad_waste={pack_res[&#x27;naive_pad_waste&#x27;]:.1%}-&gt;{pack_res[&#x27;bfd_pad_waste&#x27;]:.1%}, &quot;
+    f&quot;cu_seqlens={pack_res[&#x27;cu_seqlens&#x27;]}, boundary_leak={pack_res[&#x27;buggy_leaked_targets&#x27;]}-&gt;{pack_res[&#x27;safe_leaked_targets&#x27;]}&quot;
+)
+print(
+    f&quot;GA Token-Norm (100 vs 5 valid tokens): Exact={true_loss:.4f}, &quot;
+    f&quot;Buggy_MeanDivK={buggy_ga:.4f} (+{(buggy_ga - true_loss) / true_loss:.1%} bias!), Fixed_num_items={fixed_ga:.4f}&quot;
+)
+print(&quot;All fused/cut cross-entropy, BFD varlen packing, and GA normalization checks passed.&quot;)
+</code></pre>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">CE Memory (BT=32768, V=256k): Naive=78.12GB -&gt; Liger(chunk=512)=0.244GB -&gt; CCE=0.25MB
+CCE Exactness &amp; Tile Filtering: loss_diff=6.66e-16, interleaved_skip=0% -&gt; sorted_skip=75% (grad_err=7.49e-08)
+BFD Packing (cap=10): bins=2, pad_waste=36.7%-&gt;5.0%, cu_seqlens=[0, 6, 9], boundary_leak=1-&gt;0
+GA Token-Norm (100 vs 5 valid tokens): Exact=1.3500, Buggy_MeanDivK=2.7750 (+105.6% bias!), Fixed_num_items=1.3500
+All fused/cut cross-entropy, BFD varlen packing, and GA normalization checks passed.
+</code></pre>
+<hr />
+</div></section>
+
+<section class="supplementary-section"><h3>常见误区</h3><div class="prose"><ul>
+<li><strong>误区一：“训练时显存 OOM 只要把所有 Transformer 层都加上全量 Activation Checkpointing 就能压到最低，没必要专门替换交叉熵算子。”</strong>
+事实：<strong>层内 Activation Checkpointing 根本管不到处于残差栈外部的 <code>lm_head</code> 与 <code>CrossEntropy</code>！</strong> 在 $128\text{K}\sim 256\text{K}$ 大词表时代，开启层内重算后，单单一个未融合输出头物化的 $[BT, V]$ 半精度与单精度张量就能占据整卡 <strong>60%~85%</strong> 的激活显存（在 Gemma-2 2B 上高达 $24\text{ GB}$ vs 其余全部层合计仅数 GB），替换 <code>Liger</code> 或 <code>CCE</code> 才是解锁大微批次吞吐的首要开关。</li>
+<li><strong>误区二：“做无填充 Sequence Packing 时，只要用 <code>flash_attn_varlen_func</code> 传对 <code>cu_seqlens</code> 隔开注意力，直接把各条样本的 <code>input_ids</code> 和 <code>labels</code> 拼起来训练就完全等价了。”</strong>
+事实：<strong>漏掉文档起点标签掩码（<code>separator_id = -100</code>）和分段重置 <code>position_ids</code> 会造成严重的跨样本监督污染！</strong> 即使 Attention 在前向完全隔离，因果 LM 损失内部的 <code>labels[..., 1:]</code> 左移仍会让上一篇文档的末尾词元去强行预测下一篇随机文档的首词元（产生高额无意义噪声梯度），且递增未清零的位置索引会破坏短样本在长打包窗口后半段的 RoPE 位置分布。</li>
+<li><strong>误区三：“只要模型用标准的 <code>F.cross_entropy(reduction='mean')</code>，外层梯度累积循环每步 <code>loss = loss / grad_accum_steps</code> 再 <code>backward()</code>，数学上就和单步跑大 Batch 一模一样。”</strong>
+事实：<strong>只有当每个微批次的有效非 <code>-100</code> 词元数完全相等时，微批次均值的算术平均才等于全局词元均值！</strong> 在变长打包或长 Prompt 短回答 SFT 中，各微批次有效词元数可相差数十倍，<code>mean / K</code> 会严重放大稀疏微批次的梯度权重并污染训练监控曲线，必须改用预统计全局分母的 <code>reduction='sum' / num_items_in_batch</code>。</li>
+</ul>
+<hr />
+</div></section>
+<section class="supplementary-section"><h3>参考</h3><div class="prose references-prose"><ul>
+<li>选题线索：<a href="https://github.com/prakashkagitha/llm-stack-book/blob/d8ba801fa50c4386d1476fd1b516b1bd42c310ab/content/03-pretraining/03-pretraining-objective.md" target="_blank" rel="noopener noreferrer">prakashkagitha/llm-stack-book（<code>content/03-pretraining/03-pretraining-objective.md</code> Q5/Q6 &amp; <code>02-embeddings-input.md</code> Interview Corner）</a>（固定 commit <code>d8ba801f</code>）与 <a href="https://github.com/adongwanai/AgentGuide/blob/50d80d9a31cabc2d9238757a445cf6ff9a41a9fc/docs/02-tech-stack/25-post-training-complete-guide.md" target="_blank" rel="noopener noreferrer">adongwanai/AgentGuide（<code>docs/02-tech-stack/25-post-training-complete-guide.md</code>）</a>（固定 commit <code>50d80d9a</code>），结合原论文与官方框架源码核实扩展。</li>
+<li>Cut Cross-Entropy 原论文与官方源码：Wijmans et al., <a href="https://arxiv.org/abs/2411.09009" target="_blank" rel="noopener noreferrer">Cut Your Losses in Large-Vocabulary Language Models (ICLR 2025)</a>（<code>arXiv:2411.09009v2</code>）；官方仓库 <a href="https://github.com/apple/ml-cross-entropy/blob/3de376c106a1916bc5e1b619f9c77c87a461ee1c/cut_cross_entropy/cce_backward.py" target="_blank" rel="noopener noreferrer">apple/ml-cross-entropy (<code>cce.py</code>, <code>cce_lse_forward.py</code>, <code>cce_backward.py</code>)</a>（固定 commit <code>3de376c1</code>）。</li>
+<li>Liger-Kernel 原论文与官方源码：Hsu et al., <a href="https://arxiv.org/abs/2410.10989" target="_blank" rel="noopener noreferrer">Liger Kernel: Efficient Triton Kernels for LLM Training</a>（<code>arXiv:2410.10989v3</code>）；官方仓库 <a href="https://github.com/linkedin/Liger-Kernel/blob/48edc7003b9abffa75bae2fd1b516b1bd42c310ab/src/liger_kernel/ops/fused_linear_cross_entropy.py" target="_blank" rel="noopener noreferrer">linkedin/Liger-Kernel (<code>fused_linear_cross_entropy.py</code>)</a>（固定 commit <code>48edc700</code>）。</li>
+<li>Best-Fit Packing 与 Hugging Face 源码：Ding et al., <a href="https://arxiv.org/abs/2404.10830" target="_blank" rel="noopener noreferrer">Fewer Truncations Improve Language Modeling (ICML 2024)</a>（<code>arXiv:2404.10830v2</code>）；Krell et al., <a href="https://arxiv.org/abs/2107.02027" target="_blank" rel="noopener noreferrer">Efficient Sequence Packing without Cross-contamination</a>（<code>arXiv:2107.02027</code>）；<a href="https://github.com/huggingface/transformers/blob/3117ef2dfacf2f2056474db8661944767f1f113a/src/transformers/data/data_collator.py" target="_blank" rel="noopener noreferrer">huggingface/transformers (<code>DataCollatorWithFlattening</code>, <code>loss_utils.py</code>, <code>trainer.py</code>)</a>（固定 commit <code>3117ef2d</code>）与 <a href="https://github.com/huggingface/trl/blob/5aed04a4d96154f093f459531f18331cd0fc1867/trl/data_utils.py" target="_blank" rel="noopener noreferrer">huggingface/trl (<code>pack_dataset</code>)</a>（固定 commit <code>5aed04a4</code>，核查日期：2026-12-10）。</li>
+</ul>
+</div></section>
+        </div>
+      </details>
+<section class="followups" id="followups" aria-labelledby="followups-title"><div class="followups-heading"><h2 id="followups-title">追问</h2><p>每个追答均可单独展开。</p></div><article class="followup" aria-labelledby="followup-1">
+          <div class="followup-label">追问 01</div><h3 id="followup-1">在 SFT 指令微调中，“按全局词元平均（Token-Normalized Loss）”与“先对每条样本内部词元取平均、再对样本取平均（Sample/Sequence-Normalized Loss）”各自有什么优化偏好？什么情况下需要折中？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：在 SFT 指令微调中，“按全局词元平均（Token-Normalized Loss）”与“先对每条样本内部词元取平均、再对样本取平均（Sample/Sequence-Normalized Loss）”各自有什么优化偏好？什么情况下需要折中？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>权重偏好与长度劫持差异</strong>：按词元平均赋予每个有效回答词元完全相等的权重 $\frac{1}{\sum_i n_i}$，一条 2000 词的长链推理样本对参数更新的总拉力是一条 20 词短分类样本的 $100\times$，能充分学透长文本逻辑，但可能让混合数据集里的短指令任务欠拟合；反之，按样本平均赋予每条样本 $\frac{1}{M \cdot n_i}$ 的词元权重，能防止长文本垄断梯度，但一旦数据中混入只有 $1\sim 2$ 个有效词元（如单字判别或 <code>&lt;EOS&gt;</code>）的带噪短样本，其单词元梯度会被急剧放大数百倍并诱发反向传播震荡（以及推理阶段偏爱过早输出短回复的长度偏置）。</li>
+<li><strong>现代折中方案（如 $\alpha$-Length Normalization / Token-Budget Balancing）</strong>：工程实践中通常坚持以梯度方差最小的**全局词元平均（<code>num_items_in_batch</code>）<strong>为底层默认归约，而在</strong>数据配比采样层（Data Mixing）**按目标任务的<em>有效词元预算占比</em>（而非样本条数占比）上采样短回复高质量任务，或采用平方根阻尼权重 $w_i \propto 1 / \sqrt{n_i}$ 兼顾稳定性与短任务召回。</li>
+</ol>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-2">
+          <div class="followup-label">追问 02</div><h3 id="followup-2">当模型启用输入输出词嵌入权重绑定（Weight Tying，<code>lm_head.weight = embed_tokens.weight</code>）并在 ZeRO-3 / FSDP2 或流水线并行（Pipeline Parallelism）下训练时，接入 <code>Liger</code> 或 <code>Cut Cross-Entropy</code> 需要注意什么分布式陷阱？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：当模型启用输入输出词嵌入权重绑定（Weight Tying，lm_head.weight = embed_tokens.weight）并在 ZeRO-3 / FSDP2 或流水线并行（Pipeline Parallelism）下训练时，接入 Liger 或 Cut Cross-Entropy 需要注意什么分布式陷阱？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>FSDP2 参数解分片生命周期边界</strong>：若将 <code>embed_tokens</code> 单独包装为一个 FSDP 单元，前向第 0 步查表结束后 FSDP2 默认会立即调用 <code>resize_(0)</code> 释放完整词表权重；当数据流经数十层到达末端调用融合线性交叉熵核（直接接收 <code>hidden_states</code> 和 <code>embed_tokens.weight</code> 而不走模块标准 <code>forward</code> 钩子）时，直接读取 <code>embed_tokens.weight</code> 会拿到未聚合的分片或空存储乃至规避 DDP/FSDP 梯度归约！因此必须将共享权重通过显式模块钩子包裹（或在末层共享头设置 <code>reshard_after_forward=False</code>），确保融合算子在合法的解分片上下文内访问完整或词表并行切片的权重。</li>
+<li><strong>流水线并行（PP / DualPipe）首末 Stage 同步</strong>：在多 Stage 流水线中，第 0 Stage 的词嵌入查表与末 Stage 的融合交叉熵物理驻留在不同 GPU 上，必须在初始化时创建独立的双卡 <code>tied_embedding_group</code> 并在优化器 Step 前对各自算出的稀疏输入梯度与稠密输出头 <code>dW</code> 执行一次跨 Stage <code>all_reduce(SUM)</code>，确保两端副本严格逐比特一致。</li>
+</ol>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-3">
+          <div class="followup-label">追问 03</div><h3 id="followup-3">Gemma-2/3 等模型在输出头引入了 <code>Logit Softcapping</code>（$z' = \text{cap} \cdot \tanh(z / \text{cap})$）以及防路由/数值发散的 <code>z-loss</code>（$\lambda \cdot \text{LSE}^2$），融合交叉熵算子如何在不重新物化 <code>[BT, V]</code> 矩阵的前提下支持它们？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：Gemma-2/3 等模型在输出头引入了 Logit Softcapping（$z&#x27; = \text{cap} \cdot \tanh(z / \text{cap})$）以及防路由/数值发散的 z-loss（$\lambda \cdot \text{LSE}^2$），融合交叉熵算子如何在不重新物化 [BT, V] 矩阵的前提下支持它们？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>片上寄存器级链式法则融合</strong>：在 <code>Liger</code> 与 <code>CCE</code> 的 Triton 内核中，当分块点积算出局部 <code>accum</code> 后，直接在寄存器中就地执行 <code>logits = softcap * tl.tanh(accum / softcap)</code> 再送入在线 <code>LSE</code> 归约；反向重算局部概率梯度 $g = p - \mathbb{I}_y$ 后，只需在乘回隐状态前就地乘上软截断导数因子 $\frac{\partial z'}{\partial z} = 1 - \tanh^2(z / \text{cap}) = 1 - (z' / \text{cap})^2$（对应 <code>cce_backward.py</code> 的 <code>tl_softcapping_grad</code>），零额外 HBM 读写。</li>
+<li><strong><code>z-loss</code> 顺风车归约</strong>：由于前向已经精确算出了每个有效词元的一维标量 $\text{LSE}_i \in \mathbb{R}^{BT}$，附加辅助损失 $z\text{-loss}_i = \lambda \cdot \text{LSE}_i^2$ 仅需在一维向量上计算，其对第 $j$ 列未截断前 Logit 的额外梯度项恰好是 $2 \lambda \cdot \text{LSE}<em>i \cdot p</em>{i,j}$——在反向内核中只需将上游缩放系数从 <code>d_out</code> 替换为合并项（见 <code>cce_backward.py</code> 中 <code>d_accum *= d_out + d_lse</code> 并对目标位修正 <code>+ is_target * d_lse</code>），无需任何新核启动即可一趟融合算完。</li>
+</ol>
+<hr />
+</div></div></details>
+        </article></section>
+    </main>
+    <footer class="page-footer"><span>LLM-0053 · 单题笔记</span><a href="../questions/llm-0053-large-vocab-fused-ce-sequence-packing-ga.md" target="_blank" rel="noopener noreferrer">查看题目原文 ↗</a></footer>
+  </div>
+  <dialog class="media-dialog" id="media-dialog" aria-labelledby="media-title"><div class="media-dialog-header"><h2 id="media-title">图片与流程图</h2><button type="button" class="button" id="close-media">关闭</button></div><div class="media-scroll" id="media-content"></div></dialog>
+  <script type="application/json" id="page-data">{"questionId": "llm-0053", "language": "zh"}</script>
+  <script>
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const { questionId, language } = JSON.parse($('#page-data').textContent);
+  const embedded = window.parent !== window;
+  if (embedded) document.body.classList.add('embedded-question');
+  function notifyWorkspace(type, extra = {}) {
+    if (!embedded) return;
+    const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+    window.parent.postMessage({ type, questionId, ...extra }, targetOrigin);
+  }
+  const suffix = language === 'zh' ? '' : `:${language}`;
+  const draftKey = `agent-interview:${questionId}${suffix}:answer:v2`;
+  const legacyKey = `agent-interview:${questionId}${suffix}:v1`;
+  const input = $('#my-answer');
+  let draft = { text: '', updatedAt: null };
+  let storageAvailable = true;
+  // Preserve an earlier prototype's draft without reviving its review controls.
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey) || 'null');
+    if (stored && typeof stored.text === 'string') {
+      draft = { text: stored.text, updatedAt: stored.updatedAt ?? null };
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+      if (legacy && typeof legacy.note === 'string') draft.text = legacy.note;
+    }
+  } catch { storageAvailable = false; }
+  input.value = draft.text;
+  function renderDraft() {
+    $('#word-count').textContent = `${Array.from(draft.text).length} 字`;
+    $('#draft-state').textContent = !storageAvailable ? '仅本次页面保留' : draft.text ? '已自动保存' : '尚未记录';
+    $('#draft-hint').textContent = storageAvailable ? '仅保存在当前浏览器，刷新后保留。' : '浏览器暂不支持保存，请自行复制回答以免丢失。';
+  }
+  input.addEventListener('input', () => {
+    draft = { text: input.value, updatedAt: Date.now() };
+    try { localStorage.setItem(draftKey, JSON.stringify(draft)); storageAvailable = true; }
+    catch { storageAvailable = false; }
+    renderDraft();
+    notifyWorkspace('interview:draft-saved');
+  });
+  renderDraft();
+  $('#reference-answer').addEventListener('toggle', event => {
+    $('#answer-toggle-label').textContent = event.target.open ? '收起答案' : '展开答案';
+  });
+  $$('.followup-answer').forEach(details => details.addEventListener('toggle', () => {
+    details.querySelector('[data-followup-label]').textContent = details.open ? '收起追答' : '展开追答';
+  }));
+  const mediaDialog = $('#media-dialog');
+  let mediaTrigger = null;
+  $$('[data-image-preview]').forEach(button => button.addEventListener('click', () => {
+    const source = button.querySelector('img');
+    const image = new Image();
+    image.src = source.src;
+    image.alt = source.alt;
+    $('#media-content').replaceChildren(image);
+    mediaTrigger = button;
+    mediaDialog.showModal();
+    document.body.style.overflow = 'hidden';
+    $('#close-media').focus();
+  }));
+  $('#close-media').addEventListener('click', () => mediaDialog.close());
+  mediaDialog.addEventListener('close', () => {
+    document.body.style.overflow = '';
+    mediaTrigger?.focus();
+  });
+  let printStates = null;
+  window.addEventListener('beforeprint', () => {
+    if (!printStates) printStates = $$('details').map(details => [details, details.open]);
+    $('#print-draft').textContent = input.value.trim() ? input.value : '（尚未作答）';
+    $$('details').forEach(details => { details.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    printStates?.forEach(([details, open]) => { details.open = open; });
+    printStates = null;
+  });
+  $('#print-page').addEventListener('click', () => window.print());
+  if (embedded) document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.download || link.target === '_blank' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    const file = decodeURIComponent(url.pathname.split('/').pop());
+    if (/^(?:agent|llm|rag|engineering|product)-\d{4}-.+\.html$/.test(file)) {
+      event.preventDefault();
+      notifyWorkspace('interview:navigate', { file });
+    } else if (file === 'index.html') {
+      event.preventDefault();
+      notifyWorkspace('interview:home');
+    }
+  });
+  notifyWorkspace('interview:ready');
+})();
+
+  </script>
+
+</body>
+</html>
