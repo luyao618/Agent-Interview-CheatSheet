@@ -4979,6 +4979,28 @@
       "language": "zh",
       "updated": "2026-12-09",
       "answers_count": 1
+    },
+    {
+      "id": "llm-0053",
+      "title": "超大词表融合交叉熵（Liger-Kernel 与 Cut Cross-Entropy）、零填充序列打包（BFD Packing 与 cu_seqlens）与梯度累积损失归一化是如何协同消除大模型训练显存峰值、跨样本泄漏与梯度偏置的？",
+      "category": "llm",
+      "category_label": "大模型基础与原理",
+      "tags": [
+        "cut-cross-entropy",
+        "liger-kernel",
+        "sequence-packing",
+        "cu-seqlens",
+        "gradient-accumulation"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开大模型训练系统与后训练面试题库（prakashkagitha/llm-stack-book Interview Corner 与 adongwanai/AgentGuide 后训练全链路专题）扩展改编；Cut Cross-Entropy（arXiv:2411.09009）、Liger-Kernel（arXiv:2410.10989）、Best-fit Packing（arXiv:2404.10830）及官方源码核实（见参考）",
+      "file": "llm-0053-large-vocab-fused-ce-sequence-packing-ga.md",
+      "language": "zh",
+      "updated": "2026-12-10",
+      "answers_count": 1
     }
   ]
 }

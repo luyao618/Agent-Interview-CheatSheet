@@ -1741,6 +1741,17 @@
       "images": 0
     },
     {
+      "id": "llm-0053",
+      "file": "llm-0053-large-vocab-fused-ce-sequence-packing-ga.html",
+      "source": "questions/llm-0053-large-vocab-fused-ce-sequence-packing-ga.md",
+      "source_sha256": "71e54cfd94f5f7600598e1b2476c1dff5746861cb4d20800e2bb861cc827acb3",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 4,
+      "images": 0
+    },
+    {
       "id": "product-0001",
       "file": "product-0001-ai-scenario-prioritization.html",
       "source": "questions/product-0001-ai-scenario-prioritization.md",
