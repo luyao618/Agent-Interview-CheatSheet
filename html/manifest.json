@@ -1268,6 +1268,17 @@
       "images": 0
     },
     {
+      "id": "engineering-0049",
+      "file": "engineering-0049-flashinfer-cudagraph-sorting-free-sampling.html",
+      "source": "questions/engineering-0049-flashinfer-cudagraph-sorting-free-sampling.md",
+      "source_sha256": "08e0ab58e1908672cd4b87fbd0cecdda6000cde5a4b05f4741853e53cb6170e7",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 3,
+      "images": 0
+    },
+    {
       "id": "llm-0001",
       "file": "llm-0001-lora-fine-tuning.html",
       "source": "questions/llm-0001-lora-fine-tuning.md",
