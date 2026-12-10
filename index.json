@@ -5001,6 +5001,29 @@
       "language": "zh",
       "updated": "2026-12-10",
       "answers_count": 1
+    },
+    {
+      "id": "engineering-0049",
+      "title": "高性能 LLM 推理执行引擎（FlashInfer 可组合注意力、双模式 CUDA Graph 调度与免排序拒绝采样）是如何协同消除分页长尾气泡、CPU 发射间隙与大词表排序瓶颈的？",
+      "category": "engineering",
+      "category_label": "工程化、部署、性能、成本",
+      "tags": [
+        "flashinfer",
+        "cuda-graph",
+        "cascade-attention",
+        "rejection-sampling",
+        "vllm",
+        "llm-serving"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开大模型推理系统面试题库（Question406/LLM-interview-handbook nvidia-flashinfer / sys-flashinfer / nvidia-cuda-graph 与 awesome-pro/portfolio inference-interview-prep）扩展改编；FlashInfer（MLSys 2025, arXiv:2501.01005）、FlashInfer 免排序采样技术报告及 flashinfer / vLLM v1 官方源码核实（见参考）",
+      "file": "engineering-0049-flashinfer-cudagraph-sorting-free-sampling.md",
+      "language": "zh",
+      "updated": "2026-12-11",
+      "answers_count": 1
     }
   ]
 }
