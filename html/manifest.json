@@ -1763,6 +1763,17 @@
       "images": 0
     },
     {
+      "id": "llm-0054",
+      "file": "llm-0054-vlm-siglip2-interleaved-mrope-deepstack-vir.html",
+      "source": "questions/llm-0054-vlm-siglip2-interleaved-mrope-deepstack-vir.md",
+      "source_sha256": "de789ad14b00596eb804b0e28cbf76513349527b053830da461b17b4c542e139",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 4,
+      "images": 0
+    },
+    {
       "id": "product-0001",
       "file": "product-0001-ai-scenario-prioritization.html",
       "source": "questions/product-0001-ai-scenario-prioritization.md",

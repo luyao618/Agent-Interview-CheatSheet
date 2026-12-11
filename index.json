@@ -5024,6 +5024,28 @@
       "language": "zh",
       "updated": "2026-12-11",
       "answers_count": 1
+    },
+    {
+      "id": "llm-0054",
+      "title": "原生多模态视觉语言架构（SigLIP 2、原生动态分辨率、交错式 M-RoPE、DeepStack 与内容自适应路由 ViR）是如何协同突破固定网格形变、频谱失衡与视觉词元爆炸瓶颈的？",
+      "category": "llm",
+      "category_label": "大模型基础与原理",
+      "tags": [
+        "vlm",
+        "siglip2",
+        "interleaved-mrope",
+        "deepstack",
+        "dynamic-resolution"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开多模态大模型面试题库（WeThinkIn/AIGC-Interview-Book 第 5.4 章与 wanshuiyin/ARIS-in-AI-Offer VLM 专题）扩展改编；SigLIP 1/2（arXiv:2303.15343, 2502.14786）、Qwen2/2.5/3-VL（arXiv:2409.12191, 2502.13923, 2511.21631）、InternVL3.5（arXiv:2508.18265）及 Transformers 源码核实（见参考）",
+      "file": "llm-0054-vlm-siglip2-interleaved-mrope-deepstack-vir.md",
+      "language": "zh",
+      "updated": "2026-12-12",
+      "answers_count": 1
     }
   ]
 }
