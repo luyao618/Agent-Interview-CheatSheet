@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="先独立回答，再展开参考答案与追答。原生多模态视觉语言架构（SigLIP 2、原生动态分辨率、交错式 M-RoPE、DeepStack 与内容自适应路由 ViR）是如何协同突破固定网格形变、频谱失衡与视觉词元爆炸瓶颈的？">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="source-file" content="questions/llm-0054-vlm-siglip2-interleaved-mrope-deepstack-vir.md">
+  <meta name="source-sha256" content="de789ad14b00596eb804b0e28cbf76513349527b053830da461b17b4c542e139">
+  <meta name="generator" content="scripts/gen_html.py">
+  <title>原生多模态视觉语言架构（SigLIP 2、原生动态分辨率、交错式 M-RoPE、DeepStack 与内容自适应路由 ViR）是如何协同突破固定网格形变、频谱失衡与视觉词元爆炸瓶颈的？ · AI 题典</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgYXJpYS1oaWRkZW49InRydWUiPgogIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjNDU2MmRlIi8+CiAgPHBhdGggZD0iTTIwIDEyYy00LTIuNS04LTMtMTItMXYxOGM0LTIgOC0xLjUgMTIgMSA0LTIuNSA4LTMgMTItMVYxMWMtNC0yLTgtMS41LTEyIDFabTAgMHYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMS41IDE2aDRNMTEuNSAyMGg0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPgogIDxwYXRoIGQ9Ik0yMy41IDE2LjdjMC0yLjggNS0yLjggNS0uMiAwIDEuOC0yLjUgMS45LTIuNSAzLjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI2IiBjeT0iMjMiIHI9Ii45NSIgZmlsbD0iI2ZmZiIvPgo8L3N2Zz4K">
+  <style>
+:root {
+      --bg: #f4f6fb; --paper: #fff; --ink: #202d48; --muted: #606e86;
+      --blue: #4562de; --blue-dark: #3450c6; --wash: #e9eeff; --line: #dfe5ef;
+      --green: #247a70; --green-wash: #edf7f4; --amber: #986324; --amber-wash: #faf2e5;
+      --sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Avenir Next", "Trebuchet MS", var(--sans);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow: 0 8px 28px #202d4805;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.85 var(--sans); -webkit-font-smoothing: antialiased; }
+    button, textarea { font: inherit; }
+    button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: var(--blue); text-underline-offset: 4px; text-decoration-color: #becaf3; }
+    a:hover { text-decoration-color: var(--blue); }
+    a, button, textarea, summary { outline-offset: 5px; }
+    :focus-visible { outline: 3px solid #7790f6; }
+    ::selection { background: #dce4ff; }
+    [hidden] { display: none !important; }
+    svg { flex-shrink: 0; }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .mono { font-family: var(--mono); }
+    .page { max-width: 956px; margin: 0 auto; padding: 0 38px; }
+    .page-header { padding: 29px 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+    .page-id { color: var(--muted); font: 11px var(--mono); letter-spacing: .11em; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 12px; line-height: 1.6; transition: background .15s, border-color .15s; }
+    .button:hover { background: var(--wash); border-color: #c2cef5; }
+    .button.primary { color: white; border-color: var(--blue); background: var(--blue); }
+    .button.primary:hover { background: var(--blue-dark); }
+    button:disabled { cursor: default; opacity: .4; }
+    .question { padding: 34px 0 29px; }
+    .question-label { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+    .question-label::before { content: ""; display: block; width: 5px; height: 13px; background: var(--blue); border-radius: 2px; }
+    h1 { font-size: clamp(29px, 4.2vw, 44px); font-weight: 650; line-height: 1.48; letter-spacing: -1.25px; margin: 16px 0 17px; }
+    h1 em { color: var(--blue); font-family: var(--display); font-style: normal; font-weight: 700; font-size: 1.1em; letter-spacing: -1.5px; }
+    .question-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; }
+    .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #9ba8c0; }
+    .question-instruction { font-size: 13px; color: var(--muted); margin: 21px 0 0; }
+    .draft { padding: 22px 24px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; }
+    .draft-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .draft h2 { font-size: 17px; font-weight: 600; margin: 0; }
+    .draft-state { color: var(--muted); font-size: 10px; text-align: right; }
+    textarea { width: 100%; min-height: 138px; display: block; resize: vertical; background: #fbfcff; border: 1px solid var(--line); border-radius: 8px; padding: 15px 17px; color: var(--ink); font-size: 14px; line-height: 1.95; }
+    textarea::placeholder { color: #78859b; }
+    textarea:focus { border-color: #8c9eec; }
+    .draft-footer { display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: var(--muted); margin-top: 10px; }
+    .draft-footer p { margin: 0; }
+    .print-draft { display: none; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    .reference-answer { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; margin-top: 22px; overflow: clip; }
+    .answer-summary { display: flex; align-items: center; gap: 16px; padding: 23px 24px; }
+    .answer-summary:hover { background: #f9faff; }
+    .answer-badge { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--blue); background: var(--wash); font-size: 16px; font-weight: 500; }
+    .answer-summary h2 { font-size: 18px; font-weight: 600; margin: 0; }
+    .answer-summary-description { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
+    .disclosure-action { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-shrink: 0; color: var(--blue); font-size: 12px; }
+    .chevron { width: 15px; height: 15px; transition: transform .2s; }
+    details[open] > summary .chevron { transform: rotate(180deg); }
+    .answer-body { border-top: 1px solid var(--line); padding: 28px 28px 30px; }
+    .answer-source { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 10px; color: var(--muted); margin: 0 0 18px; }
+    .source-badge { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 9px; }
+    .answer-lead { background: #eff3ff; border-left: 3px solid var(--blue); padding: 20px 23px; border-radius: 0 8px 8px 0; margin: 0 0 28px; }
+    .answer-lead strong { display: block; font-size: 19px; line-height: 1.65; font-weight: 600; margin-bottom: 8px; }
+    .answer-lead p { margin: 0; font-size: 14px; line-height: 1.95; color: #536482; }
+    .answer-section + .answer-section { margin-top: 27px; }
+    .answer-section h3 { font-size: 17px; font-weight: 600; margin: 0 0 13px; }
+    .answer-section p { font-size: 14px; color: var(--muted); line-height: 1.95; margin: 0 0 17px; }
+    .answer-section strong { color: #344867; font-weight: 600; }
+    .answer-list { margin: 0; padding-left: 20px; display: grid; gap: 9px; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .answer-list code { font: .88em var(--mono); background: #eef2fa; color: #526893; padding: 2px 4px; border-radius: 3px; }
+    .answer-boundary { font-size: 12px; line-height: 1.9; color: #61718b; padding: 16px 18px; margin: 21px 0 0; border-radius: 7px; background: var(--bg); }
+    .references { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 17px; }
+    .references h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; }
+    .references a { display: block; font-size: 11px; line-height: 1.85; margin-top: 8px; overflow-wrap: anywhere; }
+    .source-note { color: var(--muted); font-size: 10px; margin: 15px 0 0; }
+    .followups { margin-top: 38px; }
+    .followups-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .followups-heading h2 { font-size: 21px; font-weight: 600; margin: 0; }
+    .followups-heading p { color: var(--muted); font-size: 11px; margin: 0; }
+    .followup { padding: 23px 0; border-bottom: 1px solid var(--line); }
+    .followup-label { font-size: 10px; font-weight: 500; letter-spacing: .04em; color: var(--muted); margin-bottom: 5px; }
+    .followup h3 { font-size: 17px; line-height: 1.75; font-weight: 550; margin: 0 0 10px; }
+    .followup-answer > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.8; color: var(--blue); padding: 3px 0; }
+    .followup-answer > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .followup-response { border-left: 2px solid #b8c6ef; padding: 16px 21px; margin-top: 13px; background: #edf1fa; border-radius: 0 7px 7px 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .response-label { color: var(--blue); font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .followup-response p { margin: 0 0 12px; }
+    .followup-response p:last-child { margin: 0; }
+    .comparison { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; margin: 15px 0; }
+    .comparison th, .comparison td { padding: 9px 11px; border-bottom: 1px solid #d7dfef; vertical-align: top; }
+    .comparison th { color: #4e6286; font-weight: 500; background: #e5ebf7; }
+    .comparison td:first-child { font-family: var(--display); font-weight: 600; color: #4e6286; }
+    .page-footer { padding: 24px 0 37px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--muted); }
+    .page-footer a { color: var(--muted); }
+    .noscript { font-size: 12px; color: var(--muted); padding: 12px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .lab{border:1px solid #dbe2f1;border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:var(--shadow)}.lab-task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fbfcff;border-bottom:1px solid var(--line);padding:16px 21px;font-size:11px}.task-text{display:flex;align-items:center;gap:10px;line-height:1.8}.task-label{flex-shrink:0;border:1px solid var(--line);background:white;border-radius:4px;font-size:9px;padding:1px 6px;color:var(--muted)}.demo-tag{font:9px var(--mono);color:#8994a8;white-space:nowrap}.lab-main{display:grid;grid-template-columns:1.13fr 1fr;min-height:268px}.loop-pane{padding:25px 21px 17px;display:flex;flex-direction:column;justify-content:center;position:relative}.loop-eyebrow{display:flex;align-items:center;gap:5px;font-size:9px;color:#8b96aa;margin-bottom:23px;letter-spacing:.04em}.loop-eyebrow .dot{width:5px;height:5px;background:#5e79e4;border-radius:50%}.nodes{display:flex;align-items:center;justify-content:space-between;gap:0}.node{padding:14px 5px 12px;flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);position:relative;transition:background .18s,border-color .18s,box-shadow .18s}.node:hover{background:#f7f9ff;border-color:#b9c7f2}.node[aria-pressed="true"]{border-color:#788eeb;background:#eff3ff;box-shadow:0 0 0 3px #4562de0b;color:var(--blue)}.node[data-stage="observation"][aria-pressed="true"]{background:var(--amber-wash);border-color:#cbaa76;color:var(--amber);box-shadow:0 0 0 3px #98632409}.node-icon{display:flex;align-items:center;justify-content:center;margin:0 auto 11px;width:29px;height:29px;color:currentColor}.node-icon .icon{width:25px;height:25px;stroke-width:1.45}.node-name{font:600 11px var(--display);display:block}.node-cn{font-size:10px;margin-top:3px;display:block}.node-connector{flex:0 0 24px;color:#b8c4dc;text-align:center;font-size:16px}.loop-back{height:45px;margin:0 12%;position:relative;color:#a2b2d8}.loop-back svg{width:100%;height:100%;display:block;overflow:visible}.loop-back span{position:absolute;top:19px;left:50%;transform:translateX(-50%);padding:0 6px;white-space:nowrap;font-size:8px;color:#8190af;background:white}.loop-exit{display:flex;justify-content:center;align-items:center;gap:8px;font-size:9px;color:#8c97aa;padding-top:7px}.final-pill{padding:3px 8px;border:1px solid var(--line);border-radius:4px;font:9px var(--mono);color:#6f7c92}.loop-pane.is-final .final-pill{background:var(--green-wash);color:var(--green);border-color:#b8d9cf}.trace-pane{background:#f7f9fd;border-left:1px solid var(--line);padding:24px;min-width:0;display:flex;flex-direction:column}.trace-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.trace-kind{font:10px var(--mono);letter-spacing:.08em;color:var(--blue)}.round-label{font-size:9px;color:var(--muted);background:#eaf0fa;padding:2px 7px;border-radius:4px}.trace-pane h3{font-size:16px;margin:0 0 9px;font-weight:600;line-height:1.5}.trace-content{font-size:14px;color:#606e86;line-height:1.9;margin:0;overflow-wrap:anywhere}.trace-code{background:#edf1f8;border-radius:7px;padding:13px;font:11px/1.85 var(--mono);color:#466090;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px}.trace-note{margin-top:auto;padding-top:17px;font-size:10px;color:#63728d;display:flex;align-items:flex-start;gap:6px;line-height:1.8}.trace-note .icon{width:12px;height:12px;margin-top:2px}.lab-controls{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);background:#fff}.scenario-switch{display:flex;background:#f1f4f9;border-radius:6px;padding:3px}.scenario-switch button{font-size:10px;border:0;background:transparent;border-radius:4px;padding:5px 9px;color:#7c879b;white-space:nowrap}.scenario-switch button[aria-pressed="true"]{background:white;color:var(--ink);box-shadow:0 1px 4px #202d4810}.trace-controls{display:flex;align-items:center;gap:8px}.step-count{font:9px var(--mono);color:#7a879e;white-space:nowrap;margin-right:4px}.icon-button{background:transparent;border:1px solid var(--line);border-radius:6px;display:inline-flex;justify-content:center;align-items:center;width:29px;height:29px;color:var(--muted)}.icon-button:hover{background:var(--wash)}.icon-button .icon{width:13px;height:13px}.lab-controls .button{font-size:10px;padding:6px 11px;border-radius:6px}.lab-caption{font-size:11px;line-height:1.9;color:#7c889e;margin:11px 3px 0}.lab-caption b{font-weight:500;color:#536683}
+
+    .lab { box-shadow: none; }
+    .lab-task { font-size: 11px; }
+    .lab-main { grid-template-columns: 1.07fr 1fr; }
+    .loop-pane { padding: 23px 17px 18px; }
+    .node-connector { flex-basis: 19px; }
+    .trace-pane { padding: 22px 21px; }
+    .trace-pane h4 { font-size: 15px; font-weight: 600; line-height: 1.65; margin: 0 0 10px; }
+    .trace-content { font-size: 13px; }
+    .lab-caption { margin-bottom: 0; }
+    @media (max-width: 700px) {
+      .page { padding: 0 22px; }
+      .page-header { padding: 21px 0 17px; }
+      .question { padding-top: 28px; }
+      h1 { font-size: 34px; letter-spacing: -.8px; margin: 15px 0; }
+      .question-instruction { font-size: 12px; margin-top: 19px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 22px 24px; }
+      .node-connector { flex-basis: 24px; }
+      .trace-pane { border-left: 0; border-top: 1px solid var(--line); min-height: 210px; }
+      .trace-content { font-size: 14px; }
+      .demo-tag { display: none; }
+      .lab-controls { padding: 12px; gap: 13px; flex-wrap: wrap; }
+      .scenario-switch button { font-size: 10px; padding: 5px 7px; }
+      .trace-controls { gap: 6px; }
+      .step-count { font-size: 8px; margin-right: 0; }
+      .lab-controls .button { padding: 6px 9px; font-size: 10px; }
+      .followups-heading p { font-size: 10px; }
+    }
+    @media (max-width: 460px) {
+      .page { padding: 0 19px; }
+      .page-id { font-size: 10px; }
+      .page-header .button { padding: 7px 11px; font-size: 11px; }
+      h1 { font-size: 31px; }
+      .question-label { font-size: 11px; }
+      .question-meta { font-size: 10px; }
+      .question { padding-bottom: 24px; }
+      .draft { padding: 18px 17px 13px; }
+      .draft-header { gap: 10px; }
+      .draft h2 { font-size: 16px; }
+      .draft-state { font-size: 9px; }
+      textarea { min-height: 159px; font-size: 16px; padding: 12px 13px; line-height: 1.85; }
+      textarea::placeholder { font-size: 13px; }
+      .draft-footer { font-size: 9px; }
+      .reference-answer { margin-top: 18px; }
+      .answer-summary { padding: 19px 17px; gap: 11px; }
+      .answer-badge { width: 31px; height: 31px; border-radius: 7px; font-size: 14px; }
+      .answer-summary h2 { font-size: 16px; }
+      .answer-summary-description { display: none; }
+      .disclosure-action { font-size: 11px; gap: 4px; }
+      .answer-body { padding: 22px 16px; }
+      .answer-source { font-size: 9px; gap: 7px; }
+      .answer-lead { padding: 16px; }
+      .answer-lead strong { font-size: 17px; }
+      .answer-lead p { font-size: 13px; }
+      .answer-section h3 { font-size: 16px; }
+      .answer-section p, .answer-list { font-size: 13px; }
+      .answer-list { padding-left: 18px; }
+      .answer-boundary { font-size: 11px; padding: 13px; }
+      .lab-task { padding: 12px; font-size: 10px; }
+      .task-text { align-items: flex-start; gap: 6px; }
+      .task-label { font-size: 8px; margin-top: 3px; }
+      .loop-pane { padding: 21px 12px 17px; }
+      .node-connector { flex-basis: 16px; }
+      .node-name { font-size: 10px; }
+      .trace-pane { padding: 19px 17px; }
+      .trace-note { font-size: 9px; }
+      .lab-controls { justify-content: flex-start; padding: 11px; }
+      .trace-controls { width: 100%; justify-content: flex-end; }
+      .trace-controls .step-count { margin-right: auto; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 31px; }
+      .followups-heading { padding-bottom: 13px; gap: 14px; }
+      .followups-heading h2 { font-size: 19px; }
+      .followups-heading p { font-size: 9px; }
+      .followup { padding: 20px 0; }
+      .followup h3 { font-size: 16px; line-height: 1.8; }
+      .followup-response { padding: 14px 15px; font-size: 13px; }
+      .comparison th, .comparison td { padding: 8px 6px; font-size: 11px; }
+      .comparison td:first-child { overflow-wrap: anywhere; }
+      .page-footer { font-size: 9px; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: white; font-size: 11px; }
+      .page { padding: 0; max-width: none; }
+      .page-header { padding: 0 0 12px; }
+      .page-header .button, .question-instruction, textarea, .draft-state, .draft-footer, .disclosure-action, .chevron, .answer-summary-description, .followup-answer > summary, .lab-controls, .trace-pane, .noscript, .page-footer { display: none !important; }
+      .question { padding: 20px 0; }
+      h1 { font-size: 29px; margin: 10px 0; }
+      .draft { padding: 15px 18px; margin-bottom: 18px; break-inside: avoid; }
+      .print-draft { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin: 10px 0 0; }
+      .reference-answer { border: 0; margin-top: 20px; overflow: visible; }
+      .answer-summary { padding: 0 0 14px; }
+      .answer-summary h2 { font-size: 19px; }
+      .answer-body { padding: 19px 0 0; }
+      .answer-lead, .answer-section, .references, .followup { break-inside: avoid; }
+      .answer-lead { padding: 13px 17px; }
+      .answer-section + .answer-section { margin-top: 20px; }
+      .answer-section h3 { font-size: 15px; }
+      .answer-list, .answer-section p { font-size: 12px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 20px 45px; }
+      .node { color: var(--ink) !important; background: white !important; border-color: var(--line) !important; box-shadow: none !important; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 26px; }
+      .followups-heading p { display: none; }
+      .followup { padding: 17px 0; }
+      .followup h3 { font-size: 14px; }
+      .followup-response { font-size: 12px; margin-top: 10px; padding: 12px 16px; }
+    }
+
+/* Markdown content shares the approved single-question layout. */
+.question-context { margin-top: 19px; font-size: 14px; color: var(--muted); line-height: 1.95; }
+.question-context > :first-child { margin-top: 0; }
+.question-context > :last-child { margin-bottom: 0; }
+h1.long-title { font-size: clamp(27px, 3.3vw, 36px); line-height: 1.65; }
+.prose { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.95; color: #53627a; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { color: var(--ink); font-weight: 600; line-height: 1.7; margin: 25px 0 12px; }
+.prose h2, .prose h3 { font-size: 18px; }
+.prose h4, .prose h5, .prose h6 { font-size: 16px; }
+.prose p { margin: 13px 0; }
+.prose strong { color: #344867; font-weight: 600; }
+.prose ul, .prose ol { padding-left: 24px; margin: 13px 0; }
+.prose li + li { margin-top: 5px; }
+.prose li > p { margin: 5px 0; }
+.prose code { font-family: var(--mono); font-size: .88em; background: #eef2fa; padding: 2px 5px; border-radius: 4px; color: #465d85; }
+.prose pre { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 18px; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fd; color: #435572; font: 12px/1.75 var(--mono); tab-size: 4; white-space: pre; overflow-wrap: normal; }
+.prose pre code { background: transparent; padding: 0; color: inherit; border-radius: 0; font: inherit; }
+.prose blockquote { padding: 11px 18px; border-left: 3px solid #aabbed; background: #f1f4fd; margin: 17px 0; border-radius: 0 6px 6px 0; }
+.prose blockquote p { margin: 4px 0; }
+.prose .table-wrap { max-width: 100%; overflow-x: auto; margin: 19px 0; border: 1px solid var(--line); border-radius: 7px; }
+.prose table { border-collapse: collapse; width: 100%; min-width: 430px; font-size: 12px; text-align: left; }
+.prose th, .prose td { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { background: #eff3fb; font-weight: 600; color: #455b7f; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose img { max-width: 100%; height: auto; display: block; margin: 19px auto; }
+.prose .diagram { margin: 21px 0; }
+.prose .diagram img { width: 100%; margin: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.prose details { border: 1px solid var(--line); border-radius: 8px; padding: 13px 17px; margin: 18px 0; }
+.prose details > summary { list-style: disclosure-closed; display: list-item; color: var(--blue); font-size: 12px; }
+.prose details[open] > summary { list-style: disclosure-open; margin-bottom: 15px; }
+.answer-version + .answer-version, .supplementary-section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 23px; }
+.answer-version h3.answer-author { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+.supplementary-section > h3 { font-size: 17px; font-weight: 600; margin: 0 0 14px; }
+.question-supplement { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+.missing-response { font-size: 12px; color: var(--muted); }
+.references-prose { font-size: 12px; }
+@media (max-width: 460px) {
+  .question-context, .prose { font-size: 13px; }
+  h1.long-title { font-size: 27px; }
+  .prose h2, .prose h3 { font-size: 16px; }
+  .prose h4, .prose h5, .prose h6 { font-size: 15px; }
+  .prose pre { padding: 13px; font-size: 11px; }
+  .prose details { padding: 12px; }
+  .prose ul, .prose ol { padding-left: 19px; }
+}
+@media print {
+  h1.long-title { font-size: 25px; }
+  .prose { font-size: 11px; }
+  .prose h2, .prose h3 { font-size: 15px; break-after: avoid; }
+  .prose pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8px; line-height: 1.5; }
+  .prose .table-wrap { overflow: visible; }
+  .prose table { min-width: 0; font-size: 9px; table-layout: fixed; }
+  .prose th, .prose td { padding: 6px 8px; overflow-wrap: anywhere; }
+  .prose pre code { overflow-wrap: anywhere; }
+  .prose img { max-height: 225mm; object-fit: contain; }
+  .prose .diagram { break-inside: avoid; }
+  .prose details { overflow: visible; }
+  .followup { break-inside: auto; }
+  .followup h3 { break-after: avoid; }
+}
+
+
+/* Large source images and diagrams remain readable without expanding the page. */
+.media-trigger { display: block; width: 100%; border: 0; background: transparent; padding: 0; text-align: center; cursor: zoom-in; }
+.media-trigger-label { display: block; font-size: 11px; color: var(--blue); margin: 8px 0 14px; }
+.prose .diagram .media-trigger img { max-height: 530px; object-fit: contain; width: 100%; }
+.media-dialog { width: min(1200px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+.media-dialog::backdrop { background: #25355d70; backdrop-filter: blur(3px); }
+.media-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 15px; border-bottom: 1px solid var(--line); }
+.media-dialog-header h2 { font-size: 14px; font-weight: 500; margin: 0; }
+.media-scroll { max-height: calc(100dvh - 116px); overflow: auto; overscroll-behavior: contain; padding: 20px; background: #fbfcff; }
+.media-scroll img { display: block; max-width: none; width: auto; height: auto; margin: 0 auto; background: white; }
+@media print { .media-dialog, .media-trigger-label { display: none !important; } .media-trigger { cursor: default; } .prose .diagram .media-trigger img { max-height: 210mm; } }
+
+.question-page-location { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.standalone-home { color: var(--muted); font-size: 11px; text-decoration: none; }
+.standalone-home:hover { color: var(--blue); }
+.embedded-question .standalone-home { display: none; }
+@media print { .standalone-home { display: none; } }
+
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-5 2 4 4 0 0 0-1 7 4 4 0 0 0 4 6 3 3 0 0 0 5 1V4a3 3 0 0 0-3 0Zm6 0a3 3 0 0 1 5 2 4 4 0 0 1 1 7 4 4 0 0 1-4 6 3 3 0 0 1-5 1M8 8a3 3 0 0 0 4 3m4-3a3 3 0 0 1-4 3M6 14a3 3 0 0 1 3 3m9-3a3 3 0 0 0-3 3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="m8 4-6 8 6 8m8-16 6 8-6 8M14 3l-4 18"/></symbol>
+    <symbol id="i-observe" viewBox="0 0 24 24"><path d="M3 5h18v13H3zM7 22h10M12 18v4m-5-12 3 3 7-7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></symbol>
+  </defs></svg>
+
+  <div class="page">
+    <header class="page-header">
+      <div class="question-page-location"><a class="standalone-home" href="index.html#home">← 学习主页</a><span class="page-id">LLM-0054</span></div>
+      <button type="button" class="button" id="print-page" title="打印题目、我的回答和全部参考答案"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>打印</button>
+    </header>
+    <main>
+      <section class="question" aria-labelledby="question-title">
+        <div class="question-label">题目</div>
+        <h1 id="question-title" class="long-title">原生多模态视觉语言架构（SigLIP 2、原生动态分辨率、交错式 M-RoPE、DeepStack 与内容自适应路由 ViR）是如何协同突破固定网格形变、频谱失衡与视觉词元爆炸瓶颈的？</h1>
+        <div class="question-meta"><span>大模型基础与原理</span><span class="meta-dot" aria-hidden="true"></span><span>困难</span><span class="meta-dot" aria-hidden="true"></span><span>工程师</span></div>
+<div class="question-context prose"><p>现代多模态大语言模型（VLM / MLLM，如 Qwen2.5-VL、Qwen3-VL、InternVL3.5、PaliGemma 2）已从早期“固定正方形裁剪 + 瓶颈重采样器（Q-Former）+ 一维展平位置编码”的外挂缝合范式，全面演进为原生可变长宽比与跨层融合架构。围绕从 <strong>视觉塔对比预训练与动态分辨率 $\to$ 三维时空旋转位置编码演进 $\to$ 零额外词元跨层注入与内容自适应压缩</strong> 的核心架构链路，请回答以下三个递进问题：</p>
+<ol>
+<li><strong>为什么新一代开源 VLM 视觉塔普遍从 CLIP 转向 SigLIP / SigLIP 2，并从拼接式分块（AnyRes Tiling）演进到原生动态分辨率（Native Dynamic Resolution）？</strong> 请从梯度耦合与跨卡通信角度对比 CLIP 对称 InfoNCE 与 SigLIP 成对 Sigmoid 损失，推导为何 SigLIP 必须引入约 $-10$ 的可学习负偏置 $b$ 以避免训练初期被 $\mathcal{O}(N^2)$ 负样本淹没，并说明 SigLIP 2 如何补齐细粒度定位与原生比例（<code>NaFlex</code>）短板；对比 LLaVA-NeXT <code>AnyRes</code> 固定网格切图与 Qwen2.5-VL 原生动态分辨率（<code>smart_resize</code> + 2D-RoPE + <code>112×112</code> 窗口/全局混合注意力）的复杂度与失真边界。</li>
+<li><strong>多模态旋转位置编码是如何从 <code>M-RoPE</code>（Qwen2-VL）演进到 <code>Interleaved-MRoPE</code> + 显式文本时间戳（Qwen3-VL）的？</strong> 请澄清 <code>mrope_section</code> 的真实维度单位（半 <code>head_dim</code> 频率对数而非实数维度数）及 <code>rotate_half</code> 下的镜像切分方式；剖析为何分块式 <code>[16, 24, 24]</code> 会引发长视频频谱失衡，而交错式 <code>[24, 20, 20]</code> 能在严格保持纯文本 1D RoPE 等价性的同时打通全频段时序建模；并推导跨模态衔接偏移量 <code>mrope_position_deltas</code> 的增量解码校正公式，以及为何 Qwen3-VL 用 <code>&lt;3.0 seconds&gt;</code> 文本时间戳取代 Qwen2.5-VL 的绝对时间步长缩放。</li>
+<li><strong>如何在不引爆 LLM 上下文词元预算的前提下兼顾细粒度视觉感知与系统吞吐？</strong> 请对比固定 $2\times 2$ 空间合并（Pixel Unshuffle / PatchMerger）、<strong>Qwen3-VL <code>DeepStack</code> 跨层残差特征注入</strong>（为何能在零新增视觉词元下恢复浅层边缘/OCR 细节）与 <strong>InternVL3.5-Flash 视觉分辨率路由器（<code>ViR</code> + <code>ViCO</code> 一致性训练 + <code>DvD</code> 视语解耦部署）</strong> 的数学机制与工程权衡。</li>
+</ol>
+<p>本题由公开面试题/系统设计整理扩展改编，不是已核实的企业真题；不采信脱离具体条件的性能收益承诺。</p>
+</div>
+        <p class="question-instruction">先试着回答，再展开下方的参考答案。</p>
+      </section>
+      <section class="draft" aria-labelledby="draft-title">
+        <div class="draft-header"><h2 id="draft-title"><label for="my-answer">我的回答</label></h2><span class="draft-state" id="draft-state" role="status" aria-live="polite">尚未记录</span></div>
+        <textarea id="my-answer" aria-describedby="draft-hint" placeholder="写下你的回答，或先口述，再记录要点……" spellcheck="false"></textarea>
+        <div class="draft-footer"><p id="draft-hint">仅保存在当前浏览器，刷新后保留。</p><span id="word-count">0 字</span></div>
+        <p class="print-draft" id="print-draft"></p>
+      </section>
+      <noscript><p class="noscript">参考答案和追答可以直接展开。启用 JavaScript 后可自动保存回答和打印全部答案。</p></noscript>
+      <details class="reference-answer" id="reference-answer">
+        <summary class="answer-summary">
+          <span class="answer-badge" aria-hidden="true">答</span>
+          <div><h2>参考答案</h2><p class="answer-summary-description">先独立思考，再点开对照。</p></div>
+          <span class="disclosure-action"><span id="answer-toggle-label">展开答案</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </summary>
+        <div class="answer-body">
+<section class="answer-version"><p class="answer-source"><span class="source-badge">AI 参考答案</span><span>gemini-4-carbon</span><span>2026-12-12</span></p><div class="prose"><p><strong>现代原生 VLM 架构演进的核心逻辑，是在“不扭曲原始视觉几何、不破坏语言预训练位置先验、不引爆解码器序列长度”三重约束下最大化多粒度信息通量：（1）在视觉编码层，SigLIP 用逐元素独立 Sigmoid 二分类损失取代 CLIP 全局行列 Softmax，不仅消除了跨卡 <code>All-Gather</code> 全局归一化分母耦合，还借初始化 $b \approx -10$ 压制初期 $N(N-1)$ 个负样本对梯度的垄断，SigLIP 2 更融合解码器字幕定位（LocCa）、自蒸馏掩码预测（SILC）与 <code>NaFlex</code> 原生比例重采样补齐密集感知短板；与此同时，Qwen2.5-VL 用按 $28\text{ px}$ 整除的原生动态网格配合“28 层 $112\times 112$ 局部窗口注意力 + 4 层全局注意力”将大图 ViT 复杂度从 $\mathcal{O}(N_v^2)$ 压回近似线性，规避了固定缩放形变与 AnyRes 跨块割裂；（2）在位置与时序层，M-RoPE 将 <code>head_dim=128</code> 的 $64$ 组旋转频率对映射至 $(t, h, w)$ 三轴（纯文本令 $m_t=m_h=m_w$ 精确退化为 1D RoPE），并由 <code>rope_deltas = max_pos + 1 - seq_len</code> 校正二维网格导致的解码期位置差；Qwen3-VL 进一步将分块式 <code>[16, 24, 24]</code>（时间轴困守最高频前 16 对）升级为 $t,h,w$ 周期轮转的 <code>Interleaved-MRoPE</code> <code>[24, 20, 20]</code> 覆盖全频谱，并用 <code>&lt;3.0 seconds&gt;</code> 显式文本时间戳消除 Qwen2.5-VL 绝对时间步长在长视频下的位置 ID 稀疏膨胀；（3）在融合与压缩层，Qwen3-VL <code>DeepStack</code> 抽取 ViT 第 <code>(8, 16, 24)</code> 层特征经独立 Merger 后按 <code>visual_pos_masks</code> 原地残差叠加进 LLM 前 3 层隐状态，实现“零额外词元”的多层级细节注入；InternVL3.5-Flash 则通过两阶段 <code>ViCO</code>（KL 一致性蒸馏 + 损失比百分位动态阈值路由）训练 <code>ViR</code> 按块内容动态切换 $\frac{1}{4}$（256 词元）与 $\frac{1}{16}$（64 词元）压缩率，配合 <code>DvD</code> 视语分离流水线兼顾 OCR 精度与推理吞吐。</strong></p>
+<p>在展开推导之前，建议结合题库内已有相关题目串联完整上下文：关于客户端图像缩放、局部裁剪与供应商侧视觉 Token 计费规则边界，请参阅 <a href="llm-0017-vision-input-resolution-budget.html">llm-0017</a>；关于多模态 RAG 图表空间结构保留以及 ColPali / ColQwen 视觉文档晚期交互检索与词元池化，请参阅 <a href="rag-0039-multimodal-rag-spatial-structure.html">rag-0039</a> 与 <a href="rag-0051-colpali-visual-document-retrieval-muvera-pooling.html">rag-0051</a>；关于因果自注意力掩码、超长上下文序列并行与推理引擎算子调度，请参阅 <a href="llm-0010-causal-attention-architecture.html">llm-0010</a>、<a href="llm-0033-ring-attention-ulysses-sequence-parallelism.html">llm-0033</a> 与 <a href="engineering-0049-flashinfer-cudagraph-sorting-free-sampling.html">engineering-0049</a>。</p>
+<hr />
+<h3 id="1-视觉塔与分辨率演进从-clip--anyres-到-siglip-2-与原生动态分辨率">1. 视觉塔与分辨率演进：从 CLIP / AnyRes 到 SigLIP 2 与原生动态分辨率</h3>
+<h4 id="11-clip-对称-infonce-vs-siglip--siglip-2为什么-b---10-偏置是点睛之笔">1.1 CLIP 对称 InfoNCE vs SigLIP / SigLIP 2：为什么 $b = -10$ 偏置是点睛之笔？</h4>
+<p>给定全局批次大小 $N$、L2 归一化后的图像嵌入 $\mathbf{u}_i \in \mathbb{R}^D$ 与文本嵌入 $\mathbf{v}_j \in \mathbb{R}^D$：</p>
+<ul>
+<li><strong>CLIP 对称 InfoNCE 的批次耦合瓶颈</strong>：定义缩放余弦相似度 $S_{ij} = \frac{1}{\tau}\mathbf{u}<em>i^\top \mathbf{v}<em>j$，CLIP 对相似度矩阵分别沿行（图搜文）与沿列（文搜图）做全局 Softmax：
+$$\mathcal{L}</em>{\text{CLIP}} = -\frac{1}{2N}\sum</em>{i=1}^N \left( \log \frac{\exp(S_{ii})}{\sum_{j=1}^N \exp(S_{ij})} + \log \frac{\exp(S_{ii})}{\sum_{k=1}^N \exp(S_{ki})} \right), \qquad \frac{\partial \mathcal{L}<em>{i\to t}}{\partial S</em>{ij}} = \frac{1}{N}(p_{ij} - \delta_{ij})$$
+由于概率 $p_{ij} = \frac{\exp(S_{ij})}{\sum_{k=1}^N \exp(S_{ik})}$ 的分母横跨整行全部 $N$ 个样本，任何新增或剔除一个负样本都会改变整行所有位置的梯度（<strong>Batch-Coupled</strong>）；在多机 DDP 训练大批量（如 $N=32\text{K}$）时，每张卡必须先 <code>All-Gather</code> 全集群特征并同步全局 <code>LogSumExp</code>，通信与显存开销随 $N$ 剧增。</li>
+<li><strong>SigLIP 成对 Sigmoid 解耦与可学习负偏置 $b \approx -10$</strong>（Zhai et al., ICCV 2023，<code>arXiv:2303.15343</code>；对照 <code>transformers/models/siglip/modeling_siglip.py</code> 第 803–815 行）：将图文匹配视作 $N^2$ 个彼此独立的二分类逻辑回归问题，令标签 $y_{ij} = +1$（当 $i=j$）或 $-1$（当 $i \neq j$），Logit 为 $S_{ij} = e^{t'}\mathbf{u}<em>i^\top \mathbf{v}<em>j + b$：
+$$\mathcal{L}</em>{\text{SigLIP}} = \frac{1}{N}\sum</em>{i=1}^N \sum_{j=1}^N \log\big(1 + \exp(-y_{ij} S_{ij})\big), \qquad \frac{\partial \mathcal{L}<em>{\text{SigLIP}}}{\partial S</em>{ij}} = -\frac{y_{ij}}{N},\sigma(-y_{ij} S_{ij})$$
+此时单对样本 $(i, j)$ 的梯度<strong>仅依赖 $S_{ij}$ 自身，与批内其余样本完全解耦（Batch-Independent）</strong>，不仅允许环状分块（Chunked All-Pair）低内存计算，也在中等批量（如 $32\text{K}$）即达收敛甜点。
+<strong>核心面试追问——为何必须加可学习偏置并初始化为 $b = -10$？</strong> 训练第 0 步时随机初始化特征近似正交（$\mathbf{u}_i^\top \mathbf{v}_j \approx 0$）。若不设偏置（$b=0$），所有正负对初始概率均为 $\sigma(0)=0.5$，由于负样本对数 $N(N-1)$ 远大于正样本数 $N$（例如 $N=32768$ 时负正比高达 $32767:1$），总损失与初始梯度几乎 $100%$ 被海量负样本刷屏，模型第一步只会盲目推开所有向量导致坍缩；当初始化 $b = -10$ 时，负样本初始损失 $-\log\sigma(10) \approx 4.54\times 10^{-5}$ 趋近于零，而正样本损失 $-\log\sigma(-10) \approx 10.00005$ 主导全部梯度，精准牵引正样本快速对齐！（注：面试中还需辨析一个高频误区——SigLIP 的批次无关性仅作用于视觉塔自身的对比预训练阶段；接入下游 VLM 做自回归训练时通常使用交叉熵损失而非对比损失，现代 VLM 如 Qwen3-VL / PaliGemma 2 青睐 <strong>SigLIP 2</strong>（<code>arXiv:2502.14786</code>），真正原因在于其统一融合了 <strong>LocCa 解码器字幕与区域定位损失 + SILC/TIPS 局部到全局自蒸馏与掩码预测 + 多语言清洗与 <code>NaFlex</code> 原生比例抗锯齿双线性位置编码插值</strong>，大幅提升了 OCR、视觉定位与密集特征质量。）</li>
+</ul>
+<h4 id="12-高分辨率接入路线对比固定缩放-vs-anyres-切块-vs-原生动态分辨率">1.2 高分辨率接入路线对比：固定缩放 vs AnyRes 切块 vs 原生动态分辨率</h4>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">方案维度</th>
+<th style="text-align:left">固定正方形缩放 + 重采样（Qwen-VL / BLIP-2）</th>
+<th style="text-align:left">动态网格切块拼接（LLaVA-NeXT <code>AnyRes</code> / InternVL-1.5）</th>
+<th style="text-align:left">原生动态分辨率 + 窗口注意力（Qwen2.5-VL / Qwen3-VL）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>图像预处理机制</strong></td>
+<td style="text-align:left">强制缩放到 $224^2$ 或 $448^2$，经 Q-Former 压成固定 32/256 词元</td>
+<td style="text-align:left">匹配预设网格（如 $1\times 4, 2\times 3$）切成多张 $336^2/448^2$ 子图 + 1 张全局缩略图独立过 ViT</td>
+<td style="text-align:left"><code>smart_resize</code> 在 <code>[min_pixels, max_pixels]</code> 预算内保比例取整至 $2P$ 倍数（如 $28\text{ px}$ 或 $32\text{ px}$），整图一体切 Patch</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>ViT 位置编码</strong></td>
+<td style="text-align:left">固定长度可学习 1D/2D 绝对位置表</td>
+<td style="text-align:left">子图内沿用固定绝对位置编码（子图间靠 <code>image_newline</code> 或拼图区分）</td>
+<td style="text-align:left">Qwen2.5-VL：纯 2D-RoPE；Qwen3-VL：双线性插值绝对位置嵌入（<code>align_corners=True</code>）+ 2D Axial RoPE</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>ViT 算力复杂度</strong></td>
+<td style="text-align:left">恒定 $\mathcal{O}(M_{\text{fixed}}^2)$，极快但小字全糊</td>
+<td style="text-align:left">线性于子图数 $\mathcal{O}(K \cdot M_{\text{tile}}^2)$，但<strong>跨子图边界的表格线/长公式在 ViT 内被硬切断</strong></td>
+<td style="text-align:left">Qwen2.5-VL 在 32 层 ViT 中用 <strong>28 层 $112\times 112$ 窗口注意力（<code>cu_window_seqlens</code>）+ 4 层全局注意力</strong>，兼顾全图连通与近似 $\mathcal{O}(N_v)$ 线性复杂度</td>
+</tr>
+</tbody>
+</table></div>
+<p>对照 <code>transformers/models/qwen2_vl/image_processing_qwen2_vl.py</code> 与 <code>modular_qwen2_5_vl.py</code> 源码：</p>
+<ol>
+<li><strong>为什么 <code>smart_resize</code> 的对齐因子是 $2P$ 而非 $P$？</strong> 因为 ViT 切出尺寸为 $P\times P$（Qwen2.5-VL 为 $14$，Qwen3-VL 为 $16$）的网格 $(H_g, W_g)$ 后，紧接着 <code>PatchMerger</code> 要对相邻 $2\times 2$ 个 Patch 做空间合并（<code>spatial_merge_size = 2</code>），故像素宽高必须同时被 $P \times 2$（即 $28$ 或 $32$）整除；若圆整后总像素超出 <code>max_pixels</code>，则按 $\beta = \sqrt{\frac{H\cdot W}{\text{max_pixels}}}$ 等比向下取整 <code>floor(dim / beta / factor) * factor</code>，严格守住显存上界。</li>
+<li><strong>零填充变长窗口重排技巧</strong>：Qwen2.5-VL 并不像 Swin Transformer 那样对不满窗口的边缘做 Padding，而是以 $2\times 2$ Merger 单元为粒度构造重排索引 <code>window_index</code> 与前缀和 <code>cu_window_seqlens</code>（最大窗口 $112\text{ px}$ 对应 $8\times 8 = 64$ 个 Patch），直接喂入 FlashAttention Varlen 核；仅在第 <code>[7, 15, 23, 31]</code> 共 4 层切换回全图 <code>cu_seqlens</code> 交换跨区域全局信息，出 ViT 前通过 <code>torch.argsort(window_index)</code> 一步还原空间顺序。</li>
+</ol>
+<hr />
+<h3 id="2-多模态位置编码演进从分块-m-rope-到交错式-interleaved-mrope-与文本时间戳">2. 多模态位置编码演进：从分块 <code>M-RoPE</code> 到交错式 <code>Interleaved-MRoPE</code> 与文本时间戳</h3>
+<h4 id="21-mrope_section-的真实单位rotate_half-6-段镜像与-interleaved-mrope-频谱均衡">2.1 <code>mrope_section</code> 的真实单位、<code>rotate_half</code> 6 段镜像与 <code>Interleaved-MRoPE</code> 频谱均衡</h4>
+<p>一维 RoPE 将注意力头维度 $d = \text{head_dim}$（如 $128$）配对为 $d/2 = 64$ 组二维旋转频率 $\theta_k = \text{base}^{-2k/d}$（$k \in {0, \dots, 63}$）。Qwen2-VL 提出的 <strong>M-RoPE</strong> 将每个词元的位置扩展为三维坐标 $(m_t, m_h, m_w)$，但面试中有两处源码级细节极易答错：</p>
+<ol>
+<li><strong><code>mrope_section</code> 的单位是“半头维频率对数（Pairs）”而非实数维度数，且全头 128 维均参与旋转</strong>：
+在 Qwen2-VL 中 <code>mrope_section = [16, 24, 24]</code>，三数之和为 $16 + 24 + 24 = 64 = d/2$。对照 <code>modeling_qwen2_vl.py</code> 第 142–143 行的 <code>recomposition_frequencies</code>：框架先将长为 $64$ 的半维频率向量切成 $16 (T) + 24 (H) + 24 (W)$ 三段，随后执行 <code>torch.cat((freq, freq), dim=-1)</code> 复制拼接为 $128$ 维以匹配 LLaMA 风格的半维对折旋转 <code>rotate_half(x) = [-x2, x1]</code>——因此在完整 128 维实数向量上，内存布局实际呈 <code>[16T, 24H, 24W, 16T, 24H, 24W]</code> 共 <strong>6 段镜像交替</strong>，没有任何维度被闲置不转。</li>
+<li><strong>从分块式 <code>[16, 24, 24]</code> 到 Qwen3-VL 交错式 <code>Interleaved-MRoPE</code> <code>[24, 20, 20]</code></strong>（Bai et al., <code>arXiv:2511.21631</code>）：
+由于 $\theta_k$ 随下标 $k$ 增大按指数衰减（$k=0$ 波长最短/频率最高，$k=63$ 波长最长/频率最低），Qwen2-VL 的连续分块切法把<strong>最高频的前 16 组（$k \in [0, 15]$）全部塞给了时间轴 $T$，而把中低频段（$k \in [16, 63]$）全部分给了空间轴 $H, W$</strong>！这导致两个严重后果：一是时间轴完全丧失了长波长低频分量，视频一旦拉长到数十分钟，高频相位迅速混叠（Aliasing），长程时序推理急剧退化；二是空间轴缺失了最高频分辨率，不利于细粒度像素定位。
+对照 <code>modular_qwen3_vl.py</code> 第 293–307 行源码，<strong>Qwen3-VL 将 <code>mrope_section</code> 改为 <code>[24, 20, 20]</code> 并引入步长为 3 的频段交错重排</strong>：<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">半维 64 组频率下标 k = 0 .. 63 的轴归属对比：
+Qwen2-VL 分块式 [16,24,24] : [ T, T, ..., T (0..15) | H, H, ..., H (16..39) | W, W, ..., W (40..63) ] -&gt; T 无低频!
+Qwen3-VL 交错式 [24,20,20] : [ T, H, W, T, H, W, ..., T, H, W (0..59) | T, T, T, T (60..63) ]        -&gt; 三轴全频谱覆盖!
+</code></pre>
+源码实现极其精炼：先以时间分量 <code>freqs_thw = freq[0]</code> 铺底全部 64 个槽位，再令 $H$ 轴以步长 3 覆写 <code>slice(1, 60, 3)</code>（共 20 个槽位）、$W$ 轴覆写 <code>slice(2, 60, 3)</code>（共 20 个槽位），剩余 20 个步长 3 槽位外加末尾最低频 <code>60..63</code> 共 24 个槽位归属 $T$ 轴。如此一来，$T, H, W$ 三轴均匀横跨从最高频到最低频的完整频谱；同时当输入为纯文本（$m_t = m_h = m_w = m$）时，<code>freq[0] == freq[1] == freq[2]</code>，无论怎样交错抽取都严格恒等于一维标准 RoPE！</li>
+</ol>
+<h4 id="22-跨模态偏移-mrope_position_deltas-推导与三代视频时间对齐演进">2.2 跨模态偏移 <code>mrope_position_deltas</code> 推导与三代视频时间对齐演进</h4>
+<p>当图文混排进入 LLM 时，<code>get_rope_index</code>（对照 <code>modular_qwen2_5_vl.py</code> 第 399–430 行）遵循“模态内按几何展开、跨模态按最大坐标 $+1$ 顺延”的编号法则：</p>
+<ul>
+<li>设前缀文本长为 $L_{\text{pre}}$，位置三元组同步递增 $(0,0,0) \dots (L_{\text{pre}}-1, L_{\text{pre}}-1, L_{\text{pre}}-1)$，下一模态起点 <code>st = L_pre</code>；</li>
+<li>接一张合并后网格为 $H_m \times W_m$ 的静态图（序列占 $N_{\text{img}} = H_m W_m$ 个词元）：所有视觉词元时间维固定为 <code>st</code>，行维取 <code>st + r</code>（$r \in [0, H_m-1]$），列维取 <code>st + c</code>（$c \in [0, W_m-1]$）。该图最大位置 ID 为 $\text{st} + \max(H_m, W_m) - 1$，因此紧随其后的后缀文本起点为 $\text{st}<em>{\text{next}} = L</em>{\text{pre}} + \max(H_m, W_m)$。</li>
+<li><strong>为什么自回归 Decode 阶段必须保存 <code>mrope_position_deltas</code>？</strong> 注意整段 Prompt 在 KV Cache 中占据的物理序列长度是 $L_{\text{seq}} = L_{\text{pre}} + H_m W_m + L_{\text{suf}}$，但最后一个词元的逻辑位置 ID 却是 $P_{\max} = L_{\text{pre}} + \max(H_m, W_m) + L_{\text{suf}} - 1$！因为二维网格满足 $\max(H_m, W_m) \ll H_m W_m$，逻辑位置比物理序列长度少走了整整：
+$$\Delta_{\text{mrope}} = (P_{\max} + 1) - L_{\text{seq}} = \max(H_m, W_m) - H_m W_m \le 0$$
+既降低了长多模态上下文的位置外推压力（Qwen3-VL 从 256K 扩至 1M 仅需较小 YaRN 因子），也意味着增量解码第 $s$ 步（当前缓存长度 <code>cache_len</code>）生成新文本词元时，绝不能直接拿 <code>cache_len</code> 当位置 ID，而必须加上预存的负偏移 <code>pos_id = cache_len + rope_deltas</code>，否则会在 Prompt 结尾与首个生成词之间制造剧烈的位置断层！</li>
+<li><strong>视频时间轴的三代演进</strong>：① <strong>Qwen2-VL</strong> 仅按采样帧组序号 $+1$ 递增，丢失了抽帧帧率（FPS）信息，模型无法回答“事件发生在第几秒”；② <strong>Qwen2.5-VL</strong> 将时间步长绑定真实物理时间 $\Delta t_{\text{id}} = \text{tokens_per_second} \times \frac{\text{temporal_patch_size}}{\text{fps}}$，虽感知了绝对速率，但在数十分钟长视频下时间位置 ID 动辄暴涨至数万且极度稀疏，严重损害长程注意力并要求昂贵的多帧率均匀采样训练；③ <strong>Qwen3-VL</strong>（<code>modular_qwen3_vl.py</code> 第 625–653 行）将多帧视频拆分为单帧组（<code>video_grid_thw[:, 0] = 1</code>），并在每个时序块前直接插入格式化文本词元（如 <code>&lt;3.0 seconds&gt;</code> 或 <code>00:01:25</code>），让绝对时刻交由语言嵌入层精确理解，而 M-RoPE 位置 ID 恢复紧凑连续增长。</li>
+</ul>
+<hr />
+<h3 id="3-零额外词元跨层融合与内容自适应压缩deepstackvir-与-dvd">3. 零额外词元跨层融合与内容自适应压缩：<code>DeepStack</code>、<code>ViR</code> 与 <code>DvD</code></h3>
+<h4 id="31-为什么只送-vit-末层特征会丢细节qwen3-vl-deepstack-的零词元膨胀融合">3.1 为什么只送 ViT 末层特征会丢细节？Qwen3-VL <code>DeepStack</code> 的零词元膨胀融合</h4>
+<p>传统“ViT 末层输出 $\to$ 单一 MLP Projector $\to$ 替换 LLM 输入 <code>&lt;image&gt;</code> 占位符”架构面临一个结构性两难：ViT 越往深层走，表征越偏向高层全局语义类别，而浅层和中层丰富的边缘轮廓、微小字号笔画、坐标框边界等低频局部几何信息在逐层池化与自注意力中被逐渐抹平；若把多层 ViT 特征直接沿序列维拼接喂入 LLM，视觉词元数瞬间翻 $3\sim 4$ 倍，令 LLM Prefill 算力 $\mathcal{O}(L^2)$ 爆炸。</p>
+<p>受 Meng et al.（NeurIPS 2024，<code>arXiv:2406.04334</code>）启发并加以改造，<strong>Qwen3-VL <code>DeepStack</code></strong>（对照 <code>modular_qwen3_vl.py</code> 第 425–488 行与第 512–603 行）给出了“跨层特征提取 + 独立空间合并投影 + LLM 早层原地残差相加”的零词元增长方案：</p>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">ViT (27 层, SigLIP-2 初始化):
+  ├─ Block 8  输出 ──► DeepStack Merger 0 (PostShuffle LN + 2x2 Merge MLP) ──► V^(0) [N_vis, d_llm]
+  ├─ Block 16 输出 ──► DeepStack Merger 1 (PostShuffle LN + 2x2 Merge MLP) ──► V^(1) [N_vis, d_llm]
+  ├─ Block 24 输出 ──► DeepStack Merger 2 (PostShuffle LN + 2x2 Merge MLP) ──► V^(2) [N_vis, d_llm]
+  └─ Block 26 末层 ──► 主 PatchMerger     (PreShuffle  LN + 2x2 Merge MLP) ──► V_main 替换 inputs_embeds 视觉槽位
+
+LLM 前三层原地残差注入（序列总长度 L 保持 100% 不变，新增词元数 = 0!）：
+  DecoderLayer 0 输出 H^(0) ──► H^(0)[visual_pos_masks] += V^(0)
+  DecoderLayer 1 输出 H^(1) ──► H^(1)[visual_pos_masks] += V^(1)
+  DecoderLayer 2 输出 H^(2) ──► H^(2)[visual_pos_masks] += V^(2)
+</code></pre>
+<p>注意源码中的一个精妙细节：主末层 <code>merger</code> 使用 <code>use_postshuffle_norm=False</code>（先在单 Patch 维度 <code>1152</code> 上做 LayerNorm 再拼成 $4\times 1152 = 4608$ 过双层线性 GELU），而三个中间层 <code>deepstack_merger_list</code> 开启了 <code>use_postshuffle_norm=True</code>（先做 $2\times 2$ 空间重排拼成 $4608$ 维再做联合 LayerNorm），以校准不同深度中间激活的幅值分布，防止直接加进 LLM 前 3 层残差流时冲垮语言主干激活尺度。</p>
+<h4 id="32-从固定-2times-2-合并到-internvl35-flash-vir-内容路由与-dvd-解耦部署">3.2 从固定 $2\times 2$ 合并到 InternVL3.5-Flash <code>ViR</code> 内容路由与 <code>DvD</code> 解耦部署</h4>
+<p>无论是 Qwen 系列的 $2\times 2$ <code>PatchMerger</code> 还是 InternVL 的 $2\times 2$ <strong>Pixel Unshuffle</strong>（空间到深度折叠：$[H, W, C] \to [H/2, W/2, 4C]$，将每张 $448\times 448$、$P=14$ 子图的 $32\times 32 = 1024$ 个词元恒定压为 $\frac{1}{4}$ 即 $256$ 个词元），其共同缺陷是<strong>对整张图施加均匀一致的固定压缩率</strong>——密集财报小字区压得太狠可能丢字，而大片蓝天、白底留白区留 $256$ 个词元又是纯粹的算力浪费。</p>
+<p><strong>InternVL3.5-Flash</strong>（Wang et al., <code>arXiv:2508.18265</code>）从算法与系统双路破局：</p>
+<ol>
+<li><strong>算法侧：<code>ViR</code>（Visual Resolution Router）与两阶段 <code>ViCO</code>（Visual Consistency Learning）</strong>：
+<ul>
+<li><strong>阶段一（多压缩率一致性蒸馏）</strong>：冻结原版 InternVL3.5 作为参考模型 $\pi_{\theta_{\text{ref}}}$（固定以 $\xi = \frac{1}{4}$ 即每块 $256$ 词元推理），待训策略模型对每个图块均匀随机采样压缩率 $\xi \in {\frac{1}{4}, \frac{1}{16}}$（对应 $256$ 或 $64$ 词元），最小化逐词元响应分布的 KL 散度：
+$$\mathcal{L}<em>{\text{ViCO}} = \mathbb{E}</em>{\xi \sim \mathcal{U}{\frac{1}{4}, \frac{1}{16}}}\left[ \frac{1}{N}\sum_{i=1}^N \mathrm{KL}\Big( \pi_{\theta_{\text{ref}}}(y_i \mid y_{&lt;i}, I_{\frac{1}{4}}) ;\Big|; \pi_{\theta_{\text{policy}}}(y_i \mid y_{&lt;i}, I_{\xi}) \Big) \right]$$
+迫使模型学会在两种压缩粒度下输出高度一致的语义分布。</li>
+<li><strong>阶段二（基于损失比的动态路由分类器训练）</strong>：冻结 ViT、MLP 与 LLM 主干，单独训练轻量二分类路由器 <code>ViR</code>。对第 $i$ 个图块分别测算高压缩（$\frac{1}{16}$）与低压缩（$\frac{1}{4}$）下的损失比值 $r_i = \frac{\mathcal{L}<em>{\text{ViCO}}(y \mid I</em>{1/16})}{\mathcal{L}<em>{\text{ViCO}}(y \mid I</em>{1/4})}$，取滑动历史窗口第 $k$ 百分位数作为动态阈值 $\tau$ 构造监督标签：$r_i \ge \tau$（高压缩导致显著信息损失，如密集文字/公式块）标为 $1$ 走 $256$ 词元分支，$r_i &lt; \tau$（纯色背景块）标为 $0$ 走 $64$ 词元分支。实测削减 $50%$ 视觉词元的同时保留近 $100%$ 基准精度。</li>
+</ul>
+</li>
+<li><strong>系统侧：<code>DvD</code>（Decoupled Vision-Language Deployment 视语分离部署）</strong>：
+在多图/视频与文本混合在线服务中，稠密 ViT 属于高算术强度的计算密集型负载，而 LLM 自回归解码属于显存带宽受限型负载；若共卡串行执行，大图 ViT 编码会严重阻塞异构批次的 LLM 连续批处理（造成语言侧 GPU 空转气泡）。<code>DvD</code> 将 <code>ViT + ViR + MLP</code> 独立部署在专用视觉推理节点池，批量产出紧凑 <code>BF16</code> 视觉特征后经 RDMA / 高速 TCP 异步流式推送至纯 LLM 节点池，形成“视觉编码 $\to$ 特征传输 $\to$ 语言 Prefill/Decode”三级重叠流水线（原理与纯文本推理的 P/D 分离异曲同工），消除了跨模态阻塞。</li>
+</ol>
+<hr />
+<h3 id="4-标准库仿真验证siglip-偏置与解耦动态窗口加速交错-m-rope-与-vir-路由">4. 标准库仿真验证：SigLIP 偏置与解耦、动态窗口加速、交错 M-RoPE 与 ViR 路由</h3>
+<p>下面的自包含 Python 3 标准库脚本无需第三方依赖，端到端复现并断言验证了：<strong>（1）SigLIP <code>-10</code> 偏置翻转初期正负样本损失占比及严格批次无关梯度 vs CLIP 批次耦合梯度</strong>、<strong>（2）Qwen2.5-VL <code>smart_resize</code> 与 32 层窗口/全局混合注意力的算力压缩比</strong>、<strong>（3）Qwen3-VL <code>Interleaved-MRoPE</code> 全频段覆盖、纯文本 1D 等价性与 <code>rope_deltas</code> 增量解码位置衔接</strong>，以及 <strong>（4）<code>DeepStack</code> 零新增词元注入与 <code>ViR</code> 百分位动态路由省词元比例</strong>。</p>
+<pre tabindex="0" aria-label="python代码或示意图"><code class="language-python">import math
+from typing import Dict, List, Sequence, Tuple
+
+
+def logsigmoid(x: float) -&gt; float:
+    &quot;&quot;&quot;Numerically stable log(sigmoid(x)) = -log(1 + exp(-x)).&quot;&quot;&quot;
+    return -math.log1p(math.exp(-x)) if x &gt;= 0.0 else x - math.log1p(math.exp(x))
+
+
+def sigmoid(x: float) -&gt; float:
+    return 1.0 / (1.0 + math.exp(-x)) if x &gt;= 0.0 else math.exp(x) / (1.0 + math.exp(x))
+
+
+def compare_clip_vs_siglip_step(
+    cosine_sim: Sequence[Sequence[float]],
+    temp_inv: float = 10.0,
+    siglip_bias: float = -10.0,
+) -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Verify SigLIP batch-independence &amp; -10 bias vs CLIP global-softmax coupling.&quot;&quot;&quot;
+    n = len(cosine_sim)
+    # 1. SigLIP loss &amp; gradient dL/dS_{0,1} on full N vs sub-batch (N-1)
+    def siglip_stats(mat: Sequence[Sequence[float]], b: float) -&gt; Tuple[float, float, float, float]:
+        m = len(mat)
+        pos_loss_sum = 0.0
+        neg_loss_sum = 0.0
+        grad_01 = 0.0
+        for i in range(m):
+            for j in range(m):
+                y_ij = 1.0 if i == j else -1.0
+                s_ij = temp_inv * mat[i][j] + b
+                nll_ij = -logsigmoid(y_ij * s_ij)
+                if i == j:
+                    pos_loss_sum += nll_ij
+                else:
+                    neg_loss_sum += nll_ij
+                if i == 0 and j == 1:
+                    # Pairwise unnormalized gradient wrt logit S_{0,1}: -y_{0,1} * sigmoid(-y_{0,1} * S_{0,1})
+                    grad_01 = -y_ij * sigmoid(-y_ij * s_ij)
+        return (pos_loss_sum + neg_loss_sum) / m, pos_loss_sum / m, neg_loss_sum / m, grad_01
+
+    loss_b0, pos_b0, neg_b0, _ = siglip_stats(cosine_sim, b=0.0)
+    loss_bm10, pos_bm10, neg_bm10, sig_g01_full = siglip_stats(cosine_sim, b=siglip_bias)
+    sub_mat = [row[:-1] for row in cosine_sim[:-1]]
+    _, _, _, sig_g01_sub = siglip_stats(sub_mat, b=siglip_bias)
+
+    # 2. CLIP row-softmax unnormalized gradient wrt S_{0,1} = p_{0,1} changes when N changes!
+    def clip_row0_prob01(mat: Sequence[Sequence[float]]) -&gt; float:
+        logits = [temp_inv * x for x in mat[0]]
+        mx = max(logits)
+        exps = [math.exp(x - mx) for x in logits]
+        return exps[1] / sum(exps)
+
+    clip_g01_full = clip_row0_prob01(cosine_sim)
+    clip_g01_sub = clip_row0_prob01(sub_mat)
+
+    return {
+        &quot;neg_share_b0&quot;: neg_b0 / loss_b0,
+        &quot;pos_share_bm10&quot;: pos_bm10 / loss_bm10,
+        &quot;siglip_grad_diff&quot;: abs(sig_g01_full - sig_g01_sub),
+        &quot;clip_grad_diff&quot;: abs(clip_g01_full - clip_g01_sub),
+    }
+
+
+def smart_resize_and_window_seqlens(
+    height: int,
+    width: int,
+    patch_size: int = 14,
+    merge_size: int = 2,
+    window_size_px: int = 112,
+    min_pixels: int = 56 * 56,
+    max_pixels: int = 28 * 28 * 1280,
+) -&gt; Dict[str, object]:
+    &quot;&quot;&quot;Replicate Qwen2.5-VL smart_resize + 2x2 merger grid + window attention FLOPs reduction.&quot;&quot;&quot;
+    factor = patch_size * merge_size
+    h_bar = round(height / factor) * factor
+    w_bar = round(width / factor) * factor
+    if h_bar * w_bar &gt; max_pixels:
+        beta = math.sqrt((height * width) / max_pixels)
+        h_bar = max(factor, math.floor(height / beta / factor) * factor)
+        w_bar = max(factor, math.floor(width / beta / factor) * factor)
+    elif h_bar * w_bar &lt; min_pixels:
+        beta = math.sqrt(min_pixels / (height * width))
+        h_bar = math.ceil(height * beta / factor) * factor
+        w_bar = math.ceil(width * beta / factor) * factor
+
+    grid_h, grid_w = h_bar // patch_size, w_bar // patch_size
+    vit_patches = grid_h * grid_w
+    llm_tokens = vit_patches // (merge_size * merge_size)
+
+    # Window partitioning in merger-unit coordinates (112px / 14px / 2 = 4 merger units = 8 patches)
+    vit_merger_window = window_size_px // patch_size // merge_size
+    mh, mw = grid_h // merge_size, grid_w // merge_size
+    cu_window_seqlens = [0]
+    for r0 in range(0, mh, vit_merger_window):
+        for c0 in range(0, mw, vit_merger_window):
+            rh = min(vit_merger_window, mh - r0)
+            cw = min(vit_merger_window, mw - c0)
+            win_patches = (rh * merge_size) * (cw * merge_size)
+            cu_window_seqlens.append(cu_window_seqlens[-1] + win_patches)
+
+    full_attn_ops = vit_patches * vit_patches
+    win_attn_ops = sum(
+        (cu_window_seqlens[i + 1] - cu_window_seqlens[i]) ** 2
+        for i in range(len(cu_window_seqlens) - 1)
+    )
+    # 32-layer ViT: 4 full-attention layers + 28 window-attention layers
+    hybrid_32l_ops = 4 * full_attn_ops + 28 * win_attn_ops
+    all_full_32l_ops = 32 * full_attn_ops
+    return {
+        &quot;resized_hw&quot;: (h_bar, w_bar),
+        &quot;vit_patches&quot;: vit_patches,
+        &quot;llm_tokens&quot;: llm_tokens,
+        &quot;num_windows&quot;: len(cu_window_seqlens) - 1,
+        &quot;attn_speedup_32l&quot;: all_full_32l_ops / hybrid_32l_ops,
+    }
+
+
+def verify_mrope_and_deepstack_and_vir() -&gt; Dict[str, object]:
+    &quot;&quot;&quot;Verify Chunked vs Interleaved M-RoPE, rope_deltas, DeepStack 0-extra-tokens, and ViR routing.&quot;&quot;&quot;
+    head_dim = 128
+    half_dim = head_dim // 2  # 64 frequency pairs
+    base = 500000.0
+    inv_freq = [1.0 / (base ** (2 * k / head_dim)) for k in range(half_dim)]
+
+    # 1. Compare axis assignment of 64 frequency pairs: Qwen2-VL [16,24,24] vs Qwen3-VL Interleaved [24,20,20]
+    chunked_sec = (16, 24, 24)
+    chunked_axes = [0] * chunked_sec[0] + [1] * chunked_sec[1] + [2] * chunked_sec[2]
+
+    inter_sec = (24, 20, 20)
+    # Exact HF Qwen3VLTextRotaryEmbedding.recomposition_frequencies logic:
+    inter_axes = [0] * half_dim
+    for dim, offset in enumerate((1, 2), start=1):
+        length = inter_sec[dim] * 3  # 60
+        for idx in range(offset, length, 3):
+            inter_axes[idx] = dim
+
+    assert len(chunked_axes) == half_dim and len(inter_axes) == half_dim
+    assert (inter_axes.count(0), inter_axes.count(1), inter_axes.count(2)) == inter_sec
+
+    # Lowest frequency index held by Temporal axis (larger index = longer wavelength / long-video range)
+    max_t_idx_chunked = max(i for i, a in enumerate(chunked_axes) if a == 0)  # 15 (only high-freq!)
+    max_t_idx_inter = max(i for i, a in enumerate(inter_axes) if a == 0)      # 63 (reaches lowest freq!)
+
+    # Verify pure-text equivalence: when pos_t == pos_h == pos_w == m, Interleaved-MRoPE == 1D RoPE
+    m = 37
+    freqs_3d = [[m * f for f in inv_freq] for _ in range(3)]
+    composed_cos = [math.cos(freqs_3d[inter_axes[i]][i]) for i in range(half_dim)] * 2
+    rope_1d_cos = [math.cos(m * f) for f in inv_freq] * 2
+    max_text_diff = max(abs(a - b) for a, b in zip(composed_cos, rope_1d_cos))
+
+    # 2. Verify get_rope_index + mrope_position_deltas for [2 text] + [3x4 merged image = 12 tokens] + [3 text]
+    prefix_len, img_h, img_w, suffix_len = 2, 3, 4, 3
+    img_tokens = img_h * img_w  # 12 tokens in sequence, but max spatial coord is max(3,4)-1 = 3!
+    total_seq_len = prefix_len + img_tokens + suffix_len  # 17
+    # Prefix: [0, 1]; Image: start=2, H in [2..4], W in [2..5] -&gt; max=5, next current_pos=6; Suffix: [6, 7, 8]
+    next_after_img = prefix_len + max(img_h, img_w)  # 2 + 4 = 6
+    max_pos_id = next_after_img + suffix_len - 1     # 8
+    rope_delta = (max_pos_id + 1) - total_seq_len    # 9 - 17 = -8
+    decode_step0_pos = total_seq_len + rope_delta    # 17 + (-8) = 9 (seamless continuation after 8!)
+
+    # 3. Verify Qwen3-VL DeepStack residual injection adds 0 sequence tokens
+    seq_hidden = [[0.1 * t, -0.2 * t] for t in range(total_seq_len)]
+    visual_mask = [False] * prefix_len + [True] * img_tokens + [False] * suffix_len
+    deepstack_layers = [
+        [[0.05 * (lvl + 1), 0.02 * (lvl + 1)] for _ in range(img_tokens)]
+        for lvl in range(3)  # extracted from ViT blocks [8, 16, 24]
+    ]
+    for lvl_embeds in deepstack_layers:
+        v_idx = 0
+        for pos, is_vis in enumerate(visual_mask):
+            if is_vis:
+                seq_hidden[pos][0] += lvl_embeds[v_idx][0]
+                seq_hidden[pos][1] += lvl_embeds[v_idx][1]
+                v_idx += 1
+        assert v_idx == img_tokens
+    assert len(seq_hidden) == total_seq_len  # 0 extra tokens added!
+
+    # 4. Verify InternVL3.5-Flash ViR dynamic routing (256 vs 64 tokens per tile via percentile tau)
+    # 8 tiles: 4 dense OCR/chart tiles (high KL loss when compressed 1/16) + 4 plain background tiles
+    loss_1_4 = [0.20, 0.22, 0.25, 0.21, 0.20, 0.18, 0.19, 0.20]
+    loss_1_16 = [0.68, 0.77, 0.85, 0.63, 0.21, 0.19, 0.20, 0.21]
+    ratios = [l16 / l4 for l16, l4 in zip(loss_1_16, loss_1_4)]
+    sorted_r = sorted(ratios)
+    tau = 0.5 * (sorted_r[3] + sorted_r[4])  # 50th percentile dynamic threshold
+    routes = [1 if r &gt;= tau else 0 for r in ratios]  # 1 -&gt; 256 tokens (1/4), 0 -&gt; 64 tokens (1/16)
+    routed_tokens = sum(256 if y == 1 else 64 for y in routes)
+    fixed_tokens = 8 * 256
+
+    return {
+        &quot;max_t_idx_chunked&quot;: max_t_idx_chunked,
+        &quot;max_t_idx_inter&quot;: max_t_idx_inter,
+        &quot;max_text_diff&quot;: max_text_diff,
+        &quot;rope_delta&quot;: rope_delta,
+        &quot;decode_step0_pos&quot;: decode_step0_pos,
+        &quot;deepstack_seq_len&quot;: len(seq_hidden),
+        &quot;vir_token_saving&quot;: 1.0 - routed_tokens / fixed_tokens,
+        &quot;vir_routes&quot;: routes,
+    }
+
+
+if __name__ == &quot;__main__&quot;:
+    # Zero-mean random-like cosine similarities on unit sphere (diagonal slightly positive at init)
+    sim_matrix = [
+        [0.08, -0.03, 0.02, -0.01, 0.04, -0.02, 0.01, -0.04],
+        [-0.03, 0.07, -0.02, 0.03, -0.01, 0.02, -0.03, 0.01],
+        [0.02, -0.02, 0.09, -0.04, 0.01, -0.01, 0.03, -0.02],
+        [-0.01, 0.03, -0.04, 0.06, -0.02, 0.04, -0.01, 0.02],
+        [0.04, -0.01, 0.01, -0.02, 0.08, -0.03, 0.02, -0.01],
+        [-0.02, 0.02, -0.01, 0.04, -0.03, 0.07, -0.02, 0.03],
+        [0.01, -0.03, 0.03, -0.01, 0.02, -0.02, 0.09, -0.03],
+        [-0.04, 0.01, -0.02, 0.02, -0.01, 0.03, -0.03, 0.08],
+    ]
+    sig_res = compare_clip_vs_siglip_step(sim_matrix, temp_inv=10.0, siglip_bias=-10.0)
+    assert sig_res[&quot;neg_share_b0&quot;] &gt; 0.90, &quot;Without -10 bias, O(N^2) negatives dominate early loss!&quot;
+    assert sig_res[&quot;pos_share_bm10&quot;] &gt; 0.99, &quot;With b=-10, positive pairs dominate initial gradient!&quot;
+    assert sig_res[&quot;siglip_grad_diff&quot;] == 0.0, &quot;SigLIP pairwise gradient must be strictly batch-independent!&quot;
+    assert sig_res[&quot;clip_grad_diff&quot;] &gt; 1e-3, &quot;CLIP softmax gradient must couple across batch size!&quot;
+
+    dyn_res = smart_resize_and_window_seqlens(1120, 840)
+    assert dyn_res[&quot;resized_hw&quot;] == (1120, 840)
+    assert dyn_res[&quot;vit_patches&quot;] == 4800 and dyn_res[&quot;llm_tokens&quot;] == 1200
+    assert dyn_res[&quot;attn_speedup_32l&quot;] &gt; 7.0
+
+    arch_res = verify_mrope_and_deepstack_and_vir()
+    assert arch_res[&quot;max_t_idx_chunked&quot;] == 15 and arch_res[&quot;max_t_idx_inter&quot;] == 63
+    assert arch_res[&quot;max_text_diff&quot;] == 0.0
+    assert arch_res[&quot;rope_delta&quot;] == -8 and arch_res[&quot;decode_step0_pos&quot;] == 9
+    assert arch_res[&quot;deepstack_seq_len&quot;] == 17
+    assert arch_res[&quot;vir_routes&quot;] == [1, 1, 1, 1, 0, 0, 0, 0]
+    assert abs(arch_res[&quot;vir_token_saving&quot;] - 0.375) &lt; 1e-9
+
+    print(
+        f&quot;[SigLIP] b=0 neg_loss_share={sig_res[&#x27;neg_share_b0&#x27;]:.1%} -&gt; &quot;
+        f&quot;b=-10 pos_loss_share={sig_res[&#x27;pos_share_bm10&#x27;]:.2%}; &quot;
+        f&quot;grad_diff(N=8 vs 7): SigLIP={sig_res[&#x27;siglip_grad_diff&#x27;]:.1e}, CLIP={sig_res[&#x27;clip_grad_diff&#x27;]:.4f}&quot;
+    )
+    print(
+        f&quot;[DynamicViT] 1120x840 -&gt; patches={dyn_res[&#x27;vit_patches&#x27;]}, merged_tokens={dyn_res[&#x27;llm_tokens&#x27;]}, &quot;
+        f&quot;windows={dyn_res[&#x27;num_windows&#x27;]}, 32L_attn_speedup={dyn_res[&#x27;attn_speedup_32l&#x27;]:.2f}x&quot;
+    )
+    print(
+        f&quot;[Interleaved-MRoPE] max_temporal_freq_idx: chunked={arch_res[&#x27;max_t_idx_chunked&#x27;]} vs &quot;
+        f&quot;interleaved={arch_res[&#x27;max_t_idx_inter&#x27;]}; text_1d_diff={arch_res[&#x27;max_text_diff&#x27;]:.1e}; &quot;
+        f&quot;rope_delta={arch_res[&#x27;rope_delta&#x27;]} -&gt; decode_pos0={arch_res[&#x27;decode_step0_pos&#x27;]}&quot;
+    )
+    print(
+        f&quot;[DeepStack &amp; ViR] deepstack_seq_len={arch_res[&#x27;deepstack_seq_len&#x27;]} (+0 extra tokens); &quot;
+        f&quot;ViR routes={arch_res[&#x27;vir_routes&#x27;]}, token_saving={arch_res[&#x27;vir_token_saving&#x27;]:.1%}&quot;
+    )
+</code></pre>
+<p>运行输出：</p>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">[SigLIP] b=0 neg_loss_share=92.7% -&gt; b=-10 pos_loss_share=100.00%; grad_diff(N=8 vs 7): SigLIP=0.0e+00, CLIP=0.0064
+[DynamicViT] 1120x840 -&gt; patches=4800, merged_tokens=1200, windows=80, 32L_attn_speedup=7.34x
+[Interleaved-MRoPE] max_temporal_freq_idx: chunked=15 vs interleaved=63; text_1d_diff=0.0e+00; rope_delta=-8 -&gt; decode_pos0=9
+[DeepStack &amp; ViR] deepstack_seq_len=17 (+0 extra tokens); ViR routes=[1, 1, 1, 1, 0, 0, 0, 0], token_saving=37.5%
+</code></pre>
+</div></section>
+
+<section class="supplementary-section"><h3>常见误区</h3><div class="prose"><ul>
+<li><strong>误区一：认为 Qwen2-VL 的 <code>mrope_section = [16, 24, 24]</code> 代表实数维度数（共 64 维旋转、剩下 64 维不旋转），或者把 <code>head_dim</code> 连续切成 3 大段</strong>。事实恰恰相反：<code>mrope_section</code> 的单位是<strong>半头维旋转频率对数（Pairs）</strong>，$(16 + 24 + 24) \times 2 = 128 = \text{head_dim}$，全部 128 维实数分量都参与旋转；且因采用 LLaMA 风格的半维对折 <code>rotate_half</code>，频率向量在 <code>cat((freq, freq), dim=-1)</code> 后在内存上呈现 <code>[16T, 24H, 24W, 16T, 24H, 24W]</code> 的 6 段镜像布局；到 Qwen3-VL <code>Interleaved-MRoPE</code> 更演进为三轴在 64 组频率对上按步长 3 交错轮转，彻底消除了“时间轴只有高频、空间轴没有最高频”的频谱失衡。</li>
+<li><strong>误区二：认为现代 VLM 选用 SigLIP / SigLIP 2 作视觉塔是因为“Sigmoid 损失批次无关，所以 VLM 微调更稳定”</strong>。这是典型的阶段张冠李戴：SigLIP 的成对 Sigmoid 损失与 $-10$ 偏置仅作用于<strong>视觉编码器自身的图文对比预训练阶段</strong>；当视觉塔接入 VLM 进行对齐（Stage 0/1）与指令微调（SFT）时，训练目标早已变成语言端 Next-Token 交叉熵损失，根本不存在对比批次耦合问题。VLM 选型 SigLIP 2 的真实依据是其融合了 LocCa 区域定位、SILC 自蒸馏掩码预测、多语言语料及 <code>NaFlex</code> 可变比例抗锯齿位置插值后，产出的密集空间特征质量显著优于早期低分辨率 CLIP。</li>
+<li><strong>误区三：把 InternVL 代码中的 <code>pixel_shuffle</code> 当成超分辨率上采样，或认为多模态推理在 Decode 阶段可以像纯文本一样直接用 <code>past_key_values.get_seq_length()</code> 作下一个 Token 的位置 ID</strong>。首先，InternVL 投影器前将 $2\times 2$ 相邻块折叠进通道维（空间减半、通道乘 4、词元数缩至 $\frac{1}{4}$）在数学方向上实为下采样的 <strong>Pixel Unshuffle（Space-to-Depth）</strong>（官方仓库 Issue #727 已确认函数名为早期历史沿用）；其次，在采用 M-RoPE 的 VLM 中，一张 $H_m \times W_m$ 图像占据 $H_m W_m$ 个物理 KV 槽位但仅推进 $\max(H_m, W_m)$ 个逻辑位置步长，Decode 期若漏加负偏移 <code>mrope_position_deltas</code>，新生成词元的位置旋转角会发生跳跃断层，直接导致多图或高分辨率回答乱码。</li>
+</ul>
+</div></section>
+<section class="supplementary-section"><h3>参考</h3><div class="prose references-prose"><ul>
+<li><a href="https://github.com/WeThinkIn/AIGC-Interview-Book/blob/aa5ffa35deda55eafed84bdb79d225b2a42db9ad/AI%E5%A4%9A%E6%A8%A1%E6%80%81%E5%9F%BA%E7%A1%80/4_AI%E5%A4%9A%E6%A8%A1%E6%80%81%E4%B8%BB%E6%B5%81%E6%A8%A1%E5%9E%8B%E6%A0%B8%E5%BF%83%E6%8A%80%E6%9C%AF%E9%AB%98%E9%A2%91%E8%80%83%E7%82%B9.md" target="_blank" rel="noopener noreferrer">WeThinkIn/AIGC-Interview-Book — 5.4 AI 多模态主流模型核心技术高频考点（Pinned Commit <code>aa5ffa35</code>）</a>（公开面试题线索来源一：涵盖原生动态分辨率演进、DeepStack 多层融合、M-RoPE / Interleaved-MRoPE 与 ViR/DvD 考题；核实日期：2026-12-12）</li>
+<li><a href="https://github.com/wanshuiyin/ARIS-in-AI-Offer/blob/59636aab0042e8aef8baec9c4f2a3dd5bde07096/docs/tutorials/vlm_multimodal_tutorial.md" target="_blank" rel="noopener noreferrer">wanshuiyin/ARIS-in-AI-Offer — VLM 多模态面试 Cheat Sheet（Pinned Commit <code>59636aab</code>）</a>（公开面试题线索来源二：涵盖 CLIP vs SigLIP 推导、<code>-10</code> 偏置分析、AnyRes vs 动态分辨率及 <code>mrope_section</code> 维度辨析；核实日期：2026-12-12）</li>
+<li><a href="https://arxiv.org/abs/2303.15343" target="_blank" rel="noopener noreferrer">Zhai et al., <em>Sigmoid Loss for Language Image Pre-Training</em> (SigLIP, ICCV 2023, arXiv:2303.15343)</a> 与 <a href="https://arxiv.org/abs/2502.14786" target="_blank" rel="noopener noreferrer">Tschannen et al., <em>SigLIP 2: Multilingual Vision-Language Encoders with Improved Semantic Understanding, Localization, and Dense Features</em> (arXiv:2502.14786)</a></li>
+<li><a href="https://arxiv.org/abs/2409.12191" target="_blank" rel="noopener noreferrer">Wang et al., <em>Qwen2-VL: Enhancing Vision-Language Model's Perception of the World at Any Resolution</em> (arXiv:2409.12191)</a>、<a href="https://arxiv.org/abs/2502.13923" target="_blank" rel="noopener noreferrer">Bai et al., <em>Qwen2.5-VL Technical Report</em> (arXiv:2502.13923)</a> 与 <a href="https://arxiv.org/abs/2511.21631" target="_blank" rel="noopener noreferrer">Bai et al., <em>Qwen3-VL Technical Report</em> (arXiv:2511.21631)</a></li>
+<li><a href="https://arxiv.org/abs/2406.04334" target="_blank" rel="noopener noreferrer">Meng et al., <em>DeepStack: Deeply Stacking Visual Tokens is Surprisingly Simple and Effective for LMMs</em> (NeurIPS 2024, arXiv:2406.04334)</a> 与 <a href="https://arxiv.org/abs/2508.18265" target="_blank" rel="noopener noreferrer">Wang et al., <em>InternVL3.5: Advancing Open-Source Multimodal Models in Versatility, Reasoning, and Efficiency</em> (arXiv:2508.18265)</a></li>
+<li><a href="https://github.com/huggingface/transformers/blob/2359e4a984d6733944b35784fa795991fa30e13b/src/transformers/models/qwen3_vl/modular_qwen3_vl.py" target="_blank" rel="noopener noreferrer">Hugging Face Transformers — <code>modular_qwen3_vl.py</code> / <code>modular_qwen2_5_vl.py</code> / <code>modeling_qwen2_vl.py</code>（Pinned Commit <code>2359e4a9</code>）</a> 与 <a href="https://github.com/huggingface/transformers/blob/59cbf794d21998903bf693809e1a98481d4a7283/src/transformers/models/siglip/modeling_siglip.py" target="_blank" rel="noopener noreferrer"><code>modeling_siglip.py</code>（Pinned Commit <code>59cbf794</code>）</a></li>
+</ul>
+</div></section>
+        </div>
+      </details>
+<section class="followups" id="followups" aria-labelledby="followups-title"><div class="followups-heading"><h2 id="followups-title">追问</h2><p>每个追答均可单独展开。</p></div><article class="followup" aria-labelledby="followup-1">
+          <div class="followup-label">追问 01</div><h3 id="followup-1">在图文混合微调与预训练中，为什么每条样本内视觉/长答案与短回答词元数差异悬殊时，标准词元平均交叉熵会损害纯文本能力或短答案准确性？Qwen3-VL 与 InternVL 的“平方根重加权（Square-Root Reweighting / Square Averaging）”是如何平衡损失权重的？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：在图文混合微调与预训练中，为什么每条样本内视觉/长答案与短回答词元数差异悬殊时，标准词元平均交叉熵会损害纯文本能力或短答案准确性？Qwen3-VL 与 InternVL 的“平方根重加权（Square-Root Reweighting / Square Averaging）”是如何平衡损失权重的？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>在多模态混合训练中，单条样本的有效监督词元数 $n_m$ 可从 $1$ 个词（如 VQA 是/否简答、分类标签）跨越到数千个词（如长篇纯文本代码推理、多页 OCR Markdown 转写）。若采用全局词元平均（Token-Level Mean，每样本权重 $\propto n_m$），一条 2000 词的长文本样本梯度贡献等价于 2000 条单字 VQA 样本，导致短答案视觉问答欠拟合；反之若采用样本级平均（Sample-Level Mean，每词元除以 $n_m$，每样本总权重 $\propto 1$），单字简答词元的梯度会被放大上千倍，引发严重训练震荡并侵蚀 LLM 原有的长链语言推理能力。InternVL2.5/3.5 与 Qwen3-VL 引入折中的<strong>平方根重加权（Square Averaging）</strong>：令单条样本内每个有效词元分配权重 $w_m = \frac{1}{\sqrt{n_m}}$（使得长度为 $n_m$ 的整条样本累计有效梯度贡献正比于 $n_m \cdot \frac{1}{\sqrt{n_m}} = \sqrt{n_m}$），在抑制超长序列霸占梯度的同时避免单字样本梯度爆炸，实现了多模态感知增益与纯文本基座零退化的帕累托平衡。</p>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-2">
+          <div class="followup-label">追问 02</div><h3 id="followup-2">Flamingo / Llama-3.2-Vision 采用的“冻结 LLM + 门控交叉注意力适配器（Gated Cross-Attention）”与 Qwen-VL / InternVL 采用的“早期序列拼接自注意力（ViT-MLP-LLM 全解冻）”在能力上限与工程部署上有何本质取舍？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：Flamingo / Llama-3.2-Vision 采用的“冻结 LLM + 门控交叉注意力适配器（Gated Cross-Attention）”与 Qwen-VL / InternVL 采用的“早期序列拼接自注意力（ViT-MLP-LLM 全解冻）”在能力上限与工程部署上有何本质取舍？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>两者的核心分水岭在于<strong>视觉表征能否直接参与 LLM 主干自注意力层的全量交互重组</strong>：（1）在 <strong>Llama-3.2-Vision 式门控交叉注意力</strong>中，原装 LLM 权重 $100%$ 冻结，仅每隔若干层插入带零初始化门控 $\tanh(\alpha)$（初始 $\alpha=0 \implies \tanh(0)=0$）的 Cross-Attention 层去查询视觉特征；其最大工程红利是<strong>完美无损保留纯文本 LLM 的一切基准表现</strong>（当无图像输入时跳过交叉层即退化为原版文本模型），且超多图/视频词元无需塞入主干自注意力 KV Cache；但代价是 LLM 自身无法调整内部注意力头去联合推理复杂图文拓扑，在密集 OCR、精细图表几何推理与 GUI 坐标点击任务上天花板受限；（2）在 **Qwen3-VL / InternVL3.5 式序列内融合（配合渐进式多阶段解冻与平方根损失重加权）**中，视觉词元与文本词元处于同一自注意力空间自由交互，细粒度多模态推理上限显著更高，只要配合高质量纯文本回放配比即可克服早期“解冻 LLM 导致语言退化”的弊病，已成为当前旗舰全能 VLM 的主流架构。</p>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-3">
+          <div class="followup-label">追问 03</div><h3 id="followup-3">多模态模型输出视觉定位框（Visual Grounding Bounding Box）时，为什么行业在“归一化浮点 <code>[0.123, 0.456]</code>”、“千分制整数 <code>[0, 1000]</code>”与“绝对像素坐标”之间经历了反复权衡？原生动态分辨率下该如何选型？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：多模态模型输出视觉定位框（Visual Grounding Bounding Box）时，为什么行业在“归一化浮点 [0.123, 0.456]”、“千分制整数 [0, 1000]”与“绝对像素坐标”之间经历了反复权衡？原生动态分辨率下该如何选型？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>在固定缩放或拼接切图时代，模型看不到真实原图长宽，只能预测相对比例坐标（如 <code>[0, 1000]</code> 归一化千分制整数，优于易受分词碎片影响的冗长小数）；但在极端长宽比图像（如 $300\times 3000$ 网页长截图）上，纵向 $1$ 个千分单位跨度高达 $3\text{ px}$，而横向仅 $0.3\text{ px}$，各向异性量化误差导致窄小按钮定位失准。进入 Qwen2.5-VL 原生动态分辨率时代后，由于 <code>smart_resize</code> 输入网格与真实像素尺度直接成正比，直接输出基于输入图像的<strong>绝对像素坐标</strong>能让视觉 Patch 2D-RoPE 网格步长与数值坐标建立恒定物理比例映射，一度提升了 GUI 点击精度；而到 <strong>Qwen3-VL</strong> 与跨分辨率泛化场景中，当配合 <code>NaFlex</code>/动态预算缩放时，统一的 <strong><code>[0, 1000]</code> 相对整数坐标系</strong>（辅以专用坐标词元或 IoU + L1 可验证强化学习奖励 RLVR）能彻底解耦客户端重采样倍率，避免推理时调整 <code>max_pixels</code> 预算后模型预测的绝对像素值与缩放后画幅错位，工程接口更加鲁棒。</p>
+</div></div></details>
+        </article></section>
+    </main>
+    <footer class="page-footer"><span>LLM-0054 · 单题笔记</span><a href="../questions/llm-0054-vlm-siglip2-interleaved-mrope-deepstack-vir.md" target="_blank" rel="noopener noreferrer">查看题目原文 ↗</a></footer>
+  </div>
+  <dialog class="media-dialog" id="media-dialog" aria-labelledby="media-title"><div class="media-dialog-header"><h2 id="media-title">图片与流程图</h2><button type="button" class="button" id="close-media">关闭</button></div><div class="media-scroll" id="media-content"></div></dialog>
+  <script type="application/json" id="page-data">{"questionId": "llm-0054", "language": "zh"}</script>
+  <script>
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const { questionId, language } = JSON.parse($('#page-data').textContent);
+  const embedded = window.parent !== window;
+  if (embedded) document.body.classList.add('embedded-question');
+  function notifyWorkspace(type, extra = {}) {
+    if (!embedded) return;
+    const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+    window.parent.postMessage({ type, questionId, ...extra }, targetOrigin);
+  }
+  const suffix = language === 'zh' ? '' : `:${language}`;
+  const draftKey = `agent-interview:${questionId}${suffix}:answer:v2`;
+  const legacyKey = `agent-interview:${questionId}${suffix}:v1`;
+  const input = $('#my-answer');
+  let draft = { text: '', updatedAt: null };
+  let storageAvailable = true;
+  // Preserve an earlier prototype's draft without reviving its review controls.
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey) || 'null');
+    if (stored && typeof stored.text === 'string') {
+      draft = { text: stored.text, updatedAt: stored.updatedAt ?? null };
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+      if (legacy && typeof legacy.note === 'string') draft.text = legacy.note;
+    }
+  } catch { storageAvailable = false; }
+  input.value = draft.text;
+  function renderDraft() {
+    $('#word-count').textContent = `${Array.from(draft.text).length} 字`;
+    $('#draft-state').textContent = !storageAvailable ? '仅本次页面保留' : draft.text ? '已自动保存' : '尚未记录';
+    $('#draft-hint').textContent = storageAvailable ? '仅保存在当前浏览器，刷新后保留。' : '浏览器暂不支持保存，请自行复制回答以免丢失。';
+  }
+  input.addEventListener('input', () => {
+    draft = { text: input.value, updatedAt: Date.now() };
+    try { localStorage.setItem(draftKey, JSON.stringify(draft)); storageAvailable = true; }
+    catch { storageAvailable = false; }
+    renderDraft();
+    notifyWorkspace('interview:draft-saved');
+  });
+  renderDraft();
+  $('#reference-answer').addEventListener('toggle', event => {
+    $('#answer-toggle-label').textContent = event.target.open ? '收起答案' : '展开答案';
+  });
+  $$('.followup-answer').forEach(details => details.addEventListener('toggle', () => {
+    details.querySelector('[data-followup-label]').textContent = details.open ? '收起追答' : '展开追答';
+  }));
+  const mediaDialog = $('#media-dialog');
+  let mediaTrigger = null;
+  $$('[data-image-preview]').forEach(button => button.addEventListener('click', () => {
+    const source = button.querySelector('img');
+    const image = new Image();
+    image.src = source.src;
+    image.alt = source.alt;
+    $('#media-content').replaceChildren(image);
+    mediaTrigger = button;
+    mediaDialog.showModal();
+    document.body.style.overflow = 'hidden';
+    $('#close-media').focus();
+  }));
+  $('#close-media').addEventListener('click', () => mediaDialog.close());
+  mediaDialog.addEventListener('close', () => {
+    document.body.style.overflow = '';
+    mediaTrigger?.focus();
+  });
+  let printStates = null;
+  window.addEventListener('beforeprint', () => {
+    if (!printStates) printStates = $$('details').map(details => [details, details.open]);
+    $('#print-draft').textContent = input.value.trim() ? input.value : '（尚未作答）';
+    $$('details').forEach(details => { details.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    printStates?.forEach(([details, open]) => { details.open = open; });
+    printStates = null;
+  });
+  $('#print-page').addEventListener('click', () => window.print());
+  if (embedded) document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.download || link.target === '_blank' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    const file = decodeURIComponent(url.pathname.split('/').pop());
+    if (/^(?:agent|llm|rag|engineering|product)-\d{4}-.+\.html$/.test(file)) {
+      event.preventDefault();
+      notifyWorkspace('interview:navigate', { file });
+    } else if (file === 'index.html') {
+      event.preventDefault();
+      notifyWorkspace('interview:home');
+    }
+  });
+  notifyWorkspace('interview:ready');
+})();
+
+  </script>
+
+</body>
+</html>

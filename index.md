@@ -2,7 +2,7 @@
 
 > 按**分类 + 序号**排列，点击题目标题即可跳转到对应题解。
 
-**题目总数：225** ｜ 索引来源：[`index.json`](index.json)
+**题目总数：226** ｜ 索引来源：[`index.json`](index.json)
 
 ## 按能力路径浏览
 
@@ -43,7 +43,7 @@
 
 | 分类 | 数量 | 快速跳转 |
 | :--- | :---: | :--- |
-| 🧠 大模型基础与原理 | 44 | [查看 ↓](#-大模型基础与原理) |
+| 🧠 大模型基础与原理 | 45 | [查看 ↓](#-大模型基础与原理) |
 | 🤖 Agent 架构与编排 | 68 | [查看 ↓](#-agent-架构与编排) |
 | 🔍 检索增强生成 | 50 | [查看 ↓](#-检索增强生成) |
 | ⚙️ 工程化、部署、性能、成本 | 48 | [查看 ↓](#-工程化部署性能成本) |
@@ -53,7 +53,7 @@
 
 ## 🧠 大模型基础与原理
 
-<sub>分类 ID：`llm` ｜ 共 44 题</sub>
+<sub>分类 ID：`llm` ｜ 共 45 题</sub>
 
 | # | 题目 | 难度 |
 | :---: | :--- | :---: |
@@ -101,6 +101,7 @@
 | 42 | [门控增量法则（Gated DeltaNet 与 Kimi Delta Attention）是如何通过广义 Householder 状态更新、WY 分块并行变换与 3:1 混合全局注意力突破线性复杂度精确检索瓶颈的？](questions/llm-0051-gated-deltanet-wy-chunkwise-kimi-linear.md) | 🔴 困难 |
 | 43 | [过程奖励模型（PRM vs ORM）与测试时扩展（DVTS、Implicit PRM / PRIME 与 PURE 最小形式信用分配）是如何协同突破长链推理验证、多样性坍缩与奖励黑客瓶颈的？](questions/llm-0052-prm-test-time-scaling-dvts-pure-prime.md) | 🔴 困难 |
 | 44 | [超大词表融合交叉熵（Liger-Kernel 与 Cut Cross-Entropy）、零填充序列打包（BFD Packing 与 cu_seqlens）与梯度累积损失归一化是如何协同消除大模型训练显存峰值、跨样本泄漏与梯度偏置的？](questions/llm-0053-large-vocab-fused-ce-sequence-packing-ga.md) | 🔴 困难 |
+| 45 | [原生多模态视觉语言架构（SigLIP 2、原生动态分辨率、交错式 M-RoPE、DeepStack 与内容自适应路由 ViR）是如何协同突破固定网格形变、频谱失衡与视觉词元爆炸瓶颈的？](questions/llm-0054-vlm-siglip2-interleaved-mrope-deepstack-vir.md) | 🔴 困难 |
 
 <div align="right"><a href="#-ai-题典--目录">↑ 返回顶部</a></div>
 
