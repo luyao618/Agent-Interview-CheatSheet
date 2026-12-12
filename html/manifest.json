@@ -2487,6 +2487,17 @@
       "missing_followup_answers": 0,
       "code_blocks": 3,
       "images": 0
+    },
+    {
+      "id": "rag-0054",
+      "file": "rag-0054-hard-negative-mining-llm-rerankers-first.html",
+      "source": "questions/rag-0054-hard-negative-mining-llm-rerankers-first.md",
+      "source_sha256": "d85a100559ee9029d277a8491a47c953d6e3cf35d6632ba12c52cf233e1b4740",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 3,
+      "images": 0
     }
   ]
 }

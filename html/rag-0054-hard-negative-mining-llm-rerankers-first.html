@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="先独立回答，再展开参考答案与追答。正样本感知难负例挖掘（NV-Retriever 与 Qwen3-Embedding）与大模型重排序架构（Pointwise Yes/No 校准、RankGPT 滑窗与 FIRST 单词元解码）是如何协同突破假负例污染与精排延迟瓶颈的？">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="source-file" content="questions/rag-0054-hard-negative-mining-llm-rerankers-first.md">
+  <meta name="source-sha256" content="d85a100559ee9029d277a8491a47c953d6e3cf35d6632ba12c52cf233e1b4740">
+  <meta name="generator" content="scripts/gen_html.py">
+  <title>正样本感知难负例挖掘（NV-Retriever 与 Qwen3-Embedding）与大模型重排序架构（Pointwise Yes/No 校准、RankGPT 滑窗与 FIRST 单词元解码）是如何协同突破假负例污染与精排延迟瓶颈的？ · AI 题典</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgYXJpYS1oaWRkZW49InRydWUiPgogIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjNDU2MmRlIi8+CiAgPHBhdGggZD0iTTIwIDEyYy00LTIuNS04LTMtMTItMXYxOGM0LTIgOC0xLjUgMTIgMSA0LTIuNSA4LTMgMTItMVYxMWMtNC0yLTgtMS41LTEyIDFabTAgMHYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMS41IDE2aDRNMTEuNSAyMGg0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPgogIDxwYXRoIGQ9Ik0yMy41IDE2LjdjMC0yLjggNS0yLjggNS0uMiAwIDEuOC0yLjUgMS45LTIuNSAzLjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI2IiBjeT0iMjMiIHI9Ii45NSIgZmlsbD0iI2ZmZiIvPgo8L3N2Zz4K">
+  <style>
+:root {
+      --bg: #f4f6fb; --paper: #fff; --ink: #202d48; --muted: #606e86;
+      --blue: #4562de; --blue-dark: #3450c6; --wash: #e9eeff; --line: #dfe5ef;
+      --green: #247a70; --green-wash: #edf7f4; --amber: #986324; --amber-wash: #faf2e5;
+      --sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Avenir Next", "Trebuchet MS", var(--sans);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow: 0 8px 28px #202d4805;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.85 var(--sans); -webkit-font-smoothing: antialiased; }
+    button, textarea { font: inherit; }
+    button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: var(--blue); text-underline-offset: 4px; text-decoration-color: #becaf3; }
+    a:hover { text-decoration-color: var(--blue); }
+    a, button, textarea, summary { outline-offset: 5px; }
+    :focus-visible { outline: 3px solid #7790f6; }
+    ::selection { background: #dce4ff; }
+    [hidden] { display: none !important; }
+    svg { flex-shrink: 0; }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .mono { font-family: var(--mono); }
+    .page { max-width: 956px; margin: 0 auto; padding: 0 38px; }
+    .page-header { padding: 29px 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+    .page-id { color: var(--muted); font: 11px var(--mono); letter-spacing: .11em; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 12px; line-height: 1.6; transition: background .15s, border-color .15s; }
+    .button:hover { background: var(--wash); border-color: #c2cef5; }
+    .button.primary { color: white; border-color: var(--blue); background: var(--blue); }
+    .button.primary:hover { background: var(--blue-dark); }
+    button:disabled { cursor: default; opacity: .4; }
+    .question { padding: 34px 0 29px; }
+    .question-label { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+    .question-label::before { content: ""; display: block; width: 5px; height: 13px; background: var(--blue); border-radius: 2px; }
+    h1 { font-size: clamp(29px, 4.2vw, 44px); font-weight: 650; line-height: 1.48; letter-spacing: -1.25px; margin: 16px 0 17px; }
+    h1 em { color: var(--blue); font-family: var(--display); font-style: normal; font-weight: 700; font-size: 1.1em; letter-spacing: -1.5px; }
+    .question-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; }
+    .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #9ba8c0; }
+    .question-instruction { font-size: 13px; color: var(--muted); margin: 21px 0 0; }
+    .draft { padding: 22px 24px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; }
+    .draft-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .draft h2 { font-size: 17px; font-weight: 600; margin: 0; }
+    .draft-state { color: var(--muted); font-size: 10px; text-align: right; }
+    textarea { width: 100%; min-height: 138px; display: block; resize: vertical; background: #fbfcff; border: 1px solid var(--line); border-radius: 8px; padding: 15px 17px; color: var(--ink); font-size: 14px; line-height: 1.95; }
+    textarea::placeholder { color: #78859b; }
+    textarea:focus { border-color: #8c9eec; }
+    .draft-footer { display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: var(--muted); margin-top: 10px; }
+    .draft-footer p { margin: 0; }
+    .print-draft { display: none; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    .reference-answer { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; margin-top: 22px; overflow: clip; }
+    .answer-summary { display: flex; align-items: center; gap: 16px; padding: 23px 24px; }
+    .answer-summary:hover { background: #f9faff; }
+    .answer-badge { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--blue); background: var(--wash); font-size: 16px; font-weight: 500; }
+    .answer-summary h2 { font-size: 18px; font-weight: 600; margin: 0; }
+    .answer-summary-description { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
+    .disclosure-action { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-shrink: 0; color: var(--blue); font-size: 12px; }
+    .chevron { width: 15px; height: 15px; transition: transform .2s; }
+    details[open] > summary .chevron { transform: rotate(180deg); }
+    .answer-body { border-top: 1px solid var(--line); padding: 28px 28px 30px; }
+    .answer-source { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 10px; color: var(--muted); margin: 0 0 18px; }
+    .source-badge { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 9px; }
+    .answer-lead { background: #eff3ff; border-left: 3px solid var(--blue); padding: 20px 23px; border-radius: 0 8px 8px 0; margin: 0 0 28px; }
+    .answer-lead strong { display: block; font-size: 19px; line-height: 1.65; font-weight: 600; margin-bottom: 8px; }
+    .answer-lead p { margin: 0; font-size: 14px; line-height: 1.95; color: #536482; }
+    .answer-section + .answer-section { margin-top: 27px; }
+    .answer-section h3 { font-size: 17px; font-weight: 600; margin: 0 0 13px; }
+    .answer-section p { font-size: 14px; color: var(--muted); line-height: 1.95; margin: 0 0 17px; }
+    .answer-section strong { color: #344867; font-weight: 600; }
+    .answer-list { margin: 0; padding-left: 20px; display: grid; gap: 9px; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .answer-list code { font: .88em var(--mono); background: #eef2fa; color: #526893; padding: 2px 4px; border-radius: 3px; }
+    .answer-boundary { font-size: 12px; line-height: 1.9; color: #61718b; padding: 16px 18px; margin: 21px 0 0; border-radius: 7px; background: var(--bg); }
+    .references { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 17px; }
+    .references h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; }
+    .references a { display: block; font-size: 11px; line-height: 1.85; margin-top: 8px; overflow-wrap: anywhere; }
+    .source-note { color: var(--muted); font-size: 10px; margin: 15px 0 0; }
+    .followups { margin-top: 38px; }
+    .followups-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .followups-heading h2 { font-size: 21px; font-weight: 600; margin: 0; }
+    .followups-heading p { color: var(--muted); font-size: 11px; margin: 0; }
+    .followup { padding: 23px 0; border-bottom: 1px solid var(--line); }
+    .followup-label { font-size: 10px; font-weight: 500; letter-spacing: .04em; color: var(--muted); margin-bottom: 5px; }
+    .followup h3 { font-size: 17px; line-height: 1.75; font-weight: 550; margin: 0 0 10px; }
+    .followup-answer > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.8; color: var(--blue); padding: 3px 0; }
+    .followup-answer > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .followup-response { border-left: 2px solid #b8c6ef; padding: 16px 21px; margin-top: 13px; background: #edf1fa; border-radius: 0 7px 7px 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .response-label { color: var(--blue); font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .followup-response p { margin: 0 0 12px; }
+    .followup-response p:last-child { margin: 0; }
+    .comparison { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; margin: 15px 0; }
+    .comparison th, .comparison td { padding: 9px 11px; border-bottom: 1px solid #d7dfef; vertical-align: top; }
+    .comparison th { color: #4e6286; font-weight: 500; background: #e5ebf7; }
+    .comparison td:first-child { font-family: var(--display); font-weight: 600; color: #4e6286; }
+    .page-footer { padding: 24px 0 37px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--muted); }
+    .page-footer a { color: var(--muted); }
+    .noscript { font-size: 12px; color: var(--muted); padding: 12px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .lab{border:1px solid #dbe2f1;border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:var(--shadow)}.lab-task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fbfcff;border-bottom:1px solid var(--line);padding:16px 21px;font-size:11px}.task-text{display:flex;align-items:center;gap:10px;line-height:1.8}.task-label{flex-shrink:0;border:1px solid var(--line);background:white;border-radius:4px;font-size:9px;padding:1px 6px;color:var(--muted)}.demo-tag{font:9px var(--mono);color:#8994a8;white-space:nowrap}.lab-main{display:grid;grid-template-columns:1.13fr 1fr;min-height:268px}.loop-pane{padding:25px 21px 17px;display:flex;flex-direction:column;justify-content:center;position:relative}.loop-eyebrow{display:flex;align-items:center;gap:5px;font-size:9px;color:#8b96aa;margin-bottom:23px;letter-spacing:.04em}.loop-eyebrow .dot{width:5px;height:5px;background:#5e79e4;border-radius:50%}.nodes{display:flex;align-items:center;justify-content:space-between;gap:0}.node{padding:14px 5px 12px;flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);position:relative;transition:background .18s,border-color .18s,box-shadow .18s}.node:hover{background:#f7f9ff;border-color:#b9c7f2}.node[aria-pressed="true"]{border-color:#788eeb;background:#eff3ff;box-shadow:0 0 0 3px #4562de0b;color:var(--blue)}.node[data-stage="observation"][aria-pressed="true"]{background:var(--amber-wash);border-color:#cbaa76;color:var(--amber);box-shadow:0 0 0 3px #98632409}.node-icon{display:flex;align-items:center;justify-content:center;margin:0 auto 11px;width:29px;height:29px;color:currentColor}.node-icon .icon{width:25px;height:25px;stroke-width:1.45}.node-name{font:600 11px var(--display);display:block}.node-cn{font-size:10px;margin-top:3px;display:block}.node-connector{flex:0 0 24px;color:#b8c4dc;text-align:center;font-size:16px}.loop-back{height:45px;margin:0 12%;position:relative;color:#a2b2d8}.loop-back svg{width:100%;height:100%;display:block;overflow:visible}.loop-back span{position:absolute;top:19px;left:50%;transform:translateX(-50%);padding:0 6px;white-space:nowrap;font-size:8px;color:#8190af;background:white}.loop-exit{display:flex;justify-content:center;align-items:center;gap:8px;font-size:9px;color:#8c97aa;padding-top:7px}.final-pill{padding:3px 8px;border:1px solid var(--line);border-radius:4px;font:9px var(--mono);color:#6f7c92}.loop-pane.is-final .final-pill{background:var(--green-wash);color:var(--green);border-color:#b8d9cf}.trace-pane{background:#f7f9fd;border-left:1px solid var(--line);padding:24px;min-width:0;display:flex;flex-direction:column}.trace-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.trace-kind{font:10px var(--mono);letter-spacing:.08em;color:var(--blue)}.round-label{font-size:9px;color:var(--muted);background:#eaf0fa;padding:2px 7px;border-radius:4px}.trace-pane h3{font-size:16px;margin:0 0 9px;font-weight:600;line-height:1.5}.trace-content{font-size:14px;color:#606e86;line-height:1.9;margin:0;overflow-wrap:anywhere}.trace-code{background:#edf1f8;border-radius:7px;padding:13px;font:11px/1.85 var(--mono);color:#466090;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px}.trace-note{margin-top:auto;padding-top:17px;font-size:10px;color:#63728d;display:flex;align-items:flex-start;gap:6px;line-height:1.8}.trace-note .icon{width:12px;height:12px;margin-top:2px}.lab-controls{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);background:#fff}.scenario-switch{display:flex;background:#f1f4f9;border-radius:6px;padding:3px}.scenario-switch button{font-size:10px;border:0;background:transparent;border-radius:4px;padding:5px 9px;color:#7c879b;white-space:nowrap}.scenario-switch button[aria-pressed="true"]{background:white;color:var(--ink);box-shadow:0 1px 4px #202d4810}.trace-controls{display:flex;align-items:center;gap:8px}.step-count{font:9px var(--mono);color:#7a879e;white-space:nowrap;margin-right:4px}.icon-button{background:transparent;border:1px solid var(--line);border-radius:6px;display:inline-flex;justify-content:center;align-items:center;width:29px;height:29px;color:var(--muted)}.icon-button:hover{background:var(--wash)}.icon-button .icon{width:13px;height:13px}.lab-controls .button{font-size:10px;padding:6px 11px;border-radius:6px}.lab-caption{font-size:11px;line-height:1.9;color:#7c889e;margin:11px 3px 0}.lab-caption b{font-weight:500;color:#536683}
+
+    .lab { box-shadow: none; }
+    .lab-task { font-size: 11px; }
+    .lab-main { grid-template-columns: 1.07fr 1fr; }
+    .loop-pane { padding: 23px 17px 18px; }
+    .node-connector { flex-basis: 19px; }
+    .trace-pane { padding: 22px 21px; }
+    .trace-pane h4 { font-size: 15px; font-weight: 600; line-height: 1.65; margin: 0 0 10px; }
+    .trace-content { font-size: 13px; }
+    .lab-caption { margin-bottom: 0; }
+    @media (max-width: 700px) {
+      .page { padding: 0 22px; }
+      .page-header { padding: 21px 0 17px; }
+      .question { padding-top: 28px; }
+      h1 { font-size: 34px; letter-spacing: -.8px; margin: 15px 0; }
+      .question-instruction { font-size: 12px; margin-top: 19px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 22px 24px; }
+      .node-connector { flex-basis: 24px; }
+      .trace-pane { border-left: 0; border-top: 1px solid var(--line); min-height: 210px; }
+      .trace-content { font-size: 14px; }
+      .demo-tag { display: none; }
+      .lab-controls { padding: 12px; gap: 13px; flex-wrap: wrap; }
+      .scenario-switch button { font-size: 10px; padding: 5px 7px; }
+      .trace-controls { gap: 6px; }
+      .step-count { font-size: 8px; margin-right: 0; }
+      .lab-controls .button { padding: 6px 9px; font-size: 10px; }
+      .followups-heading p { font-size: 10px; }
+    }
+    @media (max-width: 460px) {
+      .page { padding: 0 19px; }
+      .page-id { font-size: 10px; }
+      .page-header .button { padding: 7px 11px; font-size: 11px; }
+      h1 { font-size: 31px; }
+      .question-label { font-size: 11px; }
+      .question-meta { font-size: 10px; }
+      .question { padding-bottom: 24px; }
+      .draft { padding: 18px 17px 13px; }
+      .draft-header { gap: 10px; }
+      .draft h2 { font-size: 16px; }
+      .draft-state { font-size: 9px; }
+      textarea { min-height: 159px; font-size: 16px; padding: 12px 13px; line-height: 1.85; }
+      textarea::placeholder { font-size: 13px; }
+      .draft-footer { font-size: 9px; }
+      .reference-answer { margin-top: 18px; }
+      .answer-summary { padding: 19px 17px; gap: 11px; }
+      .answer-badge { width: 31px; height: 31px; border-radius: 7px; font-size: 14px; }
+      .answer-summary h2 { font-size: 16px; }
+      .answer-summary-description { display: none; }
+      .disclosure-action { font-size: 11px; gap: 4px; }
+      .answer-body { padding: 22px 16px; }
+      .answer-source { font-size: 9px; gap: 7px; }
+      .answer-lead { padding: 16px; }
+      .answer-lead strong { font-size: 17px; }
+      .answer-lead p { font-size: 13px; }
+      .answer-section h3 { font-size: 16px; }
+      .answer-section p, .answer-list { font-size: 13px; }
+      .answer-list { padding-left: 18px; }
+      .answer-boundary { font-size: 11px; padding: 13px; }
+      .lab-task { padding: 12px; font-size: 10px; }
+      .task-text { align-items: flex-start; gap: 6px; }
+      .task-label { font-size: 8px; margin-top: 3px; }
+      .loop-pane { padding: 21px 12px 17px; }
+      .node-connector { flex-basis: 16px; }
+      .node-name { font-size: 10px; }
+      .trace-pane { padding: 19px 17px; }
+      .trace-note { font-size: 9px; }
+      .lab-controls { justify-content: flex-start; padding: 11px; }
+      .trace-controls { width: 100%; justify-content: flex-end; }
+      .trace-controls .step-count { margin-right: auto; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 31px; }
+      .followups-heading { padding-bottom: 13px; gap: 14px; }
+      .followups-heading h2 { font-size: 19px; }
+      .followups-heading p { font-size: 9px; }
+      .followup { padding: 20px 0; }
+      .followup h3 { font-size: 16px; line-height: 1.8; }
+      .followup-response { padding: 14px 15px; font-size: 13px; }
+      .comparison th, .comparison td { padding: 8px 6px; font-size: 11px; }
+      .comparison td:first-child { overflow-wrap: anywhere; }
+      .page-footer { font-size: 9px; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: white; font-size: 11px; }
+      .page { padding: 0; max-width: none; }
+      .page-header { padding: 0 0 12px; }
+      .page-header .button, .question-instruction, textarea, .draft-state, .draft-footer, .disclosure-action, .chevron, .answer-summary-description, .followup-answer > summary, .lab-controls, .trace-pane, .noscript, .page-footer { display: none !important; }
+      .question { padding: 20px 0; }
+      h1 { font-size: 29px; margin: 10px 0; }
+      .draft { padding: 15px 18px; margin-bottom: 18px; break-inside: avoid; }
+      .print-draft { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin: 10px 0 0; }
+      .reference-answer { border: 0; margin-top: 20px; overflow: visible; }
+      .answer-summary { padding: 0 0 14px; }
+      .answer-summary h2 { font-size: 19px; }
+      .answer-body { padding: 19px 0 0; }
+      .answer-lead, .answer-section, .references, .followup { break-inside: avoid; }
+      .answer-lead { padding: 13px 17px; }
+      .answer-section + .answer-section { margin-top: 20px; }
+      .answer-section h3 { font-size: 15px; }
+      .answer-list, .answer-section p { font-size: 12px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 20px 45px; }
+      .node { color: var(--ink) !important; background: white !important; border-color: var(--line) !important; box-shadow: none !important; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 26px; }
+      .followups-heading p { display: none; }
+      .followup { padding: 17px 0; }
+      .followup h3 { font-size: 14px; }
+      .followup-response { font-size: 12px; margin-top: 10px; padding: 12px 16px; }
+    }
+
+/* Markdown content shares the approved single-question layout. */
+.question-context { margin-top: 19px; font-size: 14px; color: var(--muted); line-height: 1.95; }
+.question-context > :first-child { margin-top: 0; }
+.question-context > :last-child { margin-bottom: 0; }
+h1.long-title { font-size: clamp(27px, 3.3vw, 36px); line-height: 1.65; }
+.prose { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.95; color: #53627a; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { color: var(--ink); font-weight: 600; line-height: 1.7; margin: 25px 0 12px; }
+.prose h2, .prose h3 { font-size: 18px; }
+.prose h4, .prose h5, .prose h6 { font-size: 16px; }
+.prose p { margin: 13px 0; }
+.prose strong { color: #344867; font-weight: 600; }
+.prose ul, .prose ol { padding-left: 24px; margin: 13px 0; }
+.prose li + li { margin-top: 5px; }
+.prose li > p { margin: 5px 0; }
+.prose code { font-family: var(--mono); font-size: .88em; background: #eef2fa; padding: 2px 5px; border-radius: 4px; color: #465d85; }
+.prose pre { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 18px; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fd; color: #435572; font: 12px/1.75 var(--mono); tab-size: 4; white-space: pre; overflow-wrap: normal; }
+.prose pre code { background: transparent; padding: 0; color: inherit; border-radius: 0; font: inherit; }
+.prose blockquote { padding: 11px 18px; border-left: 3px solid #aabbed; background: #f1f4fd; margin: 17px 0; border-radius: 0 6px 6px 0; }
+.prose blockquote p { margin: 4px 0; }
+.prose .table-wrap { max-width: 100%; overflow-x: auto; margin: 19px 0; border: 1px solid var(--line); border-radius: 7px; }
+.prose table { border-collapse: collapse; width: 100%; min-width: 430px; font-size: 12px; text-align: left; }
+.prose th, .prose td { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { background: #eff3fb; font-weight: 600; color: #455b7f; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose img { max-width: 100%; height: auto; display: block; margin: 19px auto; }
+.prose .diagram { margin: 21px 0; }
+.prose .diagram img { width: 100%; margin: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.prose details { border: 1px solid var(--line); border-radius: 8px; padding: 13px 17px; margin: 18px 0; }
+.prose details > summary { list-style: disclosure-closed; display: list-item; color: var(--blue); font-size: 12px; }
+.prose details[open] > summary { list-style: disclosure-open; margin-bottom: 15px; }
+.answer-version + .answer-version, .supplementary-section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 23px; }
+.answer-version h3.answer-author { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+.supplementary-section > h3 { font-size: 17px; font-weight: 600; margin: 0 0 14px; }
+.question-supplement { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+.missing-response { font-size: 12px; color: var(--muted); }
+.references-prose { font-size: 12px; }
+@media (max-width: 460px) {
+  .question-context, .prose { font-size: 13px; }
+  h1.long-title { font-size: 27px; }
+  .prose h2, .prose h3 { font-size: 16px; }
+  .prose h4, .prose h5, .prose h6 { font-size: 15px; }
+  .prose pre { padding: 13px; font-size: 11px; }
+  .prose details { padding: 12px; }
+  .prose ul, .prose ol { padding-left: 19px; }
+}
+@media print {
+  h1.long-title { font-size: 25px; }
+  .prose { font-size: 11px; }
+  .prose h2, .prose h3 { font-size: 15px; break-after: avoid; }
+  .prose pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8px; line-height: 1.5; }
+  .prose .table-wrap { overflow: visible; }
+  .prose table { min-width: 0; font-size: 9px; table-layout: fixed; }
+  .prose th, .prose td { padding: 6px 8px; overflow-wrap: anywhere; }
+  .prose pre code { overflow-wrap: anywhere; }
+  .prose img { max-height: 225mm; object-fit: contain; }
+  .prose .diagram { break-inside: avoid; }
+  .prose details { overflow: visible; }
+  .followup { break-inside: auto; }
+  .followup h3 { break-after: avoid; }
+}
+
+
+/* Large source images and diagrams remain readable without expanding the page. */
+.media-trigger { display: block; width: 100%; border: 0; background: transparent; padding: 0; text-align: center; cursor: zoom-in; }
+.media-trigger-label { display: block; font-size: 11px; color: var(--blue); margin: 8px 0 14px; }
+.prose .diagram .media-trigger img { max-height: 530px; object-fit: contain; width: 100%; }
+.media-dialog { width: min(1200px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+.media-dialog::backdrop { background: #25355d70; backdrop-filter: blur(3px); }
+.media-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 15px; border-bottom: 1px solid var(--line); }
+.media-dialog-header h2 { font-size: 14px; font-weight: 500; margin: 0; }
+.media-scroll { max-height: calc(100dvh - 116px); overflow: auto; overscroll-behavior: contain; padding: 20px; background: #fbfcff; }
+.media-scroll img { display: block; max-width: none; width: auto; height: auto; margin: 0 auto; background: white; }
+@media print { .media-dialog, .media-trigger-label { display: none !important; } .media-trigger { cursor: default; } .prose .diagram .media-trigger img { max-height: 210mm; } }
+
+.question-page-location { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.standalone-home { color: var(--muted); font-size: 11px; text-decoration: none; }
+.standalone-home:hover { color: var(--blue); }
+.embedded-question .standalone-home { display: none; }
+@media print { .standalone-home { display: none; } }
+
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-5 2 4 4 0 0 0-1 7 4 4 0 0 0 4 6 3 3 0 0 0 5 1V4a3 3 0 0 0-3 0Zm6 0a3 3 0 0 1 5 2 4 4 0 0 1 1 7 4 4 0 0 1-4 6 3 3 0 0 1-5 1M8 8a3 3 0 0 0 4 3m4-3a3 3 0 0 1-4 3M6 14a3 3 0 0 1 3 3m9-3a3 3 0 0 0-3 3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="m8 4-6 8 6 8m8-16 6 8-6 8M14 3l-4 18"/></symbol>
+    <symbol id="i-observe" viewBox="0 0 24 24"><path d="M3 5h18v13H3zM7 22h10M12 18v4m-5-12 3 3 7-7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></symbol>
+  </defs></svg>
+
+  <div class="page">
+    <header class="page-header">
+      <div class="question-page-location"><a class="standalone-home" href="index.html#home">← 学习主页</a><span class="page-id">RAG-0054</span></div>
+      <button type="button" class="button" id="print-page" title="打印题目、我的回答和全部参考答案"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>打印</button>
+    </header>
+    <main>
+      <section class="question" aria-labelledby="question-title">
+        <div class="question-label">题目</div>
+        <h1 id="question-title" class="long-title">正样本感知难负例挖掘（NV-Retriever 与 Qwen3-Embedding）与大模型重排序架构（Pointwise Yes/No 校准、RankGPT 滑窗与 FIRST 单词元解码）是如何协同突破假负例污染与精排延迟瓶颈的？</h1>
+        <div class="question-meta"><span>检索增强生成</span><span class="meta-dot" aria-hidden="true"></span><span>困难</span><span class="meta-dot" aria-hidden="true"></span><span>工程师</span></div>
+<div class="question-context prose"><p>在工业级两阶段检索（Retrieve-then-Rerank）系统中，第一阶段稠密向量模型微调长期受困于<strong>难负例挖掘（Hard-Negative Mining）引入未标注真相关文档（False Negatives）导致的对比学习梯度反转</strong>，而第二阶段重排序则从早期的 BERT Cross-Encoder 演化为<strong>基于 Causal LLM 的指令感知重排序器（Pointwise Binary Logits vs Listwise 列表重排）</strong>，面临校准失真、BPE 多词元切分与自回归解码延迟飙升等新挑战。围绕从 <strong>正样本感知难负例去噪与对比学习掩码 $\to$ Decoder-only 嵌入与二元重排序范式 $\to$ 列表级自底向上滑窗与 FIRST 首词元单步解码</strong> 的完整技术链条，请深入回答以下三个递进问题：</p>
+<ol>
+<li><strong>为什么在 InfoNCE 对比学习中盲目取 Top-$K$ 最相似候选作难负例会导致检索精度退化？正样本感知挖掘（NV-Retriever）与批内假负例掩码（Qwen3-Embedding）如何从源头与损失层双重消除梯度污染？</strong> 请推导带温度 $\tau$ 的 InfoNCE 对各相似度项的精确梯度权重，解释为什么在低温（$\tau \in [0.01, 0.05]$）下单个漏标正例会劫持整批梯度；对比固定位移（<code>Shifted-by-N</code>）、全局绝对阈值（<code>TopK-Abs</code>）与 NV-Retriever 提出的 <strong><code>TopK-MarginPos</code> / <code>TopK-PercPos</code>（95% 正例锚点）</strong> 的优劣，并结合 Qwen3-Embedding 完备分母公式拆解多视图批内负例与动态掩码 $m_{ij}$ 的协同机制。</li>
+<li><strong>用因果注意力基座（Causal Decoder-only LLM）统一构建指令感知 Embedding 与 Pointwise Reranker 时，为什么必须非对称注入 Instruction、严格对齐左填充 <code>[EOS]</code> 池化，并用 <code>yes / no</code> 双词元 Logits 归一化替代直接打分？</strong> 剖析 Qwen3-Embedding 的非对称格式（仅 Query 侧拼接 <code>Instruct</code>、Document 侧保持纯净）如何避免重编全库索引；说明批量推理中 <code>padding_side='left'</code> 与 <code>last_token_pool</code> 的因果掩码不变性，以及 Qwen3-Reranker 在模板尾部注入空思考块 <code>&lt;think&gt;\n\n&lt;/think&gt;\n\n</code> 后对 <code>{yes, no}</code> 二元子空间执行 <code>log_softmax</code> 相比自由生成 <code>1~10</code> 分在概率校准与 Prefix Caching 吞吐上的优势。</li>
+<li><strong>当候选间存在细粒度相对比较与全局排序需求时，Listwise LLM Reranker（RankGPT / RankZephyr）为什么要采用“自底向上（Bottom-Up）”滑动窗口？FIRST 是如何通过首词元单步解码与加权 RankNet 损失将解码延迟砍半的？</strong> 证明为什么从列表末尾向前滑窗（窗口 $m$、步长 $s$，共 $\lceil (N - m)/s \rceil + 1$ 窗）能保证埋在 Rank $N$ 的唯一真相关文档冒泡登顶而自顶向下滑窗做不到；指出标准序列交叉熵 $\mathcal{L}<em>{\text{LM}}$ 对头部与尾部排位一视同仁的缺陷，并结合 <code>castorini/rank_llm</code> 源码说明 FIRST 的单字符字母标识符 <code>[A]..[Z]</code> 防 BPE 拆分约束、倒数平均秩加权 $\mathcal{L}</em>{\text{Rank}}$ 以及 <code>max_tokens=1</code> 首词元词表 Logits 直排机制。</li>
+</ol>
+<p>本题由公开面试题/系统设计整理扩展改编，不是已核实的企业真题；不采信脱离具体条件的性能收益承诺。</p>
+</div>
+        <p class="question-instruction">先试着回答，再展开下方的参考答案。</p>
+      </section>
+      <section class="draft" aria-labelledby="draft-title">
+        <div class="draft-header"><h2 id="draft-title"><label for="my-answer">我的回答</label></h2><span class="draft-state" id="draft-state" role="status" aria-live="polite">尚未记录</span></div>
+        <textarea id="my-answer" aria-describedby="draft-hint" placeholder="写下你的回答，或先口述，再记录要点……" spellcheck="false"></textarea>
+        <div class="draft-footer"><p id="draft-hint">仅保存在当前浏览器，刷新后保留。</p><span id="word-count">0 字</span></div>
+        <p class="print-draft" id="print-draft"></p>
+      </section>
+      <noscript><p class="noscript">参考答案和追答可以直接展开。启用 JavaScript 后可自动保存回答和打印全部答案。</p></noscript>
+      <details class="reference-answer" id="reference-answer">
+        <summary class="answer-summary">
+          <span class="answer-badge" aria-hidden="true">答</span>
+          <div><h2>参考答案</h2><p class="answer-summary-description">先独立思考，再点开对照。</p></div>
+          <span class="disclosure-action"><span id="answer-toggle-label">展开答案</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </summary>
+        <div class="answer-body">
+<section class="answer-version"><p class="answer-source"><span class="source-badge">AI 参考答案</span><span>gemini-4-carbon</span><span>2026-12-13</span></p><div class="prose"><p><strong>现代工业级检索与精排底座突破精度天花板与延迟瓶颈的核心脉络，是“在召回微调侧以正样本分数为动态锚点净化假负例梯度、在单点交互侧以因果基座 <code>[EOS]</code> 池化加受限二元词元 <code>log_softmax</code> 兼顾指令遵循与跨查询校准、在列表交互侧以自底向上冒泡滑窗加首词元单步 Logits 投影消解自回归生成冗余”：（1）在对比学习与难负例治理层，低温 InfoNCE 对负例相似度赋予指数级排斥权重 $\propto \frac{1}{\tau}\exp(s_{ij}/\tau)$，使漏标真相关文档（False Negative）成为撕裂语义流形的头号噪声源；<code>NV-Retriever</code> 摒弃与查询置信度脱节的全局硬阈值，以正样本自身相关性得分为锚点过滤掉满足 $s(q, d^-) \ge 0.95,s(q, d^+)$（<code>TopK-PercPos</code>）的疑似漏标正例，<code>Qwen3-Embedding</code> 则进一步在扩展四类负例（挖掘难负例 + 同批 $q_j$、$d_j$ 交叉项）的 InfoNCE 分母上挂载动态掩码 $m_{ij} = \mathbb{I}[s_{ij} \le s(q_i, d_i^+) + 0.1 \land d_j \neq d_i^+]$ 辅以三阶段合成数据与 SLERP 检查点球面插值；（2）在因果大模型嵌入与单点重排层，<code>Qwen3-Embedding</code> 仅在查询侧前置任务指令、文档侧零指令离线建库，靠末尾 <code>[EOS]</code> 汇总因果全序列信息并严格配合左填充对齐取数；<code>Qwen3-Reranker</code> 通过预置闭合 <code>&lt;think&gt;\n\n&lt;/think&gt;\n\n</code> 后缀关闭冗余推理链，单步前向抽取 <code>yes / no</code> 两词元 Logits 计算 $\frac{e^{\ell_{\text{yes}}}}{e^{\ell_{\text{yes}}} + e^{\ell_{\text{no}}}}$，天然对无关词表平移不变且完美命中 Query 前缀 KV Cache；（3）在列表级跨文档比较层，<code>RankGPT / RankZephyr</code> 采用自底向上滑窗让底部高潜文档搭着 $m - s$ 个晋级槽位逐窗冒泡至 Top-$K$，而 <code>FIRST</code> 用单 Token 字母标签 <code>[A]..[Z]</code> 规避多位数 BPE 切分，训练期叠加倒数平均秩加权 $\frac{1}{i+j}$ 的成对 RankNet 损失将全局排序信息压入第 1 个输出位置，推理期仅执行 <code>max_tokens=1</code> 首词元 Prefill 即完成整窗排序。</strong></p>
+<p>在展开数学推导与源码细节前，建议与题库内已有相关题目对照阅读：关于两阶段检索（Bi-Encoder 召回 + Cross-Encoder 精排）的基础分工、精排后动态截断策略以及通用 Embedding 选型框架，请参阅 <a href="rag-0012-why-rerank-after-recall.html">rag-0012</a>、<a href="rag-0004-rerank-topk-truncation.html">rag-0004</a> 与 <a href="rag-0026-embedding-model-selection.html">rag-0026</a>；关于俄罗斯套娃可变维嵌入（MRL）、SPLADE 稀疏扩展与多向量晚期交互（ColPali），请参阅 <a href="rag-0048-matryoshka-binary-quantization-funnel.html">rag-0048</a>、<a href="rag-0049-splade-learned-sparse-hybrid-fusion-rrf-dbsf.html">rag-0049</a> 与 <a href="rag-0051-colpali-visual-document-retrieval-muvera-pooling.html">rag-0051</a>；关于训练后球面线性插值权重合并（SLERP）以及推理引擎自动前缀缓存（APC / RadixAttention），请参阅 <a href="llm-0042-model-merging-task-arithmetic-ties-dare-slerp.html">llm-0042</a> 与 <a href="llm-0047-chunked-prefill-prefix-caching-radix-attention.html">llm-0047</a>。</p>
+<hr />
+<h3 id="1-低温-infonce-假负例梯度动力学nv-retriever-正样本感知挖掘与-qwen3-动态掩码">1. 低温 InfoNCE 假负例梯度动力学、NV-Retriever 正样本感知挖掘与 Qwen3 动态掩码</h3>
+<h4 id="11-为什么挖得越硬死得越快infonce-对难负例与假负例的指数放大律">1.1 为什么“挖得越硬，死得越快”？InfoNCE 对难负例与假负例的指数放大律</h4>
+<p>在稠密检索器微调中，设查询 $q_i$ 与标注正例 $d_i^+$ 的余弦相似度为 $s_i^+ = s(q_i, d_i^+)$，与第 $k$ 个负例的相似度为 $s_{ik}^- = s(q_i, d_{ik}^-)$，温度超参数通常取极小值 $\tau \in [0.01, 0.05]$ 以拉开单位超球面上的余弦边界。标准 InfoNCE 损失对单个样本写作 $\mathcal{L}<em>i = -\log \frac{\exp(s_i^+ / \tau)}{\exp(s_i^+ / \tau) + \sum</em>{k=1}^M \exp(s_{ik}^- / \tau)}$。分别对正例得分 $s_i^+$ 与任意负例得分 $s_{ik}^-$ 求偏导：
+$$\frac{\partial \mathcal{L}<em>i}{\partial s_i^+} = -\frac{1 - p_i^+}{\tau}, \qquad \frac{\partial \mathcal{L}<em>i}{\partial s</em>{ik}^-} = \frac{p</em>{ik}^-}{\tau} = \frac{1}{\tau},\frac{\exp(s_{ik}^- / \tau)}{\exp(s_i^+ / \tau) + \sum_{r=1}^M \exp(s_{ir}^- / \tau)}$$
+这一梯度结构揭示了对比学习的一体两面：</p>
+<ul>
+<li><strong>随机批内负例饱和（Easy-Negative Saturation）</strong>：当负例全部随机抽自百万级语料库时，绝大多数 $s_{ik}^- \approx 0.1 \ll s_i^+ \approx 0.8$。在 $\tau = 0.02$ 下，$\exp((0.1 - 0.8)/0.02) = e^{-35} \approx 6.3 \times 10^{-16}$，$p_i^+ \to 1$，整体梯度迅速趋零，模型无法习得区分“同主题细微差异”（如“2024 年财报”与“2023 年财报”）的判别边界；</li>
+<li><strong>假负例梯度劫持（False-Negative Hijacking）</strong>：真实检索数据集（如 MS MARCO、Natural Questions 或企业文档库）普遍存在严重的<strong>不完备正例标注</strong>——同一问题在全库中往往有几十段等价答案，但人工只标了其中 1 段。若直接采用朴素 <code>Naive Top-K</code> 从强教师模型召回的前几名中取“最难负例”，排在榜首的所谓“负例”极大概率是未标注的真相关段落（甚至 $s_{ik}^- = 0.86 &gt; s_i^+ = 0.80$）！此时 $\exp((s_{ik}^- - s_i^+)/\tau) = e^{0.06 / 0.02} = e^3 \approx 20.1$，该假负例不仅独占了分母绝大部分概率质量，还承受着高达 $\frac{p_{ik}^-}{\tau} \approx 45$ 的巨幅排斥梯度，强迫编码器把语义几乎一致的相关段落硬生生推开，直接引发表示坍缩。</li>
+</ul>
+<h4 id="12-nv-retriever-正样本感知过滤topk-marginpos-vs-topk-percpos与-qwen3-多视图掩码">1.2 NV-Retriever 正样本感知过滤（<code>TopK-MarginPos</code> vs <code>TopK-PercPos</code>）与 Qwen3 多视图掩码</h4>
+<p>Moreira et al.（NVIDIA, <em>NV-Retriever</em>, ICLR 2025, <code>arXiv:2407.15831</code>）系统对比了四类去假负例策略，指出传统 <code>Shifted-by-N</code>（盲目丢弃前 $N=10$ 名）完全无视分数分布，而固定全局上限 <code>TopK-Abs</code>（如丢弃所有 $s &gt; 0.70$ 的候选）则忽略了<strong>不同查询的正例基准分跨度极大</strong>：面对高置信简单查询（$s_i^+ = 0.85$），$0.70$ 阈值把 $[0.71, 0.80]$ 区间最珍贵的真难负例一刀切扔光；面对低分长尾专业查询（$s_i^+ = 0.52$），$0.70$ 阈值又完全形同虚设，把 $0.56$ 分的漏标正例全盘放进训练集！为此，NV-Retriever 提出以当前样本正例分 $s(q, d^+)$ 为动态锚点的<strong>正样本感知挖掘（Positive-Aware Hard-Negative Mining）</strong>：</p>
+<ol>
+<li><strong><code>TopK-MarginPos</code>（绝对边距锚定，Algorithm 2）</strong>：仅保留满足 $s(q, d^-) &lt; s(q, d^+) - \delta_{\text{abs}}$（消融最优 $\delta_{\text{abs}} = 0.05$）的最高分负例；</li>
+<li><strong><code>TopK-PercPos</code>（相对比例锚定，Algorithm 3，全系最优）</strong>：仅保留满足 $s(q, d^-) &lt; \gamma \cdot s(q, d^+)$（消融最优 $\gamma = 0.95$，即正例得分的 $95%$）的候选，再配合 <code>Top-1 + Sampled Top-K</code>（锁死 1 个最强合法难负例 + 从 Top-10 按 Softmax 采样其余负例兼顾多样性），在 NQ/HotpotQA/FiQA 三基准上将平均 nDCG@10 从 <code>Naive Top-K</code> 的 <code>0.5407</code>、<code>TopK-Abs(0.7)</code> 的 <code>0.5759</code> 大幅拉升至 <strong><code>0.5857</code></strong>。</li>
+</ol>
+<p>在训练损失侧，Zhang et al.（<em>Qwen3 Embedding</em>, <code>arXiv:2506.05176</code> §3.1 Eq. 1；核实自 <code>QwenLM/Qwen3-Embedding</code> <code>docs/training/SWIFT.md</code>）进一步将单向对比分母扩展为五项全交互归一化因子 $Z_i$，并内建<strong>在线假负例掩码 $m_{ij}$</strong>：
+$$\mathcal{L}<em>{\text{embedding}} = -\frac{1}{N}\sum</em>{i=1}^N \log \frac{e^{s(q_i, d_i^+)/\tau}}{Z_i}, \quad Z_i = e^{s(q_i, d_i^+)/\tau} + \sum_{k=1}^K m_{ik} e^{s(q_i, d_{i,k}^-)/\tau} + \sum_{j \neq i} m_{ij} e^{s(q_i, q_j)/\tau} + \sum_{j \neq i} m_{ij} e^{s(d_i^+, d_j)/\tau} + \sum_{j \neq i} m_{ij} e^{s(q_i, d_j)/\tau}$$
+$$m_{ij} = \begin{cases} 0, &amp; \text{if } s_{ij} &gt; s(q_i, d_i^+) + 0.1 ;\lor; d_j == d_i^+ \ 1, &amp; \text{otherwise} \end{cases}$$
+除了同时压制查询-查询（$q_i, q_j$）与文档-文档（$d_i^+, d_j$）各向异性聚集外，掩码 $m_{ij}$（对应训练开关 <code>INFONCE_MASK_FAKE_NEGATIVE</code>）专门兜底拦截大 Batch 跨卡 <code>AllGather</code> 拼入的重复正例（$d_j == d_i^+$）以及合成数据中偶发的超高分伪负例。配合“Qwen3-32B 角色驱动合成 1.5 亿对弱监督预训练 $\to$ 余弦 $&gt;0.7$ 筛选 1200 万高质量对 + 真实监督集精调 $\to$ 保存多检查点做 <strong>SLERP 球面线性插值权重合并</strong>”三阶段流水线，稳健兼顾了长尾泛化与分布鲁棒性。</p>
+<hr />
+<h3 id="2-decoder-only-指令感知嵌入与-pointwise-二元校准重排序架构">2. Decoder-Only 指令感知嵌入与 Pointwise 二元校准重排序架构</h3>
+<h4 id="21-非对称指令注入与因果掩码下的-padding_sideleft--eos-池化契约">2.1 非对称指令注入与因果掩码下的 <code>padding_side='left'</code> + <code>[EOS]</code> 池化契约</h4>
+<p>传统双塔编码器（如 BERT / RoBERTa / BGE-v1.5）基于双向掩码语言模型，输入上限通常卡在 <code>512</code> 词元且缺乏复杂任务指令泛化能力；当工业界转向基于 32K 长上下文 Causal Decoder-only LLM（如 E5-Mistral、NV-Embed、Qwen3-Embedding）构建统一表征底座时，必须严守两项架构契约（核实自 <code>QwenLM/Qwen3-Embedding</code> <code>README.md</code>）：</p>
+<ol>
+<li><strong>非对称指令拼接（Query 加 <code>Instruct</code>，Document 保持原文）</strong>：一条文档在企业知识库中往往要同时服务于事实问答、合规审查、聚类去重等多种下游意图。若在 Document 侧也拼入任务指令，每新增一种业务场景就必须把亿级文档库全量重算一遍向量并重建 ANN 索引！因此 Qwen3-Embedding 规定查询侧输入格式为 <code>'Instruct: {task_description}\nQuery:{query}&lt;|endoftext|&gt;'</code>，而文档侧仅输入 <code>{document}&lt;|endoftext|&gt;</code>——离线只需建一套通用文档向量库，线上通过切换查询侧英文指令即可在子空间中动态旋转检索视角（实测指令带来 <code>1%~5%</code> 增益）。</li>
+<li><strong>因果单向可见性与左填充 <code>last_token_pool</code> 防污染</strong>：在因果三角掩码（Causal Attention Mask）下，第 $t$ 个词元只能看到 $1 \dots t$ 的前缀信息，若照搬 BERT 取第 0 位词元或做简单均值池化（前序词元完全看不见后文语义），表征能力会严重退化；唯有置于序列最末端的 <strong><code>[EOS]</code>（<code>&lt;|endoftext|&gt;</code>）词元能够汇聚整条序列 $1 \dots L$ 的完整上下文</strong>。在批量变长推理时：
+<ul>
+<li>若开启 <strong><code>padding_side='left'</code></strong>，所有样本的 <code>[EOS]</code> 天然严格对齐在张量最后一列 <code>last_hidden_states[:, -1]</code>，且左侧填充的 <code>PAD</code> 被 <code>attention_mask=0</code> 屏蔽，既不会改变有效词元的相对 RoPE 距离（现代实现按掩码累加 <code>position_ids</code>），又能以零索引计算直接切片；</li>
+<li>若不慎使用默认的右填充（<code>padding_side='right'</code>）却直接取 <code>[:, -1]</code>，短样本读出的将是看到一堆 <code>PAD</code> 噪声的废向量！源码 <code>last_token_pool</code> 专门检测 <code>attention_mask[:, -1].sum() == batch_size</code>：满足左填充则走极速切片 <code>last_hidden_states[:, -1]</code>，否则必须按 <code>sequence_lengths = attention_mask.sum(dim=1) - 1</code> 精确索引每行真实末尾。</li>
+</ul>
+</li>
+</ol>
+<h4 id="22-为什么-pointwise-llm-reranker-要用-yes-no-二元子空间-log_softmax">2.2 为什么 Pointwise LLM Reranker 要用 <code>{yes, no}</code> 二元子空间 <code>log_softmax</code>？</h4>
+<p>将 Causal LLM 改造为单点精排器（Pointwise Reranker）时，常见新手做法是写 Prompt 让模型自由生成 <code>&quot;Score: 8/10&quot;</code> 再正则提取数字。这种做法在线上完全不可用：不仅整数刻度极粗、极易出现平局（Ties），且自由文本生成存在概率校准漂移。Qwen3-Reranker（论文 §2 &amp; §3.1 Eq. 2）采用了严密的<strong>受限二元分类单步判别范式</strong>：</p>
+<ul>
+<li><strong>闭合空思考块抑制思考开销</strong>：面对原生支持长思维链（Thinking Mode）的 Qwen3 基座，精排数十条候选若逐条吐出数百词思考过程会直接击穿延迟预算。官方模板在助手前缀末尾硬编码拼入闭合标签 <code>&lt;|im_start|&gt;assistant\n&lt;think&gt;\n\n&lt;/think&gt;\n\n</code>，强制模型跳过推理废话、直接站到最终二元判决词元位置；</li>
+<li><strong>二元子空间概率重归一化与平移不变性</strong>：训练阶段仅优化目标标签 $l \in {\text{&quot;yes&quot;}, \text{&quot;no&quot;}}$ 的交叉熵 $\mathcal{L}<em>{\text{reranking}} = -\log p(l \mid \mathcal{P}(I, q, d))$；推理阶段仅跑 1 步前向取末尾位置词表 Logits $\boldsymbol{\ell} = \text{model}(x).\text{logits}[:, -1, :]$，抽出 <code>token_true_id (&quot;yes&quot;)</code> 与 <code>token_false_id (&quot;no&quot;)</code> 两个标量做局部 Softmax：
+$$\operatorname{score}(q, d) = \frac{e^{\ell</em>{\text{yes}}}}{e^{\ell_{\text{yes}}} + e^{\ell_{\text{no}}}} = \sigma(\ell_{\text{yes}} - \ell_{\text{no}})$$
+相比直接取全词表概率 $P_{\text{vocab}}(\text{&quot;yes&quot;})$（易受标点、大小写变体或前缀格式分流概率影响），双词元局部归一化仅依赖差值 $\ell_{\text{yes}} - \ell_{\text{no}}$，对全词表任意常数偏移 $c$ 严格平移不变，输出平滑连续的 $(0, 1)$ 校准分；同时在 vLLM 中设置 <code>max_tokens=1, allowed_token_ids=[true_id, false_id], enable_prefix_caching=True</code>，同一查询下的 $N=50$ 条候选共享整段 <code>system + Instruct + Query</code> 前缀 KV Cache，单批次并发 Prefill 即可在数十毫秒内算完！</li>
+</ul>
+<hr />
+<h3 id="3-listwise-跨文档自底向上滑窗rankgpt与-first-首词元单步解码">3. Listwise 跨文档自底向上滑窗（RankGPT）与 FIRST 首词元单步解码</h3>
+<h4 id="31-为什么-listwise-滑窗必须自底向上bottom-up三种精排范式工程权衡">3.1 为什么 Listwise 滑窗必须“自底向上（Bottom-Up）”？三种精排范式工程权衡</h4>
+<p>尽管 Pointwise Reranker 速度极快，但它每次只能孤立地审视单条 <code>(q, d_i)</code>——当查询要求跨候选比较相对优劣（如“挑出时间最新且排除危险品豁免的条款”）或初筛分数高度接近时，<strong>列表级重排序（Listwise LLM Reranking，如 RankGPT / RankZephyr）</strong> 将多条段落同时塞进同一上下文窗口输出全局排列（如 <code>[3] &gt; [1] &gt; [2]</code>），在 BEIR 零样本泛化上显著超越传统 Cross-Encoder。然而，将 $N = 100$ 条长段落一次性塞进单个窗口不仅容易触发长上下文“中间迷失（Lost-in-the-Middle）”与位置偏置，还会拉长排列生成序列。</p>
+<p>Sun et al.（<em>RankGPT</em>, EMNLP 2023, <code>arXiv:2304.09542</code>）与 <code>castorini/rank_llm</code>（源码 <code>src/rank_llm/scheduling/sliding.py</code>）为此设计了窗口大小为 $m$（默认 $20$）、步长为 $s$（默认 $10$，$0 &lt; s \le m$）的<strong>自底向上滑动窗口（Bottom-Up Sliding Window）</strong>：</p>
+<ul>
+<li><strong>冒泡晋级不变量（Bubble-Up Guarantee）</strong>：第 1 窗先处理列表最底部的 <code>[N - m, N)</code>（即 <code>[80, 100)</code>），重排后该窗表现最好的前 $m - s = 10$ 条候选停留在 <code>[80, 90)</code>；第 2 窗向上平移 $s = 10$ 位覆盖 <code>[70, 90)</code>，将刚才晋级的 $10$ 条胜出者与上一层的 <code>[70, 80)</code> 同台竞技……共经历 $W = \lceil \frac{N - m}{s} \rceil + 1 = \frac{100 - 20}{10} + 1 = 9$ 个窗口抵达榜首 <code>[0, 20)</code>。<strong>只要步长满足 $s &lt; m$（重叠区 $m - s \ge K$），即便全场唯一真相关的黄金段落初筛掉到了第 100 名，它也能像冒泡排序一样每窗跻身前 $m - s$ 名，一路连闯 $9$ 关直达全局 Rank 1！</strong> 反之，若错误写成“自顶向下（Top-Down，从 <code>[0, 20)</code> 滑向 <code>[80, 100)</code>）”，排在第 97 名的黄金段落直到最后 1 窗才首次露面，至多只能升到第 81 名，永远进不了 Top-10！</li>
+</ul>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">精排架构范式</th>
+<th style="text-align:left">代表模型 / 算法</th>
+<th style="text-align:left">单查询前向次数（$N$ 候选）</th>
+<th style="text-align:left">每步解码输出词元数</th>
+<th style="text-align:left">跨文档相对比较与抗位置失真</th>
+<th style="text-align:left">典型线上定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>传统编码器精排</strong></td>
+<td style="text-align:left">BGE-Reranker / Cohere Rerank</td>
+<td style="text-align:left">$N$ 条单批次并行前向</td>
+<td style="text-align:left">$0$（分类线性头直出标量）</td>
+<td style="text-align:left">无跨文档交互，纯单点打分</td>
+<td style="text-align:left">毫秒级常规高吞吐精排基线</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Pointwise 因果二元精排</strong></td>
+<td style="text-align:left">Qwen3-Reranker (<code>0.6B/4B/8B</code>)</td>
+<td style="text-align:left">$N$ 条共享 Query KV 并行 Prefill</td>
+<td style="text-align:left">$1$（取 <code>yes/no</code> Logits 局部归一化）</td>
+<td style="text-align:left">无跨文档交互，但具 32K 长窗与强指令感知</td>
+<td style="text-align:left">复杂指令条件过滤 + 低延迟主力精排</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>自回归 Listwise 滑窗</strong></td>
+<td style="text-align:left">RankGPT / RankZephyr</td>
+<td style="text-align:left">$\lceil (N - m)/s \rceil + 1$ 轮串行窗口</td>
+<td style="text-align:left">约 $4m \approx 80$ 词元/窗（逐个生成 <code>[i] &gt; ...</code>）</td>
+<td style="text-align:left">强局部全注意力比较，但解码步多、怕格式幻觉</td>
+<td style="text-align:left">离线蒸馏教师或 Top-20 小集合终审</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>单步词元 Listwise 精排</strong></td>
+<td style="text-align:left"><strong>FIRST</strong>（Reddy et al., EMNLP 2024）</td>
+<td style="text-align:left">单窗（$N=20$）或滑窗串行 Prefill</td>
+<td style="text-align:left"><strong>$1$ 词元/窗</strong>（直接按首词元字母 Logits 排序）</td>
+<td style="text-align:left">兼具窗口内全交互与加权头部精度，省去自回归链</td>
+<td style="text-align:left">低延迟列表重排、在线检索伪相关反馈</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="32-first-首词元单步解码字母防切分契约与倒数秩加权-ranknet-损失">3.2 FIRST 首词元单步解码：字母防切分契约与倒数秩加权 RankNet 损失</h4>
+<p>自回归 Listwise Reranker 在线上落地的最大痛点在于<strong>串行解码与均匀损失失配</strong>：每窗生成完整排列 <code>[D] &gt; [A] &gt; ...</code> 需要自回归解码 $60 \sim 80$ 个词元，占据了单窗一半以上的耗时；且训练时使用的标准语言模型交叉熵 $\mathcal{L}<em>{\text{LM}} = -\sum</em>{t=1}^{|y|} \log P_\theta(y_t \mid x, y_{&lt;t})$ 对“把第 1 名和第 2 名排反”与“把第 19 名和第 20 名排反”施加几乎相同的梯度惩罚，与检索评测（nDCG@10 / MRR 极度看重头部排位）目标错位。</p>
+<p>Reddy et al.（<em>FIRST: Faster Improved Listwise Reranking with Single Token Decoding</em>, EMNLP 2024, <code>arXiv:2406.15657</code>；核实自 <code>castorini/rank_llm</code> <code>rank_listwise_os_llm.py</code>）通过三项协同改造彻底砍掉了自回归生成链：</p>
+<ol>
+<li><strong>单 Token 字母标识符 <code>[A]..[Z]</code> 防 BPE 多词元切分</strong>：既然要在生成<strong>第 1 个候选标识符</strong>的瞬间直接读取词表 Logits 给全部 $m$ 个段落打分，每个候选标识符在分词器中<strong>必须严格对应单个词表 Token</strong>！若沿用 RankGPT 的数字编号 <code>[1]..[20]</code>，主流 BPE 分词器会把两位数 <code>10</code>、<code>11</code> 拆成 <code>'1' + '0'</code> 两个子词——首词元位置的 <code>'1'</code> Logit 会同时混杂 <code>[1]</code> 与 <code>[10]..[19]</code> 的概率，根本无法一一拆解！FIRST 改用单大写字母 <code>A..Z</code>（最多覆盖单窗 $m \le 26$ 条段落，源码开启 <code>use_alpha=True, use_logits=True</code> 并在 Prompt 末尾预填左括号 <code>f&quot;{prompt}[&quot;</code>），保证 <code>ord('A')..ord('T')</code> 在首步输出层拥有互不干扰的独立词表维。</li>
+<li><strong>倒数平均秩加权联合损失（Weighted RankNet + $\mathcal{L}_{\text{LM}}$）</strong>：记第 $i$ 条段落的真实局部排名为 $r_i \in {1, \dots, m}$（$r_i = 1$ 最相关），模型在生成首个标识符位置对字母词元 $t_i$ 输出的原始 Logit 为 $s_i$。FIRST 引入按对 $(i, j)$ 真实排名倒数加权的成对排序损失 $\mathcal{L}<em>{\text{Rank}}$ 并与序列损失联合优化：
+$$\mathcal{L}</em>{\text{Joint}} = \mathcal{L}<em>{\text{LM}} + \lambda,\mathcal{L}</em>{\text{Rank}}, \qquad \mathcal{L}<em>{\text{Rank}} = \sum</em>{r_i &lt; r_j} \frac{1}{r_i + r_j},\log!\bigl(1 + \exp(s_j - s_i)\bigr)$$
+（注：当 $i$ 为按真实排名排好序的下标时权重即简写为论文 Eq. 2 的 $\frac{1}{i + j}$）。对比头部第 1、2 名倒置（权重 $\frac{1}{1+2} = \frac{1}{3}$）与尾部第 9、10 名倒置（权重 $\frac{1}{9+10} = \frac{1}{19}$），头部错序受到的梯度惩罚是尾部的 <strong>$6.33\times$</strong>！这迫使模型在 Prefill 最后一个位置的隐藏态中就按头部优先精度校准好全部候选的相对 Logits。</li>
+<li><strong>推理期 <code>max_tokens=1</code> 零回退排序</strong>：线上推理时（对照 <code>rank_listwise_os_llm.py</code> 中 <code>generate_logprobs_async(prompt=f&quot;{prompt}[&quot;, min_tokens=1, max_tokens=1, logprobs=30, temperature=0.0)</code>），引擎只需做一次并行 Prefill 取首词元 Top Logprobs，按合法字母 <code>A..T</code> 的对数概率降序排列即可瞬间吐出完整结果串（如 <code>[C] &gt; [A] &gt; [B] ...</code>），从根源上消灭了排列语法解析失败、幻觉编造不存在文档 ID 或漏输出候选等顽疾，实测端到端精排延迟直接下降约 $50%$。</li>
+</ol>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">两阶段检索与大模型重排序全链路协同架构（从离线正样本感知挖负到在线分层精排）：
+
+  [离线表示微调：NV-Retriever 正样本感知挖负 + Qwen3 五项分母假负例掩码]
+    Teacher 召回候选 ──► TopK-PercPos 过滤: 剔除 s(q, d-) ≥ 0.95·s(q, d+) (防漏标正例劫持低温梯度!)
+                     ──► InfoNCE 训练: 在线掩码 m_ij = 0 (若 s_ij &gt; s_pos + 0.1 或 d_j == d_i+) + SLERP 合并
+
+  [在线分层检索漏斗：Recall (Top-100) ──► Pointwise (Top-20) ──► Listwise FIRST (Top-5)]
+    Query q + Instruct ──► 左填充 [EOS] 池化 ──► ANN 召回纯文档向量库 Top-100
+                       ──► Qwen3-Reranker (闭合 &lt;think&gt;&lt;/think&gt; + 共享 Query KV Cache + yes/no 局部 Softmax) 筛出 Top-20
+                       ──► FIRST 单窗/自底向上滑窗 ([A]..[T] 单字符标识 + max_tokens=1 首词元 Logits 降序) 锁定最终 Top-5
+</code></pre>
+<hr />
+<h3 id="4-可运行-python-3-标准库仿真正样本感知难负例过滤假负例掩码梯度左填充池化与-first-滑窗精排">4. 可运行 Python 3 标准库仿真：正样本感知难负例过滤、假负例掩码梯度、左填充池化与 FIRST 滑窗精排</h3>
+<p>以下脚本仅使用 Python 3 标准库（<code>math</code>、<code>typing</code>），端到端复现并断言核验了：（1）NV-Retriever <code>TopK-PercPos(95%)</code> 相比固定阈值 <code>TopK-Abs(0.70)</code> 在高低置信查询下的双向去噪优势，以及 Qwen3 在线假负例掩码 $m_{ij}$ 对低温排斥梯度的精确清零；（2）Decoder-only 模型在左/右填充批次下的 <code>last_token_pool</code> 对齐与 Qwen3-Reranker <code>{yes, no}</code> 二元 <code>log_softmax</code> 的词表平移不变性；（3）RankGPT 自底向上滑窗将第 98 名（下标 97）黄金段落冒泡至 Rank 1 的全过程，以及 FIRST 首词元单步解码节省 $80\times$ 输出词元与加权 RankNet 的头部错序放大惩罚：</p>
+<pre tabindex="0" aria-label="python代码或示意图"><code class="language-python">import math
+from typing import Dict, List, Tuple
+
+
+def filter_positive_aware_negatives(
+    pos_score: float,
+    cand_scores: List[Tuple[str, float]],
+    mode: str = &quot;perc_pos&quot;,
+    threshold: float = 0.95,
+    top_k: int = 4,
+) -&gt; List[Tuple[str, float]]:
+    &quot;&quot;&quot;NV-Retriever Algorithm 1-3: Positive-aware hard-negative mining filters.&quot;&quot;&quot;
+    valid: List[Tuple[str, float]] = []
+    for doc_id, s in sorted(cand_scores, key=lambda x: -x[1]):
+        if mode == &quot;naive_topk&quot;:
+            keep = True
+        elif mode == &quot;abs_thresh&quot;:
+            keep = s &lt; threshold
+        elif mode == &quot;margin_pos&quot;:
+            keep = s &lt; (pos_score - threshold)
+        elif mode == &quot;perc_pos&quot;:
+            keep = s &lt; (pos_score * threshold)
+        else:
+            raise ValueError(f&quot;Unknown mode: {mode}&quot;)
+        if keep:
+            valid.append((doc_id, s))
+            if len(valid) == top_k:
+                break
+    return valid
+
+
+def infonce_grad_and_masked_loss(
+    s_pos: float,
+    hard_negs: List[Tuple[str, float]],
+    inbatch_docs: List[Tuple[str, float]],
+    pos_doc_id: str,
+    tau: float = 0.05,
+    use_qwen3_mask: bool = True,
+    margin: float = 0.10,
+) -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Compute InfoNCE loss and exact gradient wrt s_pos &amp; s_neg (Qwen3 Eq. 1 mask).&quot;&quot;&quot;
+    pos_term = math.exp(s_pos / tau)
+    neg_entries: List[Tuple[str, float, float]] = []
+    masked_count = 0
+    for doc_id, s_ij in hard_negs + inbatch_docs:
+        is_false_neg = (doc_id == pos_doc_id) or (s_ij &gt; s_pos + margin)
+        m_ij = 0.0 if (use_qwen3_mask and is_false_neg) else 1.0
+        if m_ij == 0.0:
+            masked_count += 1
+        neg_entries.append((doc_id, s_ij, m_ij * math.exp(s_ij / tau)))
+
+    z = pos_term + sum(w for _, _, w in neg_entries)
+    p_pos = pos_term / z
+    loss = -math.log(p_pos)
+    grad_s_pos = -(1.0 - p_pos) / tau
+    max_false_neg_grad = max(
+        (w / z) / tau
+        for (doc_id, s_ij, w) in neg_entries
+        if (doc_id == pos_doc_id or s_ij &gt; s_pos + margin)
+    )
+    return {
+        &quot;loss&quot;: loss,
+        &quot;p_pos&quot;: p_pos,
+        &quot;grad_s_pos&quot;: grad_s_pos,
+        &quot;max_fn_push_grad&quot;: max_false_neg_grad,
+        &quot;masked_count&quot;: float(masked_count),
+    }
+
+
+def last_token_pool_1d(
+    hidden_states: List[List[float]], attention_mask: List[List[int]]
+) -&gt; List[float]:
+    &quot;&quot;&quot;Mirror Qwen3-Embedding last_token_pool across left- and right-padded batches.&quot;&quot;&quot;
+    batch_size = len(hidden_states)
+    left_padding = sum(row[-1] for row in attention_mask) == batch_size
+    if left_padding:
+        return [row[-1] for row in hidden_states]
+    seq_lens = [sum(row) - 1 for row in attention_mask]
+    return [hidden_states[b][seq_lens[b]] for b in range(batch_size)]
+
+
+def qwen3_binary_reranker_score(logit_yes: float, logit_no: float) -&gt; float:
+    &quot;&quot;&quot;Stable binary log-softmax score matching Qwen3-Reranker compute_logits().&quot;&quot;&quot;
+    m = max(logit_yes, logit_no)
+    exp_yes = math.exp(logit_yes - m)
+    exp_no = math.exp(logit_no - m)
+    return exp_yes / (exp_yes + exp_no)
+
+
+def rankgpt_bottom_up_sliding_window(
+    candidates: List[Tuple[str, float]],
+    window_size: int = 20,
+    stride: int = 10,
+) -&gt; Tuple[List[str], int, int, int]:
+    &quot;&quot;&quot;Simulate castorini/rank_llm SlidingWindowScheduler + autoregressive vs FIRST decode.&quot;&quot;&quot;
+    assert 0 &lt; stride &lt;= window_size
+    working = list(candidates)
+    end = len(working)
+    rank_start = 0
+    windows_run = 0
+    ar_decode_tokens = 0
+    first_decode_tokens = 0
+
+    while end &gt; rank_start:
+        start = max(end - window_size, rank_start)
+        cur_w = end - start
+        if cur_w &lt;= 0:
+            break
+        windows_run += 1
+        # Oracle / FIRST first-token logit descending sort within [start:end]
+        working[start:end] = sorted(working[start:end], key=lambda x: -x[1])
+        ar_decode_tokens += 4 * cur_w  # e.g., &quot;[A] &gt; [B] ...&quot; ~ 4 tokens per candidate
+        first_decode_tokens += 1       # FIRST: max_tokens=1 single-token logit extraction
+        if start == rank_start:
+            break
+        end -= stride
+
+    return [doc_id for doc_id, _ in working], windows_run, ar_decode_tokens, first_decode_tokens
+
+
+def first_weighted_ranknet_loss_and_grads(
+    first_token_logits: List[float], true_ranks: List[int]
+) -&gt; Tuple[float, List[float]]:
+    &quot;&quot;&quot;FIRST Eq. 2: Reciprocal-rank weighted RankNet loss &amp; dL/ds_k on 1st-token logits.&quot;&quot;&quot;
+    m = len(first_token_logits)
+    loss = 0.0
+    grads = [0.0] * m
+    for i in range(m):
+        for j in range(m):
+            if true_ranks[i] &lt; true_ranks[j]:
+                w = 1.0 / (true_ranks[i] + true_ranks[j])
+                diff = first_token_logits[i] - first_token_logits[j]
+                # Standard RankNet logistic loss: log(1 + exp(s_j - s_i)) = log(1 + exp(-diff))
+                sig = 1.0 / (1.0 + math.exp(diff))
+                loss += w * math.log1p(math.exp(-diff))
+                grads[i] -= w * sig
+                grads[j] += w * sig
+    return loss, grads
+
+
+# --- 1. Positive-Aware Hard-Negative Mining (NV-Retriever) &amp; Qwen3 False-Negative Mask ---
+# Query A (high-confidence match, pos=0.84) vs Query B (low-score domain query, pos=0.52)
+cands_q_high = [(&quot;fn_dup&quot;, 0.86), (&quot;fn_paraphrase&quot;, 0.82), (&quot;hn_1&quot;, 0.78), (&quot;hn_2&quot;, 0.74), (&quot;hn_3&quot;, 0.71), (&quot;hn_4&quot;, 0.68)]
+cands_q_low = [(&quot;fn_unlabeled&quot;, 0.56), (&quot;hn_1&quot;, 0.48), (&quot;hn_2&quot;, 0.45), (&quot;hn_3&quot;, 0.42), (&quot;hn_4&quot;, 0.39)]
+
+abs_q_high = [d for d, _ in filter_positive_aware_negatives(0.84, cands_q_high, &quot;abs_thresh&quot;, 0.70, top_k=2)]
+abs_q_low = [d for d, _ in filter_positive_aware_negatives(0.52, cands_q_low, &quot;abs_thresh&quot;, 0.70, top_k=2)]
+perc_q_high = [d for d, _ in filter_positive_aware_negatives(0.84, cands_q_high, &quot;perc_pos&quot;, 0.95, top_k=2)]
+perc_q_low = [d for d, _ in filter_positive_aware_negatives(0.52, cands_q_low, &quot;perc_pos&quot;, 0.95, top_k=2)]
+
+# Fixed threshold 0.70 drops true hard negatives (0.78, 0.74) on Query A, yet leaks false negative (0.56) on Query B!
+assert abs_q_high == [&quot;hn_4&quot;] and &quot;fn_unlabeled&quot; in abs_q_low
+assert perc_q_high == [&quot;hn_1&quot;, &quot;hn_2&quot;] and perc_q_low == [&quot;hn_1&quot;, &quot;hn_2&quot;]
+
+unmasked = infonce_grad_and_masked_loss(
+    0.76, [(&quot;hn_1&quot;, 0.71), (&quot;hn_2&quot;, 0.68)], [(&quot;pos_doc&quot;, 0.76), (&quot;fn_near&quot;, 0.89), (&quot;ib_1&quot;, 0.35)],
+    pos_doc_id=&quot;pos_doc&quot;, tau=0.05, use_qwen3_mask=False,
+)
+masked = infonce_grad_and_masked_loss(
+    0.76, [(&quot;hn_1&quot;, 0.71), (&quot;hn_2&quot;, 0.68)], [(&quot;pos_doc&quot;, 0.76), (&quot;fn_near&quot;, 0.89), (&quot;ib_1&quot;, 0.35)],
+    pos_doc_id=&quot;pos_doc&quot;, tau=0.05, use_qwen3_mask=True,
+)
+assert masked[&quot;masked_count&quot;] == 2 and masked[&quot;max_fn_push_grad&quot;] == 0.0
+assert unmasked[&quot;max_fn_push_grad&quot;] &gt; 15.0 and masked[&quot;loss&quot;] &lt; unmasked[&quot;loss&quot;]
+
+# --- 2. Decoder-Only Left/Right Padding EOS Pooling &amp; Binary Yes/No Reranker Calibration ---
+# Sequence 0 has 2 real tokens [10.0, 20.0] + 2 pads; Sequence 1 has 4 real tokens [1, 2, 3, 40.0]
+right_h = [[10.0, 20.0, 999.0, 999.0], [1.0, 2.0, 3.0, 40.0]]
+right_m = [[1, 1, 0, 0], [1, 1, 1, 1]]
+left_h = [[999.0, 999.0, 10.0, 20.0], [1.0, 2.0, 3.0, 40.0]]
+left_m = [[0, 0, 1, 1], [1, 1, 1, 1]]
+assert last_token_pool_1d(right_h, right_m) == [20.0, 40.0]
+assert last_token_pool_1d(left_h, left_m) == [20.0, 40.0]
+
+# Binary yes/no normalization stays invariant to irrelevant vocabulary shift c
+s_base = qwen3_binary_reranker_score(4.2, 1.7)
+s_shifted = qwen3_binary_reranker_score(4.2 - 12.5, 1.7 - 12.5)
+assert abs(s_base - s_shifted) &lt; 1e-15 and 0.92 &lt; s_base &lt; 0.93
+
+# --- 3. Bottom-Up Sliding Window Bubble Promotion &amp; FIRST Weighted RankNet ---
+# 100 candidates where the single best passage starts buried at rank 97 (0-indexed)
+cands_100 = [(f&quot;d_{i}&quot;, float(100 - i)) for i in range(100)]
+cands_100[97] = (&quot;d_gold_97&quot;, 999.0)
+ranked_ids, n_win, ar_toks, first_toks = rankgpt_bottom_up_sliding_window(cands_100, window_size=20, stride=10)
+assert n_win == 9 and ranked_ids[0] == &quot;d_gold_97&quot;
+assert ar_toks == 720 and first_toks == 9
+
+# Compare RankNet loss penalty of a top-rank inversion (1&lt;-&gt;2) vs a tail-rank inversion (9&lt;-&gt;10)
+ranks_1_to_10 = list(range(1, 11))
+logits_top_swap = [10.0 - float(r) for r in ranks_1_to_10]
+logits_top_swap[0], logits_top_swap[1] = logits_top_swap[1], logits_top_swap[0]
+logits_tail_swap = [10.0 - float(r) for r in ranks_1_to_10]
+logits_tail_swap[8], logits_tail_swap[9] = logits_tail_swap[9], logits_tail_swap[8]
+loss_clean, _ = first_weighted_ranknet_loss_and_grads([10.0 - float(r) for r in ranks_1_to_10], ranks_1_to_10)
+loss_top_swap, grads_top = first_weighted_ranknet_loss_and_grads(logits_top_swap, ranks_1_to_10)
+loss_tail_swap, _ = first_weighted_ranknet_loss_and_grads(logits_tail_swap, ranks_1_to_10)
+top_vs_tail_penalty = (loss_top_swap - loss_clean) / (loss_tail_swap - loss_clean)
+assert grads_top[0] &lt; 0.0 and top_vs_tail_penalty &gt; 6.0
+
+print(
+    f&quot;Positive-Aware Mining: Abs(0.70)-&gt;Q_high={abs_q_high}, Q_low={abs_q_low} (FN leaked!) | &quot;
+    f&quot;PercPos(95%)-&gt;Q_high={perc_q_high}, Q_low={perc_q_low}&quot;
+)
+print(
+    f&quot;InfoNCE FN Mask (tau=0.05): unmasked_loss={unmasked[&#x27;loss&#x27;]:.3f} (FN_push_grad={unmasked[&#x27;max_fn_push_grad&#x27;]:.2f}) -&gt; &quot;
+    f&quot;masked_loss={masked[&#x27;loss&#x27;]:.3f} (masked={int(masked[&#x27;masked_count&#x27;])}, FN_push_grad={masked[&#x27;max_fn_push_grad&#x27;]:.1f})&quot;
+)
+print(
+    f&quot;Decoder Pooling &amp; Reranker: EOS_pool={last_token_pool_1d(left_h, left_m)}, &quot;
+    f&quot;P(yes|yes,no)={s_base:.6f} (shift_diff={abs(s_base - s_shifted):.1e})&quot;
+)
+print(
+    f&quot;Listwise Sliding Window (N=100, m=20, s=10): windows={n_win}, gold@97-&gt;rank={ranked_ids.index(&#x27;d_gold_97&#x27;) + 1}, &quot;
+    f&quot;decode_tokens={ar_toks}-&gt;{first_toks} ({ar_toks / first_toks:.0f}x fewer), top_vs_tail_swap_penalty={top_vs_tail_penalty:.2f}x&quot;
+)
+print(&quot;All hard-negative mining, Qwen3 embedding/reranker, and FIRST listwise reranking checks passed.&quot;)
+</code></pre>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">Positive-Aware Mining: Abs(0.70)-&gt;Q_high=[&#x27;hn_4&#x27;], Q_low=[&#x27;fn_unlabeled&#x27;, &#x27;hn_1&#x27;] (FN leaked!) | PercPos(95%)-&gt;Q_high=[&#x27;hn_1&#x27;, &#x27;hn_2&#x27;], Q_low=[&#x27;hn_1&#x27;, &#x27;hn_2&#x27;]
+InfoNCE FN Mask (tau=0.05): unmasked_loss=2.775 (FN_push_grad=16.79) -&gt; masked_loss=0.451 (masked=2, FN_push_grad=0.0)
+Decoder Pooling &amp; Reranker: EOS_pool=[20.0, 40.0], P(yes|yes,no)=0.924142 (shift_diff=0.0e+00)
+Listwise Sliding Window (N=100, m=20, s=10): windows=9, gold@97-&gt;rank=1, decode_tokens=720-&gt;9 (80x fewer), top_vs_tail_swap_penalty=6.72x
+All hard-negative mining, Qwen3 embedding/reranker, and FIRST listwise reranking checks passed.
+</code></pre>
+<hr />
+</div></section>
+
+<section class="supplementary-section"><h3>常见误区</h3><div class="prose"><ul>
+<li><strong>误区一：“微调向量召回模型时，难负例挖得越接近 Query 分数越好，或者只要设一个固定的余弦上限（如 <code>&gt; 0.75</code> 一律剔除）就能干净滤掉所有假负例。”</strong>
+事实：<strong>盲目取最高分负例会把漏标的真相关文档当成负样本，在低温 InfoNCE（$\tau \le 0.05$）下触发灾难性的排斥梯度；而固定绝对阈值无法适配不同查询的正例基准分差异！</strong> 高置信简单查询的正例分常达 <code>0.85+</code>，固定 <code>0.75</code> 上限会误杀最关键的真难负例；低置信专业查询的正例分可能仅 <code>0.50</code>，<code>0.75</code> 上限又会彻底漏放 <code>0.55</code> 分的假负例。必须以正样本自身分数为动态锚点（如 NV-Retriever <code>TopK-PercPos</code> 取 $95%$ 正例分上限，或 Qwen3 的 $s_{ij} &gt; s(q_i, d_i^+) + 0.1$ 动态掩码）才能精准去噪。</li>
+<li><strong>误区二：“把 Decoder-only 大模型改成 Embedding 模型时，像 BERT 一样直接对最后一层做 Mean Pooling 或固定取最后一个位置 <code>hidden_states[:, -1]</code> 就行，Padding 方向无所谓；而且为了一致性，Query 和 Document 两边都应该加上相同的 <code>Instruct</code> 前缀。”</strong>
+事实：<strong>因果注意力掩码下前序词元看不见后文，必须靠最末尾的 <code>[EOS]</code> 词元汇聚全句语义；若在右填充（<code>padding_side='right'</code>）批次上直接切 <code>[:, -1]</code>，短序列取出的全是末尾 <code>PAD</code> 位置的垃圾状态！</strong> 必须启用左填充或按真实非零掩码长度索引末尾；同时工程上<strong>只能在 Query 侧拼 <code>Instruct</code>、Document 侧必须保持纯净原文</strong>，否则每换一种下游检索任务都得重编亿级文档向量库。</li>
+<li><strong>误区三：“Listwise LLM Reranker 滑窗从前往后滑和从后往前滑效果一样；而 FIRST 想用首词元 Logits 给 20 条段落排序，直接复用原版 <code>[1]..[20]</code> 数字编号读取词表概率即可。”</strong>
+事实：<strong>从前往后（Top-Down）滑窗无法将落在窗口外的尾部高相关文档带回头部，必须采用自底向上（Bottom-Up）滑窗才能保证底部黄金段落逐级冒泡至 Top-$K$；且多位数编号在 BPE 分词器中会被拆成多个子词（如 <code>10 -&gt; '1' + '0'</code>），导致首词元 <code>'1'</code> 的 Logit 混叠了 <code>[1]</code> 与 <code>[10]..[19]</code>！</strong> FIRST 必须改用单 Token 字母标识符 <code>[A]..[Z]</code> 并辅以倒数平均秩加权 RankNet 训练，才能在 <code>max_tokens=1</code> 首步解码中无歧义地还原完整头部排序。</li>
+</ul>
+<hr />
+</div></section>
+<section class="supplementary-section"><h3>参考</h3><div class="prose references-prose"><ul>
+<li>选题线索：<a href="https://github.com/Question406/LLM-interview-handbook/blob/ff48b0ccb31c5361ff54cdc5f7b0ca13479e5952/content/handbooks/us-tech/questions/amazon/amazon-rerank-llm.md" target="_blank" rel="noopener noreferrer">Question406/LLM-interview-handbook（<code>amazon-rerank-llm.md</code> 与 <code>fund-rag.md</code>）</a>（固定 commit <code>ff48b0cc</code>），结合原论文与官方开源源码核实扩展。</li>
+<li>NV-Retriever 正样本感知难负例挖掘论文：Moreira et al., <a href="https://arxiv.org/abs/2407.15831" target="_blank" rel="noopener noreferrer">NV-Retriever: Improving text embedding models with effective hard-negative mining (ICLR 2025)</a>（<code>arXiv:2407.15831v2</code>，§3.1 Algorithms 1–3 <code>TopK-MarginPos</code> / <code>TopK-PercPos</code>, §4.3 Ablation Study）。</li>
+<li>Qwen3 Embedding &amp; Reranker 论文与官方源码：Zhang et al., <a href="https://arxiv.org/abs/2506.05176" target="_blank" rel="noopener noreferrer">Qwen3 Embedding: Advancing Text Embedding and Reranking Through Foundation Models</a>（<code>arXiv:2506.05176v3</code>，§2 Architecture &amp; Binary Yes/No Reranking Score, §3.1 Masked InfoNCE Eq. 1, §3.2 SLERP Merging）；官方仓库 <a href="https://github.com/QwenLM/Qwen3-Embedding/blob/44548aa5f0a0aed1c76d64e19afe47727a325b8f/README.md" target="_blank" rel="noopener noreferrer">QwenLM/Qwen3-Embedding (<code>README.md</code>, <code>docs/training/SWIFT.md</code>)</a>（固定 commit <code>44548aa5</code>）。</li>
+<li>Listwise LLM Reranking 与 FIRST 单步词元重排论文及源码：Sun et al., <a href="https://arxiv.org/abs/2304.09542" target="_blank" rel="noopener noreferrer">Is ChatGPT Good at Search? Investigating Large Language Models as Re-Ranking Agents (EMNLP 2023)</a>（<code>arXiv:2304.09542v3</code>）；Pradeep et al., <a href="https://arxiv.org/abs/2312.02724" target="_blank" rel="noopener noreferrer">RankZephyr: Effective and Robust Zero-Shot Listwise Reranking is a Breeze!</a>（<code>arXiv:2312.02724v1</code>）；Reddy et al., <a href="https://arxiv.org/abs/2406.15657" target="_blank" rel="noopener noreferrer">FIRST: Faster Improved Listwise Reranking with Single Token Decoding (EMNLP 2024)</a>（<code>arXiv:2406.15657v1</code>，§3.2 Single-Token Alphabetic Identifiers &amp; Weighted RankNet Eq. 2–3）；官方实现 <a href="https://github.com/castorini/rank_llm/blob/a345f4ad750c81ce4d9cfc498949b97203c1999b/src/rank_llm/rerank/listwise/rank_listwise_os_llm.py" target="_blank" rel="noopener noreferrer">castorini/rank_llm (<code>src/rank_llm/scheduling/sliding.py</code>, <code>src/rank_llm/rerank/listwise/rank_listwise_os_llm.py</code>)</a>（固定 commit <code>a345f4ad</code>，核查日期：2026-12-13）。</li>
+</ul>
+</div></section>
+        </div>
+      </details>
+<section class="followups" id="followups" aria-labelledby="followups-title"><div class="followups-heading"><h2 id="followups-title">追问</h2><p>每个追答均可单独展开。</p></div><article class="followup" aria-labelledby="followup-1">
+          <div class="followup-label">追问 01</div><h3 id="followup-1">为什么 Listwise Reranker 极其敏感输入段落的初始顺序（Position Bias / 首位与末位偏置）？在训练与推理调度上有哪些低开销解法？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：为什么 Listwise Reranker 极其敏感输入段落的初始顺序（Position Bias / 首位与末位偏置）？在训练与推理调度上有哪些低开销解法？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>训练期洗牌增强与推理期校准</strong>：未经专门去偏微调的 LLM 在处理 20 条长段落时，往往高估窗口开头（Primacy Bias）与结尾（Recency Bias）的候选而忽略中间段落。<code>RankZephyr</code> 在蒸馏训练集中主动对输入候选顺序做随机重排（Order Shuffling Augmentation）迫使模型摆脱位置依赖；在零样本推理阶段，若延迟预算允许，可采用校准重排或分治锦标赛调度（如 <strong>DealRank</strong> 按初筛名次轮询发牌（Round-Robin Dealing）将强候选均匀打散到各并行子组，用 2 轮并发请求替代 9 轮串行滑窗，在保持 nDCG@10 持平的同时将中位延迟降低约 $75%$）。</li>
+<li><strong>漏斗前置 Pointwise 稳定锚定</strong>：在生产链路上，先用无位置偏置的 Pointwise Reranker（如 <code>Qwen3-Reranker</code>）把 Top-100 压缩并重排为高纯度的 Top-20，最后仅对这 20 条运行 <strong>1 次无滑窗的 FIRST 单步列表重排</strong>，既完全消除了多轮串行滑窗延迟，又大幅减轻了垃圾长尾段落对注意力分布的干扰。</li>
+</ol>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-2">
+          <div class="followup-label">追问 02</div><h3 id="followup-2">在部署 Qwen3-Reranker 或 FIRST 这类基于 Causal LLM 的重排序器时，为什么必须显式强制 <code>temperature=0</code> 并关闭或约束采样器？为什么远程 OpenAI 兼容接口跑 FIRST 容易踩坑？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：在部署 Qwen3-Reranker 或 FIRST 这类基于 Causal LLM 的重排序器时，为什么必须显式强制 temperature=0 并关闭或约束采样器？为什么远程 OpenAI 兼容接口跑 FIRST 容易踩坑？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>防随机采样打乱排列</strong>：核查 <code>castorini/rank_llm</code> 源码注释可见，部分推理后端在未显式传参时会默认回退至 <code>temperature=1.0</code> 随机采样，这会直接打乱生成的排列序列并导致列表重排指标平白下跌约 <code>0.02 nDCG@10</code>；因此无论是自回归排列还是单步取 Logprobs，都必须锁死贪婪模式 <code>temperature=0.0</code>。</li>
+<li><strong>Top-Logprobs 截断限制</strong>：OpenAI 兼容 HTTP 接口通常对单位置返回的 <code>top_logprobs</code> 数量设有硬上限（如最多返回前 5 或 20 个词元）。若某条相关性极差的候选字母 <code>[R]</code> 掉出了全词表前 20 个高概率 Token，客户端就会拿不到它的真实 Logit；因此 <code>rank_llm</code> 要求进程内直连 vLLM（或像 Qwen3-Reranker 那样通过 <code>allowed_token_ids</code> 将合法输出词表严格限制在候选标识符集合内）才能完整提取全候选分数。</li>
+</ol>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-3">
+          <div class="followup-label">追问 03</div><h3 id="followup-3">既然 LLM Reranker（Pointwise / Listwise）判别精度远高于双塔 Embedding，线上能不能把它的历史打分直接蒸馏回第一阶段召回器，实现检索闭环自进化？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：既然 LLM Reranker（Pointwise / Listwise）判别精度远高于双塔 Embedding，线上能不能把它的历史打分直接蒸馏回第一阶段召回器，实现检索闭环自进化？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>伪相关反馈与 KL 散度蒸馏</strong>：完全可以，且正是工业界性价比最高的闭环迭代路径。离线收集线上真实脱敏 Query，先跑现有召回器拿到 Top-100，再依次经 <code>TopK-PercPos</code> 筛除假负例或直接让 <code>Qwen3-Reranker</code> / <code>FIRST</code> 对候选集打分（FIRST 论文 §4.4 证实列表级 LLM Reranker 作为相关性反馈教师带来的召回率提升显著优于传统 BERT Cross-Encoder 教师）。</li>
+<li><strong>软标签比硬二值标签更抗噪</strong>：蒸馏回双塔模型时，除了使用离散正负例跑掩码 InfoNCE 外，还可以对齐教师分布在候选集上的温度缩放概率 $P_{\text{teacher}}(d_k \mid q)$ 与学生余弦分布 $P_{\text{student}}(d_k \mid q)$ 的 KL 散度——即便存在尚未标出的灰区相关段落，教师也会赋予其平滑的高软权重而非一刀切归为 <code>0</code>，从而自然化解假负例冲突。</li>
+</ol>
+<hr />
+</div></div></details>
+        </article></section>
+    </main>
+    <footer class="page-footer"><span>RAG-0054 · 单题笔记</span><a href="../questions/rag-0054-hard-negative-mining-llm-rerankers-first.md" target="_blank" rel="noopener noreferrer">查看题目原文 ↗</a></footer>
+  </div>
+  <dialog class="media-dialog" id="media-dialog" aria-labelledby="media-title"><div class="media-dialog-header"><h2 id="media-title">图片与流程图</h2><button type="button" class="button" id="close-media">关闭</button></div><div class="media-scroll" id="media-content"></div></dialog>
+  <script type="application/json" id="page-data">{"questionId": "rag-0054", "language": "zh"}</script>
+  <script>
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const { questionId, language } = JSON.parse($('#page-data').textContent);
+  const embedded = window.parent !== window;
+  if (embedded) document.body.classList.add('embedded-question');
+  function notifyWorkspace(type, extra = {}) {
+    if (!embedded) return;
+    const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+    window.parent.postMessage({ type, questionId, ...extra }, targetOrigin);
+  }
+  const suffix = language === 'zh' ? '' : `:${language}`;
+  const draftKey = `agent-interview:${questionId}${suffix}:answer:v2`;
+  const legacyKey = `agent-interview:${questionId}${suffix}:v1`;
+  const input = $('#my-answer');
+  let draft = { text: '', updatedAt: null };
+  let storageAvailable = true;
+  // Preserve an earlier prototype's draft without reviving its review controls.
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey) || 'null');
+    if (stored && typeof stored.text === 'string') {
+      draft = { text: stored.text, updatedAt: stored.updatedAt ?? null };
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+      if (legacy && typeof legacy.note === 'string') draft.text = legacy.note;
+    }
+  } catch { storageAvailable = false; }
+  input.value = draft.text;
+  function renderDraft() {
+    $('#word-count').textContent = `${Array.from(draft.text).length} 字`;
+    $('#draft-state').textContent = !storageAvailable ? '仅本次页面保留' : draft.text ? '已自动保存' : '尚未记录';
+    $('#draft-hint').textContent = storageAvailable ? '仅保存在当前浏览器，刷新后保留。' : '浏览器暂不支持保存，请自行复制回答以免丢失。';
+  }
+  input.addEventListener('input', () => {
+    draft = { text: input.value, updatedAt: Date.now() };
+    try { localStorage.setItem(draftKey, JSON.stringify(draft)); storageAvailable = true; }
+    catch { storageAvailable = false; }
+    renderDraft();
+    notifyWorkspace('interview:draft-saved');
+  });
+  renderDraft();
+  $('#reference-answer').addEventListener('toggle', event => {
+    $('#answer-toggle-label').textContent = event.target.open ? '收起答案' : '展开答案';
+  });
+  $$('.followup-answer').forEach(details => details.addEventListener('toggle', () => {
+    details.querySelector('[data-followup-label]').textContent = details.open ? '收起追答' : '展开追答';
+  }));
+  const mediaDialog = $('#media-dialog');
+  let mediaTrigger = null;
+  $$('[data-image-preview]').forEach(button => button.addEventListener('click', () => {
+    const source = button.querySelector('img');
+    const image = new Image();
+    image.src = source.src;
+    image.alt = source.alt;
+    $('#media-content').replaceChildren(image);
+    mediaTrigger = button;
+    mediaDialog.showModal();
+    document.body.style.overflow = 'hidden';
+    $('#close-media').focus();
+  }));
+  $('#close-media').addEventListener('click', () => mediaDialog.close());
+  mediaDialog.addEventListener('close', () => {
+    document.body.style.overflow = '';
+    mediaTrigger?.focus();
+  });
+  let printStates = null;
+  window.addEventListener('beforeprint', () => {
+    if (!printStates) printStates = $$('details').map(details => [details, details.open]);
+    $('#print-draft').textContent = input.value.trim() ? input.value : '（尚未作答）';
+    $$('details').forEach(details => { details.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    printStates?.forEach(([details, open]) => { details.open = open; });
+    printStates = null;
+  });
+  $('#print-page').addEventListener('click', () => window.print());
+  if (embedded) document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.download || link.target === '_blank' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    const file = decodeURIComponent(url.pathname.split('/').pop());
+    if (/^(?:agent|llm|rag|engineering|product)-\d{4}-.+\.html$/.test(file)) {
+      event.preventDefault();
+      notifyWorkspace('interview:navigate', { file });
+    } else if (file === 'index.html') {
+      event.preventDefault();
+      notifyWorkspace('interview:home');
+    }
+  });
+  notifyWorkspace('interview:ready');
+})();
+
+  </script>
+
+</body>
+</html>
