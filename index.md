@@ -2,7 +2,7 @@
 
 > 按**分类 + 序号**排列，点击题目标题即可跳转到对应题解。
 
-**题目总数：226** ｜ 索引来源：[`index.json`](index.json)
+**题目总数：227** ｜ 索引来源：[`index.json`](index.json)
 
 ## 按能力路径浏览
 
@@ -45,7 +45,7 @@
 | :--- | :---: | :--- |
 | 🧠 大模型基础与原理 | 45 | [查看 ↓](#-大模型基础与原理) |
 | 🤖 Agent 架构与编排 | 68 | [查看 ↓](#-agent-架构与编排) |
-| 🔍 检索增强生成 | 50 | [查看 ↓](#-检索增强生成) |
+| 🔍 检索增强生成 | 51 | [查看 ↓](#-检索增强生成) |
 | ⚙️ 工程化、部署、性能、成本 | 48 | [查看 ↓](#-工程化部署性能成本) |
 | 📦 AI 产品与落地 | 15 | [查看 ↓](#-ai-产品与落地) |
 
@@ -184,7 +184,7 @@
 
 ## 🔍 检索增强生成
 
-<sub>分类 ID：`rag` ｜ 共 50 题</sub>
+<sub>分类 ID：`rag` ｜ 共 51 题</sub>
 
 | # | 题目 | 难度 |
 | :---: | :--- | :---: |
@@ -238,6 +238,7 @@
 | 48 | [视觉文档晚期交互检索（ColPali 与 ColQwen）是如何通过页面图像块投影跳过 OCR 流水线的，层次 Token Pooling 与 MUVERA 定维编码如何解决多向量存储膨胀？](questions/rag-0051-colpali-visual-document-retrieval-muvera-pooling.md) | 🔴 困难 |
 | 49 | [纠错与强化学习驱动的 Agentic RAG（CRAG、Search-R1 与 ZeroSearch）是如何通过三态置信路由、检索词元掩码与噪声课程模拟突破静态流水线瓶颈的？](questions/rag-0052-crag-search-r1-zerosearch-agentic-rag.md) | 🔴 困难 |
 | 50 | [轻量与神经启发图谱检索（LightRAG、HippoRAG 1/2 与 DRIFT Search）是如何通过双层键值索引、海马体个性化 PageRank 与局全局混合树突破重型 GraphRAG 瓶颈的？](questions/rag-0053-lightrag-hipporag-ppr-drift-graph-rag.md) | 🔴 困难 |
+| 51 | [正样本感知难负例挖掘（NV-Retriever 与 Qwen3-Embedding）与大模型重排序架构（Pointwise Yes/No 校准、RankGPT 滑窗与 FIRST 单词元解码）是如何协同突破假负例污染与精排延迟瓶颈的？](questions/rag-0054-hard-negative-mining-llm-rerankers-first.md) | 🔴 困难 |
 
 <div align="right"><a href="#-ai-题典--目录">↑ 返回顶部</a></div>
 
