@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="先独立回答，再展开参考答案与追答。代码智能体架构演进（SWE-agent ACI 防错接口、Aider RepoMap 个性化 PageRank 与 Agentless 分层定位验证管线）是如何协同突破百万行仓库迷航、编辑级联崩塌与多步漂移瓶颈的？">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="source-file" content="questions/agent-0073-coding-agent-aci-repomap-agentless.md">
+  <meta name="source-sha256" content="464738f5b29b89bf10b23e6c4578a11fe03b55a7dc3ab6d4dd5a8ae71e9d54fb">
+  <meta name="generator" content="scripts/gen_html.py">
+  <title>代码智能体架构演进（SWE-agent ACI 防错接口、Aider RepoMap 个性化 PageRank 与 Agentless 分层定位验证管线）是如何协同突破百万行仓库迷航、编辑级联崩塌与多步漂移瓶颈的？ · AI 题典</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgYXJpYS1oaWRkZW49InRydWUiPgogIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjNDU2MmRlIi8+CiAgPHBhdGggZD0iTTIwIDEyYy00LTIuNS04LTMtMTItMXYxOGM0LTIgOC0xLjUgMTIgMSA0LTIuNSA4LTMgMTItMVYxMWMtNC0yLTgtMS41LTEyIDFabTAgMHYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMS41IDE2aDRNMTEuNSAyMGg0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPgogIDxwYXRoIGQ9Ik0yMy41IDE2LjdjMC0yLjggNS0yLjggNS0uMiAwIDEuOC0yLjUgMS45LTIuNSAzLjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI2IiBjeT0iMjMiIHI9Ii45NSIgZmlsbD0iI2ZmZiIvPgo8L3N2Zz4K">
+  <style>
+:root {
+      --bg: #f4f6fb; --paper: #fff; --ink: #202d48; --muted: #606e86;
+      --blue: #4562de; --blue-dark: #3450c6; --wash: #e9eeff; --line: #dfe5ef;
+      --green: #247a70; --green-wash: #edf7f4; --amber: #986324; --amber-wash: #faf2e5;
+      --sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Avenir Next", "Trebuchet MS", var(--sans);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow: 0 8px 28px #202d4805;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.85 var(--sans); -webkit-font-smoothing: antialiased; }
+    button, textarea { font: inherit; }
+    button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: var(--blue); text-underline-offset: 4px; text-decoration-color: #becaf3; }
+    a:hover { text-decoration-color: var(--blue); }
+    a, button, textarea, summary { outline-offset: 5px; }
+    :focus-visible { outline: 3px solid #7790f6; }
+    ::selection { background: #dce4ff; }
+    [hidden] { display: none !important; }
+    svg { flex-shrink: 0; }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .mono { font-family: var(--mono); }
+    .page { max-width: 956px; margin: 0 auto; padding: 0 38px; }
+    .page-header { padding: 29px 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+    .page-id { color: var(--muted); font: 11px var(--mono); letter-spacing: .11em; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 12px; line-height: 1.6; transition: background .15s, border-color .15s; }
+    .button:hover { background: var(--wash); border-color: #c2cef5; }
+    .button.primary { color: white; border-color: var(--blue); background: var(--blue); }
+    .button.primary:hover { background: var(--blue-dark); }
+    button:disabled { cursor: default; opacity: .4; }
+    .question { padding: 34px 0 29px; }
+    .question-label { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+    .question-label::before { content: ""; display: block; width: 5px; height: 13px; background: var(--blue); border-radius: 2px; }
+    h1 { font-size: clamp(29px, 4.2vw, 44px); font-weight: 650; line-height: 1.48; letter-spacing: -1.25px; margin: 16px 0 17px; }
+    h1 em { color: var(--blue); font-family: var(--display); font-style: normal; font-weight: 700; font-size: 1.1em; letter-spacing: -1.5px; }
+    .question-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; }
+    .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #9ba8c0; }
+    .question-instruction { font-size: 13px; color: var(--muted); margin: 21px 0 0; }
+    .draft { padding: 22px 24px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; }
+    .draft-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .draft h2 { font-size: 17px; font-weight: 600; margin: 0; }
+    .draft-state { color: var(--muted); font-size: 10px; text-align: right; }
+    textarea { width: 100%; min-height: 138px; display: block; resize: vertical; background: #fbfcff; border: 1px solid var(--line); border-radius: 8px; padding: 15px 17px; color: var(--ink); font-size: 14px; line-height: 1.95; }
+    textarea::placeholder { color: #78859b; }
+    textarea:focus { border-color: #8c9eec; }
+    .draft-footer { display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: var(--muted); margin-top: 10px; }
+    .draft-footer p { margin: 0; }
+    .print-draft { display: none; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    .reference-answer { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; margin-top: 22px; overflow: clip; }
+    .answer-summary { display: flex; align-items: center; gap: 16px; padding: 23px 24px; }
+    .answer-summary:hover { background: #f9faff; }
+    .answer-badge { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--blue); background: var(--wash); font-size: 16px; font-weight: 500; }
+    .answer-summary h2 { font-size: 18px; font-weight: 600; margin: 0; }
+    .answer-summary-description { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
+    .disclosure-action { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-shrink: 0; color: var(--blue); font-size: 12px; }
+    .chevron { width: 15px; height: 15px; transition: transform .2s; }
+    details[open] > summary .chevron { transform: rotate(180deg); }
+    .answer-body { border-top: 1px solid var(--line); padding: 28px 28px 30px; }
+    .answer-source { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 10px; color: var(--muted); margin: 0 0 18px; }
+    .source-badge { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 9px; }
+    .answer-lead { background: #eff3ff; border-left: 3px solid var(--blue); padding: 20px 23px; border-radius: 0 8px 8px 0; margin: 0 0 28px; }
+    .answer-lead strong { display: block; font-size: 19px; line-height: 1.65; font-weight: 600; margin-bottom: 8px; }
+    .answer-lead p { margin: 0; font-size: 14px; line-height: 1.95; color: #536482; }
+    .answer-section + .answer-section { margin-top: 27px; }
+    .answer-section h3 { font-size: 17px; font-weight: 600; margin: 0 0 13px; }
+    .answer-section p { font-size: 14px; color: var(--muted); line-height: 1.95; margin: 0 0 17px; }
+    .answer-section strong { color: #344867; font-weight: 600; }
+    .answer-list { margin: 0; padding-left: 20px; display: grid; gap: 9px; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .answer-list code { font: .88em var(--mono); background: #eef2fa; color: #526893; padding: 2px 4px; border-radius: 3px; }
+    .answer-boundary { font-size: 12px; line-height: 1.9; color: #61718b; padding: 16px 18px; margin: 21px 0 0; border-radius: 7px; background: var(--bg); }
+    .references { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 17px; }
+    .references h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; }
+    .references a { display: block; font-size: 11px; line-height: 1.85; margin-top: 8px; overflow-wrap: anywhere; }
+    .source-note { color: var(--muted); font-size: 10px; margin: 15px 0 0; }
+    .followups { margin-top: 38px; }
+    .followups-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .followups-heading h2 { font-size: 21px; font-weight: 600; margin: 0; }
+    .followups-heading p { color: var(--muted); font-size: 11px; margin: 0; }
+    .followup { padding: 23px 0; border-bottom: 1px solid var(--line); }
+    .followup-label { font-size: 10px; font-weight: 500; letter-spacing: .04em; color: var(--muted); margin-bottom: 5px; }
+    .followup h3 { font-size: 17px; line-height: 1.75; font-weight: 550; margin: 0 0 10px; }
+    .followup-answer > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.8; color: var(--blue); padding: 3px 0; }
+    .followup-answer > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .followup-response { border-left: 2px solid #b8c6ef; padding: 16px 21px; margin-top: 13px; background: #edf1fa; border-radius: 0 7px 7px 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .response-label { color: var(--blue); font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .followup-response p { margin: 0 0 12px; }
+    .followup-response p:last-child { margin: 0; }
+    .comparison { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; margin: 15px 0; }
+    .comparison th, .comparison td { padding: 9px 11px; border-bottom: 1px solid #d7dfef; vertical-align: top; }
+    .comparison th { color: #4e6286; font-weight: 500; background: #e5ebf7; }
+    .comparison td:first-child { font-family: var(--display); font-weight: 600; color: #4e6286; }
+    .page-footer { padding: 24px 0 37px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--muted); }
+    .page-footer a { color: var(--muted); }
+    .noscript { font-size: 12px; color: var(--muted); padding: 12px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .lab{border:1px solid #dbe2f1;border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:var(--shadow)}.lab-task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fbfcff;border-bottom:1px solid var(--line);padding:16px 21px;font-size:11px}.task-text{display:flex;align-items:center;gap:10px;line-height:1.8}.task-label{flex-shrink:0;border:1px solid var(--line);background:white;border-radius:4px;font-size:9px;padding:1px 6px;color:var(--muted)}.demo-tag{font:9px var(--mono);color:#8994a8;white-space:nowrap}.lab-main{display:grid;grid-template-columns:1.13fr 1fr;min-height:268px}.loop-pane{padding:25px 21px 17px;display:flex;flex-direction:column;justify-content:center;position:relative}.loop-eyebrow{display:flex;align-items:center;gap:5px;font-size:9px;color:#8b96aa;margin-bottom:23px;letter-spacing:.04em}.loop-eyebrow .dot{width:5px;height:5px;background:#5e79e4;border-radius:50%}.nodes{display:flex;align-items:center;justify-content:space-between;gap:0}.node{padding:14px 5px 12px;flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);position:relative;transition:background .18s,border-color .18s,box-shadow .18s}.node:hover{background:#f7f9ff;border-color:#b9c7f2}.node[aria-pressed="true"]{border-color:#788eeb;background:#eff3ff;box-shadow:0 0 0 3px #4562de0b;color:var(--blue)}.node[data-stage="observation"][aria-pressed="true"]{background:var(--amber-wash);border-color:#cbaa76;color:var(--amber);box-shadow:0 0 0 3px #98632409}.node-icon{display:flex;align-items:center;justify-content:center;margin:0 auto 11px;width:29px;height:29px;color:currentColor}.node-icon .icon{width:25px;height:25px;stroke-width:1.45}.node-name{font:600 11px var(--display);display:block}.node-cn{font-size:10px;margin-top:3px;display:block}.node-connector{flex:0 0 24px;color:#b8c4dc;text-align:center;font-size:16px}.loop-back{height:45px;margin:0 12%;position:relative;color:#a2b2d8}.loop-back svg{width:100%;height:100%;display:block;overflow:visible}.loop-back span{position:absolute;top:19px;left:50%;transform:translateX(-50%);padding:0 6px;white-space:nowrap;font-size:8px;color:#8190af;background:white}.loop-exit{display:flex;justify-content:center;align-items:center;gap:8px;font-size:9px;color:#8c97aa;padding-top:7px}.final-pill{padding:3px 8px;border:1px solid var(--line);border-radius:4px;font:9px var(--mono);color:#6f7c92}.loop-pane.is-final .final-pill{background:var(--green-wash);color:var(--green);border-color:#b8d9cf}.trace-pane{background:#f7f9fd;border-left:1px solid var(--line);padding:24px;min-width:0;display:flex;flex-direction:column}.trace-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.trace-kind{font:10px var(--mono);letter-spacing:.08em;color:var(--blue)}.round-label{font-size:9px;color:var(--muted);background:#eaf0fa;padding:2px 7px;border-radius:4px}.trace-pane h3{font-size:16px;margin:0 0 9px;font-weight:600;line-height:1.5}.trace-content{font-size:14px;color:#606e86;line-height:1.9;margin:0;overflow-wrap:anywhere}.trace-code{background:#edf1f8;border-radius:7px;padding:13px;font:11px/1.85 var(--mono);color:#466090;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px}.trace-note{margin-top:auto;padding-top:17px;font-size:10px;color:#63728d;display:flex;align-items:flex-start;gap:6px;line-height:1.8}.trace-note .icon{width:12px;height:12px;margin-top:2px}.lab-controls{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);background:#fff}.scenario-switch{display:flex;background:#f1f4f9;border-radius:6px;padding:3px}.scenario-switch button{font-size:10px;border:0;background:transparent;border-radius:4px;padding:5px 9px;color:#7c879b;white-space:nowrap}.scenario-switch button[aria-pressed="true"]{background:white;color:var(--ink);box-shadow:0 1px 4px #202d4810}.trace-controls{display:flex;align-items:center;gap:8px}.step-count{font:9px var(--mono);color:#7a879e;white-space:nowrap;margin-right:4px}.icon-button{background:transparent;border:1px solid var(--line);border-radius:6px;display:inline-flex;justify-content:center;align-items:center;width:29px;height:29px;color:var(--muted)}.icon-button:hover{background:var(--wash)}.icon-button .icon{width:13px;height:13px}.lab-controls .button{font-size:10px;padding:6px 11px;border-radius:6px}.lab-caption{font-size:11px;line-height:1.9;color:#7c889e;margin:11px 3px 0}.lab-caption b{font-weight:500;color:#536683}
+
+    .lab { box-shadow: none; }
+    .lab-task { font-size: 11px; }
+    .lab-main { grid-template-columns: 1.07fr 1fr; }
+    .loop-pane { padding: 23px 17px 18px; }
+    .node-connector { flex-basis: 19px; }
+    .trace-pane { padding: 22px 21px; }
+    .trace-pane h4 { font-size: 15px; font-weight: 600; line-height: 1.65; margin: 0 0 10px; }
+    .trace-content { font-size: 13px; }
+    .lab-caption { margin-bottom: 0; }
+    @media (max-width: 700px) {
+      .page { padding: 0 22px; }
+      .page-header { padding: 21px 0 17px; }
+      .question { padding-top: 28px; }
+      h1 { font-size: 34px; letter-spacing: -.8px; margin: 15px 0; }
+      .question-instruction { font-size: 12px; margin-top: 19px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 22px 24px; }
+      .node-connector { flex-basis: 24px; }
+      .trace-pane { border-left: 0; border-top: 1px solid var(--line); min-height: 210px; }
+      .trace-content { font-size: 14px; }
+      .demo-tag { display: none; }
+      .lab-controls { padding: 12px; gap: 13px; flex-wrap: wrap; }
+      .scenario-switch button { font-size: 10px; padding: 5px 7px; }
+      .trace-controls { gap: 6px; }
+      .step-count { font-size: 8px; margin-right: 0; }
+      .lab-controls .button { padding: 6px 9px; font-size: 10px; }
+      .followups-heading p { font-size: 10px; }
+    }
+    @media (max-width: 460px) {
+      .page { padding: 0 19px; }
+      .page-id { font-size: 10px; }
+      .page-header .button { padding: 7px 11px; font-size: 11px; }
+      h1 { font-size: 31px; }
+      .question-label { font-size: 11px; }
+      .question-meta { font-size: 10px; }
+      .question { padding-bottom: 24px; }
+      .draft { padding: 18px 17px 13px; }
+      .draft-header { gap: 10px; }
+      .draft h2 { font-size: 16px; }
+      .draft-state { font-size: 9px; }
+      textarea { min-height: 159px; font-size: 16px; padding: 12px 13px; line-height: 1.85; }
+      textarea::placeholder { font-size: 13px; }
+      .draft-footer { font-size: 9px; }
+      .reference-answer { margin-top: 18px; }
+      .answer-summary { padding: 19px 17px; gap: 11px; }
+      .answer-badge { width: 31px; height: 31px; border-radius: 7px; font-size: 14px; }
+      .answer-summary h2 { font-size: 16px; }
+      .answer-summary-description { display: none; }
+      .disclosure-action { font-size: 11px; gap: 4px; }
+      .answer-body { padding: 22px 16px; }
+      .answer-source { font-size: 9px; gap: 7px; }
+      .answer-lead { padding: 16px; }
+      .answer-lead strong { font-size: 17px; }
+      .answer-lead p { font-size: 13px; }
+      .answer-section h3 { font-size: 16px; }
+      .answer-section p, .answer-list { font-size: 13px; }
+      .answer-list { padding-left: 18px; }
+      .answer-boundary { font-size: 11px; padding: 13px; }
+      .lab-task { padding: 12px; font-size: 10px; }
+      .task-text { align-items: flex-start; gap: 6px; }
+      .task-label { font-size: 8px; margin-top: 3px; }
+      .loop-pane { padding: 21px 12px 17px; }
+      .node-connector { flex-basis: 16px; }
+      .node-name { font-size: 10px; }
+      .trace-pane { padding: 19px 17px; }
+      .trace-note { font-size: 9px; }
+      .lab-controls { justify-content: flex-start; padding: 11px; }
+      .trace-controls { width: 100%; justify-content: flex-end; }
+      .trace-controls .step-count { margin-right: auto; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 31px; }
+      .followups-heading { padding-bottom: 13px; gap: 14px; }
+      .followups-heading h2 { font-size: 19px; }
+      .followups-heading p { font-size: 9px; }
+      .followup { padding: 20px 0; }
+      .followup h3 { font-size: 16px; line-height: 1.8; }
+      .followup-response { padding: 14px 15px; font-size: 13px; }
+      .comparison th, .comparison td { padding: 8px 6px; font-size: 11px; }
+      .comparison td:first-child { overflow-wrap: anywhere; }
+      .page-footer { font-size: 9px; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: white; font-size: 11px; }
+      .page { padding: 0; max-width: none; }
+      .page-header { padding: 0 0 12px; }
+      .page-header .button, .question-instruction, textarea, .draft-state, .draft-footer, .disclosure-action, .chevron, .answer-summary-description, .followup-answer > summary, .lab-controls, .trace-pane, .noscript, .page-footer { display: none !important; }
+      .question { padding: 20px 0; }
+      h1 { font-size: 29px; margin: 10px 0; }
+      .draft { padding: 15px 18px; margin-bottom: 18px; break-inside: avoid; }
+      .print-draft { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin: 10px 0 0; }
+      .reference-answer { border: 0; margin-top: 20px; overflow: visible; }
+      .answer-summary { padding: 0 0 14px; }
+      .answer-summary h2 { font-size: 19px; }
+      .answer-body { padding: 19px 0 0; }
+      .answer-lead, .answer-section, .references, .followup { break-inside: avoid; }
+      .answer-lead { padding: 13px 17px; }
+      .answer-section + .answer-section { margin-top: 20px; }
+      .answer-section h3 { font-size: 15px; }
+      .answer-list, .answer-section p { font-size: 12px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 20px 45px; }
+      .node { color: var(--ink) !important; background: white !important; border-color: var(--line) !important; box-shadow: none !important; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 26px; }
+      .followups-heading p { display: none; }
+      .followup { padding: 17px 0; }
+      .followup h3 { font-size: 14px; }
+      .followup-response { font-size: 12px; margin-top: 10px; padding: 12px 16px; }
+    }
+
+/* Markdown content shares the approved single-question layout. */
+.question-context { margin-top: 19px; font-size: 14px; color: var(--muted); line-height: 1.95; }
+.question-context > :first-child { margin-top: 0; }
+.question-context > :last-child { margin-bottom: 0; }
+h1.long-title { font-size: clamp(27px, 3.3vw, 36px); line-height: 1.65; }
+.prose { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.95; color: #53627a; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { color: var(--ink); font-weight: 600; line-height: 1.7; margin: 25px 0 12px; }
+.prose h2, .prose h3 { font-size: 18px; }
+.prose h4, .prose h5, .prose h6 { font-size: 16px; }
+.prose p { margin: 13px 0; }
+.prose strong { color: #344867; font-weight: 600; }
+.prose ul, .prose ol { padding-left: 24px; margin: 13px 0; }
+.prose li + li { margin-top: 5px; }
+.prose li > p { margin: 5px 0; }
+.prose code { font-family: var(--mono); font-size: .88em; background: #eef2fa; padding: 2px 5px; border-radius: 4px; color: #465d85; }
+.prose pre { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 18px; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fd; color: #435572; font: 12px/1.75 var(--mono); tab-size: 4; white-space: pre; overflow-wrap: normal; }
+.prose pre code { background: transparent; padding: 0; color: inherit; border-radius: 0; font: inherit; }
+.prose blockquote { padding: 11px 18px; border-left: 3px solid #aabbed; background: #f1f4fd; margin: 17px 0; border-radius: 0 6px 6px 0; }
+.prose blockquote p { margin: 4px 0; }
+.prose .table-wrap { max-width: 100%; overflow-x: auto; margin: 19px 0; border: 1px solid var(--line); border-radius: 7px; }
+.prose table { border-collapse: collapse; width: 100%; min-width: 430px; font-size: 12px; text-align: left; }
+.prose th, .prose td { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { background: #eff3fb; font-weight: 600; color: #455b7f; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose img { max-width: 100%; height: auto; display: block; margin: 19px auto; }
+.prose .diagram { margin: 21px 0; }
+.prose .diagram img { width: 100%; margin: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.prose details { border: 1px solid var(--line); border-radius: 8px; padding: 13px 17px; margin: 18px 0; }
+.prose details > summary { list-style: disclosure-closed; display: list-item; color: var(--blue); font-size: 12px; }
+.prose details[open] > summary { list-style: disclosure-open; margin-bottom: 15px; }
+.answer-version + .answer-version, .supplementary-section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 23px; }
+.answer-version h3.answer-author { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+.supplementary-section > h3 { font-size: 17px; font-weight: 600; margin: 0 0 14px; }
+.question-supplement { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+.missing-response { font-size: 12px; color: var(--muted); }
+.references-prose { font-size: 12px; }
+@media (max-width: 460px) {
+  .question-context, .prose { font-size: 13px; }
+  h1.long-title { font-size: 27px; }
+  .prose h2, .prose h3 { font-size: 16px; }
+  .prose h4, .prose h5, .prose h6 { font-size: 15px; }
+  .prose pre { padding: 13px; font-size: 11px; }
+  .prose details { padding: 12px; }
+  .prose ul, .prose ol { padding-left: 19px; }
+}
+@media print {
+  h1.long-title { font-size: 25px; }
+  .prose { font-size: 11px; }
+  .prose h2, .prose h3 { font-size: 15px; break-after: avoid; }
+  .prose pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8px; line-height: 1.5; }
+  .prose .table-wrap { overflow: visible; }
+  .prose table { min-width: 0; font-size: 9px; table-layout: fixed; }
+  .prose th, .prose td { padding: 6px 8px; overflow-wrap: anywhere; }
+  .prose pre code { overflow-wrap: anywhere; }
+  .prose img { max-height: 225mm; object-fit: contain; }
+  .prose .diagram { break-inside: avoid; }
+  .prose details { overflow: visible; }
+  .followup { break-inside: auto; }
+  .followup h3 { break-after: avoid; }
+}
+
+
+/* Large source images and diagrams remain readable without expanding the page. */
+.media-trigger { display: block; width: 100%; border: 0; background: transparent; padding: 0; text-align: center; cursor: zoom-in; }
+.media-trigger-label { display: block; font-size: 11px; color: var(--blue); margin: 8px 0 14px; }
+.prose .diagram .media-trigger img { max-height: 530px; object-fit: contain; width: 100%; }
+.media-dialog { width: min(1200px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+.media-dialog::backdrop { background: #25355d70; backdrop-filter: blur(3px); }
+.media-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 15px; border-bottom: 1px solid var(--line); }
+.media-dialog-header h2 { font-size: 14px; font-weight: 500; margin: 0; }
+.media-scroll { max-height: calc(100dvh - 116px); overflow: auto; overscroll-behavior: contain; padding: 20px; background: #fbfcff; }
+.media-scroll img { display: block; max-width: none; width: auto; height: auto; margin: 0 auto; background: white; }
+@media print { .media-dialog, .media-trigger-label { display: none !important; } .media-trigger { cursor: default; } .prose .diagram .media-trigger img { max-height: 210mm; } }
+
+.question-page-location { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.standalone-home { color: var(--muted); font-size: 11px; text-decoration: none; }
+.standalone-home:hover { color: var(--blue); }
+.embedded-question .standalone-home { display: none; }
+@media print { .standalone-home { display: none; } }
+
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-5 2 4 4 0 0 0-1 7 4 4 0 0 0 4 6 3 3 0 0 0 5 1V4a3 3 0 0 0-3 0Zm6 0a3 3 0 0 1 5 2 4 4 0 0 1 1 7 4 4 0 0 1-4 6 3 3 0 0 1-5 1M8 8a3 3 0 0 0 4 3m4-3a3 3 0 0 1-4 3M6 14a3 3 0 0 1 3 3m9-3a3 3 0 0 0-3 3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="m8 4-6 8 6 8m8-16 6 8-6 8M14 3l-4 18"/></symbol>
+    <symbol id="i-observe" viewBox="0 0 24 24"><path d="M3 5h18v13H3zM7 22h10M12 18v4m-5-12 3 3 7-7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></symbol>
+  </defs></svg>
+
+  <div class="page">
+    <header class="page-header">
+      <div class="question-page-location"><a class="standalone-home" href="index.html#home">← 学习主页</a><span class="page-id">AGENT-0073</span></div>
+      <button type="button" class="button" id="print-page" title="打印题目、我的回答和全部参考答案"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>打印</button>
+    </header>
+    <main>
+      <section class="question" aria-labelledby="question-title">
+        <div class="question-label">题目</div>
+        <h1 id="question-title" class="long-title">代码智能体架构演进（SWE-agent ACI 防错接口、Aider RepoMap 个性化 PageRank 与 Agentless 分层定位验证管线）是如何协同突破百万行仓库迷航、编辑级联崩塌与多步漂移瓶颈的？</h1>
+        <div class="question-meta"><span>Agent 架构与编排</span><span class="meta-dot" aria-hidden="true"></span><span>困难</span><span class="meta-dot" aria-hidden="true"></span><span>工程师</span></div>
+<div class="question-context prose"><p>在面向百万行级真实代码仓库的自主软件工程（如 <code>SWE-bench</code> Issue 修复与跨文件重构）中，直接把通用 <code>ReAct</code> 循环接上裸 Linux Bash（<code>cat</code> / <code>grep</code> / <code>sed</code>）会导致严重失败：全量搜索或整文件读取瞬间挤爆上下文并诱发注意力迷失，单次缩进或引号笔误经流式编辑破坏源文件语法，而数十步无约束试探更会放大状态累积与假设漂移。围绕从 <strong>面向大模型的计算机接口防错设计（SWE-agent ACI）$\to$ 基于语法树引用图与个性化 PageRank 的仓库全局拓扑压缩（Aider RepoMap）$\to$ 去自主循环的分层故障定位与测试过滤多数投票管线（Agentless）</strong> 的架构演进，请深入回答以下三个递进问题：</p>
+<ol>
+<li><strong>为什么让大模型直接操作裸 Bash/Linux 工具链在仓库级修复中效果极差？<code>SWE-agent</code> 的 Agent-Computer Interface（ACI）如何通过受限视口、增量 Linter 原子回滚与历史观测折叠建立防错（Poka-Yoke）闭环？</strong> 请结合 <code>SWE-agent</code> 消融实验数据与源码剖析：为什么文件查看器设为 <code>100</code> 行滑动窗口反而显著优于展示完整文件或 <code>30</code> 行窄窗？为什么搜索命令在命中超过 <code>50</code> 条时宁可整批压制结果也不截断刷屏？在存量老代码本身带有历史告警时，编辑器前置 Linter 守卫如何通过<strong>编辑区间外的行号位移补偿</strong>精准识别“本次新引入的语法错误”并执行原子回滚？</li>
+<li><strong>当代码库规模远超单次上下文预算时，<code>Aider RepoMap</code> 为什么选用 <code>Tree-sitter</code> 符号引用有向多重图（MultiDiGraph）加个性化 PageRank（PPR），而不是单纯对代码切片做稠密向量 RAG？</strong> 请推导 <code>repomap.py</code> 从文件节点到符号定义的完整权重公式——包括个性化重启向量构造、边权启发式因子（对话提及标识符、命名规范与长度、私有前缀惩罚、<code>&gt; 5</code> 处定义的高频工具泛化惩罚以及引用频次平方根阻尼 $\sqrt{\text{freq}}$）与出边比例分摊，并说明其如何用带 <code>15%</code> 容差的二分查找将渲染后的 AST 签名树精确卡入 <code>max_map_tokens</code> 预算。</li>
+<li><strong>固定三阶段流水线 <code>Agentless</code> 为什么能在零复杂工具自治决策、单题成本低于 <code>$1</code> 的条件下击败早期多步自主 Agent？自主 Agent 循环与受约束流水线各自的真实能力边界在哪里？</strong> 请拆解 <code>Agentless</code> 的“树状目录 + 无关目录过滤嵌入混合 $\to$ 类与函数骨架（Skeleton）压缩 $\to$ 细粒度编辑窗口与 <code>Search/Replace</code> 采样”分层定位机制，并结合 <code>rerank.py</code> / <code>postprocess_data.py</code> 源码说明其如何通过 <strong>LLM 筛除非回归测试、合成复现测试（Reproduction Test）过滤及去文档字符串 AST 规范化多数投票</strong> 选出最终补丁，以及为何跨未知子系统的多跳运行时探索仍离不开交互式 Coding Agent。</li>
+</ol>
+<p>本题由公开面试题/系统设计整理扩展改编，不是已核实的企业真题；不采信脱离具体条件的性能收益承诺。</p>
+</div>
+        <p class="question-instruction">先试着回答，再展开下方的参考答案。</p>
+      </section>
+      <section class="draft" aria-labelledby="draft-title">
+        <div class="draft-header"><h2 id="draft-title"><label for="my-answer">我的回答</label></h2><span class="draft-state" id="draft-state" role="status" aria-live="polite">尚未记录</span></div>
+        <textarea id="my-answer" aria-describedby="draft-hint" placeholder="写下你的回答，或先口述，再记录要点……" spellcheck="false"></textarea>
+        <div class="draft-footer"><p id="draft-hint">仅保存在当前浏览器，刷新后保留。</p><span id="word-count">0 字</span></div>
+        <p class="print-draft" id="print-draft"></p>
+      </section>
+      <noscript><p class="noscript">参考答案和追答可以直接展开。启用 JavaScript 后可自动保存回答和打印全部答案。</p></noscript>
+      <details class="reference-answer" id="reference-answer">
+        <summary class="answer-summary">
+          <span class="answer-badge" aria-hidden="true">答</span>
+          <div><h2>参考答案</h2><p class="answer-summary-description">先独立思考，再点开对照。</p></div>
+          <span class="disclosure-action"><span id="answer-toggle-label">展开答案</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </summary>
+        <div class="answer-body">
+<section class="answer-version"><p class="answer-source"><span class="source-badge">AI 参考答案</span><span>gemini-4-carbon</span><span>2026-12-14</span></p><div class="prose"><p><strong>现代工业级 Coding Agent 突破“仓库迷航、语法级联雪崩与长程试探漂移”的核心工程脉络，是将人类专用的自由终端改造为“受限高信噪比交互契约 + 静态调用拓扑图预算分配 + 执行反馈与语法规范化验证”三层协同体系：（1）在环境交互接口层（<code>SWE-agent ACI</code>），人类习惯的裸 Shell 命令缺乏防呆护栏，而 ACI 通过上限 <code>50</code> 条的拒刷屏摘要搜索、<code>100</code> 行带行号滑动窗口、集成行号位移差分过滤（$\ell_{\text{old}} + \Delta L$）的 <code>flake8</code> 语法守卫（新引入语法错误立即 <code>undo_edit</code> 原子回滚并并排回显前后窗口）以及仅保留最近 <code>5</code> 步完整观测的历史折叠，在不改模型权重的前提下将 SWE-bench Lite 解决率较裸 Shell 基线拉升 <code>10.7</code> 个百分点；（2）在全局代码库感知层（<code>Aider RepoMap</code>），纯语义向量检索看不见跨文件调用链且易被通用日志/工具函数淹没，RepoMap 利用 <code>Tree-sitter</code> 抽取全库 <code>def / ref</code> 构建文件级 <code>MultiDiGraph</code>，以当前会话文件为个性化锚点运行 Personalized PageRank，通过 $\sqrt{\text{num_refs}}$ 亚线性阻尼与多处定义 <code>0.1x</code> 降权压制 <code>utils/log</code> 噪音，将节点秩按出边权重精准分摊至目标 <code>(file, symbol)</code> 并经 <code>15%</code> 容差二分查找动态截断为紧凑代码骨架；（3）在控制流自主度与测试时扩展层（<code>Agentless</code>），针对单 Issue 定位修复任务中自主循环易陷入工具误选与上下文污染的痛点，三阶段确定性管线用“目录树提示 + 嵌入互补召回 $\to$ <code>Skeleton</code> 声明头压缩（上下文从 <code>&gt;3000</code> 降至 <code>&lt;800</code> 行且定位率反升）$\to$ 多温度采样 <code>40</code> 份 <code>Search/Replace</code> 补丁”，再经既存回归测试保底、合成 <code>Issue reproduced -&gt; Issue resolved</code> 复现测试筛查及 <code>ast.parse + ast.unparse</code> 剥离注释排版的规范化多数投票（将解决率从纯投票 <code>25.67%</code> 推至 <code>32.00%</code>），清晰划定了“目标边界明确的局部修复优先用受约束工作流、跨子系统动态探查与环境排障才升级为受 ACI 护栏保护的 Agent 循环”的架构选型准则。</strong></p>
+<p>在展开三大核心机制前，建议结合题库内已有相关题目建立完整知识坐标系：关于通用 <code>Agent vs Workflow</code> 的选型边界、<code>Model-as-Agent</code> 时代 Harness 工程的价值以及 <code>ReAct</code> 长轨迹上下文压缩，请参阅 <a href="agent-0008-agent-vs-workflow.html">agent-0008</a>、<a href="agent-0040-model-as-agent-harness-engineering.html">agent-0040</a> 与 <a href="agent-0039-react-trajectory-context-cost.html">agent-0039</a>；关于多写者并发文件修改的乐观并发版本守卫（Read Receipt / CAS）以及“执行后自动验证”闭环，请参阅 <a href="engineering-0033-agent-editing-version-guards.html">engineering-0033</a> 与 <a href="engineering-0010-execute-verify-feedback-loop.html">engineering-0010</a>；关于解耦式 DAG 规划（<code>ReWOO / LLMCompiler</code>）与知识图谱中的个性化 PageRank（<code>HippoRAG</code>），请参阅 <a href="agent-0072-rewoo-llmcompiler-plan-and-act-dag.html">agent-0072</a> 与 <a href="rag-0053-lightrag-hipporag-ppr-drift-graph-rag.html">rag-0053</a>。</p>
+<hr />
+<h3 id="1-swe-agent-aci面向大模型的防错poka-yoke接口契约与消融实证">1. SWE-agent ACI：面向大模型的防错（Poka-Yoke）接口契约与消融实证</h3>
+<h4 id="11-为什么裸-linux-shell-对大模型是反人体工学陷阱">1.1 为什么裸 Linux Shell 对大模型是“反人体工学”陷阱？</h4>
+<p>人类工程师依托图形化 IDE 的语法高亮、实时波浪线报错、符号跳转与滚屏视觉记忆工作；而无状态的命令行 Bash（<code>grep -rn</code>、<code>cat</code>、<code>sed -i</code>、无行号全量覆写）原本是为流式管道与人类终端设计的。Yang et al.（<em>SWE-agent</em>, NeurIPS 2024, <code>arXiv:2405.15793</code>）提出 <strong>Agent-Computer Interface（ACI）</strong> 范式，证明对于同一底座（GPT-4 Turbo），仅把裸 Shell 替换为专为 LM 认知特征定制的受限动作与高信噪比反馈，就能在 <code>SWE-bench Lite</code>（300 题）上将解决率从裸 Shell 的 <code>7.3%</code>（无专用编辑命令变体为 <code>10.3%</code>）大幅推升至 <strong><code>18.0%</code></strong>（Table 3 消融核心结论）：</p>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">ACI 子系统维度</th>
+<th style="text-align:left">SWE-agent 默认设计（<code>18.0%</code> 基准）</th>
+<th style="text-align:left">劣化对照变体与实测解决率</th>
+<th style="text-align:center">绝对跌幅</th>
+<th style="text-align:left">底层认知与上下文失效根因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>代码编辑器（Editor）</strong></td>
+<td style="text-align:left">行区间替换 / <code>str_replace</code> <strong>+ 内置 Linter 拦截回滚</strong></td>
+<td style="text-align:left">去掉 Linter（<code>15.0%</code>） / 退回裸 Bash <code>sed/echo</code>（<code>10.3%</code>）</td>
+<td style="text-align:center"><code>-3.0%</code> / <code>-7.7%</code></td>
+<td style="text-align:left">裸流式替换极易写坏缩进与括号，模型在破损语法上反复打补丁陷入死循环</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>仓库搜索（Search）</strong></td>
+<td style="text-align:left"><code>find_file / search_dir</code> <strong>上限 50 条超限拒返</strong></td>
+<td style="text-align:left">逐页迭代翻页（<code>12.0%</code>） / 退回裸 <code>grep/find</code>（<code>15.7%</code>）</td>
+<td style="text-align:center"><code>-6.0%</code> / <code>-2.3%</code></td>
+<td style="text-align:left">宽泛关键词吐出数千行匹配瞬间冲刷上下文，翻页交互徒增无效轮次</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>文件视口（File Viewer）</strong></td>
+<td style="text-align:left"><strong><code>100</code> 行带行号滑动窗口</strong> + 上下文省略行数状态栏</td>
+<td style="text-align:left">过窄 <code>30</code> 行窗（<code>14.3%</code>） / 一次吐出整份文件（<code>12.7%</code>）</td>
+<td style="text-align:center"><code>-3.7%</code> / <code>-5.3%</code></td>
+<td style="text-align:left">整文件暴露数千行无关实现诱发中间迷失；<code>30</code> 行窄窗切断函数签名与局部控制流</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>历史折叠（Context）</strong></td>
+<td style="text-align:left"><strong>仅保留最近 <code>5</code> 步完整观测</strong>，早期观测折叠为单行摘要</td>
+<td style="text-align:left">保留全部完整历史观测（<code>15.0%</code>）</td>
+<td style="text-align:center"><code>-3.0%</code></td>
+<td style="text-align:left">过期的旧文件内容与报错堆栈抢占注意力，甚至误导模型引用已被覆盖的旧行号</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="12-增量-linter-原子回滚守卫为什么必须做存量告警行号位移补偿">1.2 增量 Linter 原子回滚守卫：为什么必须做“存量告警行号位移补偿”？</h4>
+<p>真实工业级遗留仓库往往本来就存在未定义动态注入变量或历史格式问题。如果在编辑守卫里简单执行“改完跑一次 <code>flake8</code>，只要退出码非零就拒绝写入”，Agent 连碰都碰不了任何带历史技术债的老文件！核查官方源码 <code>tools/windowed_edit_linting/bin/edit</code> 与 <code>tools/windowed/lib/flake8_utils.py</code>（仅精选致命语法与作用域规则 <code>--select=F821,F822,F831,E111,E112,E113,E999,E902</code>），其<strong>增量差分过滤与原子回滚状态机</strong>严格遵循以下数学不变量：</p>
+<ol>
+<li><strong>快照与行数净增量计算</strong>：在将闭区间 <code>[s, e]</code>（共 $e - s + 1$ 行）替换为 $M$ 行新代码前，先运行一次 <code>pre_edit_lint</code> 记录存量错误集合 $E_{\text{pre}} = {(\ell_k, c_k, p_k)}$；定义本次编辑引发的下方行号净平移量为：
+$$\Delta L = M - (e - s + 1)$$</li>
+<li><strong>存量错误坐标映射 <code>_update_previous_errors</code></strong>：遍历每条历史错误 $(\ell, c, p) \in E_{\text{pre}}$ 构造预期存量集 $\tilde{E}_{\text{pre}}$——（a）若 $\ell &lt; s$（位于编辑窗口上方），行号不受影响，原样保留 $(\ell, c, p)$；（b）若 $s \le \ell \le e$（恰好落在被重写覆盖的区间内部），<strong>绝不将其加入豁免集</strong>（既然重写了这段代码，模型就有义务一并消除其中的语法错误，且旧行号已失去对应关系）；（c）若 $\ell &gt; e$（位于编辑窗口下方），将其行号精确平移为 $(\ell + \Delta L, c, p)$。</li>
+<li><strong>阴影错误剔除与并排原子回滚</strong>：执行编辑后采集 $E_{\text{post}}$，过滤得到真正由本次编辑新引入的错误集合：
+$$E_{\text{new}} = \bigl{(\ell', c', p') \in E_{\text{post}} ;\big|; (\ell', c', p') \notin \tilde{E}<em>{\text{pre}} ;\land; \ell' \ge s\bigr}$$
+（其中 $\ell' \ge s$ 专门过滤因下方语法恢复而重新暴露在窗口上方的被遮蔽历史错误）。一旦 $E</em>{\text{new}} \neq \emptyset$，工具先渲染带行号的 <code>window_applied</code>（错误现场），随即调用 <strong><code>wf.undo_edit()</code> 将磁盘与内存缓冲无损回滚至编辑前状态</strong>，把错误明细、<code>window_applied</code> 与 <code>window_original</code> 并排喂回模型并严令禁止原样重试。这种 Poka-Yoke（防呆）机制从物理上阻断了语法损坏写盘传染。
+与此同时，后继演进的 <code>edit_anthropic</code>（<code>str_replace_editor</code>，亦为 Claude Code / OpenHands 主力工具）进一步用 <strong><code>old_str</code> 全文精确唯一匹配（匹配数 $\neq 1$ 直接拒执）</strong> 替代易数错的绝对行号区间，迫使模型携带足够前后文锚点完成无歧义替换。</li>
+</ol>
+<hr />
+<h3 id="2-aider-repomap语法树符号引用图个性化-pagerank-与预算二分截断">2. Aider RepoMap：语法树符号引用图、个性化 PageRank 与预算二分截断</h3>
+<h4 id="21-为什么百万行仓库导航不能只靠向量切片-rag">2.1 为什么百万行仓库导航不能只靠向量切片 RAG？</h4>
+<p>当模型面对陌生大型仓库时，传统做法是把代码按固定 Token 切块存入向量库做语义召回；但代码具有强结构化与非局部符号耦合特性：（1）Issue 往往只报表面症状（如 <code>&quot;401 error on websocket reconnect&quot;</code>），与底层鉴权中间件实现存在严重词法/语义鸿沟；（2）纯文本切片割裂了跨文件的继承、导入与函数调用拓扑；（3）诸如 <code>logger.info</code>、<code>to_dict</code>、<code>Config</code> 等全库高频基础设施符号会在简单共现统计中喧宾夺主。</p>
+<p><strong>Aider RepoMap</strong>（核实自 <code>Aider-AI/aider</code> <code>aider/repomap.py</code>）为此设计了一套零嵌入模型依赖的<strong>静态 AST 引用图 + 个性化 PageRank（PPR）</strong> 算法：</p>
+<ol>
+<li><strong>Tree-sitter 抽取与个性化先验（Personalization Vector）</strong>：对全库 $N = |V|$ 个源文件运行 <code>Tree-sitter</code> 查询（缓存在本地 SQLite），提取全部符号定义 <code>defines[ident] -&gt; {def_files}</code> 与引用 <code>references[ident] -&gt; [ref_files]</code>。设基础偏置分 $p_0 = \frac{100}{N}$，对每个文件 $v \in V$ 累加先验权重：若 $v$ 已处于当前活跃编辑会话 <code>chat_fnames</code> 则加 $p_0$；若在对话文本 <code>mentioned_fnames</code> 被点名则取 $\max(\text{pers}, p_0)$ 防重复计分；若文件路径组件或无后缀文件名命中对话提及的标识符 <code>mentioned_idents</code> 则再加 $p_0$。归一化后同时传入 <code>nx.pagerank(G, weight=&quot;weight&quot;, personalization=p, dangling=p)</code>，确保悬空节点（Dangling Nodes）随机跳转也严格回到当前任务焦点。</li>
+<li><strong>有向多重图（<code>MultiDiGraph</code>）防噪边权公式</strong>：对每个同时拥有定义与引用的标识符 $s$，在引用文件 $u$ 到定义文件 $v$ 之间建立有向边 $(u \xrightarrow{s} v)$，其边权 $w(u, v, s)$ 精确融合五重领域启发式（<code>repomap.py</code> 第 487–514 行）：
+$$w(u, v, s) = m_{\text{base}}(s) \cdot \mathbb{I}<em>{\text{chat}}(u) \cdot \sqrt{\operatorname{freq}(u, s)}$$
+其中会话放大系数 $\mathbb{I}</em>{\text{chat}}(u) = 50$（若引用方 $u \in \text{chat_fnames}$ 否则为 $1$，强力拉高当前正在修改的文件直接调用的下游接口），而符号判别力乘子 $m_{\text{base}}(s)$ 按连乘规则计算：
+<ul>
+<li><strong>对话显式点名激励（$\times 10$）</strong>：若 $s \in \text{mentioned_idents}$；</li>
+<li><strong>高信息量复合命名激励（$\times 10$）</strong>：若满足 <code>snake_case</code> / <code>kebab-case</code> / <code>camelCase</code> 且字符长度 $\ge 8$（如 <code>verify_jwt_signature</code> 远比单字母 <code>x</code>、<code>i</code> 承载核心契约）；</li>
+<li><strong>私有封装降权（$\times 0.1$）</strong>：若 $s$ 以下划线 <code>_</code> 开头；</li>
+<li><strong>泛化多定义工具惩罚（$\times 0.1$）</strong>：若 $|{\text{defines}[s]}| &gt; 5$（例如全库十几个类都定义了同名 <code>__init__</code>、<code>run</code> 或 <code>info</code>，说明该名称多态泛化严重、跨文件指向性弱）；</li>
+<li><strong>引用频次平方根阻尼 $\sqrt{\operatorname{freq}(u, s)}$</strong>：同一文件内调用某日志函数 25 次，边权仅放大 $\sqrt{25} = 5$ 倍而非 25 倍，防止高频低价值调用统治随机游走（此外对无外部引用的孤立定义补充 $0.1$ 权重自环防零度退化）。</li>
+</ul>
+</li>
+</ol>
+<h4 id="22-从文件节点秩到符号定义分摊与-15-容差二分预算搜索">2.2 从文件节点秩到符号定义分摊与 <code>15%</code> 容差二分预算搜索</h4>
+<p>标准 PageRank 算出的是<strong>文件级稳态概率 $\pi(u)$</strong>，但把整份高分文件塞进提示词仍会超预算——模型真正需要的是该文件内<strong>被上游重点依赖的那几个具体类与函数签名</strong>。<code>repomap.py</code>（第 534–552 行）执行了一步精妙的<strong>出边流量守恒分摊</strong>：对每个源节点 $u$，将其节点秩 $\pi(u)$ 按各出边权重占总出边权重 $W_{\text{out}}(u) = \sum_{(u \to v', s')} w(u, v', s')$ 的比例分配给目标定义二元组 $(v, s)$（剔除已在 <code>chat_fnames</code> 中展示过全文的文件）：
+$$\operatorname{Score}(v, s) = \sum_{u \in V} \pi(u) \cdot \frac{w(u, v, s)}{W_{\text{out}}(u)}$$
+随后按 $\operatorname{Score}(v, s)$ 降序排列所有候选 AST 标签，启动针对前缀标签数 $k \in [0, T]$ 的<strong>二分查找（Binary Search）</strong>：每次取前 <code>middle</code> 个高分符号交由 <code>TreeContext</code> 渲染成仅含类头、函数签名及关键定义行的缩略语法树，实测其真实 Token 数 $C(k)$；只要满足 $|C(k) - B_{\max}| / B_{\max} &lt; 0.15$（<code>ok_err = 0.15</code>）即提前收敛退出（当对话尚未挂载任何文件时自动按 <code>map_mul_no_files = 8</code> 临时放宽全局视野预算）。相比盲目 <code>grep</code> 或向量切片，RepoMap 用通常仅 <code>1k~4k</code> Token 的紧凑签名骨架，为 Agent 提供了全库跨模块依赖的“高精度卫星地图”。</p>
+<hr />
+<h3 id="3-agentless-三阶段受约束管线分层骨架定位复现测试过滤与-ast-规范化投票">3. Agentless 三阶段受约束管线：分层骨架定位、复现测试过滤与 AST 规范化投票</h3>
+<h4 id="31-为什么不给模型自主工具决策权反而能在单-issue-修复上以低成本胜出">3.1 为什么“不给模型自主工具决策权”反而能在单 Issue 修复上以低成本胜出？</h4>
+<p>Xia et al.（UIUC, <em>Agentless: Demystifying LLM-based Software Engineering Agents</em>, <code>arXiv:2407.01489</code>；核实自 <code>OpenAutoCoder/Agentless</code>）针对早期自主软件工程智能体提出了尖锐拷问：当模型每跑一步工具都可能选错方向、被数千行终端报错污染上下文、并把大量预算浪费在自我修复工具调用语法上时，<strong>将复杂动态问题拆解为输入输出高度受控的固定三阶段管线（Localization $\to$ Repair $\to$ Patch Validation）</strong> 表现如何？实测在 <code>SWE-bench Lite</code> 上，原版 <code>Agentless</code>（GPT-4o）以平均每题仅 <strong><code>$0.70</code></strong> 的极低成本斩获 <strong><code>32.00%</code>（96/300）</strong> 解决率（后续接入 Claude 3.5 Sonnet 更升至 Lite <code>40.7%</code> / Verified <code>50.8%</code>），全面超越同期更高成本的早期自主 Agent：</p>
+<ol>
+<li><strong>阶段一：三步由粗到细分层故障定位（Hierarchical Localization，论文 §3.1 &amp; Table 2）</strong>：
+<ul>
+<li><strong>文件级混合召回（File-Level，<code>81.67%</code> 命中 GT）</strong>：第一路把全库渲染成紧凑缩进目录树直接提示 LLM 挑出可疑文件（单路 <code>78.67%</code>，仅 <code>$0.02</code>）；第二路<strong>先让 LLM 筛除与 Issue 无关的目录（Irrelevant Folder Filtering）</strong>，再对剩余文件分块算向量检索（若不做前置目录过滤，不仅嵌入成本更高，GT 召回率还会从 <code>70.33%</code> 跌至 <code>67.67%</code>），两路合并互补将文件召回推至 <code>81.67%</code>；</li>
+<li><strong>相关类与函数骨架定位（Skeleton-Level，少即是多）</strong>：对候选文件<strong>绝不直接喂入完整源码</strong>，而是用 AST 提取所有类与函数声明头构成紧凑骨架（<code>Skeleton Format</code>）。Table 2 消融揭示了一个极佳的上下文工程反直觉结论：喂完整文件不仅平均消耗 <code>778</code> 行（<code>$0.15</code>），定位准确率仅 <strong><code>53.67%</code></strong>；改喂浓缩骨架（<code>698</code> 行，仅 <strong><code>$0.02</code></strong>）后，因消除了冗长函数体对模型注意力的干扰，准确率反而逆势跃升至 <strong><code>58.33%</code></strong>！</li>
+<li><strong>细粒度编辑区间合并（Edit-Location，<code>56.33%</code>）</strong>：对筛出的相关元素展示带行号源码，按温度采样 4 组细粒度行区间并取并集，最终将送入修复阶段的平均上下文压缩至仅 <code>342</code> 行。</li>
+</ul>
+</li>
+<li><strong>阶段二：局部窗口扩展与 <code>Search/Replace</code> 差异采样（Repair，论文 §3.2 &amp; Table 3）</strong>：围绕定位行区间上下各扩充 $x$ 行上下文（多区间用 <code>...</code> 拼接），要求模型输出轻量 <strong><code>Search/Replace</code> 局部块</strong>而非重写整份文件（杜绝长函数抄写幻觉与未闭合代码块），并以 <code>1</code> 次贪婪解码（$T=0$）加 <code>39</code> 次高温采样（$T=0.8$，跨 4 组定位各采 10 份）共生成 <strong>40 份候选补丁</strong>。</li>
+<li><strong>阶段三：非回归测试剔除 + 合成复现测试 + 去文档字符串 AST 规范化投票（Patch Validation，<code>rerank.py</code> &amp; <code>postprocess_data.py</code>）</strong>：
+<ul>
+<li><strong>回归测试清洗与保底</strong>：先跑原仓库已有通过测试，但修复新需求有时必须合法修改旧行为——因此先让 LLM 从既有通过测试名中剔除“可能随本次修复合法变更的非回归测试”，保留纯回归测试集并只留**回归失败数最少（<code>min_tests</code>）**的候选补丁（解决率从 <code>25.67%</code> 升至 <code>27.00%</code>）；</li>
+<li><strong>零样本合成复现测试（Reproduction Test）</strong>：现实中刚提的 GitHub Issue 并没有现成的触发测试！<code>Agentless</code> 采样生成多份独立复现脚本，<strong>先在打补丁前的原始仓库上实跑，仅保留能稳定打印 <code>Issue reproduced</code> 的有效测试并投票选出代表测试</strong>；随后在候选补丁上运行该测试，仅保留打印 <strong><code>Issue resolved</code></strong> 的补丁（若因合成测试不完美导致无一补丁通过，则自动优雅回退至回归测试幸存池，见 <code>rerank.py</code> 第 198–204 行），一举将解决率从 <code>27.00%</code> 拉升至 <strong><code>32.00%</code></strong>（Table 4 贡献最大的单项机制）；</li>
+<li><strong>AST 反解析去噪多数投票（<code>normalize_patch</code>）</strong>：高温采样出的正确补丁在空格、换行、注释和 Docstring 上千差万别，若直接按原始 Diff 字符串计数投票，正确解的票数会被拆得七零八落！<code>postprocess_data.py</code> 对打补丁前后的源码分别执行 <code>ast.parse</code> $\to$ <code>remove_comments_and_docstrings</code>（遇到仅靠 Docstring 占位的空类/空函数体捕获 <code>SyntaxError</code> 自动回退保留原 AST）$\to$ <code>ast.unparse</code> 还原为唯一规范化源码，再做标准 Diff 统计频次（平票按首次采样下标 <code>-first_appear_idx</code> 决胜）。</li>
+</ul>
+</li>
+</ol>
+<h4 id="32-四大软件工程自动化范式对比与真实工程选型边界">3.2 四大软件工程自动化范式对比与真实工程选型边界</h4>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">架构范式</th>
+<th style="text-align:left">代表系统</th>
+<th style="text-align:left">仓库定位与导航机制</th>
+<th style="text-align:left">修改与状态控制</th>
+<th style="text-align:left">验证与自纠方式</th>
+<th style="text-align:left">适用甜点区与结构性边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>受约束三阶段管线</strong></td>
+<td style="text-align:left"><strong>Agentless</strong></td>
+<td style="text-align:left">目录树提示 + 过滤嵌入 + AST <code>Skeleton</code></td>
+<td style="text-align:left">无状态单轮生成 <code>Search/Replace</code></td>
+<td style="text-align:left">离线批量合成复现测试 + AST 规范化投票</td>
+<td style="text-align:left">单题极省（<code>&lt;$1</code>）、无循环发散；<strong>难以应对需运行环境动态探查或跨十余子系统的复杂变更</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>程序分析驱动检索</strong></td>
+<td style="text-align:left"><strong>AutoCodeRover</strong> (<code>ISSTA 2024</code>)</td>
+<td style="text-align:left">AST 类/方法级结构搜索 API + 频谱故障定位（SBFL）</td>
+<td style="text-align:left">基于聚焦 AST 上下文生成补丁</td>
+<td style="text-align:left">依托既有测试套件覆盖率反馈迭代</td>
+<td style="text-align:left">利用测试执行频谱精准缩圈；强依赖仓库原本具备高覆盖可运行测试集</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>ACI 护栏自主循环</strong></td>
+<td style="text-align:left"><strong>SWE-agent</strong> / <strong>Claude Code</strong></td>
+<td style="text-align:left">Agentic Search（受限 <code>Grep/Glob</code> + <code>100</code> 行视口）</td>
+<td style="text-align:left">交互式多步编辑 + <strong>增量 Linter 原子回滚 / 唯一锚点替换</strong></td>
+<td style="text-align:left">循环内自主写复现脚本、跑测试看报错实时 debug</td>
+<td style="text-align:left">能处理未知环境排障、依赖安装与多文件联动自纠；长轨迹成本高且需严控上下文折叠</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>拓扑地图增强协作</strong></td>
+<td style="text-align:left"><strong>Aider (<code>RepoMap</code>)</strong></td>
+<td style="text-align:left"><code>Tree-sitter</code> 引用图 + <strong>Personalized PageRank</strong> 二分截断</td>
+<td style="text-align:left">会话挂载焦点文件 + <code>Search/Replace</code> / Unified Diff</td>
+<td style="text-align:left">每次编辑后自动触发 Lint 与测试命令并将报错喂回</td>
+<td style="text-align:left">兼顾全库跨模块调用感知与人机结对低延迟；超大规模动态反射/宏生成边需结合运行时搜索</td>
+</tr>
+</tbody>
+</table></div>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">工业级 Coding Agent 全链路协同架构（结合静态拓扑感知、ACI 防错编辑与运行时验证）：
+
+  [全局拓扑感知层：Aider RepoMap]
+    Tree-sitter 抽取全库 def/ref ──► 构建带命名/多定义惩罚与 √freq 阻尼的 MultiDiGraph
+                                ──► 以会话活跃文件为锚点跑 Personalized PageRank + 15% 容差二分截断注入紧凑签名树
+
+  [交互防错执行层：SWE-agent ACI]
+    受限搜索 (≤50 条防刷屏) + 100 行滑窗阅读 ──► 编辑前快照 pre_edit_lint
+                                            ──► 写入候选并按 ΔL 位移映射历史告警: 若存在 E_new 立即 undo_edit 原子回滚!
+                                            ──► 历史折叠: 仅保留最近 5 步完整观测，早期步骤压成单行摘要防注意力稀释
+
+  [测试时扩展与验证层：Agentless 思想融合]
+    先在原库生成并校验输出 &quot;Issue reproduced&quot; 的复现测试 ──► 采样候选修复补丁 ──► 回归测试保底 + 复现测试筛选 + AST 规范化共识决胜
+</code></pre>
+<hr />
+<h3 id="4-可运行-python-3-标准库仿真aci-增量-linter-原子回滚repomap-个性化-pagerank-与-agentless-ast-投票">4. 可运行 Python 3 标准库仿真：ACI 增量 Linter 原子回滚、RepoMap 个性化 PageRank 与 Agentless AST 投票</h3>
+<p>以下脚本仅使用 Python 3 标准库（<code>ast</code>、<code>difflib</code>、<code>math</code>、<code>collections</code>、<code>typing</code>），端到端复现并断言核验了：（1）<code>SWE-agent</code> 编辑器守卫如何按行数净增量 $\Delta L$ 平移存量错误行号，既精准拦截并回滚新引入的缩进错误，又合法放行带历史未定义符号老文件的干净扩容修改；（2）<code>Aider RepoMap</code> 融合命名激励、<code>&gt; 5</code> 处多定义泛化惩罚与 $\sqrt{\text{freq}}$ 阻尼的个性化 PageRank 如何将业务鉴权符号压过调用 25 次的日志工具 <code>info</code>（超 <code>400x</code> 抑制比），并通过 <code>15%</code> 容差二分查找精确卡入 Token 预算；（3）<code>Agentless</code> 如何利用复现测试筛除跑过回归集但未修 Bug 的伪补丁，并通过去 Docstring 的 <code>ast.parse + ast.unparse</code> 规范化将 3 份排版各异的等价修复凝聚为共识胜出者：</p>
+<pre tabindex="0" aria-label="python代码或示意图"><code class="language-python">import ast
+import difflib
+import math
+from collections import Counter, defaultdict
+from typing import Dict, List, Set, Tuple
+
+
+def swe_agent_lint_gated_edit(
+    lines: List[str],
+    pre_errors: List[Tuple[int, int, str]],
+    edit_range_1idx: Tuple[int, int],
+    replacement_lines: List[str],
+    post_errors_raw: List[Tuple[int, int, str]],
+) -&gt; Tuple[bool, List[str], List[Tuple[int, int, str]]]:
+    &quot;&quot;&quot;SWE-agent ACI windowed_edit_linting: shift pre-existing errors &amp; atomic rollback.&quot;&quot;&quot;
+    s_1, e_1 = edit_range_1idx
+    s_0, e_0 = s_1 - 1, e_1 - 1
+    candidate = lines[:s_0] + replacement_lines + lines[e_0 + 1 :]
+    delta = len(replacement_lines) - (e_0 - s_0 + 1)
+
+    shifted_pre: List[Tuple[int, int, str]] = []
+    for ln, col, prob in pre_errors:
+        if ln &lt; s_1:
+            shifted_pre.append((ln, col, prob))
+        elif s_1 &lt;= ln &lt;= e_1:
+            continue  # Errors inside the replaced span are never auto-ignored
+        else:
+            shifted_pre.append((ln + delta, col, prob))
+
+    new_errors = [
+        err for err in post_errors_raw if (err not in shifted_pre and err[0] &gt;= s_1)
+    ]
+    if new_errors:
+        return False, list(lines), new_errors
+    return True, candidate, []
+
+
+def aider_repomap_rank_and_budget(
+    files: List[str],
+    defs_by_ident: Dict[str, Set[str]],
+    refs_by_ident: Dict[str, List[str]],
+    chat_files: Set[str],
+    mentioned_idents: Set[str],
+    token_cost_per_tag: Dict[Tuple[str, str], int],
+    max_map_tokens: int,
+    alpha: float = 0.85,
+) -&gt; Tuple[List[Tuple[str, str, float]], List[Tuple[str, str]], int]:
+    &quot;&quot;&quot;Aider RepoMap: weighted reference MultiDiGraph + Personalized PageRank + 15% binary search.&quot;&quot;&quot;
+    p_base = 100.0 / len(files)
+    pers: Dict[str, float] = {}
+    for fn in files:
+        score = p_base if fn in chat_files else 0.0
+        stem = fn.rsplit(&quot;/&quot;, 1)[-1].split(&quot;.&quot;)[0]
+        if stem in mentioned_idents:
+            score += p_base
+        if score &gt; 0.0:
+            pers[fn] = score
+    p_sum = sum(pers.values())
+    p_vec = {fn: pers.get(fn, 0.0) / p_sum for fn in files} if p_sum &gt; 0 else {fn: 1.0 / len(files) for fn in files}
+
+    # Build MultiDiGraph edges: (src -&gt; dst, ident, weight)
+    out_edges: Dict[str, List[Tuple[str, str, float]]] = defaultdict(list)
+    for ident, definers in defs_by_ident.items():
+        if ident not in refs_by_ident:
+            for d in definers:
+                out_edges[d].append((d, ident, 0.1))
+            continue
+        mul = 1.0
+        is_styled = (&quot;_&quot; in ident and any(c.isalpha() for c in ident)) or (
+            any(c.isupper() for c in ident) and any(c.islower() for c in ident)
+        )
+        if ident in mentioned_idents:
+            mul *= 10.0
+        if is_styled and len(ident) &gt;= 8:
+            mul *= 10.0
+        if ident.startswith(&quot;_&quot;):
+            mul *= 0.1
+        if len(definers) &gt; 5:
+            mul *= 0.1
+        for ref_fn, freq in Counter(refs_by_ident[ident]).items():
+            use_mul = mul * (50.0 if ref_fn in chat_files else 1.0)
+            w = use_mul * math.sqrt(freq)
+            for def_fn in definers:
+                out_edges[ref_fn].append((def_fn, ident, w))
+
+    # Power iteration for Personalized PageRank (dangling = personalization)
+    ranks = dict(p_vec)
+    for _ in range(80):
+        nxt = {fn: (1.0 - alpha) * p_vec[fn] for fn in files}
+        dangling_mass = sum(ranks[fn] for fn in files if not out_edges[fn])
+        for fn in files:
+            nxt[fn] += alpha * dangling_mass * p_vec[fn]
+        for src, edges in out_edges.items():
+            tot_w = sum(w for _, _, w in edges)
+            if tot_w &gt; 0.0:
+                for dst, _, w in edges:
+                    nxt[dst] += alpha * ranks[src] * (w / tot_w)
+        if sum(abs(nxt[fn] - ranks[fn]) for fn in files) &lt; 1e-11:
+            ranks = nxt
+            break
+        ranks = nxt
+
+    # Distribute file rank across outgoing edges to (dst_file, ident)
+    ranked_defs: Dict[Tuple[str, str], float] = defaultdict(float)
+    for src, edges in out_edges.items():
+        tot_w = sum(w for _, _, w in edges)
+        if tot_w &gt; 0.0:
+            for dst, ident, w in edges:
+                ranked_defs[(dst, ident)] += ranks[src] * (w / tot_w)
+
+    ordered = [
+        (dst, ident, sc)
+        for (dst, ident), sc in sorted(ranked_defs.items(), key=lambda x: (-x[1], x[0]))
+        if dst not in chat_files
+    ]
+
+    # Binary search prefix length with 15% tolerance matching Aider repomap.py
+    lo, hi = 0, len(ordered)
+    mid = min(max_map_tokens // 25, len(ordered))
+    best_prefix: List[Tuple[str, str]] = []
+    best_tokens = 0
+    while lo &lt;= hi:
+        cand_tags = [(d, i) for d, i, _ in ordered[:mid]]
+        toks = sum(token_cost_per_tag[t] for t in cand_tags)
+        pct_err = abs(toks - max_map_tokens) / max_map_tokens
+        if (toks &lt;= max_map_tokens and toks &gt; best_tokens) or pct_err &lt; 0.15:
+            best_prefix, best_tokens = cand_tags, toks
+            if pct_err &lt; 0.15:
+                break
+        if toks &lt; max_map_tokens:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+        mid = (lo + hi) // 2
+
+    return ordered, best_prefix, best_tokens
+
+
+def _strip_docstrings_ast(code: str) -&gt; str:
+    tree = ast.parse(code)
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            if (
+                node.body
+                and isinstance(node.body[0], ast.Expr)
+                and isinstance(node.body[0].value, ast.Constant)
+                and isinstance(node.body[0].value.value, str)
+                and len(node.body) &gt; 1
+            ):
+                node.body = node.body[1:]
+    return ast.unparse(tree)
+
+
+def agentless_ast_normalize_and_select(
+    orig_code: str,
+    candidates: List[Tuple[str, int, bool]],
+) -&gt; Tuple[int, str, Counter]:
+    &quot;&quot;&quot;Agentless rerank.py: regression min-filter -&gt; repro filter (w/ fallback) -&gt; AST majority vote.&quot;&quot;&quot;
+    norm_keys: List[str] = []
+    for new_code, _, _ in candidates:
+        old_clean = _strip_docstrings_ast(orig_code)
+        new_clean = _strip_docstrings_ast(new_code)
+        diff_lines = list(
+            difflib.unified_diff(
+                old_clean.splitlines(), new_clean.splitlines(), lineterm=&quot;&quot;, n=2
+            )
+        )
+        norm_keys.append(&quot;\n&quot;.join(diff_lines).strip())
+
+    min_reg = min(reg_fails for _, reg_fails, _ in candidates)
+    surviving = [
+        idx
+        for idx, (_, reg_fails, repro_ok) in enumerate(candidates)
+        if norm_keys[idx] and reg_fails == min_reg and repro_ok
+    ]
+    if not surviving:
+        surviving = [
+            idx
+            for idx, (_, reg_fails, _) in enumerate(candidates)
+            if norm_keys[idx] and reg_fails == min_reg
+        ]
+
+    votes: Counter = Counter()
+    first_idx: Dict[str, int] = {}
+    for idx in surviving:
+        k = norm_keys[idx]
+        votes[k] += 1
+        if k not in first_idx:
+            first_idx[k] = idx
+
+    winner_idx = max(surviving, key=lambda idx: (votes[norm_keys[idx]], -first_idx[norm_keys[idx]]))
+    return winner_idx, norm_keys[winner_idx], votes
+
+
+# --- 1. SWE-agent Linter-Gated Edit &amp; Pre-existing Error Line Shift ---
+orig_file = [&quot;def calc(x):&quot;, &quot;    y = x + 1&quot;, &quot;    return y&quot;, &quot;z = legacy_undef + 1&quot;]
+pre_errs = [(4, 5, &quot;F821 undefined name &#x27;legacy_undef&#x27;&quot;)]
+
+# Bad edit introduces indentation error on line 2 AND shifts legacy_undef down to line 5
+ok_bad, after_bad, errs_bad = swe_agent_lint_gated_edit(
+    orig_file,
+    pre_errs,
+    edit_range_1idx=(2, 2),
+    replacement_lines=[&quot;    y = x * 2&quot;, &quot;      bad_indent = 1&quot;],
+    post_errors_raw=[
+        (3, 7, &quot;E113 unexpected indentation&quot;),
+        (5, 5, &quot;F821 undefined name &#x27;legacy_undef&#x27;&quot;),
+    ],
+)
+assert not ok_bad and after_bad == orig_file
+assert errs_bad == [(3, 7, &quot;E113 unexpected indentation&quot;)]
+
+# Clean 2-line expansion shifts legacy_undef to line 5 -&gt; recognized as pre-existing -&gt; accepted!
+ok_good, after_good, errs_good = swe_agent_lint_gated_edit(
+    orig_file,
+    pre_errs,
+    edit_range_1idx=(2, 2),
+    replacement_lines=[&quot;    step = x * 2&quot;, &quot;    y = step + 1&quot;],
+    post_errors_raw=[(5, 5, &quot;F821 undefined name &#x27;legacy_undef&#x27;&quot;)],
+)
+assert ok_good and len(after_good) == 5 and errs_good == []
+
+# --- 2. Aider RepoMap Weighted PageRank vs Ubiquitous Utility Hub ---
+repo_files = [&quot;app/router.py&quot;, &quot;auth/token_verifier.py&quot;, &quot;core/session.py&quot;, &quot;utils/log.py&quot;, &quot;utils/t1.py&quot;, &quot;utils/t2.py&quot;, &quot;utils/t3.py&quot;, &quot;utils/t4.py&quot;, &quot;utils/t5.py&quot;, &quot;utils/t6.py&quot;]
+defs = {
+    &quot;verify_jwt_signature&quot;: {&quot;auth/token_verifier.py&quot;},
+    &quot;load_user_session&quot;: {&quot;core/session.py&quot;},
+    &quot;info&quot;: {&quot;utils/log.py&quot;, &quot;utils/t1.py&quot;, &quot;utils/t2.py&quot;, &quot;utils/t3.py&quot;, &quot;utils/t4.py&quot;, &quot;utils/t5.py&quot;, &quot;utils/t6.py&quot;},
+    &quot;_internal_helper&quot;: {&quot;core/session.py&quot;},
+}
+refs = {
+    &quot;verify_jwt_signature&quot;: [&quot;app/router.py&quot;] * 2 + [&quot;core/session.py&quot;],
+    &quot;load_user_session&quot;: [&quot;app/router.py&quot;],
+    # Ubiquitous short utility &#x27;info&#x27; called 25 times across repo, defined in 7 files (&gt;5 penalty!)
+    &quot;info&quot;: [&quot;app/router.py&quot;] * 9 + [&quot;core/session.py&quot;] * 16,
+    &quot;_internal_helper&quot;: [&quot;app/router.py&quot;] * 4,
+}
+tag_tokens = {
+    (&quot;auth/token_verifier.py&quot;, &quot;verify_jwt_signature&quot;): 45,
+    (&quot;core/session.py&quot;, &quot;load_user_session&quot;): 42,
+    (&quot;core/session.py&quot;, &quot;_internal_helper&quot;): 35,
+    (&quot;utils/log.py&quot;, &quot;info&quot;): 25,
+    (&quot;utils/t1.py&quot;, &quot;info&quot;): 25,
+    (&quot;utils/t2.py&quot;, &quot;info&quot;): 25,
+    (&quot;utils/t3.py&quot;, &quot;info&quot;): 25,
+    (&quot;utils/t4.py&quot;, &quot;info&quot;): 25,
+    (&quot;utils/t5.py&quot;, &quot;info&quot;): 25,
+    (&quot;utils/t6.py&quot;, &quot;info&quot;): 25,
+}
+ordered_defs, selected_tags, used_toks = aider_repomap_rank_and_budget(
+    repo_files,
+    defs,
+    refs,
+    chat_files={&quot;app/router.py&quot;},
+    mentioned_idents={&quot;verify_jwt_signature&quot;},
+    token_cost_per_tag=tag_tokens,
+    max_map_tokens=95,
+)
+assert ordered_defs[0][:2] == (&quot;auth/token_verifier.py&quot;, &quot;verify_jwt_signature&quot;)
+assert ordered_defs[1][:2] == (&quot;core/session.py&quot;, &quot;load_user_session&quot;)
+# High-frequency &#x27;info&#x27; is heavily suppressed below domain symbols despite 25 raw calls
+info_score = dict(((d, i), s) for d, i, s in ordered_defs)[(&quot;utils/log.py&quot;, &quot;info&quot;)]
+assert ordered_defs[0][2] / info_score &gt; 100.0
+assert selected_tags == [
+    (&quot;auth/token_verifier.py&quot;, &quot;verify_jwt_signature&quot;),
+    (&quot;core/session.py&quot;, &quot;load_user_session&quot;),
+] and used_toks == 87
+
+# --- 3. Agentless AST Patch Normalization &amp; Test-Filtered Majority Voting ---
+orig_src = &quot;def parse_port(val):\n    return int(val)\n&quot;
+# 3 semantically identical fixes formatted differently vs 2 identical buggy patches that fail repro
+patch_samples = [
+    # Sample 0: wrong fix (passes regression, fails reproduction)
+    (&quot;def parse_port(val):\n    return int(val or 80)\n&quot;, 0, False),
+    (&quot;def parse_port(val):\n    return int(val or 80)\n&quot;, 0, False),
+    # Sample 2: correct fix style A (extra comment + spacing)
+    (&quot;def parse_port(val):\n    # strip whitespace and validate\n    v = val.strip()\n    return int(v) if v else 8080\n&quot;, 0, True),
+    # Sample 3: correct fix style B (docstring + compact formatting -&gt; identical AST!)
+    (&#x27;def parse_port(val):\n    &quot;&quot;&quot;Parse port safely.&quot;&quot;&quot;\n    v=val.strip()\n    return int(v) if v else 8080\n&#x27;, 0, True),
+    # Sample 4: correct fix style C (trailing blank lines)
+    (&quot;def parse_port(val):\n    v = (val).strip()\n    return int(v) if v else 8080\n\n&quot;, 0, True),
+    # Sample 5: breaks 2 existing regression tests
+    (&quot;def parse_port(val):\n    return 8080\n&quot;, 2, True),
+]
+win_idx, win_norm, vote_counts = agentless_ast_normalize_and_select(orig_src, patch_samples)
+# Raw string Counter would see 2 votes for wrong fix (Samples 0,1) vs 1 vote each for Samples 2,3,4;
+# Reproduction filtering + AST normalization collapses Samples 2,3,4 into a 3-vote consensus winner (idx 2)!
+raw_votes = Counter(code for code, _, _ in patch_samples)
+assert raw_votes.most_common(1)[0][1] == 2  # Wrong fix leads raw text count!
+assert win_idx == 2 and vote_counts[win_norm] == 3
+
+print(
+    f&quot;SWE-agent ACI Edit Guard: bad_edit_accepted={ok_bad} (new_err={errs_bad[0][2]}), &quot;
+    f&quot;clean_expansion_accepted={ok_good} (legacy F821 shifted 4-&gt;5 &amp; ignored)&quot;
+)
+print(
+    f&quot;Aider RepoMap PageRank: top1={ordered_defs[0][0]}::{ordered_defs[0][1]} ({ordered_defs[0][2]:.4f}) vs &quot;
+    f&quot;utils/log.py::info ({info_score:.5f}, {ordered_defs[0][2] / info_score:.0f}x suppression) | &quot;
+    f&quot;budget_selected={len(selected_tags)} tags ({used_toks}/95 tokens)&quot;
+)
+print(
+    f&quot;Agentless Patch Selection: raw_top_count={raw_votes.most_common(1)[0][1]} (buggy patch) -&gt; &quot;
+    f&quot;repro+AST_normalized_winner=sample#{win_idx} (consensus_votes={vote_counts[win_norm]}/3)&quot;
+)
+print(&quot;All Coding Agent ACI, RepoMap PageRank, and Agentless validation checks passed.&quot;)
+</code></pre>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">SWE-agent ACI Edit Guard: bad_edit_accepted=False (new_err=E113 unexpected indentation), clean_expansion_accepted=True (legacy F821 shifted 4-&gt;5 &amp; ignored)
+Aider RepoMap PageRank: top1=auth/token_verifier.py::verify_jwt_signature (0.5106) vs utils/log.py::info (0.00115, 446x suppression) | budget_selected=2 tags (87/95 tokens)
+Agentless Patch Selection: raw_top_count=2 (buggy patch) -&gt; repro+AST_normalized_winner=sample#2 (consensus_votes=3/3)
+All Coding Agent ACI, RepoMap PageRank, and Agentless validation checks passed.
+</code></pre>
+<hr />
+</div></section>
+
+<section class="supplementary-section"><h3>常见误区</h3><div class="prose"><ul>
+<li><strong>误区一：“给大模型挂载一个什么都能干的 root Bash 终端最通用、上限最高；专门封装带窗口和 Linter 限制的文件查看/编辑工具只会束缚模型手脚。”</strong>
+事实：<strong>无护栏的自由终端对自回归模型而言是高熵错误放大器！</strong> <code>SWE-agent</code> 消融实验证实，去掉内置 Linter 或退回裸 Shell 编辑会让解决率暴跌 <code>3.0~7.7</code> 个百分点，一次吐出整份大文件比 <code>100</code> 行滑动窗口反而低 <code>5.3</code> 个百分点。而且编辑器的 Linter 守卫绝不能粗暴拦截全部告警，必须按行数净增量 $\Delta L$ 平移豁免历史存量错误并支持原子回滚，否则在真实存量代码库中寸步难行。</li>
+<li><strong>误区二：“构建代码库 RepoMap 时，直接统计哪些函数被调用次数最多，或者跑一遍标准无偏 PageRank 取排名最高的前几个文件全文拼进 Prompt 就够了。”</strong>
+事实：<strong>朴素调用频次和无偏全局 PageRank 会被 <code>logger.info</code>、<code>len</code>、<code>Config</code> 等全库通用底层工具彻底霸榜！</strong> <code>Aider RepoMap</code> 必须同时依赖个性化重启锚点（聚焦当前会话关联模块）、$\sqrt{\text{freq}}$ 平方根阻尼、<code>&gt; 5</code> 处多定义泛化惩罚（<code>0.1x</code>），并将文件节点秩按出边权重细分摊到具体符号定义，最后通过二分查找压缩成仅含签名的 AST 骨架，才能在千元级 Token 预算内精准呈现业务核心依赖。</li>
+<li><strong>误区三：“对候选代码补丁做 Self-Consistency 多数投票时，直接按模型生成的原始 Diff 文本统计出现次数即可；选修复方案只要原仓库单测全绿就说明修对了。”</strong>
+事实：<strong>高温采样下语义完全等价的代码在注释、Docstring、括号和空行上几乎每次都不同，原始字符串投票会把正确解拆成一盘散沙；且原仓库存量单测全是回归测试（Regression Tests），根本不包含针对当前新报 Bug 的触发断言，甚至连空补丁都能 100% 跑绿原单测！</strong> 必须合成在原库上验证能触发故障的复现测试（Reproduction Test）做正向筛选，并经 <code>ast.parse + ast.unparse</code> 剥离表层排版差异后再执行共识投票。</li>
+</ul>
+<hr />
+</div></section>
+<section class="supplementary-section"><h3>参考</h3><div class="prose references-prose"><ul>
+<li>选题线索：<a href="https://github.com/yibo365/agent-camp/blob/0f435cc048b4c5bb7624283f1a41a36595ed17c2/vertical/coding-agent.md" target="_blank" rel="noopener noreferrer">yibo365/agent-camp（<code>vertical/coding-agent.md</code> 编程 Agent 面试深挖）</a>（固定 commit <code>0f435cc0</code>）与 <a href="https://github.com/agentpatterns-ai/website/blob/642ed4ac1bc6be8e0debdee24c0fc330fecff453/patterns/agent-design/agentless-vs-autonomous.md" target="_blank" rel="noopener noreferrer">agentpatterns-ai/website（<code>patterns/agent-design/agentless-vs-autonomous.md</code>）</a>（固定 commit <code>642ed4ac</code>），结合原论文与官方开源源码核实扩展。</li>
+<li>SWE-agent 论文与官方源码：Yang et al., <a href="https://arxiv.org/abs/2405.15793" target="_blank" rel="noopener noreferrer">SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering (NeurIPS 2024)</a>（<code>arXiv:2405.15793v3</code>，§3 Agent-Computer Interface Design, §5 Table 3 Interface Ablations）；官方仓库 <a href="https://github.com/SWE-agent/SWE-agent/blob/3ea751c087f32b16e039a2233dd6eefecef325d5/tools/windowed/lib/flake8_utils.py" target="_blank" rel="noopener noreferrer">SWE-agent/SWE-agent (<code>tools/windowed_edit_linting/bin/edit</code>, <code>tools/windowed/lib/flake8_utils.py</code>, <code>tools/edit_anthropic/config.yaml</code>)</a>（固定 commit <code>3ea751c0</code>）。</li>
+<li>Aider RepoMap 官方架构源码：Gauthier, <a href="https://github.com/Aider-AI/aider/blob/5dc9490bb35f9729ef2c95d00a19ccd30c26339c/aider/repomap.py" target="_blank" rel="noopener noreferrer">Aider-AI/aider (<code>aider/repomap.py</code> MultiDiGraph edge weighting, Personalized PageRank &amp; binary-search token budgeting)</a>（固定 commit <code>5dc9490b</code>）。</li>
+<li>Agentless 与 AutoCodeRover 论文及源码：Xia et al., <a href="https://arxiv.org/abs/2407.01489" target="_blank" rel="noopener noreferrer">Agentless: Demystifying LLM-based Software Engineering Agents</a>（<code>arXiv:2407.01489v2</code>，§3 Three-Phase Localization/Repair/Validation, §5.2 Tables 2–4 Ablations, §6.1 Problem Classification）；官方实现 <a href="https://github.com/OpenAutoCoder/Agentless/blob/5ce5888b9f149beaace393957a55ea8ee46c9f71/agentless/repair/rerank.py" target="_blank" rel="noopener noreferrer">OpenAutoCoder/Agentless (<code>agentless/repair/rerank.py</code>, <code>agentless/util/postprocess_data.py</code>)</a>（固定 commit <code>5ce5888b</code>）；Zhang et al., <a href="https://arxiv.org/abs/2404.05427" target="_blank" rel="noopener noreferrer">AutoCodeRover: Autonomous Program Improvement (ISSTA 2024)</a>（<code>arXiv:2404.05427v3</code>，核查日期：2026-12-14）。</li>
+</ul>
+</div></section>
+        </div>
+      </details>
+<section class="followups" id="followups" aria-labelledby="followups-title"><div class="followups-heading"><h2 id="followups-title">追问</h2><p>每个追答均可单独展开。</p></div><article class="followup" aria-labelledby="followup-1">
+          <div class="followup-label">追问 01</div><h3 id="followup-1">在现代生产级 Coding Agent（如 Claude Code、Cursor、Cline）中，为什么仓库探索普遍收敛为“Agentic Search（<code>Glob / Grep / Read</code>）+ 轻量拓扑图”，而不是给每个本地项目强绑一套重型向量数据库 RAG？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：在现代生产级 Coding Agent（如 Claude Code、Cursor、Cline）中，为什么仓库探索普遍收敛为“Agentic Search（Glob / Grep / Read）+ 轻量拓扑图”，而不是给每个本地项目强绑一套重型向量数据库 RAG？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>零索引陈旧度与精确符号边界</strong>：软件开发过程中分支切换（<code>git checkout / rebase</code>）和未提交本地修改每秒都在发生，向量索引极易因异步滞后返回已删除或行号错位的旧代码，诱发编辑冲突；而基于 <code>ripgrep</code> 的正则/字面量搜索在百万行仓库中仅需数十毫秒即可返回 100% 实时精确字节，配合 <code>Tree-sitter</code> 按需缓存即可零成本感知最新 AST。</li>
+<li><strong>多跳因果追踪优于单跳语义相似</strong>：排查 Bug 往往需要沿着“报错字符串 $\to$ 抛出异常函数 $\to$ 调用栈上游传参处 $\to$ 类型定义文件”做精确多跳推理。向量余弦相似度擅长找“长得像的代码”，却常常漏掉名字毫无字面相似但存在调用契约的关键上游模块；将 <code>RepoMap</code> 的全局调用骨架与模型自主发起的多轮受限 <code>Grep</code> 结合，兼顾了冷启动模糊意图召回与确定性调用链追踪。</li>
+</ol>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-2">
+          <div class="followup-label">追问 02</div><h3 id="followup-2"><code>SWE-bench</code>（含 <code>Lite</code> 与 <code>Verified</code>）的高分能否直接等同于真实企业研发生产力？评测与榜单提分背后有哪些必须警惕的局限性？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：SWE-bench（含 Lite 与 Verified）的高分能否直接等同于真实企业研发生产力？评测与榜单提分背后有哪些必须警惕的局限性？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>基准分布偏差与题面泄露</strong>：<code>Agentless</code> 论文（§6.1 Figure 8）对 <code>SWE-bench Lite</code> 300 题做了人工逐题审计，发现其中 <code>4.3%</code> 的 Issue 描述里其实直接贴出了标准修复代码，另有 <strong><code>10.0%</code> 的题目信息严重缺失</strong>（例如测试强依赖题面根本未提及的特定新增函数名或精确报错文案，哪怕底层逻辑完全修对也会判错，据此清洗出 <code>SWE-bench Lite-S</code>，后续 OpenAI 亦联合人工标注推出 <code>SWE-bench Verified</code>）。</li>
+<li><strong>单仓库封闭修复 vs 真实 SDLC 鸿沟</strong>：<code>SWE-bench</code> 考察的是“给定静态 Python 仓库快照 + 明确单 Issue + 隐藏黄金单测”的封闭修复能力；而真实企业工程包含跨微服务契约对齐、模糊需求澄清、数据库迁移向后兼容、性能回归压测以及长期可维护性（避免堆砌防御性 <code>try/except</code> 糊弄过单测）。因此工业界评估 Coding Agent 必须同时监控补丁合并留存率、人类二次返工行数与线上回归故障率。</li>
+</ol>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-3">
+          <div class="followup-label">追问 03</div><h3 id="followup-3">如果要把 <code>Agentless</code> 的“低成本高并发采样投票”与 <code>SWE-agent</code> 的“交互式环境反馈”结合起来，工业界高阶推理时扩展（Test-Time Compute Scaling）该怎么设计？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：如果要把 Agentless 的“低成本高并发采样投票”与 SWE-agent 的“交互式环境反馈”结合起来，工业界高阶推理时扩展（Test-Time Compute Scaling）该怎么设计？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>先交互建锚点，再并行采样多样性补丁</strong>：面对复杂未知仓库，先用轻量受约束的 ACI 循环运行少量探查步，在真实容器内跑通环境并定位出一份能在未修复态稳定复现故障的测试脚本（将模糊自然语言需求转化为确定性可执行 Verifier）。</li>
+<li><strong>执行引导的树搜索 / Best-of-$N$ 归一化重排</strong>：围绕已验证的故障上下文，并行分支采样多条独立修复轨迹（跨不同温度或不同提示视角），先用增量 Linter、既存回归集与复现脚本做硬门禁过滤，对同时过关的多份补丁先做 AST 规范化聚合统计共识度，最后仅将排名前 2~3 的语义异构代表补丁交由独立 Code Review 模型比较边界完备性与改动最小性，用远低于盲目串行百步循环的延迟实现高可靠交付。</li>
+</ol>
+<hr />
+</div></div></details>
+        </article></section>
+    </main>
+    <footer class="page-footer"><span>AGENT-0073 · 单题笔记</span><a href="../questions/agent-0073-coding-agent-aci-repomap-agentless.md" target="_blank" rel="noopener noreferrer">查看题目原文 ↗</a></footer>
+  </div>
+  <dialog class="media-dialog" id="media-dialog" aria-labelledby="media-title"><div class="media-dialog-header"><h2 id="media-title">图片与流程图</h2><button type="button" class="button" id="close-media">关闭</button></div><div class="media-scroll" id="media-content"></div></dialog>
+  <script type="application/json" id="page-data">{"questionId": "agent-0073", "language": "zh"}</script>
+  <script>
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const { questionId, language } = JSON.parse($('#page-data').textContent);
+  const embedded = window.parent !== window;
+  if (embedded) document.body.classList.add('embedded-question');
+  function notifyWorkspace(type, extra = {}) {
+    if (!embedded) return;
+    const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+    window.parent.postMessage({ type, questionId, ...extra }, targetOrigin);
+  }
+  const suffix = language === 'zh' ? '' : `:${language}`;
+  const draftKey = `agent-interview:${questionId}${suffix}:answer:v2`;
+  const legacyKey = `agent-interview:${questionId}${suffix}:v1`;
+  const input = $('#my-answer');
+  let draft = { text: '', updatedAt: null };
+  let storageAvailable = true;
+  // Preserve an earlier prototype's draft without reviving its review controls.
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey) || 'null');
+    if (stored && typeof stored.text === 'string') {
+      draft = { text: stored.text, updatedAt: stored.updatedAt ?? null };
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+      if (legacy && typeof legacy.note === 'string') draft.text = legacy.note;
+    }
+  } catch { storageAvailable = false; }
+  input.value = draft.text;
+  function renderDraft() {
+    $('#word-count').textContent = `${Array.from(draft.text).length} 字`;
+    $('#draft-state').textContent = !storageAvailable ? '仅本次页面保留' : draft.text ? '已自动保存' : '尚未记录';
+    $('#draft-hint').textContent = storageAvailable ? '仅保存在当前浏览器，刷新后保留。' : '浏览器暂不支持保存，请自行复制回答以免丢失。';
+  }
+  input.addEventListener('input', () => {
+    draft = { text: input.value, updatedAt: Date.now() };
+    try { localStorage.setItem(draftKey, JSON.stringify(draft)); storageAvailable = true; }
+    catch { storageAvailable = false; }
+    renderDraft();
+    notifyWorkspace('interview:draft-saved');
+  });
+  renderDraft();
+  $('#reference-answer').addEventListener('toggle', event => {
+    $('#answer-toggle-label').textContent = event.target.open ? '收起答案' : '展开答案';
+  });
+  $$('.followup-answer').forEach(details => details.addEventListener('toggle', () => {
+    details.querySelector('[data-followup-label]').textContent = details.open ? '收起追答' : '展开追答';
+  }));
+  const mediaDialog = $('#media-dialog');
+  let mediaTrigger = null;
+  $$('[data-image-preview]').forEach(button => button.addEventListener('click', () => {
+    const source = button.querySelector('img');
+    const image = new Image();
+    image.src = source.src;
+    image.alt = source.alt;
+    $('#media-content').replaceChildren(image);
+    mediaTrigger = button;
+    mediaDialog.showModal();
+    document.body.style.overflow = 'hidden';
+    $('#close-media').focus();
+  }));
+  $('#close-media').addEventListener('click', () => mediaDialog.close());
+  mediaDialog.addEventListener('close', () => {
+    document.body.style.overflow = '';
+    mediaTrigger?.focus();
+  });
+  let printStates = null;
+  window.addEventListener('beforeprint', () => {
+    if (!printStates) printStates = $$('details').map(details => [details, details.open]);
+    $('#print-draft').textContent = input.value.trim() ? input.value : '（尚未作答）';
+    $$('details').forEach(details => { details.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    printStates?.forEach(([details, open]) => { details.open = open; });
+    printStates = null;
+  });
+  $('#print-page').addEventListener('click', () => window.print());
+  if (embedded) document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.download || link.target === '_blank' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    const file = decodeURIComponent(url.pathname.split('/').pop());
+    if (/^(?:agent|llm|rag|engineering|product)-\d{4}-.+\.html$/.test(file)) {
+      event.preventDefault();
+      notifyWorkspace('interview:navigate', { file });
+    } else if (file === 'index.html') {
+      event.preventDefault();
+      notifyWorkspace('interview:home');
+    }
+  });
+  notifyWorkspace('interview:ready');
+})();
+
+  </script>
+
+</body>
+</html>

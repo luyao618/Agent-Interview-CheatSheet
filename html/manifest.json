@@ -751,6 +751,17 @@
       "images": 0
     },
     {
+      "id": "agent-0073",
+      "file": "agent-0073-coding-agent-aci-repomap-agentless.html",
+      "source": "questions/agent-0073-coding-agent-aci-repomap-agentless.md",
+      "source_sha256": "464738f5b29b89bf10b23e6c4578a11fe03b55a7dc3ab6d4dd5a8ae71e9d54fb",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 3,
+      "images": 0
+    },
+    {
       "id": "engineering-0001",
       "file": "engineering-0001-redis-distributed-lock-failover.html",
       "source": "questions/engineering-0001-redis-distributed-lock-failover.md",
