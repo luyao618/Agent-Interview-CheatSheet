@@ -5092,6 +5092,29 @@
       "source": "公开 AI Agent 面试与架构模式库（yibo365/agent-camp vertical/coding-agent 与 agentpatterns-ai/website agentless-vs-autonomous）扩展改编；SWE-agent（NeurIPS 2024, arXiv:2405.15793）、Agentless（arXiv:2407.01489）、AutoCodeRover（ISSTA 2024, arXiv:2404.05427）及 SWE-agent / Aider-AI/aider / OpenAutoCoder/Agentless 官方源码核实（见参考）",
       "updated": "2026-12-14",
       "answers_count": 1
+    },
+    {
+      "id": "engineering-0050",
+      "title": "面向非对称硬件演进的精确注意力内核协同设计（FlashAttention-3 线程束特化异步流水线与 FlashAttention-4 张量内存、软件指数仿真及 2-CTA 反向）是如何突破超越函数、片上存储与寄存器瓶颈的？",
+      "file": "engineering-0050-flashattention-3-4-asymmetric-scaling-pipelining.md",
+      "language": "zh",
+      "category": "engineering",
+      "category_label": "工程化、部署、性能、成本",
+      "tags": [
+        "flashattention-3",
+        "flashattention-4",
+        "warp-specialization",
+        "hopper",
+        "blackwell",
+        "cute-dsl"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开 GPU 内核与 AI 基础设施面试题库（KishorKumarParoi/cuda-attention-kernel INTERVIEW_CHEATSHEET 与 Wty2003328/silicon-to-serving 09_Common_Interview_Questions）扩展改编；FlashAttention-3（NeurIPS 2024, arXiv:2407.08608）、FlashAttention-4（arXiv:2603.05451）及 Dao-AILab/flash-attention 官方源码核实（见参考）",
+      "updated": "2026-12-15",
+      "answers_count": 1
     }
   ]
 }

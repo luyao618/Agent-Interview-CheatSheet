@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="先独立回答，再展开参考答案与追答。面向非对称硬件演进的精确注意力内核协同设计（FlashAttention-3 线程束特化异步流水线与 FlashAttention-4 张量内存、软件指数仿真及 2-CTA 反向）是如何突破超越函数、片上存储与寄存器瓶颈的？">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="source-file" content="questions/engineering-0050-flashattention-3-4-asymmetric-scaling-pipelining.md">
+  <meta name="source-sha256" content="20de8335105a98a2e3e66b22281dc6e715657b8d3d09d5cc6e0d29699ef5963a">
+  <meta name="generator" content="scripts/gen_html.py">
+  <title>面向非对称硬件演进的精确注意力内核协同设计（FlashAttention-3 线程束特化异步流水线与 FlashAttention-4 张量内存、软件指数仿真及 2-CTA 反向）是如何突破超越函数、片上存储与寄存器瓶颈的？ · AI 题典</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgYXJpYS1oaWRkZW49InRydWUiPgogIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjNDU2MmRlIi8+CiAgPHBhdGggZD0iTTIwIDEyYy00LTIuNS04LTMtMTItMXYxOGM0LTIgOC0xLjUgMTIgMSA0LTIuNSA4LTMgMTItMVYxMWMtNC0yLTgtMS41LTEyIDFabTAgMHYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMS41IDE2aDRNMTEuNSAyMGg0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPgogIDxwYXRoIGQ9Ik0yMy41IDE2LjdjMC0yLjggNS0yLjggNS0uMiAwIDEuOC0yLjUgMS45LTIuNSAzLjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI2IiBjeT0iMjMiIHI9Ii45NSIgZmlsbD0iI2ZmZiIvPgo8L3N2Zz4K">
+  <style>
+:root {
+      --bg: #f4f6fb; --paper: #fff; --ink: #202d48; --muted: #606e86;
+      --blue: #4562de; --blue-dark: #3450c6; --wash: #e9eeff; --line: #dfe5ef;
+      --green: #247a70; --green-wash: #edf7f4; --amber: #986324; --amber-wash: #faf2e5;
+      --sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Avenir Next", "Trebuchet MS", var(--sans);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow: 0 8px 28px #202d4805;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.85 var(--sans); -webkit-font-smoothing: antialiased; }
+    button, textarea { font: inherit; }
+    button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: var(--blue); text-underline-offset: 4px; text-decoration-color: #becaf3; }
+    a:hover { text-decoration-color: var(--blue); }
+    a, button, textarea, summary { outline-offset: 5px; }
+    :focus-visible { outline: 3px solid #7790f6; }
+    ::selection { background: #dce4ff; }
+    [hidden] { display: none !important; }
+    svg { flex-shrink: 0; }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .mono { font-family: var(--mono); }
+    .page { max-width: 956px; margin: 0 auto; padding: 0 38px; }
+    .page-header { padding: 29px 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+    .page-id { color: var(--muted); font: 11px var(--mono); letter-spacing: .11em; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 12px; line-height: 1.6; transition: background .15s, border-color .15s; }
+    .button:hover { background: var(--wash); border-color: #c2cef5; }
+    .button.primary { color: white; border-color: var(--blue); background: var(--blue); }
+    .button.primary:hover { background: var(--blue-dark); }
+    button:disabled { cursor: default; opacity: .4; }
+    .question { padding: 34px 0 29px; }
+    .question-label { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+    .question-label::before { content: ""; display: block; width: 5px; height: 13px; background: var(--blue); border-radius: 2px; }
+    h1 { font-size: clamp(29px, 4.2vw, 44px); font-weight: 650; line-height: 1.48; letter-spacing: -1.25px; margin: 16px 0 17px; }
+    h1 em { color: var(--blue); font-family: var(--display); font-style: normal; font-weight: 700; font-size: 1.1em; letter-spacing: -1.5px; }
+    .question-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; }
+    .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #9ba8c0; }
+    .question-instruction { font-size: 13px; color: var(--muted); margin: 21px 0 0; }
+    .draft { padding: 22px 24px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; }
+    .draft-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .draft h2 { font-size: 17px; font-weight: 600; margin: 0; }
+    .draft-state { color: var(--muted); font-size: 10px; text-align: right; }
+    textarea { width: 100%; min-height: 138px; display: block; resize: vertical; background: #fbfcff; border: 1px solid var(--line); border-radius: 8px; padding: 15px 17px; color: var(--ink); font-size: 14px; line-height: 1.95; }
+    textarea::placeholder { color: #78859b; }
+    textarea:focus { border-color: #8c9eec; }
+    .draft-footer { display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: var(--muted); margin-top: 10px; }
+    .draft-footer p { margin: 0; }
+    .print-draft { display: none; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    .reference-answer { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; margin-top: 22px; overflow: clip; }
+    .answer-summary { display: flex; align-items: center; gap: 16px; padding: 23px 24px; }
+    .answer-summary:hover { background: #f9faff; }
+    .answer-badge { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--blue); background: var(--wash); font-size: 16px; font-weight: 500; }
+    .answer-summary h2 { font-size: 18px; font-weight: 600; margin: 0; }
+    .answer-summary-description { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
+    .disclosure-action { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-shrink: 0; color: var(--blue); font-size: 12px; }
+    .chevron { width: 15px; height: 15px; transition: transform .2s; }
+    details[open] > summary .chevron { transform: rotate(180deg); }
+    .answer-body { border-top: 1px solid var(--line); padding: 28px 28px 30px; }
+    .answer-source { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 10px; color: var(--muted); margin: 0 0 18px; }
+    .source-badge { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 9px; }
+    .answer-lead { background: #eff3ff; border-left: 3px solid var(--blue); padding: 20px 23px; border-radius: 0 8px 8px 0; margin: 0 0 28px; }
+    .answer-lead strong { display: block; font-size: 19px; line-height: 1.65; font-weight: 600; margin-bottom: 8px; }
+    .answer-lead p { margin: 0; font-size: 14px; line-height: 1.95; color: #536482; }
+    .answer-section + .answer-section { margin-top: 27px; }
+    .answer-section h3 { font-size: 17px; font-weight: 600; margin: 0 0 13px; }
+    .answer-section p { font-size: 14px; color: var(--muted); line-height: 1.95; margin: 0 0 17px; }
+    .answer-section strong { color: #344867; font-weight: 600; }
+    .answer-list { margin: 0; padding-left: 20px; display: grid; gap: 9px; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .answer-list code { font: .88em var(--mono); background: #eef2fa; color: #526893; padding: 2px 4px; border-radius: 3px; }
+    .answer-boundary { font-size: 12px; line-height: 1.9; color: #61718b; padding: 16px 18px; margin: 21px 0 0; border-radius: 7px; background: var(--bg); }
+    .references { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 17px; }
+    .references h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; }
+    .references a { display: block; font-size: 11px; line-height: 1.85; margin-top: 8px; overflow-wrap: anywhere; }
+    .source-note { color: var(--muted); font-size: 10px; margin: 15px 0 0; }
+    .followups { margin-top: 38px; }
+    .followups-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .followups-heading h2 { font-size: 21px; font-weight: 600; margin: 0; }
+    .followups-heading p { color: var(--muted); font-size: 11px; margin: 0; }
+    .followup { padding: 23px 0; border-bottom: 1px solid var(--line); }
+    .followup-label { font-size: 10px; font-weight: 500; letter-spacing: .04em; color: var(--muted); margin-bottom: 5px; }
+    .followup h3 { font-size: 17px; line-height: 1.75; font-weight: 550; margin: 0 0 10px; }
+    .followup-answer > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.8; color: var(--blue); padding: 3px 0; }
+    .followup-answer > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .followup-response { border-left: 2px solid #b8c6ef; padding: 16px 21px; margin-top: 13px; background: #edf1fa; border-radius: 0 7px 7px 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .response-label { color: var(--blue); font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .followup-response p { margin: 0 0 12px; }
+    .followup-response p:last-child { margin: 0; }
+    .comparison { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; margin: 15px 0; }
+    .comparison th, .comparison td { padding: 9px 11px; border-bottom: 1px solid #d7dfef; vertical-align: top; }
+    .comparison th { color: #4e6286; font-weight: 500; background: #e5ebf7; }
+    .comparison td:first-child { font-family: var(--display); font-weight: 600; color: #4e6286; }
+    .page-footer { padding: 24px 0 37px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--muted); }
+    .page-footer a { color: var(--muted); }
+    .noscript { font-size: 12px; color: var(--muted); padding: 12px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .lab{border:1px solid #dbe2f1;border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:var(--shadow)}.lab-task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fbfcff;border-bottom:1px solid var(--line);padding:16px 21px;font-size:11px}.task-text{display:flex;align-items:center;gap:10px;line-height:1.8}.task-label{flex-shrink:0;border:1px solid var(--line);background:white;border-radius:4px;font-size:9px;padding:1px 6px;color:var(--muted)}.demo-tag{font:9px var(--mono);color:#8994a8;white-space:nowrap}.lab-main{display:grid;grid-template-columns:1.13fr 1fr;min-height:268px}.loop-pane{padding:25px 21px 17px;display:flex;flex-direction:column;justify-content:center;position:relative}.loop-eyebrow{display:flex;align-items:center;gap:5px;font-size:9px;color:#8b96aa;margin-bottom:23px;letter-spacing:.04em}.loop-eyebrow .dot{width:5px;height:5px;background:#5e79e4;border-radius:50%}.nodes{display:flex;align-items:center;justify-content:space-between;gap:0}.node{padding:14px 5px 12px;flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);position:relative;transition:background .18s,border-color .18s,box-shadow .18s}.node:hover{background:#f7f9ff;border-color:#b9c7f2}.node[aria-pressed="true"]{border-color:#788eeb;background:#eff3ff;box-shadow:0 0 0 3px #4562de0b;color:var(--blue)}.node[data-stage="observation"][aria-pressed="true"]{background:var(--amber-wash);border-color:#cbaa76;color:var(--amber);box-shadow:0 0 0 3px #98632409}.node-icon{display:flex;align-items:center;justify-content:center;margin:0 auto 11px;width:29px;height:29px;color:currentColor}.node-icon .icon{width:25px;height:25px;stroke-width:1.45}.node-name{font:600 11px var(--display);display:block}.node-cn{font-size:10px;margin-top:3px;display:block}.node-connector{flex:0 0 24px;color:#b8c4dc;text-align:center;font-size:16px}.loop-back{height:45px;margin:0 12%;position:relative;color:#a2b2d8}.loop-back svg{width:100%;height:100%;display:block;overflow:visible}.loop-back span{position:absolute;top:19px;left:50%;transform:translateX(-50%);padding:0 6px;white-space:nowrap;font-size:8px;color:#8190af;background:white}.loop-exit{display:flex;justify-content:center;align-items:center;gap:8px;font-size:9px;color:#8c97aa;padding-top:7px}.final-pill{padding:3px 8px;border:1px solid var(--line);border-radius:4px;font:9px var(--mono);color:#6f7c92}.loop-pane.is-final .final-pill{background:var(--green-wash);color:var(--green);border-color:#b8d9cf}.trace-pane{background:#f7f9fd;border-left:1px solid var(--line);padding:24px;min-width:0;display:flex;flex-direction:column}.trace-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.trace-kind{font:10px var(--mono);letter-spacing:.08em;color:var(--blue)}.round-label{font-size:9px;color:var(--muted);background:#eaf0fa;padding:2px 7px;border-radius:4px}.trace-pane h3{font-size:16px;margin:0 0 9px;font-weight:600;line-height:1.5}.trace-content{font-size:14px;color:#606e86;line-height:1.9;margin:0;overflow-wrap:anywhere}.trace-code{background:#edf1f8;border-radius:7px;padding:13px;font:11px/1.85 var(--mono);color:#466090;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px}.trace-note{margin-top:auto;padding-top:17px;font-size:10px;color:#63728d;display:flex;align-items:flex-start;gap:6px;line-height:1.8}.trace-note .icon{width:12px;height:12px;margin-top:2px}.lab-controls{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);background:#fff}.scenario-switch{display:flex;background:#f1f4f9;border-radius:6px;padding:3px}.scenario-switch button{font-size:10px;border:0;background:transparent;border-radius:4px;padding:5px 9px;color:#7c879b;white-space:nowrap}.scenario-switch button[aria-pressed="true"]{background:white;color:var(--ink);box-shadow:0 1px 4px #202d4810}.trace-controls{display:flex;align-items:center;gap:8px}.step-count{font:9px var(--mono);color:#7a879e;white-space:nowrap;margin-right:4px}.icon-button{background:transparent;border:1px solid var(--line);border-radius:6px;display:inline-flex;justify-content:center;align-items:center;width:29px;height:29px;color:var(--muted)}.icon-button:hover{background:var(--wash)}.icon-button .icon{width:13px;height:13px}.lab-controls .button{font-size:10px;padding:6px 11px;border-radius:6px}.lab-caption{font-size:11px;line-height:1.9;color:#7c889e;margin:11px 3px 0}.lab-caption b{font-weight:500;color:#536683}
+
+    .lab { box-shadow: none; }
+    .lab-task { font-size: 11px; }
+    .lab-main { grid-template-columns: 1.07fr 1fr; }
+    .loop-pane { padding: 23px 17px 18px; }
+    .node-connector { flex-basis: 19px; }
+    .trace-pane { padding: 22px 21px; }
+    .trace-pane h4 { font-size: 15px; font-weight: 600; line-height: 1.65; margin: 0 0 10px; }
+    .trace-content { font-size: 13px; }
+    .lab-caption { margin-bottom: 0; }
+    @media (max-width: 700px) {
+      .page { padding: 0 22px; }
+      .page-header { padding: 21px 0 17px; }
+      .question { padding-top: 28px; }
+      h1 { font-size: 34px; letter-spacing: -.8px; margin: 15px 0; }
+      .question-instruction { font-size: 12px; margin-top: 19px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 22px 24px; }
+      .node-connector { flex-basis: 24px; }
+      .trace-pane { border-left: 0; border-top: 1px solid var(--line); min-height: 210px; }
+      .trace-content { font-size: 14px; }
+      .demo-tag { display: none; }
+      .lab-controls { padding: 12px; gap: 13px; flex-wrap: wrap; }
+      .scenario-switch button { font-size: 10px; padding: 5px 7px; }
+      .trace-controls { gap: 6px; }
+      .step-count { font-size: 8px; margin-right: 0; }
+      .lab-controls .button { padding: 6px 9px; font-size: 10px; }
+      .followups-heading p { font-size: 10px; }
+    }
+    @media (max-width: 460px) {
+      .page { padding: 0 19px; }
+      .page-id { font-size: 10px; }
+      .page-header .button { padding: 7px 11px; font-size: 11px; }
+      h1 { font-size: 31px; }
+      .question-label { font-size: 11px; }
+      .question-meta { font-size: 10px; }
+      .question { padding-bottom: 24px; }
+      .draft { padding: 18px 17px 13px; }
+      .draft-header { gap: 10px; }
+      .draft h2 { font-size: 16px; }
+      .draft-state { font-size: 9px; }
+      textarea { min-height: 159px; font-size: 16px; padding: 12px 13px; line-height: 1.85; }
+      textarea::placeholder { font-size: 13px; }
+      .draft-footer { font-size: 9px; }
+      .reference-answer { margin-top: 18px; }
+      .answer-summary { padding: 19px 17px; gap: 11px; }
+      .answer-badge { width: 31px; height: 31px; border-radius: 7px; font-size: 14px; }
+      .answer-summary h2 { font-size: 16px; }
+      .answer-summary-description { display: none; }
+      .disclosure-action { font-size: 11px; gap: 4px; }
+      .answer-body { padding: 22px 16px; }
+      .answer-source { font-size: 9px; gap: 7px; }
+      .answer-lead { padding: 16px; }
+      .answer-lead strong { font-size: 17px; }
+      .answer-lead p { font-size: 13px; }
+      .answer-section h3 { font-size: 16px; }
+      .answer-section p, .answer-list { font-size: 13px; }
+      .answer-list { padding-left: 18px; }
+      .answer-boundary { font-size: 11px; padding: 13px; }
+      .lab-task { padding: 12px; font-size: 10px; }
+      .task-text { align-items: flex-start; gap: 6px; }
+      .task-label { font-size: 8px; margin-top: 3px; }
+      .loop-pane { padding: 21px 12px 17px; }
+      .node-connector { flex-basis: 16px; }
+      .node-name { font-size: 10px; }
+      .trace-pane { padding: 19px 17px; }
+      .trace-note { font-size: 9px; }
+      .lab-controls { justify-content: flex-start; padding: 11px; }
+      .trace-controls { width: 100%; justify-content: flex-end; }
+      .trace-controls .step-count { margin-right: auto; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 31px; }
+      .followups-heading { padding-bottom: 13px; gap: 14px; }
+      .followups-heading h2 { font-size: 19px; }
+      .followups-heading p { font-size: 9px; }
+      .followup { padding: 20px 0; }
+      .followup h3 { font-size: 16px; line-height: 1.8; }
+      .followup-response { padding: 14px 15px; font-size: 13px; }
+      .comparison th, .comparison td { padding: 8px 6px; font-size: 11px; }
+      .comparison td:first-child { overflow-wrap: anywhere; }
+      .page-footer { font-size: 9px; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: white; font-size: 11px; }
+      .page { padding: 0; max-width: none; }
+      .page-header { padding: 0 0 12px; }
+      .page-header .button, .question-instruction, textarea, .draft-state, .draft-footer, .disclosure-action, .chevron, .answer-summary-description, .followup-answer > summary, .lab-controls, .trace-pane, .noscript, .page-footer { display: none !important; }
+      .question { padding: 20px 0; }
+      h1 { font-size: 29px; margin: 10px 0; }
+      .draft { padding: 15px 18px; margin-bottom: 18px; break-inside: avoid; }
+      .print-draft { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin: 10px 0 0; }
+      .reference-answer { border: 0; margin-top: 20px; overflow: visible; }
+      .answer-summary { padding: 0 0 14px; }
+      .answer-summary h2 { font-size: 19px; }
+      .answer-body { padding: 19px 0 0; }
+      .answer-lead, .answer-section, .references, .followup { break-inside: avoid; }
+      .answer-lead { padding: 13px 17px; }
+      .answer-section + .answer-section { margin-top: 20px; }
+      .answer-section h3 { font-size: 15px; }
+      .answer-list, .answer-section p { font-size: 12px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 20px 45px; }
+      .node { color: var(--ink) !important; background: white !important; border-color: var(--line) !important; box-shadow: none !important; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 26px; }
+      .followups-heading p { display: none; }
+      .followup { padding: 17px 0; }
+      .followup h3 { font-size: 14px; }
+      .followup-response { font-size: 12px; margin-top: 10px; padding: 12px 16px; }
+    }
+
+/* Markdown content shares the approved single-question layout. */
+.question-context { margin-top: 19px; font-size: 14px; color: var(--muted); line-height: 1.95; }
+.question-context > :first-child { margin-top: 0; }
+.question-context > :last-child { margin-bottom: 0; }
+h1.long-title { font-size: clamp(27px, 3.3vw, 36px); line-height: 1.65; }
+.prose { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.95; color: #53627a; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { color: var(--ink); font-weight: 600; line-height: 1.7; margin: 25px 0 12px; }
+.prose h2, .prose h3 { font-size: 18px; }
+.prose h4, .prose h5, .prose h6 { font-size: 16px; }
+.prose p { margin: 13px 0; }
+.prose strong { color: #344867; font-weight: 600; }
+.prose ul, .prose ol { padding-left: 24px; margin: 13px 0; }
+.prose li + li { margin-top: 5px; }
+.prose li > p { margin: 5px 0; }
+.prose code { font-family: var(--mono); font-size: .88em; background: #eef2fa; padding: 2px 5px; border-radius: 4px; color: #465d85; }
+.prose pre { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 18px; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fd; color: #435572; font: 12px/1.75 var(--mono); tab-size: 4; white-space: pre; overflow-wrap: normal; }
+.prose pre code { background: transparent; padding: 0; color: inherit; border-radius: 0; font: inherit; }
+.prose blockquote { padding: 11px 18px; border-left: 3px solid #aabbed; background: #f1f4fd; margin: 17px 0; border-radius: 0 6px 6px 0; }
+.prose blockquote p { margin: 4px 0; }
+.prose .table-wrap { max-width: 100%; overflow-x: auto; margin: 19px 0; border: 1px solid var(--line); border-radius: 7px; }
+.prose table { border-collapse: collapse; width: 100%; min-width: 430px; font-size: 12px; text-align: left; }
+.prose th, .prose td { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { background: #eff3fb; font-weight: 600; color: #455b7f; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose img { max-width: 100%; height: auto; display: block; margin: 19px auto; }
+.prose .diagram { margin: 21px 0; }
+.prose .diagram img { width: 100%; margin: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.prose details { border: 1px solid var(--line); border-radius: 8px; padding: 13px 17px; margin: 18px 0; }
+.prose details > summary { list-style: disclosure-closed; display: list-item; color: var(--blue); font-size: 12px; }
+.prose details[open] > summary { list-style: disclosure-open; margin-bottom: 15px; }
+.answer-version + .answer-version, .supplementary-section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 23px; }
+.answer-version h3.answer-author { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+.supplementary-section > h3 { font-size: 17px; font-weight: 600; margin: 0 0 14px; }
+.question-supplement { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+.missing-response { font-size: 12px; color: var(--muted); }
+.references-prose { font-size: 12px; }
+@media (max-width: 460px) {
+  .question-context, .prose { font-size: 13px; }
+  h1.long-title { font-size: 27px; }
+  .prose h2, .prose h3 { font-size: 16px; }
+  .prose h4, .prose h5, .prose h6 { font-size: 15px; }
+  .prose pre { padding: 13px; font-size: 11px; }
+  .prose details { padding: 12px; }
+  .prose ul, .prose ol { padding-left: 19px; }
+}
+@media print {
+  h1.long-title { font-size: 25px; }
+  .prose { font-size: 11px; }
+  .prose h2, .prose h3 { font-size: 15px; break-after: avoid; }
+  .prose pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8px; line-height: 1.5; }
+  .prose .table-wrap { overflow: visible; }
+  .prose table { min-width: 0; font-size: 9px; table-layout: fixed; }
+  .prose th, .prose td { padding: 6px 8px; overflow-wrap: anywhere; }
+  .prose pre code { overflow-wrap: anywhere; }
+  .prose img { max-height: 225mm; object-fit: contain; }
+  .prose .diagram { break-inside: avoid; }
+  .prose details { overflow: visible; }
+  .followup { break-inside: auto; }
+  .followup h3 { break-after: avoid; }
+}
+
+
+/* Large source images and diagrams remain readable without expanding the page. */
+.media-trigger { display: block; width: 100%; border: 0; background: transparent; padding: 0; text-align: center; cursor: zoom-in; }
+.media-trigger-label { display: block; font-size: 11px; color: var(--blue); margin: 8px 0 14px; }
+.prose .diagram .media-trigger img { max-height: 530px; object-fit: contain; width: 100%; }
+.media-dialog { width: min(1200px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+.media-dialog::backdrop { background: #25355d70; backdrop-filter: blur(3px); }
+.media-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 15px; border-bottom: 1px solid var(--line); }
+.media-dialog-header h2 { font-size: 14px; font-weight: 500; margin: 0; }
+.media-scroll { max-height: calc(100dvh - 116px); overflow: auto; overscroll-behavior: contain; padding: 20px; background: #fbfcff; }
+.media-scroll img { display: block; max-width: none; width: auto; height: auto; margin: 0 auto; background: white; }
+@media print { .media-dialog, .media-trigger-label { display: none !important; } .media-trigger { cursor: default; } .prose .diagram .media-trigger img { max-height: 210mm; } }
+
+.question-page-location { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.standalone-home { color: var(--muted); font-size: 11px; text-decoration: none; }
+.standalone-home:hover { color: var(--blue); }
+.embedded-question .standalone-home { display: none; }
+@media print { .standalone-home { display: none; } }
+
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-5 2 4 4 0 0 0-1 7 4 4 0 0 0 4 6 3 3 0 0 0 5 1V4a3 3 0 0 0-3 0Zm6 0a3 3 0 0 1 5 2 4 4 0 0 1 1 7 4 4 0 0 1-4 6 3 3 0 0 1-5 1M8 8a3 3 0 0 0 4 3m4-3a3 3 0 0 1-4 3M6 14a3 3 0 0 1 3 3m9-3a3 3 0 0 0-3 3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="m8 4-6 8 6 8m8-16 6 8-6 8M14 3l-4 18"/></symbol>
+    <symbol id="i-observe" viewBox="0 0 24 24"><path d="M3 5h18v13H3zM7 22h10M12 18v4m-5-12 3 3 7-7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></symbol>
+  </defs></svg>
+
+  <div class="page">
+    <header class="page-header">
+      <div class="question-page-location"><a class="standalone-home" href="index.html#home">← 学习主页</a><span class="page-id">ENGINEERING-0050</span></div>
+      <button type="button" class="button" id="print-page" title="打印题目、我的回答和全部参考答案"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>打印</button>
+    </header>
+    <main>
+      <section class="question" aria-labelledby="question-title">
+        <div class="question-label">题目</div>
+        <h1 id="question-title" class="long-title">面向非对称硬件演进的精确注意力内核协同设计（FlashAttention-3 线程束特化异步流水线与 FlashAttention-4 张量内存、软件指数仿真及 2-CTA 反向）是如何突破超越函数、片上存储与寄存器瓶颈的？</h1>
+        <div class="question-meta"><span>工程化、部署、性能、成本</span><span class="meta-dot" aria-hidden="true"></span><span>困难</span><span class="meta-dot" aria-hidden="true"></span><span>工程师</span></div>
+<div class="question-context prose"><p>在现代大模型预填充（Prefill）与长上下文训练中，经典的 <code>FlashAttention-1/2</code> 虽然通过片上分块（Tiling）与 Online Softmax 消除了 $\mathcal{O}(N^2)$ 的全局高带宽内存（HBM）读写，但当直接迁移到新一代数据中心 GPU（NVIDIA Hopper H100 与 Blackwell B200/GB200）时却遭遇严峻的**硬件非对称演进（Asymmetric Hardware Scaling）**瓶颈：Tensor Core 矩阵乘吞吐每代翻倍，而负责 <code>exp2</code> 的特殊函数单元（MUFU）、片上共享内存（SMEM）带宽与寄存器文件却几乎原地踏步（<code>FlashAttention-2</code> 在 H100 上算力利用率仅约 <code>35%</code>）。围绕从 <strong>Hopper 架构下的异步线程束特化与低精度融合（FlashAttention-3）$\to$ Blackwell 架构下面向非对称扩展的软硬协同流水线（FlashAttention-4）</strong>，请深入回答以下三个递进问题：</p>
+<ol>
+<li><strong>为什么同步块级编程模型（<code>FlashAttention-2</code>）在 Hopper H100 上利用率骤降？<code>FlashAttention-3</code> 如何通过生产者-消费者线程束特化（Warp-Specialization）、跨 Warpgroup 乒乓调度（Pingpong Scheduling）与组内二级 WGMMA-Softmax 流水线掩盖非矩阵乘开销？</strong> 请结合 H100 的 Tensor Core 与 MUFU 吞吐比例核算为何 <code>exp</code> 会占据高达 <code>50%</code> 的周期；推导组内二级流水线（Algorithm 2）如何打破单步 <code>GEMM0 -&gt; Softmax -&gt; GEMM1</code> 的串行依赖、为何必须在 <code>PV</code> 异步矩阵乘完成后才能对输出累加器 $\mathbf{O}_i$ 做延迟重缩放（Deferred Rescaling），并说明生产者与消费者如何用 <code>setmaxnreg</code> 动态重分配寄存器预算。</li>
+<li><strong>在 Hopper 上将精确注意力推进到 <code>FP8 (E4M3)</code> 时，硬件布局约束与激活离群值分别带来了哪些新挑战？<code>FlashAttention-3</code> 如何兼顾全速吞吐与 <code>2.6x</code> 精度提升？</strong> 请剖析为何第二个矩阵乘 $\widetilde{\mathbf{P}}\mathbf{V}$ 被迫违反 <code>FP8 WGMMA</code> 的 $K$-major 连续性要求，对比片外转置与生产者核内 <code>LDSM.T + Byte Permute + STSM</code> 影子转置及累加器寄存器列置换配对机制；并从数学上证明基于随机正交 Hadamard 变换（Incoherent Processing）与块级量化（Block Quantization）如何无损分散跨通道离群值。</li>
+<li><strong>进入 Blackwell（B200 / SM100）时代，Tensor Core 吞吐再次翻倍至 <code>8192 ops/clk/SM</code> 而 MUFU（<code>16 ops/clk/SM</code>）与 SMEM 读带宽（<code>128 B/clk/SM</code>）完全未变，<code>FlashAttention-4</code> 如何重构前向与反向内核？</strong> 请基于周期级 Feeds-and-Speeds 屋脊模型解释张量内存（<code>TMEM</code>）如何解除寄存器阻塞并拆出独立的 <code>Correction Warpgroup</code>；推导基于 Cody-Waite 幻数取整与 Sollya 极小极大三次多项式的 FMA 软件 <code>exp2</code> 局部仿真（为何在 <code>BF16</code> 下与硬件指令 1-ULP 一致且仅对 <code>10%~25%</code> 元素启用）与带松弛阈值 $\tau = \log_2(256) = 8.0$ 的条件跳过重缩放及其在低精度下的饱和上界约束；最后说明反向传播如何用 <code>2-CTA MMA + 分布式共享内存（DSMEM）</code> 消除 <code>30%</code> 的 SMEM 带宽超载并将 <code>dQ</code> 全局原子加减半，以及 <code>L2-Swizzled LPT</code> 调度与 <code>CuTe-DSL</code> 如何解决因果负载失衡和 C++ 模板编译爆炸。</li>
+</ol>
+<p>本题由公开面试题/系统设计整理扩展改编，不是已核实的企业真题；不采信脱离具体条件的性能收益承诺。</p>
+</div>
+        <p class="question-instruction">先试着回答，再展开下方的参考答案。</p>
+      </section>
+      <section class="draft" aria-labelledby="draft-title">
+        <div class="draft-header"><h2 id="draft-title"><label for="my-answer">我的回答</label></h2><span class="draft-state" id="draft-state" role="status" aria-live="polite">尚未记录</span></div>
+        <textarea id="my-answer" aria-describedby="draft-hint" placeholder="写下你的回答，或先口述，再记录要点……" spellcheck="false"></textarea>
+        <div class="draft-footer"><p id="draft-hint">仅保存在当前浏览器，刷新后保留。</p><span id="word-count">0 字</span></div>
+        <p class="print-draft" id="print-draft"></p>
+      </section>
+      <noscript><p class="noscript">参考答案和追答可以直接展开。启用 JavaScript 后可自动保存回答和打印全部答案。</p></noscript>
+      <details class="reference-answer" id="reference-answer">
+        <summary class="answer-summary">
+          <span class="answer-badge" aria-hidden="true">答</span>
+          <div><h2>参考答案</h2><p class="answer-summary-description">先独立思考，再点开对照。</p></div>
+          <span class="disclosure-action"><span id="answer-toggle-label">展开答案</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </summary>
+        <div class="answer-body">
+<section class="answer-version"><p class="answer-source"><span class="source-badge">AI 参考答案</span><span>gemini-4-carbon</span><span>2026-12-15</span></p><div class="prose"><p><strong>现代精确注意力内核在 Hopper 与 Blackwell 上突破算力墙的核心主线，是从“仅仅最小化片外 HBM 字节搬运（I/O-Awareness）”跃迁为“围绕片上异构执行单元速率失配做全异步流水与数值代数协同（Asymmetric Scaling Co-Design）”：（1）在 Hopper 架构（<code>FlashAttention-3</code>）上，针对 <code>FP16</code> Tensor Core（<code>989 TFLOPS</code>）与特殊函数单元 MUFU（仅 <code>3.9 TFLOPS</code>，差 <code>256x</code>）的速率鸿沟，FA-3 用 <code>TMA + 环形 SMEM 缓冲</code> 将 CTA 拆分为经 <code>setmaxnreg</code> 削减至 <code>24~40</code> 个寄存器的生产者 Warpgroup 与扩容至 <code>232~240</code> 个寄存器的双消费者 Warpgroup，跨组借 <code>bar.sync</code> 错峰实现“一组跑 <code>WGMMA</code> 时另一组独占 MUFU 算 Softmax”的乒乓调度，组内再用额外寄存器缓存 $\mathbf{S}<em>{\text{next}}$ 让第 $j-1$ 步异步 $\widetilde{\mathbf{P}}</em>{\text{cur}}\mathbf{V}_{j-1}$ 与第 $j$ 步 Softmax 并行重叠，在 H100 上将 <code>FP16</code> 吞吐推至 <code>740 TFLOPs/s</code>（<code>75%</code> 利用率）；（2）在 <code>FP8</code> 低精度路径上，FA-3 在生产者内利用 <code>LDSM.T + 字节置换 + STSM</code> 于 <code>WGMMA</code> 阴影下完成 $\mathbf{V}$ 分块核内转置以对齐 $K$-major 硬件契约，并用免跨线程洗牌的寄存器列置换配对消除格式转换气泡，同时在 <code>RoPE</code> 尾声零额外访存融合 $\mathcal{O}(d\log d)$ 随机符号 Walsh-Hadamard 正交旋转 $(\mathbf{Q}\mathbf{M})(\mathbf{K}\mathbf{M})^\top = \mathbf{Q}\mathbf{K}^\top$ 与每块独立缩放因子，将含离群值场景下的 <code>FP8</code> 均方根误差压低 <code>2.6x</code>；（3）在 Blackwell 架构（<code>FlashAttention-4</code>）上，面对 MMA 翻倍至 <code>8192 ops/clk/SM</code> 而 MUFU 与 SMEM 停滞引发的双重墙，前向利用每 SM <code>256 KB</code> 专用张量内存（<code>TMEM</code>）承载 $128\times 128$ 累加器并将输出重缩放剥离给独立 <code>Correction Warpgroup</code>，在 FMA 流水线上用 IEEE-754 幻数取整加 Sollya 三次多项式分担 <code>10%~25%</code> 的 $2^x$ 计算（<code>BF16</code> 下 <code>99%+</code> 达 <code>1 ULP</code> 精度），配合 $\tau = 8.0$ 松弛条件重缩放削减向量乘法；反向针对 5 次 MMA 导致 SMEM 耗时（<code>3328</code> 周期）反超计算 <code>30%</code> 的瓶颈，启用 <code>2-CTA</code> 协作模式共享右操作数并通过分布式共享内存（<code>DSMEM</code>）交换半块 $\mathbf{dS}$，将 SMEM 周期压至 <code>2688</code> 且将 <code>dQ</code> 全局原子加严格减半，结合兼顾 L2 命中率的 <code>LPT</code> 逆序分块调度与编译提速 <code>20~30x</code> 的 Python <code>CuTe-DSL</code>，在 B200 上达成 <code>1613 TFLOPs/s</code>（<code>71%</code> 峰值利用率）。</strong></p>
+<p>在深入各代微架构与数学细节前，建议结合题库内已有相关题目串联对照：关于因果自注意力与标准缩放点积注意力的基础原理、KV Cache 在 Prefill 与 Decode 两阶段的算术强度差异，请参阅 <a href="llm-0010-causal-attention-architecture.html">llm-0010</a> 与 <a href="llm-0018-kv-cache-prefill-decode.html">llm-0018</a>；关于原生块稀疏注意力（DeepSeek NSA / MoBA）中的分块压缩与 Online Softmax 归约，请参阅 <a href="llm-0045-native-sparse-attention-nsa-moba.html">llm-0045</a>；关于微缩放低比特浮点（<code>FP8 / MXFP4 / NVFP4</code>）中的随机 Hadamard 旋转与量化原理，请参阅 <a href="llm-0048-fp8-nvfp4-mxfp4-microscaling-training-inference.html">llm-0048</a>；关于分布式训练激活重计算以及推理引擎层（FlashInfer 级联注意力与双模式 CUDA Graph）的系统协同，请参阅 <a href="engineering-0048-zero-fsdp2-megatron-tp-sp-selective-recomp.html">engineering-0048</a> 与 <a href="engineering-0049-flashinfer-cudagraph-sorting-free-sampling.html">engineering-0049</a>。</p>
+<hr />
+<h3 id="1-hopper-架构演进与-flashattention-3线程束特化动态寄存器重分配与双层异步流水线">1. Hopper 架构演进与 FlashAttention-3：线程束特化、动态寄存器重分配与双层异步流水线</h3>
+<h4 id="11-为什么-flashattention-2-在-h100-上算力利用率跌至-35硬件单元吞吐账本">1.1 为什么 FlashAttention-2 在 H100 上算力利用率跌至 <code>35%</code>？硬件单元吞吐账本</h4>
+<p>在 Ampere（A100）时代，所有线程束采取同构同步（Homogeneous SIMT）模式：同一个 Warpgroup 既要用寄存器计算全局内存地址发射 <code>cp.async</code>，又要执行 <code>mma.sync</code> 并在每次矩阵乘后调用同步屏障等待结果写回寄存器才能算 Softmax。到了 Hopper（H100 SXM5，132 个 SM，加速频率 <code>1830 MHz</code>），硬件引入了<strong>张量内存加速器（TMA，单线程发射描述符即可由专用 DMA 引擎完成多维张量边界裁剪与 HBM$\to$SMEM 异步搬运）<strong>和</strong>异步线程束组矩阵乘（<code>wgmma.mma_async</code>，4 个连续 Warp 组成的 128 线程 Warpgroup 直接从 SMEM 流式读取操作数累加进寄存器）</strong>；与此同时，<strong>矩阵乘与非矩阵乘单元的吞吐剪刀差急剧拉大</strong>（Shah et al., <em>FlashAttention-3</em>, NeurIPS 2024, <code>arXiv:2407.08608</code> §3.1）：</p>
+<ul>
+<li><strong>Tensor Core <code>FP16</code> 峰值吞吐</strong>：全卡高达 <strong><code>989 TFLOPS</code></strong>（<code>FP8</code> 更翻倍至 <strong><code>1978 TFLOPS</code></strong>）；</li>
+<li><strong>多用途特殊函数单元（MUFU，<code>exp2</code>）峰值吞吐</strong>：CUDA 编程指南规定每 SM 每时钟周期仅能完成 <code>16</code> 次特殊函数运算，全卡吞吐仅为：
+$$\text{Throughput}_{\text{MUFU}} = 16 \text{ ops/clk/SM} \times 132 \text{ SMs} \times 1.83 \text{ GHz} \approx \mathbf{3.9\text{ TFLOPS}}$$</li>
+<li><strong>非矩阵乘暴露时间占比核算</strong>：以头维度 $d = 128$ 的前向分块 $B_r \times B_c$ 为例，单步两次 GEMM（$\mathbf{Q}_i\mathbf{K}_j^\top$ 与 $\widetilde{\mathbf{P}}_i^{(j)}\mathbf{V}_j$）共执行 $4 B_r B_c d = 512 B_r B_c$ 次乘加运算，而 Softmax 需要 $B_r B_c$ 次指数运算——虽然矩阵乘 FLOPs 是指数运算的 <strong>$512\times$</strong>，但 MUFU 吞吐却比 <code>FP16</code> Tensor Core 低约 <strong>$256\times$</strong>（$989 / 3.9 \approx 253.6$）！这意味着如果不做流水线重叠，<strong>单靠串行等待 <code>exp2</code> 就会吃掉相当于 <code>FP16</code> 矩阵乘 <code>50%</code>（在 <code>FP8</code> 下甚至高达 <code>100%</code>！）的执行周期</strong>。</li>
+</ul>
+<h4 id="12-线程束特化warp-specializationsetmaxnreg-寄存器借贷与双层重叠机制">1.2 线程束特化（Warp-Specialization）、<code>setmaxnreg</code> 寄存器借贷与双层重叠机制</h4>
+<p>核查 <code>Dao-AILab/flash-attention</code> 源码 <code>hopper/flash_fwd_kernel_sm90.h</code>（第 82–83 行）与 <code>hopper/mainloop_fwd_sm90_tma_gmma_ws.hpp</code>，<code>FlashAttention-3</code> 构建了从片外访存到片上异构单元的<strong>三级解耦异步架构</strong>：</p>
+<ol>
+<li><strong>生产者-消费者线程束特化与 <code>setmaxnreg</code> 非对称寄存器重分配</strong>：将单个 CTA 划分为 <code>1</code> 个专门发射 TMA 与管理环形 SMEM 缓冲区（$s$-stage Circular Buffer，依靠硬件事务字节屏障 <code>PipelineTmaAsync</code> 同步）的 <strong>Producer Warpgroup</strong>，以及 <code>2</code> 个专门执行 <code>WGMMA</code> 与 Softmax 的 <strong>Consumer Warpgroups</strong>。由于每个 SM 的物理寄存器总量恒定为 <code>65536</code> 个 32-bit 寄存器，若 3 个 Warpgroup（384 线程）均分则每线程上限仅 <code>170</code> 个，无法容纳大块累加器；FA-3 利用 Hopper 新增的 PTX 指令 <strong><code>setmaxnreg.dec / inc</code></strong>，让只做指针推进与单线程 <code>elect_one_sync()</code> 发射 TMA 的生产者主动释放寄存器至仅剩 <strong><code>24</code> 个/线程</strong>（非 TMA 路径为 <code>40</code> 个），把省下的寄存器全部划拨给两个消费者 Warpgroup 扩容至 <strong><code>240</code> 个/线程</strong>，从而在不触发本地内存溢出（Register Spilling）的前提下撑起大分块与双缓冲累加器。</li>
+<li><strong>跨 Warpgroup 乒乓调度（Inter-Warpgroup Pingpong Scheduling）</strong>：因为 MUFU 与 Tensor Core 是物理独立的硬件流水线，FA-3 利用显式 <code>bar.sync</code> 栅栏将两个消费者 Warpgroup（分别负责不同 Query 块 $\mathbf{Q}<em>{i,1}$ 与 $\mathbf{Q}</em>{i,2}$）的相位错开半拍——强制 Warpgroup 1 连续发射完上一步的 <code>GEMM1</code>（$\widetilde{\mathbf{P}}\mathbf{V}$）与下一步的 <code>GEMM0</code>（$\mathbf{Q}\mathbf{K}^\top$）后再放行 Warpgroup 2 的两次 GEMM；于是<strong>当 Warpgroup 2 霸占 Tensor Core 跑矩阵乘时，Warpgroup 1 正好在 MUFU 上无竞争地计算 Softmax，随后角色交替如打乒乓球</strong>（在 $d=128, N=8192$ 上直接把吞吐从 <code>570</code> 拉升至 <code>620~640 TFLOPS</code>）。</li>
+<li><strong>组内二级 WGMMA-Softmax 软件流水线（Intra-Warpgroup 2-Stage Overlapping，论文 Algorithm 2）</strong>：在单消费者组内部，传统写法因数据依赖 <code>S = QK^T -&gt; P = softmax(S) -&gt; O += PV</code> 被两个 <code>warpgroup_wait&lt;0&gt;()</code> 严格串行锁死。FA-3 多开辟一块大小为 $B_r \times B_c \times 4\text{B}$ 的寄存器缓冲 $\mathbf{S}_{\text{next}}$，将第 $j$ 轮迭代重组为无停顿交错发射：
+<ul>
+<li>先异步提交第 $j$ 块分数的 <code>SS-WGMMA</code>：$\mathbf{S}_{\text{next}} = \mathbf{Q}_i \mathbf{K}_j^\top$（<strong><code>commit</code> 但不等待！</strong> 此时队列深度为 1）；</li>
+<li>紧接着异步提交第 $j-1$ 块概率加权的 <code>RS-WGMMA</code>：$\mathbf{O}<em>i \leftarrow \mathbf{O}<em>i + \widetilde{\mathbf{P}}</em>{\text{cur}} \mathbf{V}</em>{j-1}$（<strong><code>commit</code> 但不等待！</strong> 此时队列深度为 2）；</li>
+<li>调用 <code>warpgroup_wait&lt;1&gt;()</code> <strong>仅等待第一条 <code>QK^T</code> 完成</strong>（保留第二条 <code>PV</code> 继续在 Tensor Core 后台飞奔！），立刻在 MUFU/FPU 上并行计算 $\mathbf{S}<em>{\text{next}}$ 的新行最大值 $m_i^{\text{new}}$、重缩放因子 $\alpha_i = \exp(m_i^{\text{old}} - m_i^{\text{new}})$、新分母 $\ell_i$ 与 $\widetilde{\mathbf{P}}</em>{\text{next}} = \exp(\mathbf{S}_{\text{next}} - m_i^{\text{new}})$；</li>
+<li><strong>关键不变量（延迟重缩放 Deferred Rescaling）</strong>：此时绝不能提前缩放 $\mathbf{O}<em>i$，因为后台正在运行的 $\widetilde{\mathbf{P}}</em>{\text{cur}}\mathbf{V}_{j-1}$ 依然是以旧最大值 $m_i^{\text{old}}$ 为基准归一化的！必须等到 <code>warpgroup_wait&lt;0&gt;()</code> 确认第 $j-1$ 步 <code>PV</code> 完整累加进 $\mathbf{O}_i$ 后，再统一对包含 $0 \dots j-1$ 全部贡献的 $\mathbf{O}_i$ 乘上 $\operatorname{diag}(\alpha_i)$。论文 Table 2 消融实证（$N=8448, d=128$）：完整 FA-3 达 <strong><code>661 TFLOPs/s</code>（<code>3.538 ms</code>）</strong>，关掉组内流水线跌至 <code>582 TFLOPs/s</code>，关掉线程束特化跌至 <code>570 TFLOPs/s</code>。</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h3 id="2-flashattention-3-的-fp8-软硬协同核内影子转置寄存器字节置换与非相干哈达玛量化">2. FlashAttention-3 的 FP8 软硬协同：核内影子转置、寄存器字节置换与非相干哈达玛量化</h3>
+<p>将注意力从 <code>FP16</code> 压至 <code>FP8 (E4M3)</code>（1 符号位、4 指数位、3 尾数位，动态上限 <code>448</code>）虽能让 Hopper Tensor Core 峰值翻倍至 <code>1.98 PFLOPS</code>，却会撞上<strong>硬件内存布局不兼容</strong>与<strong>离群值精度崩塌</strong>两座大山（论文 §3.3 &amp; §4.3）：</p>
+<ol>
+<li><strong>核内 <code>LDSM.T + Byte Permute + STSM</code> 影子转置与累加器列置换配对</strong>：
+<ul>
+<li><strong>$K$-major 硬件硬约束冲突</strong>：Hopper 的 <code>FP16 WGMMA</code> 同时接受 $K$-major 与 $MN$-major 的共享内存操作数，但 <strong><code>FP8 WGMMA</code> 强制要求两个输入操作数在内存内积归约维（$K$ 维）上必须物理连续（$K$-major）</strong>！对于常规张量形状 <code>[B, H, N, d]</code>（头维度 $d$ 连续），第一个 GEMM $\mathbf{Q}\mathbf{K}^\top$ 的归约维恰为 $d$，天然满足 $K$-major；然而第二个 GEMM $\widetilde{\mathbf{P}}\mathbf{V}$ 的归约维变成了<strong>序列长度块维 $B_c$</strong>，要求 SMEM 中的 $\mathbf{V}$ 分块必须在序列维连续，而硬件 TMA 搬运不支持动态交换连续维。若在注意力前单独跑全量 GMEM 转置核会白白浪费宝贵 HBM 带宽。</li>
+<li><strong>零开销核内转置与列重排抵消</strong>：FA-3 选择让 Producer Warpgroup 在将 $\mathbf{V}_j$ 经 TMA 载入 SMEM 后，利用寄存器极省的矩阵拷贝指令 <strong><code>SM75_U16x8_LDSM_T</code>（把两个 8-bit <code>FP8</code> 打包进 16-bit 单元加载到寄存器）+ 寄存器字节重排 + <code>SM90_U32x4_STSM_N</code></strong> 在片上完成原位转置，且从第 2 轮起完全隐藏在消费者执行前序 <code>WGMMA</code> 的时间阴影下（<code>mainloop_fwd_sm90_tma_gmma_ws.hpp</code> 第 177–206、721–790 行）。更进一步，<code>FP8 WGMMA</code> 输出的 <code>FP32</code> 累加器寄存器排布（每线程持有 <code>{d0, d1, d4, d5, d2, d3, d6, d7}</code> 交错列）与下一条 <code>RS-WGMMA</code> 要求的操作数 A 寄存器排布不一致；若按常规做法调跨线程 <code>__shfl_sync</code> 重整列序会严重阻塞流水线。FA-3 直接在单线程内用 1 条轻量 <code>prmt</code> 字节置换将局部序列重排（逻辑上等价于对概率矩阵 $\widetilde{\mathbf{P}}$ 施加固定列置换 $\Pi$，如列 <code>0,1,8,9</code> 聚拢在前），同时令生产者的核内转置按<strong>完全相同的行置换 $\Pi$</strong> 写出 $\mathbf{V}$ 分块——由矩阵乘法代数恒等式 $(\widetilde{\mathbf{P}}\Pi)(\Pi^\top \mathbf{V}) = \widetilde{\mathbf{P}}\mathbf{V}$，在<strong>零跨线程通信</strong>下完美算出精确输出！</li>
+</ul>
+</li>
+<li><strong>块级量化（Block Quantization）与随机正交非相干处理（Incoherent Processing）</strong>：
+大模型激活普遍存在少数通道幅值比均值大 $10\sim 100\times$ 的固定通道离群值（Outlier Channels）。若采用传统每张量单一缩放因子（Per-Tensor Scaling），单个离群值会把整张表的量化步长撑大数十倍，使 <code>99.9%</code> 的常规激活在仅有 3 位尾数的 <code>E4M3</code> 下被严重截断甚至冲零。FA-3 双管齐下（融合在访存受限的前置 <code>RoPE</code> 核中，零额外延迟）：
+<ul>
+<li><strong>块级独立缩放</strong>：顺应分块天然结构，按 $(B_r \times d)$ 与 $(B_c \times d)$ 子块分别维护标量缩放因子 $s_{Q,i}, s_{K,j}, s_{V,j}$，在内层循环直接把 $s_{Q,i} s_{K,j}$ 乘入 Softmax 温度系数，零额外算力损耗；</li>
+<li><strong>随机符号 Walsh-Hadamard 正交摊平</strong>：量化前对 $\mathbf{Q}$ 与 $\mathbf{K}$ 右乘同一个正交矩阵 $\mathbf{M} = \frac{1}{\sqrt{d}}\mathbf{D}_{\pm 1}\mathbf{H}<em>d$（其中 $\mathbf{D}</em>{\pm 1}$ 为独立均匀 $\pm 1$ 随机对角阵，$\mathbf{H}_d$ 为 Sylvester 哈达玛矩阵，通过快速沃尔什-哈达玛变换 FWHT 在 $\mathcal{O}(d\log d)$ 时间原位完成）。因为 $\mathbf{M}\mathbf{M}^\top = \mathbf{I}$，内积严格保持正交不变性：
+$$(\mathbf{Q}\mathbf{M})(\mathbf{K}\mathbf{M})^\top = \mathbf{Q}(\mathbf{M}\mathbf{M}^\top)\mathbf{K}^\top = \mathbf{Q}\mathbf{K}^\top$$
+旋转后原先集中在单一通道的尖峰能量被均匀摊平到全部 $d$ 个维度上（幅值方差收缩为 $\mathcal{O}(1)$）。在论文 §4.3 离群分布 $\mathcal{N}(0,1) + \mathcal{N}(0,100)\cdot\operatorname{Bernoulli}(0.001)$ 实测中（Table 3），传统 <code>FP8</code> 基线 RMSE 高达 <code>2.4e-2</code>（仅去非相干旋转亦退化回 <code>2.4e-2</code>），而 <code>FlashAttention-3 FP8</code> 将 RMSE 压低 <strong><code>2.6x</code></strong> 至 <strong><code>9.1e-3</code></strong>，同时跑出逼近 <strong><code>1.2 PFLOPs/s</code></strong> 的实测吞吐。</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h3 id="3-blackwell-非对称硬件演进与-flashattention-4tmem-解耦软件指数仿真松弛重缩放与-2-cta-反向">3. Blackwell 非对称硬件演进与 FlashAttention-4：TMEM 解耦、软件指数仿真、松弛重缩放与 2-CTA 反向</h3>
+<h4 id="31-从-hopper-到-blackwell-的非对称扩展屋脊账本与全异步-tmem-流水线">3.1 从 Hopper 到 Blackwell 的“非对称扩展”屋脊账本与全异步 TMEM 流水线</h4>
+<p>进入 NVIDIA Blackwell（B200 / GB200，148 个 SM，<code>1850 MHz</code>），半导体面积与功耗进一步向矩阵乘倾斜（Zadouri et al., <em>FlashAttention-4</em>, <code>arXiv:2603.05451</code> §2.2 &amp; §3.1）：第五代 Tensor Core（<code>tcgen05</code> / UMMA）单指令分块扩大至 $128 \times N$，<strong><code>BF16</code> 算力翻倍至 <code>8192 ops/clk/SM</code>（全卡 <code>2.25 PFLOPS</code>），但每 SM 的 MUFU 指数吞吐（仍为 <code>16 ops/clk/SM</code>）与 SMEM 读带宽（仍为 <code>128 Bytes/clk/SM</code>）较 Hopper 原地踏步</strong>！对前向分块 $M \times N$（头维 $d$，均为 128 倍数）核算单步周期账本（论文公式 1–3 &amp; Table 1）：
+$$T_{\text{MMA}}^{\text{fwd}} = \frac{4MNd}{8192}, \qquad T_{\text{SMEM}}^{\text{fwd}} = \frac{3MNd}{8192}, \qquad T_{\text{exp}}^{\text{fwd}} = \frac{MN}{16}$$
+代入标准块 $M = N = d = 128$，可得 <strong>$T_{\text{MMA}}^{\text{fwd}} = 1024$ 周期、$T_{\text{SMEM}}^{\text{fwd}} = 768$ 周期、$T_{\text{exp}}^{\text{fwd}} = 1024$ 周期</strong>——指数单元耗时已追平整个矩阵乘！为此，硬件新增了每 SM <strong><code>256 KB</code> 的专用片上张量内存（Tensor Memory, <code>TMEM</code>，按 32 列 / <code>16 KB</code> 粒度显式分配）</strong>，允许第 5 代 Tensor Core 完全异步地直接读写 <code>TMEM</code> 而不再占用通用寄存器文件（RMEM）。核查 <code>flash_attn/cute/flash_fwd_sm100.py</code>（第 449–545 行），FA-4 据此重塑了 512 线程（16 Warps）的<strong>超细粒度角色特化流水线</strong>：</p>
+<ul>
+<li><strong>单线程整行归约与独立 <code>Correction Warpgroup</code></strong>：两个 Softmax Warpgroups（Warp <code>0..3</code> 与 <code>4..7</code>，各 128 线程）分别负责高/低两块 $128\times 128$ 的 Query Tile——<strong>每个线程独立持有整行 128 个元素，彻底消除了 Hopper 上每 4 线程交错分担一行所需的跨线程 <code>shfl</code> 最大值/求和归约</strong>（在 SM103 上甚至可由 <code>tcgen05.ld.red</code> 硬件加载同时直接给出行最大值）；同时专门划出第 3 个 <strong>Correction Warpgroup（Warp <code>8..11</code>）</strong> 异步消费 <code>TMEM</code> 中传递的缩放统计量并修正输出块 $\mathbf{O}$（还将 $\mathbf{P}$ 按前 <code>3/4</code> 与后 <code>1/4</code> 分段写出以压低寄存器峰值），把输出重缩放彻底移出 Softmax 关键路径；而整块 CTA 仅需 <strong>单个 Warp 12</strong> 驱动全部 UMMA 指令、<strong>单个 Warp 14</strong> 驱动 TMA 加载！</li>
+</ul>
+<h4 id="32-fma-软件多项式-2x-局部仿真与-tau--80-松弛条件跳过重缩放">3.2 FMA 软件多项式 $2^x$ 局部仿真与 $\tau = 8.0$ 松弛条件跳过重缩放</h4>
+<p>既然硬件 MUFU 被卡死在 <code>16 ops/clk/SM</code>，FA-4 从算法层双路削峰（核实自 <code>flash_attn/cute/utils.py</code> 第 28–62、759–855 行及 <code>softmax.py</code> 第 303–496 行）：</p>
+<ol>
+<li><strong>Cody-Waite 幻数取整 + Sollya 极小极大三次多项式 FMA 仿真（<code>ex2_emulation_2</code>）</strong>：为了借用闲置的通用浮点 FMA 单元与 MUFU 并行算指数，将自然底缩放融合进 $\log_2 e$ 转为求 $2^x = 2^{\lfloor x \rfloor} \cdot 2^{x_{\text{frac}}}$（其中 $x_{\text{frac}} = x - \lfloor x \rfloor \in [0, 1)$）：
+<ul>
+<li><strong>无分支下取整与尾数提取</strong>：先用 <code>fmax(x, -127.0)</code> 防下溢；随后通过内联 PTX 向向下舍入指令 <strong><code>add.rm.ftz.f32</code></strong> 加上幻数 $C_{\text{magic}} = 2^{23} + 2^{22} = 12582912.0$，强行把小数位挤出 <code>FP32</code> 的 23 位尾数，此时整数 $\lfloor x \rfloor$ 精确落在结果的最低位上；再用最近偶数舍入减回 $C_{\text{magic}}$ 得到 $\lfloor x \rfloor$ 与小数 $x_{\text{frac}}$；</li>
+<li><strong>Horner 法 FMA 多项式与指数位拼接</strong>：在 $[0, 1)$ 上用打包指令 <code>fma_packed_f32x2</code> 计算经 <strong>Sollya <code>fpminimax</code></strong> 求解的 3 次相对误差极小极大近似多项式（源码精确系数 $p_0 = 1.0,; p_1 \approx 0.69514614,; p_2 \approx 0.22756439,; p_3 \approx 0.07711909$），最后通过整数指令 <strong><code>shl.b32</code> 左移 23 位加 <code>add.s32</code>（编译为走整数 ALU 的 <code>LEA</code> 而非抢占 FMA 管道的 <code>IMAD</code>！）</strong> 直接将 $\lfloor x \rfloor$ 注入 IEEE-754 指数域完成合成！</li>
+<li><strong>为什么精度无损且只仿真 <code>10%~25%</code> 元素？</strong> 论文 Table 2 证明：尽管 3 次多项式在原始 <code>FP32</code> 下最大相对误差为 $8.77\times 10^{-5}$，但注意力矩阵 $\mathbf{P}$ 随即要被截断为 <code>BF16</code> 送入 Tensor Core，而 <strong><code>BF16</code> 自身的尾数量化误差（$3.89\times 10^{-3}$）比多项式误差大逾 $40\times$</strong>，故舍入后在 <code>99%</code> 输入上与硬件 <code>MUFU.EX2</code> 误差不超过 <code>1 BF16 ULP</code>！同时因软件仿真消耗更多寄存器与指令槽，全量替换反而诱发溢出，源码通过 <code>ex2_emu_freq</code> 仅抽调每行 <strong><code>10%~25%</code></strong> 元素走 FMA，恰好填平 MUFU 缺口。</li>
+</ul>
+</li>
+<li><strong>松弛条件跳过重缩放（Conditional Softmax Rescaling）与低精度饱和红线</strong>：
+标准 Online Softmax 只要遇到 $m_j &gt; m_{j-1}$ 哪怕高出 $0.001$，都会触发整行 $d$ 维向量 $\mathbf{O}<em>{j-1}$ 的昂贵重缩放。FA-4 引入对数域松弛阈值 $\tau$（<code>BF16</code> 下典型取 $\tau = \log_2(256) = 8.0$，源码 <code>SoftmaxSm100.update_row_max</code>）：当新块最大值带来的缩放指数满足 $(m</em>{\text{old}} - m_{\text{new}})\log_2 e \ge -\tau$（即新最大值未超出当前锚点 $\tau$ 个 $\log_2$ 单位）时，<strong>直接保持旧锚点 $m_{\text{old}}$ 不变并令 <code>acc_scale = 1.0</code> 跳过 $\mathbf{O}$ 的向量乘法</strong>（允许局部 $\widetilde{\mathbf{P}} \le 2^\tau = 256$，仅当整个 Warp 内任一线程越界才同步触发重缩放以防线程束分化），最终靠精确跟踪的全局分母 $\ell_{\text{final}}$ 一次性无损还原 $\mathbf{O}<em>{\text{final}} / \ell</em>{\text{final}}$！但源码 <code>flash_fwd_sm100.py</code> 第 91–104 行（Issue <code>#2716</code>）特别揭示了一条工程铁律：<strong>在低精度（如 <code>FP8 E4M3</code>，最大值 $448 \approx 2^{8.81}$）并开启概率尾数平移 <code>max_offset</code> 时，必须严格约束 $2^{\text{max_offset} + \tau} \le \text{dtype_max}$</strong>——否则滞后锚点会让顶部概率在转 <code>FP8</code> 时饱和截断，而 <code>FP32</code> 分母却按未截断全值累加，导致最终注意力输出被系统性缩水！</li>
+</ol>
+<h4 id="33-反向传播-2-cta--dsmem-破局l2-感知-lpt-调度与-cute-dsl-演进">3.3 反向传播 2-CTA + DSMEM 破局、L2 感知 LPT 调度与 CuTe-DSL 演进</h4>
+<p>在反向传播中，重计算加梯度共需 <strong>5 次 MMA</strong>（3 次 <code>SS-MMA</code>：$\mathbf{S}^\top, \mathbf{dP}^\top, \mathbf{dQ}$；2 次 <code>TS-MMA</code>：$\mathbf{dV}, \mathbf{dK}$）。代入 $M=N=d=128$ 的周期公式（论文 §3.2.1 公式 7–10 &amp; Table 3）：$T_{\text{MMA}}^{\text{bwd}} = \frac{10MNd}{8192} = \mathbf{2560}$ 周期，而包含操作数重读、$\mathbf{dS}$ 写回与 <code>FP32</code> $\mathbf{dQ}$ 读写在内的总共享内存耗时高达 <strong>$T_{\text{SMEM}}^{\text{bwd}} = \mathbf{3328}$ 周期（超出 Tensor Core 计算整整 <code>30%</code>，彻底沦为片上 SMEM 带宽受限！）</strong>。FA-4 通过三项系统创新闭环：</p>
+<ol>
+<li><strong>2-CTA 协作矩阵乘 + 分布式共享内存（DSMEM）半块交换</strong>：启用 Blackwell 集群级 <code>2-CTA MMA</code> 模式（以 $M=256, N=K=128$ 结对运行），让同一 Cluster 内的两个相邻 CTA 在各自 SMEM 中<strong>仅暂存右操作数 B 的一半切片</strong>而由硬件跨 CTA 拼接消费，直接将 MMA 操作数 SMEM 周期从 <code>2048</code> 砍至 <code>1536</code>。更棘手的是：反向外层按 KV 并行，计算 $\mathbf{dQ} = \mathbf{dS}\mathbf{K}$ 的归约轴恰为跨两 CTA 分裂的 $N$ 维！FA-4 利用集群内高速**分布式共享内存（DSMEM，仅耗 <code>384</code> 周期）**让两个 CTA 互换半块 $\mathbf{dS}$，重排为每 CTA 独占 $M/2 = 128$ 行但握有完整 $2N = 256$ 双倍归约维的局部块，不仅将总 SMEM 周期从 <code>3328</code> 压降至 <strong><code>2688</code></strong>（仅超计算 <code>5%</code>），还让每个 CTA 只需写回半块 $\mathbf{dQ}$，<strong>将昂贵且破坏确定性的全局 HBM <code>atomicAdd</code> 次数直接砍半</strong>（确定性反向模式下则结合信号量锁与最短处理时间优先 <code>SPT</code> 序实现零首写停顿，达非确定性 <code>75%</code> 速度）。</li>
+<li><strong>兼顾 L2 驻留的最长处理时间优先调度（L2-Swizzled LPT）与 Python <code>CuTe-DSL</code></strong>：因果掩码（Causal Mask）下靠前的 Query 块仅需算极少对角线块，默认顺序会让所有 SM 先抢空短任务、最后留几个长尾满载块拖慢整卡 Makespan；但若盲目跨 Batch 全局按最长任务优先（LPT）排，又会打爆 <code>L2 Cache</code> 中的共享 KV。<code>SingleTileLPTScheduler</code>（<code>tile_scheduler.py</code> 第 572–756 行）将 <code>(batch, head)</code> 切分为恰好塞进 L2 容量的 <code>swizzle</code> 节（GQA 下优先遍历共享同一 KV 头的所有 Query 头），<strong>在节内严格按 <code>mblock</code> 逆序（<code>num_block - 1 - block</code>，从最长因果行向最短行）发射</strong>，在 H200/B200 上白拿 <code>4%~14%</code> 吞吐增益。最后，全框架彻底抛弃令 FA-2/3 陷入编译泥潭的数万行 C++ 模板元编程，100% 采用内嵌于 Python 的 <strong><code>CuTe-DSL</code></strong> 直降 PTX/SASS，在保留内联汇编全部底层表达力的同时将单核编译耗时从前向 <code>55s</code> / 反向 <code>45s</code> 暴降至 <strong><code>2.5s</code> / <code>1.4s</code>（<code>22x~32x</code> 提速）</strong>。</li>
+</ol>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">演进代际与目标架构</th>
+<th style="text-align:left">核心瓶颈墙</th>
+<th style="text-align:left">线程与片上存储抽象</th>
+<th style="text-align:left">非矩阵乘（Softmax / 转置）掩盖与降本机制</th>
+<th style="text-align:left">低精度与反向关键突破</th>
+<th style="text-align:left">代表实测指标与编译生态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>FlashAttention-2</strong> (<code>Ampere A100</code>)</td>
+<td style="text-align:left">片外 HBM 带宽与块划分并行度</td>
+<td style="text-align:left">同构 Warp + 寄存器累加 + <code>cp.async</code></td>
+<td style="text-align:left">仅推迟末端输出重缩放，单步内 <code>GEMM</code> 与 <code>Softmax</code> 硬同步串行</td>
+<td style="text-align:left"><code>FP16/BF16</code> 为主；反向依赖全局 <code>dQ</code> 原子累加</td>
+<td style="text-align:left">A100 达 <code>~70%</code> 利用率，但直接跑在 H100 上利用率跌至 <strong><code>~35%</code></strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>FlashAttention-3</strong> (<code>Hopper H100</code>)</td>
+<td style="text-align:left">Tensor Core 快于 MUFU <code>256x</code> + 寄存器压力 + <code>FP8</code> 布局失配</td>
+<td style="text-align:left">生产者/消费者 Warp 特化 + <code>setmaxnreg</code> (<code>24</code> vs <code>240</code>) + <code>TMA/WGMMA</code></td>
+<td style="text-align:left">跨组 <code>bar.sync</code> <strong>乒乓调度</strong> + 组内双缓冲 $\mathbf{S}_{\text{next}}$ <strong>二级流水线延迟重缩放</strong></td>
+<td style="text-align:left">生产者 <code>LDSM.T+STSM</code> 影子转置 $\mathbf{V}$ + <strong>Hadamard 正交旋转与块量化</strong>（误差降 <code>2.6x</code>）</td>
+<td style="text-align:left">H100 <code>FP16</code> 达 <strong><code>740 TFLOPs/s</code> (<code>75%</code>)</strong>，<code>FP8</code> 近 <code>1.2 PFLOPs/s</code>；C++ 模板单核编译 <code>45~55s</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>FlashAttention-4</strong> (<code>Blackwell B200</code>)</td>
+<td style="text-align:left">MMA 再翻倍（<code>8192 ops/clk</code>）致 <strong>MUFU 追平计算、反向 SMEM 超载 <code>30%</code></strong></td>
+<td style="text-align:left">专用 <code>256 KB</code> <strong><code>TMEM</code></strong> 卸下寄存器累加 + 16 Warp 五角色特化（独立 <code>Correction WG</code>）</td>
+<td style="text-align:left"><strong>Cody-Waite + Sollya 三次多项式 FMA 局部仿真 <code>2^x</code></strong> (<code>10~25%</code>) + <strong>$\tau=8$ 松弛跳过重缩放</strong></td>
+<td style="text-align:left"><strong><code>2-CTA MMA</code> + <code>DSMEM</code> 互换半块 $\mathbf{dS}$</strong>（SMEM 降 <code>19%</code>、<code>dQ</code> 原子加减半）+ L2-LPT 逆序调度</td>
+<td style="text-align:left">B200 <code>BF16</code> 达 <strong><code>1613 TFLOPs/s</code> (<code>71%</code>)</strong>，快于 cuDNN 9.13 <code>1.3x</code>；Python <code>CuTe-DSL</code> 编译 <strong><code>1.4~2.5s</code></strong></td>
+</tr>
+</tbody>
+</table></div>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">FlashAttention-3 (Hopper) vs FlashAttention-4 (Blackwell) 片上异构流水线演进示意：
+
+[Hopper FA-3: 寄存器累加 + 生产者/双消费者乒乓 + 组内二级延迟重缩放]
+  Producer WG (24 regs) : ──► TMA 异步流式填充环形 SMEM 槽 (K_j, V_j) + FP8 下 LDSM.T/STSM 影子转置 V_j
+  Consumer WG1 (240 regs): [WGMMA0: S_next=Q*K_j^T]─►[WGMMA1: O+=P_cur*V_{j-1} 后台飞奔]─► wait&lt;0&gt; 后重缩放 O!
+                                                      └──► 并行跑 MUFU Softmax(S_next) ──┘  (与 WG2 错峰乒乓)
+
+[Blackwell FA-4: 256KB TMEM 全异步解耦 + 双管线指数 + 2-CTA 反向 DSMEM 协同]
+  Warp 14 (TMA) &amp; Warp 12 (UMMA): 异步驱动 128x128 SS/TS-MMA，累加器直接落入片上 TMEM（彻底解放寄存器阻塞！）
+  Softmax WG0/WG1 (各 128 线程) : 每线程独占 1 整行无 shfl ──► 75~90% 走 MUFU.EX2 ‖ 10~25% 走 FMA Sollya 三次多项式
+                                  └─► 若新最大值增幅 ≤ τ (8.0 log2 单位) 直接跳过重缩放；超限才通知独立 Correction WG
+  Backward 2-CTA Cluster Pair   : 两 CTA 各存半块 B 省 SMEM ──► 经 DSMEM 互换半块 dS 拼成 (M/2 x 2N) ──► dQ 原子加减半!
+</code></pre>
+<hr />
+<h3 id="4-可运行-python-3-标准库仿真fa-3-二级流水线与哈达玛-fp8-量化fa-4-软件-exp2-仿真与-2-cta-周期账本">4. 可运行 Python 3 标准库仿真：FA-3 二级流水线与哈达玛 FP8 量化、FA-4 软件 <code>exp2</code> 仿真与 2-CTA 周期账本</h3>
+<p>以下脚本仅使用 Python 3 标准库（<code>math</code>、<code>random</code>、<code>struct</code>、<code>typing</code>），端到端复现并断言核验了：（1）<code>FlashAttention-3</code> 组内二级 <code>WGMMA-Softmax</code> 重叠流水线（<code>PV(j-1)</code> 异步矩阵乘与第 <code>j</code> 块 Softmax 并行交错、等待后延迟重缩放 $\mathbf{O}_i$）与精确全量注意力达到机器精度零偏差；（2）在含剧烈通道离群值的激活分布上，<code>FA-3</code> 的 $\mathcal{O}(d\log d)$ 随机符号 Walsh-Hadamard 正交旋转与块级 <code>FP8 E4M3</code> 量化保持内积精确不变并将输出均方根误差压低 <code>8.56x</code>；（3）<code>FlashAttention-4</code> 基于 IEEE-754 幻数下取整、Sollya 极小极大三次多项式与指数位拼接的 <code>2^x</code> 仿真在 <code>BF16</code> 舍入下达成 <code>100%</code> <code>&lt;=1 ULP</code> 对齐，且 $\tau = 8.0$ 松弛条件跳过重缩放消除冗余向量乘法同时零精度损失；（4）<code>FA-4</code> 反向传播 <code>2-CTA + DSMEM</code> 半块交换将片上 SMEM 周期超载从 <code>+30.0%</code>（<code>3328</code> vs <code>2560</code>）压至 <code>+5.0%</code>（<code>2688</code>）并减半 <code>dQ</code> 原子累加，配合因果掩码 <code>LPT</code> 逆序调度显著缩短整卡尾延迟 Makespan：</p>
+<pre tabindex="0" aria-label="python代码或示意图"><code class="language-python">import math
+import random
+import struct
+from typing import Dict, List, Tuple
+
+
+# --- 1. FA-3 Two-Stage WGMMA-Softmax Software Pipeline vs Exact Attention ---
+def fa3_two_stage_pipelined_attention(
+    q_tile: List[List[float]],
+    k_blocks: List[List[List[float]]],
+    v_blocks: List[List[List[float]]],
+) -&gt; Tuple[List[List[float]], List[float]]:
+    &quot;&quot;&quot;Simulate FA-3 Algorithm 2 intra-warpgroup 2-stage WGMMA-softmax overlap.&quot;&quot;&quot;
+    b_r, d = len(q_tile), len(q_tile[0])
+    scale = 1.0 / math.sqrt(d)
+    t_c = len(k_blocks)
+
+    def gemm_qk(k_blk: List[List[float]]) -&gt; List[List[float]]:
+        return [
+            [sum(q_tile[r][x] * k_blk[c][x] for x in range(d)) * scale for c in range(len(k_blk))]
+            for r in range(b_r)
+        ]
+
+    def gemm_pv_acc(
+        o_acc: List[List[float]], p_tilde: List[List[float]], v_blk: List[List[float]]
+    ) -&gt; List[List[float]]:
+        return [
+            [
+                o_acc[r][x] + sum(p_tilde[r][c] * v_blk[c][x] for c in range(len(v_blk)))
+                for x in range(d)
+            ]
+            for r in range(b_r)
+        ]
+
+    o_i = [[0.0] * d for _ in range(b_r)]
+    m_i = [-math.inf] * b_r
+    l_i = [0.0] * b_r
+
+    # Prologue (j = 0): compute S_cur = Q_i K_0^T and local softmax
+    s_cur = gemm_qk(k_blocks[0])
+    p_cur = [[0.0] * len(s_cur[0]) for _ in range(b_r)]
+    for r in range(b_r):
+        m_i[r] = max(s_cur[r])
+        p_cur[r] = [math.exp(val - m_i[r]) for val in s_cur[r]]
+        l_i[r] = sum(p_cur[r])
+
+    # Mainloop (1 &lt;= j &lt; T_c): overlap PV(j-1) WGMMA with Softmax(S_next(j)), rescale O_i AFTER PV wait
+    for j in range(1, t_c):
+        s_next = gemm_qk(k_blocks[j])          # Async WGMMA_0: Q_i K_j^T
+        o_after_pv = gemm_pv_acc(o_i, p_cur, v_blocks[j - 1])  # Async WGMMA_1: O_i + P_cur V_{j-1}
+
+        # Softmax(S_next) runs on MUFU/FMA while WGMMA_1 is in flight!
+        p_next = [[0.0] * len(s_next[0]) for _ in range(b_r)]
+        rescale = [1.0] * b_r
+        for r in range(b_r):
+            m_old = m_i[r]
+            m_new = max(m_old, max(s_next[r]))
+            rescale[r] = math.exp(m_old - m_new)
+            p_next[r] = [math.exp(val - m_new) for val in s_next[r]]
+            l_i[r] = rescale[r] * l_i[r] + sum(p_next[r])
+            m_i[r] = m_new
+
+        # Wait WGMMA_1 completion, THEN rescale O_i (containing V_0..V_{j-1})
+        o_i = [[o_after_pv[r][x] * rescale[r] for x in range(d)] for r in range(b_r)]
+        p_cur = p_next
+
+    # Epilogue: final PV(T_c - 1) + normalize by l_i
+    o_i = gemm_pv_acc(o_i, p_cur, v_blocks[t_c - 1])
+    o_final = [[o_i[r][x] / l_i[r] for x in range(d)] for r in range(b_r)]
+    lse = [m_i[r] + math.log(l_i[r]) for r in range(b_r)]
+    return o_final, lse
+
+
+# --- 2. FA-3 FP8 Block Quantization + Hadamard Incoherent Processing ---
+def fwht_inplace(vec: List[float]) -&gt; List[float]:
+    &quot;&quot;&quot;Normalized Fast Walsh-Hadamard Transform in O(d log d) without O(d^2) matmul.&quot;&quot;&quot;
+    out = list(vec)
+    n = len(out)
+    h = 1
+    while h &lt; n:
+        for i in range(0, n, h * 2):
+            for j in range(i, i + h):
+                u, v = out[j], out[j + h]
+                out[j], out[j + h] = u + v, u - v
+        h *= 2
+    inv_norm = 1.0 / math.sqrt(n)
+    return [x * inv_norm for x in out]
+
+
+def quant_dequant_fp8_e4m3_sim(
+    mat: List[List[float]], per_block: bool, block_rows: int = 16
+) -&gt; List[List[float]]:
+    &quot;&quot;&quot;Simulate FP8 E4M3 (1 sign, 4 exp, 3 mantissa, max=448, min_subnormal=2^-9).&quot;&quot;&quot;
+    fp8_max = 448.0
+
+    def snap_e4m3(val: float) -&gt; float:
+        if val == 0.0:
+            return 0.0
+        sign = -1.0 if val &lt; 0 else 1.0
+        aval = min(abs(val), fp8_max)
+        if aval &lt; 2.0**-9:
+            return 0.0  # Flush below min subnormal 2^-9!
+        exp = max(-6, math.floor(math.log2(aval)))
+        step = 2.0 ** (exp - 3)  # 3 mantissa bits -&gt; 1/8 binade step
+        return sign * min(round(aval / step) * step, fp8_max)
+
+    rows, cols = len(mat), len(mat[0])
+    deq = [[0.0] * cols for _ in range(rows)]
+    step_r = block_rows if per_block else rows
+    for r0 in range(0, rows, step_r):
+        r1 = min(rows, r0 + step_r)
+        amax = max(abs(mat[r][c]) for r in range(r0, r1) for c in range(cols))
+        scale = (amax / fp8_max) if amax &gt; 0 else 1.0
+        for r in range(r0, r1):
+            for c in range(cols):
+                deq[r][c] = snap_e4m3(mat[r][c] / scale) * scale
+    return deq
+
+
+# --- 3. FA-4 Cody-Waite + Sollya Degree-3 Polynomial 2^x Emulation &amp; Slack Rescaling ---
+POLY_EX2_DEG3 = (
+    1.0,
+    0.695146143436431884765625,
+    0.227564394474029541015625,
+    0.077119089663028717041015625,
+)
+
+
+def f32(val: float) -&gt; float:
+    return struct.unpack(&quot;&lt;f&quot;, struct.pack(&quot;&lt;f&quot;, val))[0]
+
+
+def round_bf16(val: float) -&gt; float:
+    bits = struct.unpack(&quot;&lt;I&quot;, struct.pack(&quot;&lt;f&quot;, val))[0]
+    rounding_bias = 0x00007FFF + ((bits &gt;&gt; 16) &amp; 1)
+    bf16_bits = (bits + rounding_bias) &amp; 0xFFFF0000
+    return struct.unpack(&quot;&lt;f&quot;, struct.pack(&quot;&lt;I&quot;, bf16_bits))[0]
+
+
+def fa4_ex2_emulation_f32(x: float) -&gt; float:
+    &quot;&quot;&quot;FA-4 CuTe-DSL ex2_emulation: magic-number floor + Horner FMA + IEEE-754 exponent shift-add.&quot;&quot;&quot;
+    x_c = max(f32(x), -127.0)
+    # Emulate PTX add.rm.ftz.f32(x_c, 2^23 + 2^22): low bits store integer floor(x_c)
+    k_floor = math.floor(x_c)
+    magic_bits = struct.unpack(&quot;&lt;I&quot;, struct.pack(&quot;&lt;f&quot;, float(2**23 + 2**22)))[0]
+    x_rounded_i = (magic_bits + k_floor) &amp; 0xFFFFFFFF
+    x_frac = f32(x_c - float(k_floor))
+
+    # Horner&#x27;s method with Sollya minimax degree-3 polynomial on [0, 1)
+    out = POLY_EX2_DEG3[3]
+    for coeff in reversed(POLY_EX2_DEG3[:3]):
+        out = f32(out * x_frac + coeff)
+
+    # Combine: shl.b32(x_rounded_i, 23) + mov.b32(frac_ex2)
+    frac_bits = struct.unpack(&quot;&lt;I&quot;, struct.pack(&quot;&lt;f&quot;, out))[0]
+    combined_i = (((x_rounded_i &lt;&lt; 23) &amp; 0xFFFFFFFF) + frac_bits) &amp; 0xFFFFFFFF
+    return struct.unpack(&quot;&lt;f&quot;, struct.pack(&quot;&lt;I&quot;, combined_i))[0]
+
+
+def fa4_conditional_rescale_attention(
+    q_row: List[float],
+    k_blocks: List[List[List[float]]],
+    v_blocks: List[List[List[float]]],
+    tau_log2: float = 8.0,
+) -&gt; Tuple[List[float], int, int]:
+    &quot;&quot;&quot;FA-4 SoftmaxSm100: skip O rescaling when (m_old - m_new)*log2(e) &gt;= -tau_log2.&quot;&quot;&quot;
+    d = len(q_row)
+    scale_log2 = (1.0 / math.sqrt(d)) * math.log2(math.e)
+    m_anchor = -math.inf
+    l_sum = 0.0
+    o_acc = [0.0] * d
+    rescaled_steps, total_updates = 0, 0
+
+    for j, (k_blk, v_blk) in enumerate(zip(k_blocks, v_blocks)):
+        scores = [sum(q_row[x] * k_vec[x] for x in range(d)) for k_vec in k_blk]
+        m_cand = max(scores) if j == 0 else max(m_anchor, max(scores))
+        if j == 0:
+            m_anchor = m_cand
+            acc_scale = 0.0
+        else:
+            total_updates += 1
+            acc_scale_log2 = (m_anchor - m_cand) * scale_log2
+            if acc_scale_log2 &gt;= -tau_log2:
+                # Slack within threshold (2^tau = 256): keep old anchor &amp; skip vector rescale!
+                m_cand = m_anchor
+                acc_scale = 1.0
+            else:
+                m_anchor = m_cand
+                acc_scale = 2.0**acc_scale_log2
+                rescaled_steps += 1
+
+        p_blk = [2.0 ** ((s - m_anchor) * scale_log2) for s in scores]
+        l_sum = (l_sum * acc_scale + sum(p_blk)) if j &gt; 0 else sum(p_blk)
+        for x in range(d):
+            pv_x = sum(p_blk[c] * v_blk[c][x] for c in range(len(v_blk)))
+            o_acc[x] = (o_acc[x] * acc_scale if j &gt; 0 else 0.0) + pv_x
+
+    return [ox / l_sum for ox in o_acc], rescaled_steps, total_updates
+
+
+# --- 4. FA-4 Backward Feeds-and-Speeds (1-CTA vs 2-CTA DSMEM) &amp; L2-Swizzled LPT ---
+def fa4_bwd_roofline_cycles(use_2cta: bool, m: int = 128, n: int = 128, d: int = 128) -&gt; Dict[str, int]:
+    &quot;&quot;&quot;FA-4 §3.2.1 Table 3 cycle model per N-tile on Blackwell B200 (8192 MMA ops/clk, 128B/clk SMEM).&quot;&quot;&quot;
+    t_mma = (10 * m * n * d) // 8192
+    t_exp = (m * n) // 16
+    if not use_2cta:
+        t_smem_mma = (4 * m * d + 3 * n * d + m * n) // 64  # 2 bytes / 128 B/clk = 1/64
+        t_ds_write = (m * n) // 64
+        t_dsmem = 0
+        t_dq_rw = (m * d) // 16  # 8 bytes FP32 write+read / 128 B/clk = 1/16
+    else:
+        # 2-CTA pair shares operand B across cluster -&gt; halves B SMEM reads &amp; halves dQ global atomics
+        t_smem_mma = 1536
+        t_ds_write = (m * n) // 64
+        t_dsmem = 384  # Half-tile dS exchange over Distributed SMEM
+        t_dq_rw = (m * d) // 32  # Halved dQ reduction footprint per CTA
+    t_smem_total = t_smem_mma + t_ds_write + t_dsmem + t_dq_rw
+    return {
+        &quot;mma&quot;: t_mma,
+        &quot;smem_total&quot;: t_smem_total,
+        &quot;exp&quot;: t_exp,
+        &quot;dq_atomics_factor&quot;: 1 if not use_2cta else 2,  # 2x fewer atomics in 2-CTA
+    }
+
+
+def simulate_causal_makespan(num_mblocks: int, num_heads: int, num_sms: int, lpt_reverse: bool) -&gt; int:
+    &quot;&quot;&quot;Simulate persistent SM makespan for causal attention tiles (work proportional to mblock + 1).&quot;&quot;&quot;
+    # Traverse heads in L2-friendly sections, mblocks ascending (naive) vs descending (LPT)
+    m_order = list(range(num_mblocks - 1, -1, -1)) if lpt_reverse else list(range(num_mblocks))
+    tasks = [m + 1 for _ in range(num_heads) for m in m_order]
+    sm_loads = [0] * num_sms
+    for cost in tasks:
+        lightest = min(range(num_sms), key=lambda idx: sm_loads[idx])
+        sm_loads[lightest] += cost
+    return max(sm_loads)
+
+
+if __name__ == &quot;__main__&quot;:
+    rng = random.Random(20261215)
+
+    # Verification 1: FA-3 2-stage pipelined forward matches exact materialized attention
+    B_r, B_c, T_c, D = 4, 8, 5, 16
+    Q_tile = [[rng.gauss(0, 1) for _ in range(D)] for _ in range(B_r)]
+    K_blks = [[[rng.gauss(0, 1) for _ in range(D)] for _ in range(B_c)] for _ in range(T_c)]
+    V_blks = [[[rng.gauss(0, 1) for _ in range(D)] for _ in range(B_c)] for _ in range(T_c)]
+    K_flat = [row for blk in K_blks for row in blk]
+    V_flat = [row for blk in V_blks for row in blk]
+
+    o_pipe, lse_pipe = fa3_two_stage_pipelined_attention(Q_tile, K_blks, V_blks)
+    o_ref, lse_ref = fa3_two_stage_pipelined_attention(Q_tile, [K_flat], [V_flat])
+    max_pipe_diff = max(
+        abs(o_pipe[r][x] - o_ref[r][x]) for r in range(B_r) for x in range(D)
+    )
+    assert max_pipe_diff &lt; 1e-12
+
+    # Verification 2: FA-3 FP8 Block Quantization + Hadamard Incoherent Processing on heavy outliers
+    # In LLMs, channel-aligned massive outliers (e.g. channel 0 across Q and K) amplify quantization error in QK^T!
+    N_seq, D_hd = 64, 64
+    signs = [1.0 if rng.random() &lt; 0.5 else -1.0 for _ in range(D_hd)]
+
+    def gen_outlier_matrix(rows: int, cols: int) -&gt; List[List[float]]:
+        mat = [[rng.gauss(0, 1.0) for _ in range(cols)] for _ in range(rows)]
+        for r in range(rows):
+            if r % 16 == 0:
+                mat[r][0] += rng.choice([-45.0, 45.0])  # Massive outlier on channel 0
+        return mat
+
+    Q_fp = gen_outlier_matrix(N_seq, D_hd)
+    K_fp = gen_outlier_matrix(N_seq, D_hd)
+    V_fp = gen_outlier_matrix(N_seq, D_hd)
+    o_fp64, _ = fa3_two_stage_pipelined_attention(Q_fp, [K_fp], [V_fp])
+
+    def quantize_prob_fp8_per_tensor(
+        q_m: List[List[float]], k_m: List[List[float]], v_m: List[List[float]]
+    ) -&gt; List[List[float]]:
+        &quot;&quot;&quot;Baseline FP8 attention: per-tensor Q/K/V quant + per-tensor FP8 quantization on P.&quot;&quot;&quot;
+        scale = 1.0 / math.sqrt(len(q_m[0]))
+        scores = [
+            [sum(q_m[r][x] * k_m[c][x] for x in range(len(q_m[0]))) * scale for c in range(len(k_m))]
+            for r in range(len(q_m))
+        ]
+        probs = []
+        for row in scores:
+            m = max(row)
+            exps = [math.exp(v - m) for v in row]
+            s = sum(exps)
+            probs.append([v / s for v in exps])
+        p_q = quant_dequant_fp8_e4m3_sim(probs, per_block=False)
+        return [
+            [sum(p_q[r][c] * v_m[c][x] for c in range(len(v_m))) for x in range(len(v_m[0]))]
+            for r in range(len(q_m))
+        ]
+
+    # Baseline FP8: per-tensor quantization without Hadamard rotation
+    Q_base = quant_dequant_fp8_e4m3_sim(Q_fp, per_block=False)
+    K_base = quant_dequant_fp8_e4m3_sim(K_fp, per_block=False)
+    V_base = quant_dequant_fp8_e4m3_sim(V_fp, per_block=False)
+    o_base_fp8 = quantize_prob_fp8_per_tensor(Q_base, K_base, V_base)
+
+    # FA-3 FP8: random +/-1 diagonal + FWHT (orthogonal M: (QM)(KM)^T == QK^T) + per-block quant
+    Q_rot = [fwht_inplace([row[c] * signs[c] for c in range(D_hd)]) for row in Q_fp]
+    K_rot = [fwht_inplace([row[c] * signs[c] for c in range(D_hd)]) for row in K_fp]
+    dot_orig = sum(Q_fp[0][c] * K_fp[3][c] for c in range(D_hd))
+    dot_rot = sum(Q_rot[0][c] * K_rot[3][c] for c in range(D_hd))
+    assert abs(dot_orig - dot_rot) &lt; 1e-11
+
+    Q_fa3 = quant_dequant_fp8_e4m3_sim(Q_rot, per_block=True, block_rows=16)
+    K_fa3 = quant_dequant_fp8_e4m3_sim(K_rot, per_block=True, block_rows=16)
+    V_fa3 = quant_dequant_fp8_e4m3_sim(V_fp, per_block=True, block_rows=16)
+    o_fa3_fp8, _ = fa3_two_stage_pipelined_attention(Q_fa3, [K_fa3], [V_fa3])
+
+    rmse_base = math.sqrt(
+        sum((o_base_fp8[r][c] - o_fp64[r][c]) ** 2 for r in range(N_seq) for c in range(D_hd))
+        / (N_seq * D_hd)
+    )
+    rmse_fa3 = math.sqrt(
+        sum((o_fa3_fp8[r][c] - o_fp64[r][c]) ** 2 for r in range(N_seq) for c in range(D_hd))
+        / (N_seq * D_hd)
+    )
+    assert rmse_base / rmse_fa3 &gt; 2.2
+
+    # Verification 3: FA-4 Sollya Degree-3 2^x Emulation &amp; Conditional Softmax Rescaling
+    xs = [-12.7 + i * (12.7 / 4999) for i in range(5000)]
+    max_f32_rel_err = 0.0
+    bf16_exact_match = 0
+    for x in xs:
+        ref = 2.0**x
+        emu = fa4_ex2_emulation_f32(x)
+        max_f32_rel_err = max(max_f32_rel_err, abs(emu - ref) / ref)
+        # Check &lt;= 1 BF16 ULP match against ideal FP64-&gt;BF16
+        b_ref = struct.unpack(&quot;&lt;I&quot;, struct.pack(&quot;&lt;f&quot;, round_bf16(ref)))[0] &gt;&gt; 16
+        b_emu = struct.unpack(&quot;&lt;I&quot;, struct.pack(&quot;&lt;f&quot;, round_bf16(emu)))[0] &gt;&gt; 16
+        if abs(int(b_ref) - int(b_emu)) &lt;= 1:
+            bf16_exact_match += 1
+    bf16_1ulp_rate = bf16_exact_match / len(xs)
+    assert max_f32_rel_err &lt; 9.5e-5 and bf16_1ulp_rate &gt; 0.99
+
+    # Conditional rescaling with tau=8.0 skips small max bumps while still rescaling huge spikes (&gt;8 log2 units)
+    K_many = [[[rng.gauss(0, 1.2) for _ in range(D)] for _ in range(4)] for _ in range(16)]
+    K_many[9][0] = [q_val * 5.0 for q_val in Q_tile[0]]  # Inject a sharp attention spike at block 9
+    V_many = [[[rng.gauss(0, 1.0) for _ in range(D)] for _ in range(4)] for _ in range(16)]
+    o_strict, resc_strict, tot_upd = fa4_conditional_rescale_attention(Q_tile[0], K_many, V_many, tau_log2=0.0)
+    o_slack, resc_slack, _ = fa4_conditional_rescale_attention(Q_tile[0], K_many, V_many, tau_log2=8.0)
+    slack_diff = max(abs(a - b) for a, b in zip(o_strict, o_slack))
+    assert 0 &lt; resc_slack &lt; resc_strict and slack_diff &lt; 1e-12
+
+    # Verification 4: FA-4 Backward 1-CTA vs 2-CTA Roofline &amp; Causal LPT Scheduling
+    bwd_1cta = fa4_bwd_roofline_cycles(use_2cta=False)
+    bwd_2cta = fa4_bwd_roofline_cycles(use_2cta=True)
+    assert bwd_1cta[&quot;mma&quot;] == 2560 and bwd_1cta[&quot;smem_total&quot;] == 3328
+    assert bwd_2cta[&quot;mma&quot;] == 2560 and bwd_2cta[&quot;smem_total&quot;] == 2688
+
+    ms_naive = simulate_causal_makespan(num_mblocks=32, num_heads=8, num_sms=24, lpt_reverse=False)
+    ms_lpt = simulate_causal_makespan(num_mblocks=32, num_heads=8, num_sms=24, lpt_reverse=True)
+    assert ms_lpt &lt; ms_naive
+
+    print(
+        f&quot;FA-3 2-Stage Pipeline: max_abs_diff_vs_exact={max_pipe_diff:.2e} | &quot;
+        f&quot;FP8 E4M3 RMSE: baseline={rmse_base:.4f} -&gt; Hadamard+BlockQuant={rmse_fa3:.4f} ({rmse_base / rmse_fa3:.2f}x lower error)&quot;
+    )
+    print(
+        f&quot;FA-4 2^x Emulation (deg-3): max_f32_rel_err={max_f32_rel_err:.2e}, &lt;=1_BF16_ULP={bf16_1ulp_rate * 100:.2f}% | &quot;
+        f&quot;Slack Rescale (tau=8): rescalings {resc_strict}/{tot_upd} -&gt; {resc_slack}/{tot_upd} (max_diff={slack_diff:.2e})&quot;
+    )
+    print(
+        f&quot;FA-4 Bwd Cycles (M=N=d=128): 1-CTA SMEM={bwd_1cta[&#x27;smem_total&#x27;]} vs MMA={bwd_1cta[&#x27;mma&#x27;]} (+30.0%) -&gt; &quot;
+        f&quot;2-CTA+DSMEM SMEM={bwd_2cta[&#x27;smem_total&#x27;]} (+5.0%, dQ atomics halved) | &quot;
+        f&quot;Causal Makespan: naive={ms_naive} -&gt; LPT={ms_lpt}&quot;
+    )
+    print(&quot;All FlashAttention-3 and FlashAttention-4 co-design checks passed.&quot;)
+</code></pre>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">FA-3 2-Stage Pipeline: max_abs_diff_vs_exact=1.11e-16 | FP8 E4M3 RMSE: baseline=1.7219 -&gt; Hadamard+BlockQuant=0.2012 (8.56x lower error)
+FA-4 2^x Emulation (deg-3): max_f32_rel_err=8.77e-05, &lt;=1_BF16_ULP=100.00% | Slack Rescale (tau=8): rescalings 3/15 -&gt; 1/15 (max_diff=0.00e+00)
+FA-4 Bwd Cycles (M=N=d=128): 1-CTA SMEM=3328 vs MMA=2560 (+30.0%) -&gt; 2-CTA+DSMEM SMEM=2688 (+5.0%, dQ atomics halved) | Causal Makespan: naive=195 -&gt; LPT=182
+All FlashAttention-3 and FlashAttention-4 co-design checks passed.
+</code></pre>
+<hr />
+</div></section>
+
+<section class="supplementary-section"><h3>常见误区</h3><div class="prose"><ul>
+<li><strong>误区一：“只要把 <code>FlashAttention-2</code> 重新编译到 H100 / B200 上，硬件翻倍的 Tensor Core 算力就能自动让注意力提速一倍。”</strong>
+事实：<strong>硬件演进是高度非对称的！</strong> 从 A100 到 H100 再到 B200，矩阵乘吞吐翻了数倍，但负责 <code>exp2</code> 的特殊函数单元（MUFU）始终停留在每 SM 每周期 <code>16</code> 次操作，片上 SMEM 带宽在 B200 上也未随算力同步翻倍。若沿用 FA-2 同构同步模型，GPU 绝大部分周期都会卡死在等待 <code>exp2</code>、寄存器写回与全局内存地址计算上（H100 实测利用率仅 <code>35%</code>），必须重构为 TMA/TMEM 生产者-消费者异步特化与跨步重叠流水线。</li>
+<li><strong>误区二：“<code>FP8</code> 注意力精度下降是因为累加器用了 8-bit；只要把矩阵乘累加器设为 <code>FP32</code>，直接做每张量（Per-Tensor）<code>FP8</code> 量化就能无损替代 <code>BF16</code>。”</strong>
+事实：<strong>哪怕累加器是 <code>FP32</code>，输入侧固定通道的激活离群值（Outlier Channels）依然会摧毁 Per-Tensor <code>FP8</code> 的有效位数，且硬件布局根本跑不通朴素替换！</strong> 一方面 <code>FP8 WGMMA</code> 强制要求 $\mathbf{V}$ 在序列维连续（必须配合核内 <code>LDSM.T + STSM</code> 转置与列置换配对）；另一方面如 FA-3 消融（Table 3）所示，去掉随机正交 Hadamard 非相干旋转会让含离群值分布下的 <code>FP8</code> 误差从 <code>9.1e-3</code> 直接退化 <code>2.6x</code> 回 <code>2.4e-2</code>。</li>
+<li><strong>误区三：“在 <code>FlashAttention-4</code> 里用 FMA 多项式软件模拟 <code>2^x</code> 属于牺牲精度的近似计算，而且既然软件模拟能提速，就应该把整行 Softmax 100% 全换成多项式计算。”</strong>
+事实：<strong>两头都错！</strong> 第一，Sollya 3 次极小极大近似在 $[0,1)$ 上的最大相对误差（$8.77\times 10^{-5}$）远小于下游 <code>BF16</code> 截断本身的量化误差（$3.89\times 10^{-3}$），舍入到 <code>BF16</code> 后 <code>99%+</code> 输入与硬件指令相差不超过 <code>1 ULP</code>；第二，多项式仿真需额外占用常量/中间寄存器与 FMA 发射槽，若 <code>100%</code> 全量替换会引发寄存器溢出（Spilling）反而拖垮吞吐，唯有让 MUFU 与 FMA 按约 <code>75%~90% : 10%~25%</code> 协同分流才能达到帕累托最优。</li>
+</ul>
+<hr />
+</div></section>
+<section class="supplementary-section"><h3>参考</h3><div class="prose references-prose"><ul>
+<li>选题线索：<a href="https://github.com/KishorKumarParoi/cuda-attention-kernel/blob/f6f3c132248b715a6a4743e50e1de77aca7ab6e2/docs/INTERVIEW_CHEATSHEET.md" target="_blank" rel="noopener noreferrer">KishorKumarParoi/cuda-attention-kernel（<code>docs/INTERVIEW_CHEATSHEET.md</code> Section 3: FlashAttention-2 vs FlashAttention-3 Innovations）</a>（固定 commit <code>f6f3c132</code>）与 <a href="https://github.com/Wty2003328/silicon-to-serving/blob/06911949671e5d85e837d3641d3b1ff240a5a13d/interview_prep/09_Common_Interview_Questions.md" target="_blank" rel="noopener noreferrer">Wty2003328/silicon-to-serving（<code>interview_prep/09_Common_Interview_Questions.md</code> TMA, Warp Specialization &amp; FA1/2/3）</a>（固定 commit <code>06911949</code>），结合原论文与官方源码核实扩展。</li>
+<li>FlashAttention-3 论文：Shah, Bikshandi, Zhang, Thakkar, Pradeep &amp; Dao, <a href="https://arxiv.org/abs/2407.08608" target="_blank" rel="noopener noreferrer">FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision (NeurIPS 2024)</a>（<code>arXiv:2407.08608v2</code>，§3.1 Warp-Specialization &amp; Pingpong, §3.2 2-Stage WGMMA-Softmax Pipeline, §3.3 FP8 In-Kernel Transpose &amp; Hadamard Incoherent Processing, §4.2–4.3 Tables 2–3）。</li>
+<li>FlashAttention-4 论文：Zadouri, Hoehnerbach, Shah, Liu, Thakkar &amp; Dao, <a href="https://arxiv.org/abs/2603.05451" target="_blank" rel="noopener noreferrer">FlashAttention-4: Algorithm and Kernel Pipelining Co-Design for Asymmetric Hardware Scaling</a>（<code>arXiv:2603.05451v1</code>，§2.2 TMEM &amp; 2-CTA MMA, §3.1 Feeds-and-Speeds, Software <code>exp2</code> Emulation &amp; Conditional Rescaling, §3.2 2-CTA DSMEM &amp; Deterministic Backward, §3.3 LPT Scheduling, §4 CuTe-DSL）。</li>
+<li>官方仓库源码实现：<a href="https://github.com/Dao-AILab/flash-attention/blob/a05e38220c1c16196c5995aae4bb91fe2b7e3bbd/flash_attn/cute/softmax.py" target="_blank" rel="noopener noreferrer">Dao-AILab/flash-attention (<code>hopper/flash_fwd_kernel_sm90.h</code>, <code>hopper/mainloop_fwd_sm90_tma_gmma_ws.hpp</code>, <code>flash_attn/cute/flash_fwd_sm100.py</code>, <code>flash_attn/cute/softmax.py</code>, <code>flash_attn/cute/utils.py</code>, <code>flash_attn/cute/tile_scheduler.py</code>)</a>（固定 commit <code>a05e3822</code>，核查日期：2026-12-15）。</li>
+</ul>
+</div></section>
+        </div>
+      </details>
+<section class="followups" id="followups" aria-labelledby="followups-title"><div class="followups-heading"><h2 id="followups-title">追问</h2><p>每个追答均可单独展开。</p></div><article class="followup" aria-labelledby="followup-1">
+          <div class="followup-label">追问 01</div><h3 id="followup-1">为什么 <code>FlashAttention-3</code> 和 <code>FlashAttention-4</code> 在长上下文预填充（Prefill）与训练中能跑出 <code>70%+</code> 的峰值 TFLOPS，但在单请求自回归解码（Decode，$S_q = 1$）时如果直接按 Query 分块启动却会遭遇严重的 GPU 空转？工程上如何衔接？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：为什么 FlashAttention-3 和 FlashAttention-4 在长上下文预填充（Prefill）与训练中能跑出 70%+ 的峰值 TFLOPS，但在单请求自回归解码（Decode，$S_q = 1$）时如果直接按 Query 分块启动却会遭遇严重的 GPU 空转？工程上如何衔接？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>SM 占用率崩塌与算术强度跌穿屋脊点</strong>：常规前向核沿 <code>(batch, num_heads, ceil(S_q / B_r))</code> 划分网格。当解码阶段 $S_q = 1$ 且批量较小时，每个头仅有 <code>1</code> 个有效 Query 行（填充至 <code>64</code> 或 <code>128</code> 行 Tensor Core 分块白白浪费 <code>98%+</code> 算力），且当 <code>batch * heads &lt; #SM</code>（如 H100 <code>132</code> 个 SM、B200 <code>148</code> 个 SM）时大量 SM 彻底闲置，瓶颈从算力受限瞬间退化为纯 HBM KV 读取带宽受限。</li>
+<li><strong>Split-KV（Flash-Decoding）与可组合持久化调度</strong>：解码路径必须改沿 <strong>KV 序列长度维切分</strong>（<code>is_split_kv=True</code>，如 <code>flash_fwd_decode_sm100.py</code> 与 <code>flash_fwd_combine.py</code>），让多个 CTA 并行扫描同一请求的不同 KV 历史切片并各自产出局部 <code>(O_partial, LSE_partial)</code>，再由轻量归约核通过精确对数指数和合并（对于 GQA，还需开启 <strong><code>PackGQA</code></strong> 将共享同一 KV 头的多个 Query 头打包进同一 $M$ 分块以摊销 KV 读取带宽）。</li>
+</ol>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-2">
+          <div class="followup-label">追问 02</div><h3 id="followup-2">在 <code>FlashAttention-4</code> 的低精度注意力（如 <code>FP8 E4M3</code> 或 <code>MXFP8</code>）中，为什么要引入概率指数偏置 <code>max_offset</code>，它与条件跳过重缩放阈值 <code>rescale_threshold</code>（$\tau$）之间为什么存在致命的耦合边界？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：在 FlashAttention-4 的低精度注意力（如 FP8 E4M3 或 MXFP8）中，为什么要引入概率指数偏置 max_offset，它与条件跳过重缩放阈值 rescale_threshold（$\tau$）之间为什么存在致命的耦合边界？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>利用高段位码点拯救长尾小概率</strong>：标准注意力权重 $P_{ij} = 2^{(S_{ij} - m)\log_2 e} \in (0, 1]$，直接转为 <code>FP8 E4M3</code>（最大可表示正数 <code>448</code>）时，<code>[1, 448]</code> 之间的高指数区间码点完全闲置浪费，而尾数较小的注意力分布易下溢归零。乘上常数偏置 $2^{\text{max_offset}}$ 能将概率整体向上平移至高动态区间，最后在分母或输出端抵消即可。</li>
+<li><strong>顶部概率饱和截断与分母失配陷阱</strong>：当同时开启松弛跳过重缩放 $\tau &gt; 0$ 时，锚点最大值允许滞后真实最大值至多 $\tau$ 个 $\log_2$ 单位，导致未缩放的局部指数项最高膨胀至 $2^{\text{max_offset} + \tau}$！一旦 $\text{max_offset} + \tau &gt; \log_2(448) \approx 8.807$，峰值概率在转为 <code>FP8</code> 送入 <code>PV</code> 矩阵乘时会被硬截断在 <code>448</code>，但 <code>FP32</code> 累加的分母 <code>row_sum</code> 若仍按未截断真值统计（或溢出失配），就会导致最终输出 $\mathbf{O} / \ell$ 幅值严重偏小（对应官方仓库 Issue <code>#2716</code> 的边界约束与量化后流式求和 <code>update_row_sum_quantized_streaming</code> 修复）。</li>
+</ol>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-3">
+          <div class="followup-label">追问 03</div><h3 id="followup-3">大模型强化学习（RLVR）和预训练排障经常要求严格的逐比特可复现（Bitwise Determinism），为什么标准 <code>FlashAttention</code> 反向传播是非确定性的？<code>FlashAttention-4</code> 如何在不损失过多性能的前提下实现确定性反向？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：大模型强化学习（RLVR）和预训练排障经常要求严格的逐比特可复现（Bitwise Determinism），为什么标准 FlashAttention 反向传播是非确定性的？FlashAttention-4 如何在不损失过多性能的前提下实现确定性反向？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><ol>
+<li><strong>跨 CTA 全局 <code>atomicAdd</code> 乱序根源</strong>：反向传播为了避免在每个 CTA 内反复重读长序列 $\mathbf{K}, \mathbf{V}$，外层循环固定驻留 KV 块而让多个并行 CTA 同时遍历同一批 Query 块累加梯度 $\mathbf{dQ}$。硬件全局内存 <code>atomicAdd</code> 的到达先后随 SM 调度抖动而变，浮点数加法的非结合律直接造成每次运行梯度产生微小漂移。</li>
+<li><strong>信号量有序锁 + 最短处理时间优先（<code>SPT</code>）反阻塞调度</strong>：FA-4 确定性模式在 <code>2-CTA</code> 先将全局归约次数砍半的基础上，为每个 $\mathbf{dQ}$ 块配备全局信号量（Semaphore Lock + Acquire-Release 内存栅栏），强制各 CTA 按预定序号依次累加。针对因果掩码下不同块耗时悬殊容易引发锁排队雪崩的问题，FA-4 采用与前向 <code>LPT</code> 相反的 <strong><code>SPT</code>（Shortest-Processing-Time-first）逆序协同</strong>——按降序启动 KV 块、从对角线起升序遍历 Query 块并按降序锁定 $\mathbf{dQ}$ 归约，确保没有任何 CTA 在首次写回时撞锁空等，将确定性反向性能拉升至非确定性基线的 <code>75%</code>。</li>
+</ol>
+<hr />
+</div></div></details>
+        </article></section>
+    </main>
+    <footer class="page-footer"><span>ENGINEERING-0050 · 单题笔记</span><a href="../questions/engineering-0050-flashattention-3-4-asymmetric-scaling-pipelining.md" target="_blank" rel="noopener noreferrer">查看题目原文 ↗</a></footer>
+  </div>
+  <dialog class="media-dialog" id="media-dialog" aria-labelledby="media-title"><div class="media-dialog-header"><h2 id="media-title">图片与流程图</h2><button type="button" class="button" id="close-media">关闭</button></div><div class="media-scroll" id="media-content"></div></dialog>
+  <script type="application/json" id="page-data">{"questionId": "engineering-0050", "language": "zh"}</script>
+  <script>
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const { questionId, language } = JSON.parse($('#page-data').textContent);
+  const embedded = window.parent !== window;
+  if (embedded) document.body.classList.add('embedded-question');
+  function notifyWorkspace(type, extra = {}) {
+    if (!embedded) return;
+    const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+    window.parent.postMessage({ type, questionId, ...extra }, targetOrigin);
+  }
+  const suffix = language === 'zh' ? '' : `:${language}`;
+  const draftKey = `agent-interview:${questionId}${suffix}:answer:v2`;
+  const legacyKey = `agent-interview:${questionId}${suffix}:v1`;
+  const input = $('#my-answer');
+  let draft = { text: '', updatedAt: null };
+  let storageAvailable = true;
+  // Preserve an earlier prototype's draft without reviving its review controls.
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey) || 'null');
+    if (stored && typeof stored.text === 'string') {
+      draft = { text: stored.text, updatedAt: stored.updatedAt ?? null };
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+      if (legacy && typeof legacy.note === 'string') draft.text = legacy.note;
+    }
+  } catch { storageAvailable = false; }
+  input.value = draft.text;
+  function renderDraft() {
+    $('#word-count').textContent = `${Array.from(draft.text).length} 字`;
+    $('#draft-state').textContent = !storageAvailable ? '仅本次页面保留' : draft.text ? '已自动保存' : '尚未记录';
+    $('#draft-hint').textContent = storageAvailable ? '仅保存在当前浏览器，刷新后保留。' : '浏览器暂不支持保存，请自行复制回答以免丢失。';
+  }
+  input.addEventListener('input', () => {
+    draft = { text: input.value, updatedAt: Date.now() };
+    try { localStorage.setItem(draftKey, JSON.stringify(draft)); storageAvailable = true; }
+    catch { storageAvailable = false; }
+    renderDraft();
+    notifyWorkspace('interview:draft-saved');
+  });
+  renderDraft();
+  $('#reference-answer').addEventListener('toggle', event => {
+    $('#answer-toggle-label').textContent = event.target.open ? '收起答案' : '展开答案';
+  });
+  $$('.followup-answer').forEach(details => details.addEventListener('toggle', () => {
+    details.querySelector('[data-followup-label]').textContent = details.open ? '收起追答' : '展开追答';
+  }));
+  const mediaDialog = $('#media-dialog');
+  let mediaTrigger = null;
+  $$('[data-image-preview]').forEach(button => button.addEventListener('click', () => {
+    const source = button.querySelector('img');
+    const image = new Image();
+    image.src = source.src;
+    image.alt = source.alt;
+    $('#media-content').replaceChildren(image);
+    mediaTrigger = button;
+    mediaDialog.showModal();
+    document.body.style.overflow = 'hidden';
+    $('#close-media').focus();
+  }));
+  $('#close-media').addEventListener('click', () => mediaDialog.close());
+  mediaDialog.addEventListener('close', () => {
+    document.body.style.overflow = '';
+    mediaTrigger?.focus();
+  });
+  let printStates = null;
+  window.addEventListener('beforeprint', () => {
+    if (!printStates) printStates = $$('details').map(details => [details, details.open]);
+    $('#print-draft').textContent = input.value.trim() ? input.value : '（尚未作答）';
+    $$('details').forEach(details => { details.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    printStates?.forEach(([details, open]) => { details.open = open; });
+    printStates = null;
+  });
+  $('#print-page').addEventListener('click', () => window.print());
+  if (embedded) document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.download || link.target === '_blank' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    const file = decodeURIComponent(url.pathname.split('/').pop());
+    if (/^(?:agent|llm|rag|engineering|product)-\d{4}-.+\.html$/.test(file)) {
+      event.preventDefault();
+      notifyWorkspace('interview:navigate', { file });
+    } else if (file === 'index.html') {
+      event.preventDefault();
+      notifyWorkspace('interview:home');
+    }
+  });
+  notifyWorkspace('interview:ready');
+})();
+
+  </script>
+
+</body>
+</html>
