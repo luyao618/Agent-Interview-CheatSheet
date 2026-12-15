@@ -5115,6 +5115,28 @@
       "source": "公开 GPU 内核与 AI 基础设施面试题库（KishorKumarParoi/cuda-attention-kernel INTERVIEW_CHEATSHEET 与 Wty2003328/silicon-to-serving 09_Common_Interview_Questions）扩展改编；FlashAttention-3（NeurIPS 2024, arXiv:2407.08608）、FlashAttention-4（arXiv:2603.05451）及 Dao-AILab/flash-attention 官方源码核实（见参考）",
       "updated": "2026-12-15",
       "answers_count": 1
+    },
+    {
+      "id": "llm-0055",
+      "title": "大模型在线策略蒸馏（MiniLLM、GKD 与 On-Policy Distillation）是如何通过学生自采样对齐、逆向 KL 寻峰与逐词元稠密优势突破离线蒸馏曝光偏差与稀疏 RL 算力瓶颈的？",
+      "file": "llm-0055-on-policy-distillation-minillm-gkd-opd.md",
+      "language": "zh",
+      "category": "llm",
+      "category_label": "大模型基础与原理",
+      "tags": [
+        "on-policy-distillation",
+        "minillm",
+        "gkd",
+        "reverse-kl",
+        "exposure-bias"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开大模型后训练面试题库（wanshuiyin/ARIS-in-AI-Offer OPD 专题与 bojieli/ai-infra-book 2026 RL 后训练题单）扩展改编；MiniLLM（arXiv:2306.08543）、GKD（arXiv:2306.13649）、Qwen3（arXiv:2505.09388）及 TRL / veRL / Tinker 源码核实（见参考）",
+      "updated": "2026-12-16",
+      "answers_count": 1
     }
   ]
 }

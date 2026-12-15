@@ -2,7 +2,7 @@
 
 > 按**分类 + 序号**排列，点击题目标题即可跳转到对应题解。
 
-**题目总数：229** ｜ 索引来源：[`index.json`](index.json)
+**题目总数：230** ｜ 索引来源：[`index.json`](index.json)
 
 ## 按能力路径浏览
 
@@ -43,7 +43,7 @@
 
 | 分类 | 数量 | 快速跳转 |
 | :--- | :---: | :--- |
-| 🧠 大模型基础与原理 | 45 | [查看 ↓](#-大模型基础与原理) |
+| 🧠 大模型基础与原理 | 46 | [查看 ↓](#-大模型基础与原理) |
 | 🤖 Agent 架构与编排 | 69 | [查看 ↓](#-agent-架构与编排) |
 | 🔍 检索增强生成 | 51 | [查看 ↓](#-检索增强生成) |
 | ⚙️ 工程化、部署、性能、成本 | 49 | [查看 ↓](#-工程化部署性能成本) |
@@ -53,7 +53,7 @@
 
 ## 🧠 大模型基础与原理
 
-<sub>分类 ID：`llm` ｜ 共 45 题</sub>
+<sub>分类 ID：`llm` ｜ 共 46 题</sub>
 
 | # | 题目 | 难度 |
 | :---: | :--- | :---: |
@@ -102,6 +102,7 @@
 | 43 | [过程奖励模型（PRM vs ORM）与测试时扩展（DVTS、Implicit PRM / PRIME 与 PURE 最小形式信用分配）是如何协同突破长链推理验证、多样性坍缩与奖励黑客瓶颈的？](questions/llm-0052-prm-test-time-scaling-dvts-pure-prime.md) | 🔴 困难 |
 | 44 | [超大词表融合交叉熵（Liger-Kernel 与 Cut Cross-Entropy）、零填充序列打包（BFD Packing 与 cu_seqlens）与梯度累积损失归一化是如何协同消除大模型训练显存峰值、跨样本泄漏与梯度偏置的？](questions/llm-0053-large-vocab-fused-ce-sequence-packing-ga.md) | 🔴 困难 |
 | 45 | [原生多模态视觉语言架构（SigLIP 2、原生动态分辨率、交错式 M-RoPE、DeepStack 与内容自适应路由 ViR）是如何协同突破固定网格形变、频谱失衡与视觉词元爆炸瓶颈的？](questions/llm-0054-vlm-siglip2-interleaved-mrope-deepstack-vir.md) | 🔴 困难 |
+| 46 | [大模型在线策略蒸馏（MiniLLM、GKD 与 On-Policy Distillation）是如何通过学生自采样对齐、逆向 KL 寻峰与逐词元稠密优势突破离线蒸馏曝光偏差与稀疏 RL 算力瓶颈的？](questions/llm-0055-on-policy-distillation-minillm-gkd-opd.md) | 🔴 困难 |
 
 <div align="right"><a href="#-ai-题典--目录">↑ 返回顶部</a></div>
 
