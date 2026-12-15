@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="先独立回答，再展开参考答案与追答。大模型在线策略蒸馏（MiniLLM、GKD 与 On-Policy Distillation）是如何通过学生自采样对齐、逆向 KL 寻峰与逐词元稠密优势突破离线蒸馏曝光偏差与稀疏 RL 算力瓶颈的？">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="source-file" content="questions/llm-0055-on-policy-distillation-minillm-gkd-opd.md">
+  <meta name="source-sha256" content="9a9ebce2643359c2d580f821e5369878f66da4524457bb8058a574a0024f8594">
+  <meta name="generator" content="scripts/gen_html.py">
+  <title>大模型在线策略蒸馏（MiniLLM、GKD 与 On-Policy Distillation）是如何通过学生自采样对齐、逆向 KL 寻峰与逐词元稠密优势突破离线蒸馏曝光偏差与稀疏 RL 算力瓶颈的？ · AI 题典</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgYXJpYS1oaWRkZW49InRydWUiPgogIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjNDU2MmRlIi8+CiAgPHBhdGggZD0iTTIwIDEyYy00LTIuNS04LTMtMTItMXYxOGM0LTIgOC0xLjUgMTIgMSA0LTIuNSA4LTMgMTItMVYxMWMtNC0yLTgtMS41LTEyIDFabTAgMHYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMS41IDE2aDRNMTEuNSAyMGg0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPgogIDxwYXRoIGQ9Ik0yMy41IDE2LjdjMC0yLjggNS0yLjggNS0uMiAwIDEuOC0yLjUgMS45LTIuNSAzLjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI2IiBjeT0iMjMiIHI9Ii45NSIgZmlsbD0iI2ZmZiIvPgo8L3N2Zz4K">
+  <style>
+:root {
+      --bg: #f4f6fb; --paper: #fff; --ink: #202d48; --muted: #606e86;
+      --blue: #4562de; --blue-dark: #3450c6; --wash: #e9eeff; --line: #dfe5ef;
+      --green: #247a70; --green-wash: #edf7f4; --amber: #986324; --amber-wash: #faf2e5;
+      --sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Avenir Next", "Trebuchet MS", var(--sans);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow: 0 8px 28px #202d4805;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.85 var(--sans); -webkit-font-smoothing: antialiased; }
+    button, textarea { font: inherit; }
+    button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: var(--blue); text-underline-offset: 4px; text-decoration-color: #becaf3; }
+    a:hover { text-decoration-color: var(--blue); }
+    a, button, textarea, summary { outline-offset: 5px; }
+    :focus-visible { outline: 3px solid #7790f6; }
+    ::selection { background: #dce4ff; }
+    [hidden] { display: none !important; }
+    svg { flex-shrink: 0; }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .mono { font-family: var(--mono); }
+    .page { max-width: 956px; margin: 0 auto; padding: 0 38px; }
+    .page-header { padding: 29px 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+    .page-id { color: var(--muted); font: 11px var(--mono); letter-spacing: .11em; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 12px; line-height: 1.6; transition: background .15s, border-color .15s; }
+    .button:hover { background: var(--wash); border-color: #c2cef5; }
+    .button.primary { color: white; border-color: var(--blue); background: var(--blue); }
+    .button.primary:hover { background: var(--blue-dark); }
+    button:disabled { cursor: default; opacity: .4; }
+    .question { padding: 34px 0 29px; }
+    .question-label { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+    .question-label::before { content: ""; display: block; width: 5px; height: 13px; background: var(--blue); border-radius: 2px; }
+    h1 { font-size: clamp(29px, 4.2vw, 44px); font-weight: 650; line-height: 1.48; letter-spacing: -1.25px; margin: 16px 0 17px; }
+    h1 em { color: var(--blue); font-family: var(--display); font-style: normal; font-weight: 700; font-size: 1.1em; letter-spacing: -1.5px; }
+    .question-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; }
+    .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #9ba8c0; }
+    .question-instruction { font-size: 13px; color: var(--muted); margin: 21px 0 0; }
+    .draft { padding: 22px 24px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; }
+    .draft-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .draft h2 { font-size: 17px; font-weight: 600; margin: 0; }
+    .draft-state { color: var(--muted); font-size: 10px; text-align: right; }
+    textarea { width: 100%; min-height: 138px; display: block; resize: vertical; background: #fbfcff; border: 1px solid var(--line); border-radius: 8px; padding: 15px 17px; color: var(--ink); font-size: 14px; line-height: 1.95; }
+    textarea::placeholder { color: #78859b; }
+    textarea:focus { border-color: #8c9eec; }
+    .draft-footer { display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: var(--muted); margin-top: 10px; }
+    .draft-footer p { margin: 0; }
+    .print-draft { display: none; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    .reference-answer { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; margin-top: 22px; overflow: clip; }
+    .answer-summary { display: flex; align-items: center; gap: 16px; padding: 23px 24px; }
+    .answer-summary:hover { background: #f9faff; }
+    .answer-badge { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--blue); background: var(--wash); font-size: 16px; font-weight: 500; }
+    .answer-summary h2 { font-size: 18px; font-weight: 600; margin: 0; }
+    .answer-summary-description { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
+    .disclosure-action { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-shrink: 0; color: var(--blue); font-size: 12px; }
+    .chevron { width: 15px; height: 15px; transition: transform .2s; }
+    details[open] > summary .chevron { transform: rotate(180deg); }
+    .answer-body { border-top: 1px solid var(--line); padding: 28px 28px 30px; }
+    .answer-source { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 10px; color: var(--muted); margin: 0 0 18px; }
+    .source-badge { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 9px; }
+    .answer-lead { background: #eff3ff; border-left: 3px solid var(--blue); padding: 20px 23px; border-radius: 0 8px 8px 0; margin: 0 0 28px; }
+    .answer-lead strong { display: block; font-size: 19px; line-height: 1.65; font-weight: 600; margin-bottom: 8px; }
+    .answer-lead p { margin: 0; font-size: 14px; line-height: 1.95; color: #536482; }
+    .answer-section + .answer-section { margin-top: 27px; }
+    .answer-section h3 { font-size: 17px; font-weight: 600; margin: 0 0 13px; }
+    .answer-section p { font-size: 14px; color: var(--muted); line-height: 1.95; margin: 0 0 17px; }
+    .answer-section strong { color: #344867; font-weight: 600; }
+    .answer-list { margin: 0; padding-left: 20px; display: grid; gap: 9px; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .answer-list code { font: .88em var(--mono); background: #eef2fa; color: #526893; padding: 2px 4px; border-radius: 3px; }
+    .answer-boundary { font-size: 12px; line-height: 1.9; color: #61718b; padding: 16px 18px; margin: 21px 0 0; border-radius: 7px; background: var(--bg); }
+    .references { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 17px; }
+    .references h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; }
+    .references a { display: block; font-size: 11px; line-height: 1.85; margin-top: 8px; overflow-wrap: anywhere; }
+    .source-note { color: var(--muted); font-size: 10px; margin: 15px 0 0; }
+    .followups { margin-top: 38px; }
+    .followups-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .followups-heading h2 { font-size: 21px; font-weight: 600; margin: 0; }
+    .followups-heading p { color: var(--muted); font-size: 11px; margin: 0; }
+    .followup { padding: 23px 0; border-bottom: 1px solid var(--line); }
+    .followup-label { font-size: 10px; font-weight: 500; letter-spacing: .04em; color: var(--muted); margin-bottom: 5px; }
+    .followup h3 { font-size: 17px; line-height: 1.75; font-weight: 550; margin: 0 0 10px; }
+    .followup-answer > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.8; color: var(--blue); padding: 3px 0; }
+    .followup-answer > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .followup-response { border-left: 2px solid #b8c6ef; padding: 16px 21px; margin-top: 13px; background: #edf1fa; border-radius: 0 7px 7px 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .response-label { color: var(--blue); font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .followup-response p { margin: 0 0 12px; }
+    .followup-response p:last-child { margin: 0; }
+    .comparison { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; margin: 15px 0; }
+    .comparison th, .comparison td { padding: 9px 11px; border-bottom: 1px solid #d7dfef; vertical-align: top; }
+    .comparison th { color: #4e6286; font-weight: 500; background: #e5ebf7; }
+    .comparison td:first-child { font-family: var(--display); font-weight: 600; color: #4e6286; }
+    .page-footer { padding: 24px 0 37px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--muted); }
+    .page-footer a { color: var(--muted); }
+    .noscript { font-size: 12px; color: var(--muted); padding: 12px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .lab{border:1px solid #dbe2f1;border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:var(--shadow)}.lab-task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fbfcff;border-bottom:1px solid var(--line);padding:16px 21px;font-size:11px}.task-text{display:flex;align-items:center;gap:10px;line-height:1.8}.task-label{flex-shrink:0;border:1px solid var(--line);background:white;border-radius:4px;font-size:9px;padding:1px 6px;color:var(--muted)}.demo-tag{font:9px var(--mono);color:#8994a8;white-space:nowrap}.lab-main{display:grid;grid-template-columns:1.13fr 1fr;min-height:268px}.loop-pane{padding:25px 21px 17px;display:flex;flex-direction:column;justify-content:center;position:relative}.loop-eyebrow{display:flex;align-items:center;gap:5px;font-size:9px;color:#8b96aa;margin-bottom:23px;letter-spacing:.04em}.loop-eyebrow .dot{width:5px;height:5px;background:#5e79e4;border-radius:50%}.nodes{display:flex;align-items:center;justify-content:space-between;gap:0}.node{padding:14px 5px 12px;flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);position:relative;transition:background .18s,border-color .18s,box-shadow .18s}.node:hover{background:#f7f9ff;border-color:#b9c7f2}.node[aria-pressed="true"]{border-color:#788eeb;background:#eff3ff;box-shadow:0 0 0 3px #4562de0b;color:var(--blue)}.node[data-stage="observation"][aria-pressed="true"]{background:var(--amber-wash);border-color:#cbaa76;color:var(--amber);box-shadow:0 0 0 3px #98632409}.node-icon{display:flex;align-items:center;justify-content:center;margin:0 auto 11px;width:29px;height:29px;color:currentColor}.node-icon .icon{width:25px;height:25px;stroke-width:1.45}.node-name{font:600 11px var(--display);display:block}.node-cn{font-size:10px;margin-top:3px;display:block}.node-connector{flex:0 0 24px;color:#b8c4dc;text-align:center;font-size:16px}.loop-back{height:45px;margin:0 12%;position:relative;color:#a2b2d8}.loop-back svg{width:100%;height:100%;display:block;overflow:visible}.loop-back span{position:absolute;top:19px;left:50%;transform:translateX(-50%);padding:0 6px;white-space:nowrap;font-size:8px;color:#8190af;background:white}.loop-exit{display:flex;justify-content:center;align-items:center;gap:8px;font-size:9px;color:#8c97aa;padding-top:7px}.final-pill{padding:3px 8px;border:1px solid var(--line);border-radius:4px;font:9px var(--mono);color:#6f7c92}.loop-pane.is-final .final-pill{background:var(--green-wash);color:var(--green);border-color:#b8d9cf}.trace-pane{background:#f7f9fd;border-left:1px solid var(--line);padding:24px;min-width:0;display:flex;flex-direction:column}.trace-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.trace-kind{font:10px var(--mono);letter-spacing:.08em;color:var(--blue)}.round-label{font-size:9px;color:var(--muted);background:#eaf0fa;padding:2px 7px;border-radius:4px}.trace-pane h3{font-size:16px;margin:0 0 9px;font-weight:600;line-height:1.5}.trace-content{font-size:14px;color:#606e86;line-height:1.9;margin:0;overflow-wrap:anywhere}.trace-code{background:#edf1f8;border-radius:7px;padding:13px;font:11px/1.85 var(--mono);color:#466090;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px}.trace-note{margin-top:auto;padding-top:17px;font-size:10px;color:#63728d;display:flex;align-items:flex-start;gap:6px;line-height:1.8}.trace-note .icon{width:12px;height:12px;margin-top:2px}.lab-controls{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);background:#fff}.scenario-switch{display:flex;background:#f1f4f9;border-radius:6px;padding:3px}.scenario-switch button{font-size:10px;border:0;background:transparent;border-radius:4px;padding:5px 9px;color:#7c879b;white-space:nowrap}.scenario-switch button[aria-pressed="true"]{background:white;color:var(--ink);box-shadow:0 1px 4px #202d4810}.trace-controls{display:flex;align-items:center;gap:8px}.step-count{font:9px var(--mono);color:#7a879e;white-space:nowrap;margin-right:4px}.icon-button{background:transparent;border:1px solid var(--line);border-radius:6px;display:inline-flex;justify-content:center;align-items:center;width:29px;height:29px;color:var(--muted)}.icon-button:hover{background:var(--wash)}.icon-button .icon{width:13px;height:13px}.lab-controls .button{font-size:10px;padding:6px 11px;border-radius:6px}.lab-caption{font-size:11px;line-height:1.9;color:#7c889e;margin:11px 3px 0}.lab-caption b{font-weight:500;color:#536683}
+
+    .lab { box-shadow: none; }
+    .lab-task { font-size: 11px; }
+    .lab-main { grid-template-columns: 1.07fr 1fr; }
+    .loop-pane { padding: 23px 17px 18px; }
+    .node-connector { flex-basis: 19px; }
+    .trace-pane { padding: 22px 21px; }
+    .trace-pane h4 { font-size: 15px; font-weight: 600; line-height: 1.65; margin: 0 0 10px; }
+    .trace-content { font-size: 13px; }
+    .lab-caption { margin-bottom: 0; }
+    @media (max-width: 700px) {
+      .page { padding: 0 22px; }
+      .page-header { padding: 21px 0 17px; }
+      .question { padding-top: 28px; }
+      h1 { font-size: 34px; letter-spacing: -.8px; margin: 15px 0; }
+      .question-instruction { font-size: 12px; margin-top: 19px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 22px 24px; }
+      .node-connector { flex-basis: 24px; }
+      .trace-pane { border-left: 0; border-top: 1px solid var(--line); min-height: 210px; }
+      .trace-content { font-size: 14px; }
+      .demo-tag { display: none; }
+      .lab-controls { padding: 12px; gap: 13px; flex-wrap: wrap; }
+      .scenario-switch button { font-size: 10px; padding: 5px 7px; }
+      .trace-controls { gap: 6px; }
+      .step-count { font-size: 8px; margin-right: 0; }
+      .lab-controls .button { padding: 6px 9px; font-size: 10px; }
+      .followups-heading p { font-size: 10px; }
+    }
+    @media (max-width: 460px) {
+      .page { padding: 0 19px; }
+      .page-id { font-size: 10px; }
+      .page-header .button { padding: 7px 11px; font-size: 11px; }
+      h1 { font-size: 31px; }
+      .question-label { font-size: 11px; }
+      .question-meta { font-size: 10px; }
+      .question { padding-bottom: 24px; }
+      .draft { padding: 18px 17px 13px; }
+      .draft-header { gap: 10px; }
+      .draft h2 { font-size: 16px; }
+      .draft-state { font-size: 9px; }
+      textarea { min-height: 159px; font-size: 16px; padding: 12px 13px; line-height: 1.85; }
+      textarea::placeholder { font-size: 13px; }
+      .draft-footer { font-size: 9px; }
+      .reference-answer { margin-top: 18px; }
+      .answer-summary { padding: 19px 17px; gap: 11px; }
+      .answer-badge { width: 31px; height: 31px; border-radius: 7px; font-size: 14px; }
+      .answer-summary h2 { font-size: 16px; }
+      .answer-summary-description { display: none; }
+      .disclosure-action { font-size: 11px; gap: 4px; }
+      .answer-body { padding: 22px 16px; }
+      .answer-source { font-size: 9px; gap: 7px; }
+      .answer-lead { padding: 16px; }
+      .answer-lead strong { font-size: 17px; }
+      .answer-lead p { font-size: 13px; }
+      .answer-section h3 { font-size: 16px; }
+      .answer-section p, .answer-list { font-size: 13px; }
+      .answer-list { padding-left: 18px; }
+      .answer-boundary { font-size: 11px; padding: 13px; }
+      .lab-task { padding: 12px; font-size: 10px; }
+      .task-text { align-items: flex-start; gap: 6px; }
+      .task-label { font-size: 8px; margin-top: 3px; }
+      .loop-pane { padding: 21px 12px 17px; }
+      .node-connector { flex-basis: 16px; }
+      .node-name { font-size: 10px; }
+      .trace-pane { padding: 19px 17px; }
+      .trace-note { font-size: 9px; }
+      .lab-controls { justify-content: flex-start; padding: 11px; }
+      .trace-controls { width: 100%; justify-content: flex-end; }
+      .trace-controls .step-count { margin-right: auto; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 31px; }
+      .followups-heading { padding-bottom: 13px; gap: 14px; }
+      .followups-heading h2 { font-size: 19px; }
+      .followups-heading p { font-size: 9px; }
+      .followup { padding: 20px 0; }
+      .followup h3 { font-size: 16px; line-height: 1.8; }
+      .followup-response { padding: 14px 15px; font-size: 13px; }
+      .comparison th, .comparison td { padding: 8px 6px; font-size: 11px; }
+      .comparison td:first-child { overflow-wrap: anywhere; }
+      .page-footer { font-size: 9px; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: white; font-size: 11px; }
+      .page { padding: 0; max-width: none; }
+      .page-header { padding: 0 0 12px; }
+      .page-header .button, .question-instruction, textarea, .draft-state, .draft-footer, .disclosure-action, .chevron, .answer-summary-description, .followup-answer > summary, .lab-controls, .trace-pane, .noscript, .page-footer { display: none !important; }
+      .question { padding: 20px 0; }
+      h1 { font-size: 29px; margin: 10px 0; }
+      .draft { padding: 15px 18px; margin-bottom: 18px; break-inside: avoid; }
+      .print-draft { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin: 10px 0 0; }
+      .reference-answer { border: 0; margin-top: 20px; overflow: visible; }
+      .answer-summary { padding: 0 0 14px; }
+      .answer-summary h2 { font-size: 19px; }
+      .answer-body { padding: 19px 0 0; }
+      .answer-lead, .answer-section, .references, .followup { break-inside: avoid; }
+      .answer-lead { padding: 13px 17px; }
+      .answer-section + .answer-section { margin-top: 20px; }
+      .answer-section h3 { font-size: 15px; }
+      .answer-list, .answer-section p { font-size: 12px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 20px 45px; }
+      .node { color: var(--ink) !important; background: white !important; border-color: var(--line) !important; box-shadow: none !important; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 26px; }
+      .followups-heading p { display: none; }
+      .followup { padding: 17px 0; }
+      .followup h3 { font-size: 14px; }
+      .followup-response { font-size: 12px; margin-top: 10px; padding: 12px 16px; }
+    }
+
+/* Markdown content shares the approved single-question layout. */
+.question-context { margin-top: 19px; font-size: 14px; color: var(--muted); line-height: 1.95; }
+.question-context > :first-child { margin-top: 0; }
+.question-context > :last-child { margin-bottom: 0; }
+h1.long-title { font-size: clamp(27px, 3.3vw, 36px); line-height: 1.65; }
+.prose { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.95; color: #53627a; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { color: var(--ink); font-weight: 600; line-height: 1.7; margin: 25px 0 12px; }
+.prose h2, .prose h3 { font-size: 18px; }
+.prose h4, .prose h5, .prose h6 { font-size: 16px; }
+.prose p { margin: 13px 0; }
+.prose strong { color: #344867; font-weight: 600; }
+.prose ul, .prose ol { padding-left: 24px; margin: 13px 0; }
+.prose li + li { margin-top: 5px; }
+.prose li > p { margin: 5px 0; }
+.prose code { font-family: var(--mono); font-size: .88em; background: #eef2fa; padding: 2px 5px; border-radius: 4px; color: #465d85; }
+.prose pre { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 18px; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fd; color: #435572; font: 12px/1.75 var(--mono); tab-size: 4; white-space: pre; overflow-wrap: normal; }
+.prose pre code { background: transparent; padding: 0; color: inherit; border-radius: 0; font: inherit; }
+.prose blockquote { padding: 11px 18px; border-left: 3px solid #aabbed; background: #f1f4fd; margin: 17px 0; border-radius: 0 6px 6px 0; }
+.prose blockquote p { margin: 4px 0; }
+.prose .table-wrap { max-width: 100%; overflow-x: auto; margin: 19px 0; border: 1px solid var(--line); border-radius: 7px; }
+.prose table { border-collapse: collapse; width: 100%; min-width: 430px; font-size: 12px; text-align: left; }
+.prose th, .prose td { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { background: #eff3fb; font-weight: 600; color: #455b7f; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose img { max-width: 100%; height: auto; display: block; margin: 19px auto; }
+.prose .diagram { margin: 21px 0; }
+.prose .diagram img { width: 100%; margin: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.prose details { border: 1px solid var(--line); border-radius: 8px; padding: 13px 17px; margin: 18px 0; }
+.prose details > summary { list-style: disclosure-closed; display: list-item; color: var(--blue); font-size: 12px; }
+.prose details[open] > summary { list-style: disclosure-open; margin-bottom: 15px; }
+.answer-version + .answer-version, .supplementary-section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 23px; }
+.answer-version h3.answer-author { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+.supplementary-section > h3 { font-size: 17px; font-weight: 600; margin: 0 0 14px; }
+.question-supplement { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+.missing-response { font-size: 12px; color: var(--muted); }
+.references-prose { font-size: 12px; }
+@media (max-width: 460px) {
+  .question-context, .prose { font-size: 13px; }
+  h1.long-title { font-size: 27px; }
+  .prose h2, .prose h3 { font-size: 16px; }
+  .prose h4, .prose h5, .prose h6 { font-size: 15px; }
+  .prose pre { padding: 13px; font-size: 11px; }
+  .prose details { padding: 12px; }
+  .prose ul, .prose ol { padding-left: 19px; }
+}
+@media print {
+  h1.long-title { font-size: 25px; }
+  .prose { font-size: 11px; }
+  .prose h2, .prose h3 { font-size: 15px; break-after: avoid; }
+  .prose pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8px; line-height: 1.5; }
+  .prose .table-wrap { overflow: visible; }
+  .prose table { min-width: 0; font-size: 9px; table-layout: fixed; }
+  .prose th, .prose td { padding: 6px 8px; overflow-wrap: anywhere; }
+  .prose pre code { overflow-wrap: anywhere; }
+  .prose img { max-height: 225mm; object-fit: contain; }
+  .prose .diagram { break-inside: avoid; }
+  .prose details { overflow: visible; }
+  .followup { break-inside: auto; }
+  .followup h3 { break-after: avoid; }
+}
+
+
+/* Large source images and diagrams remain readable without expanding the page. */
+.media-trigger { display: block; width: 100%; border: 0; background: transparent; padding: 0; text-align: center; cursor: zoom-in; }
+.media-trigger-label { display: block; font-size: 11px; color: var(--blue); margin: 8px 0 14px; }
+.prose .diagram .media-trigger img { max-height: 530px; object-fit: contain; width: 100%; }
+.media-dialog { width: min(1200px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+.media-dialog::backdrop { background: #25355d70; backdrop-filter: blur(3px); }
+.media-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 15px; border-bottom: 1px solid var(--line); }
+.media-dialog-header h2 { font-size: 14px; font-weight: 500; margin: 0; }
+.media-scroll { max-height: calc(100dvh - 116px); overflow: auto; overscroll-behavior: contain; padding: 20px; background: #fbfcff; }
+.media-scroll img { display: block; max-width: none; width: auto; height: auto; margin: 0 auto; background: white; }
+@media print { .media-dialog, .media-trigger-label { display: none !important; } .media-trigger { cursor: default; } .prose .diagram .media-trigger img { max-height: 210mm; } }
+
+.question-page-location { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.standalone-home { color: var(--muted); font-size: 11px; text-decoration: none; }
+.standalone-home:hover { color: var(--blue); }
+.embedded-question .standalone-home { display: none; }
+@media print { .standalone-home { display: none; } }
+
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-5 2 4 4 0 0 0-1 7 4 4 0 0 0 4 6 3 3 0 0 0 5 1V4a3 3 0 0 0-3 0Zm6 0a3 3 0 0 1 5 2 4 4 0 0 1 1 7 4 4 0 0 1-4 6 3 3 0 0 1-5 1M8 8a3 3 0 0 0 4 3m4-3a3 3 0 0 1-4 3M6 14a3 3 0 0 1 3 3m9-3a3 3 0 0 0-3 3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="m8 4-6 8 6 8m8-16 6 8-6 8M14 3l-4 18"/></symbol>
+    <symbol id="i-observe" viewBox="0 0 24 24"><path d="M3 5h18v13H3zM7 22h10M12 18v4m-5-12 3 3 7-7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></symbol>
+  </defs></svg>
+
+  <div class="page">
+    <header class="page-header">
+      <div class="question-page-location"><a class="standalone-home" href="index.html#home">← 学习主页</a><span class="page-id">LLM-0055</span></div>
+      <button type="button" class="button" id="print-page" title="打印题目、我的回答和全部参考答案"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>打印</button>
+    </header>
+    <main>
+      <section class="question" aria-labelledby="question-title">
+        <div class="question-label">题目</div>
+        <h1 id="question-title" class="long-title">大模型在线策略蒸馏（MiniLLM、GKD 与 On-Policy Distillation）是如何通过学生自采样对齐、逆向 KL 寻峰与逐词元稠密优势突破离线蒸馏曝光偏差与稀疏 RL 算力瓶颈的？</h1>
+        <div class="question-meta"><span>大模型基础与原理</span><span class="meta-dot" aria-hidden="true"></span><span>困难</span><span class="meta-dot" aria-hidden="true"></span><span>工程师</span></div>
+<div class="question-context prose"><p>在推理大模型与轻量级端侧模型后训练（如 Qwen3 小尺寸系列、MiMo-V2-Flash、GLM-5 与 Thinking Machines Tinker 实践）中，**在线策略蒸馏（On-Policy Distillation, OPD）**已成为继离线拒绝采样微调（如 DeepSeek-R1-Distill）与可验证奖励强化学习（RLVR）之后的第三大核心范式。围绕从 <strong>状态分布对齐与散度寻峰 $\to$ 监督式与策略梯度式双路线推导 $\to$ Top-$K$ 尾桶修正、多教师整合及训练塌缩治理</strong> 的完整工程链路，请回答以下三个递进问题：</p>
+<ol>
+<li><strong>为什么自回归生成蒸馏必须从离线教师轨迹（Off-Policy KD）走向学生自采样（On-Policy Distillation），且普遍从前向 KL 转向逆向 KL 或广义 JSD？</strong> 请结合模仿学习（DAgger）状态访问分布对比离线蒸馏的曝光偏差（Exposure Bias）复合误差阶数，剖析容量受限的小学生模型在多峰教师分布下最小化前向 KL（Mode-Covering）与逆向 KL（Mode-Seeking）的本质差异，并辨析 GKD 混合采样率 $\lambda$ 与广义 JSD 插值系数 $\beta$ 的数学端点语义。</li>
+<li><strong>OPD 的两类核心梯度更新路线（全词表/Top-$K$ 直接反传 vs 采样词元策略梯度 PG-OPD）在数学上如何统一，代码实现有哪些致命数值陷阱？</strong> 请推导固定前缀下逆向 KL 的精确梯度恒等式与闭式控制变量基线（Control Variate），解释为何对采样词元对数比 $\log \pi_\theta(y_t|s_t) - \log \pi_T(y_t|s_t)$ 直接反向传播（漏加 <code>stopgrad</code>）会让教师信号梯度恒等于零，以及为何 PG-OPD 必须使用保符号的 <code>k1</code> 估计量而严禁将非负的 Schulman <code>k3</code> 散度直接取负当作奖励；并说明 OPD 与结果奖励 RL（如 GRPO）融合时，教师策略与旧行为策略分别出现在哪个位置。</li>
+<li><strong>面对独立推理服务器（vLLM / SGLang）无法回传全词表 Logits 的系统瓶颈与生产级失败模式，现代训练框架是如何工程化落地的？</strong> 请推导 <code>veRL</code> 中单纯截断教师 Top-$K$ 前向 KL 为何会出现负损失与过估计词元梯度丢失，以及 <strong>尾桶感知 KL（Tail-Aware / Ghost-Token KL）</strong> 如何用 $K+1$ 类粗粒化分布恢复非负性与词表外梯度；最后总结 OPD 在长思维链训练中常见的**长度膨胀截断崩塌（Truncation Collapse）<strong>与</strong>师生能力鸿沟（Capability Gap）**的诊断指标与缓解策略。</li>
+</ol>
+<p>本题由公开面试题/系统设计整理扩展改编，不是已核实的企业真题；不采信脱离具体条件的性能收益承诺。</p>
+</div>
+        <p class="question-instruction">先试着回答，再展开下方的参考答案。</p>
+      </section>
+      <section class="draft" aria-labelledby="draft-title">
+        <div class="draft-header"><h2 id="draft-title"><label for="my-answer">我的回答</label></h2><span class="draft-state" id="draft-state" role="status" aria-live="polite">尚未记录</span></div>
+        <textarea id="my-answer" aria-describedby="draft-hint" placeholder="写下你的回答，或先口述，再记录要点……" spellcheck="false"></textarea>
+        <div class="draft-footer"><p id="draft-hint">仅保存在当前浏览器，刷新后保留。</p><span id="word-count">0 字</span></div>
+        <p class="print-draft" id="print-draft"></p>
+      </section>
+      <noscript><p class="noscript">参考答案和追答可以直接展开。启用 JavaScript 后可自动保存回答和打印全部答案。</p></noscript>
+      <details class="reference-answer" id="reference-answer">
+        <summary class="answer-summary">
+          <span class="answer-badge" aria-hidden="true">答</span>
+          <div><h2>参考答案</h2><p class="answer-summary-description">先独立思考，再点开对照。</p></div>
+          <span class="disclosure-action"><span id="answer-toggle-label">展开答案</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </summary>
+        <div class="answer-body">
+<section class="answer-version"><p class="answer-source"><span class="source-badge">AI 参考答案</span><span>gemini-4-carbon</span><span>2026-12-16</span></p><div class="prose"><p><strong>在线策略蒸馏（OPD）的核心思想，是“用强化学习的在策略自采样状态分布（$y \sim \pi_\theta$），承载知识蒸馏的逐词元稠密教师分布监督（$\pi_T(\cdot|s_t)$）”：（1）在分布与散度层，离线 SFT / 软标签 KD 仅在教师完美前缀 $s_t \sim \rho_{\pi_T}$ 上教学，学生推理一旦偏离一步便坠入未见状态，导致复合误差随序列长度 $L$ 按 $\mathcal{O}(L^2 \epsilon)$ 放大，而 OPD 在学生自身访问的状态 $s_t \sim \rho_{\pi_\theta}$ 上查询教师“如何纠偏”，在满足专家可查询与在线无悔学习条件下将累积误差压回 $\mathcal{O}(L \epsilon)$；同时，用逆向 KL $D_{\text{KL}}(\pi_\theta | \pi_T)$（或 GKD 广义 JSD）替代前向 KL $D_{\text{KL}}(\pi_T | \pi_\theta)$，迫使容量受限的小模型避开教师低概率禁区并锁定高置信度单峰（Mode-Seeking），消除双峰平均带来的胡言乱语；（2）在梯度估计与 RL 融合层，固定前缀下逆向 KL 既可通过全词表闭式求和直接自动求导（路线 A，单状态零采样方差），也可写成采样词元策略梯度 $\mathbb{E}<em>{y_t \sim \pi</em>\theta}[\nabla_\theta \log \pi_\theta(y_t|s_t)\cdot \operatorname{sg}(\hat{r}<em>t - B(s_t))]$（路线 B / PG-OPD，其中 $\hat{r}<em>t = \log \pi</em>\theta - \log \pi_T$ 必须截断梯度且保符号，绝不可用恒非负的 $k_3$ 充当负奖励，否则学生低估教师最优词元时反而受罚）；接入 GRPO 时，PPO 重要性比值分母永远是旧学生行为策略 $\pi</em>{\theta_{\text{old}}}$，教师仅提供逐词元对数比奖励或逆向 KL 正则；（3）在系统与稳定性层，针对教师推理服仅返回 Top-$K$ 对数概率的限制，<code>veRL</code> 引入聚合剩余质量的尾桶感知 KL（<code>forward_kl_topk_tail</code>）根治截断负损失与尾部分布失控；配合离线 SFT 冷启动、逐词元平均归一化及多专才教师路由（MOPD），兼顾比纯稀疏结果 RL 低一个量级的算力开销与长链推理稳健性。</strong></p>
+<p>在展开推导之前，建议结合题库内已有相关题目串联完整知识链路：关于传统软目标温度缩放（$T^2$ 梯度补偿）、离线序列级蒸馏与独立保留集评测流程，请参阅 <a href="llm-0015-knowledge-distillation-tradeoffs.html">llm-0015</a>；关于离线成对偏好优化 DPO 与在线 PPO 式 RLHF 的目标边界，请参阅 <a href="llm-0021-dpo-vs-ppo-preference-optimization.html">llm-0021</a>；关于过程奖励模型（PRM）与测试时扩展信用分配，请参阅 <a href="llm-0052-prm-test-time-scaling-dvts-pure-prime.html">llm-0052</a>；关于超大词表融合交叉熵显存峰值消除与分布式 RL 训推不一致三策略校正，请参阅 <a href="llm-0053-large-vocab-fused-ce-sequence-packing-ga.html">llm-0053</a> 与 <a href="engineering-0046-rl-post-training-infra-hybridflow-mismatch-async.html">engineering-0046</a>。</p>
+<hr />
+<h3 id="1-为什么蒸馏必须走向-on-policy曝光偏差寻峰散度与-gkd-统一框架">1. 为什么蒸馏必须走向 On-Policy：曝光偏差、寻峰散度与 GKD 统一框架</h3>
+<h4 id="11-状态分布失配与曝光偏差exposure-bias从-mathcalol2epsilon-到-mathcalolepsilon">1.1 状态分布失配与曝光偏差（Exposure Bias）：从 $\mathcal{O}(L^2\epsilon)$ 到 $\mathcal{O}(L\epsilon)$</h4>
+<p>自回归大模型生成长度为 $L$ 的推理链 $y = (y_1, \dots, y_L)$ 本质上是一个序贯决策过程，第 $t$ 步状态为完整上下文前缀 $s_t = (x, y_{&lt;t})$。训练范式的根本分水岭在于<strong>前缀 $s_t$ 采自谁的轨迹分布</strong>，以及<strong>每条轨迹能获得多少比特的监督信号</strong>：</p>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">后训练范式</th>
+<th style="text-align:left">轨迹前缀来源 $s_t$</th>
+<th style="text-align:left">单步监督信号密度</th>
+<th style="text-align:left">曝光偏差（状态失配）</th>
+<th style="text-align:left">典型工业代表与定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>离线硬标签蒸馏（Seq-KD / SFT）</strong></td>
+<td style="text-align:left">教师离线生成 $y \sim \pi_T$</td>
+<td style="text-align:left">仅 1 个采样词元硬标签</td>
+<td style="text-align:left"><strong>严重</strong>（仅见完美前缀）</td>
+<td style="text-align:left">DeepSeek-R1-Distill（800K 离线轨迹冷启动）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>离线软标签蒸馏（Off-Policy KD）</strong></td>
+<td style="text-align:left">固定数据集或教师轨迹</td>
+<td style="text-align:left">全词表或 Top-$K$ 软分布</td>
+<td style="text-align:left"><strong>严重</strong>（推理自回归偏离）</td>
+<td style="text-align:left">Gemma 2/3 固定语料软目标蒸馏</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>可验证结果强化学习（RLVR / GRPO）</strong></td>
+<td style="text-align:left"><strong>学生自采样 $y \sim \pi_\theta$</strong></td>
+<td style="text-align:left"><strong>极稀疏</strong>（整条序列末端 $\mathcal{O}(1)$ bit 标量）</td>
+<td style="text-align:left"><strong>无</strong>（训推状态天然一致）</td>
+<td style="text-align:left">DeepSeek-R1-Zero、Qwen3 旗舰 RL 阶段</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>在线策略蒸馏（OPD：MiniLLM / GKD）</strong></td>
+<td style="text-align:left"><strong>学生自采样 $y \sim \pi_\theta$</strong></td>
+<td style="text-align:left"><strong>极稠密</strong>（每词元教师分布/对数概率）</td>
+<td style="text-align:left"><strong>无</strong>（在学生犯错处实时纠偏）</td>
+<td style="text-align:left">Qwen3 轻量版 Stage 2、MiMo-V2-Flash、GLM-5</td>
+</tr>
+</tbody>
+</table></div>
+<p>由模仿学习经典理论（Ross &amp; Bagnell, AISTATS 2011 <code>DAgger</code>）：设学生在训练见过的状态分布上单步偏离教师的错误率为 $\epsilon$。在离线蒸馏中，学生只在教师轨迹状态 $\rho_{\pi_T}$ 上受训；一旦测试期某一步以概率 $\epsilon$ 选错词元进入 $\rho_{\pi_T}$ 之外的自生错误前缀，学生从未学过如何从该偏离状态恢复，后续单步错误率跃升至常数级（最坏达 $\mathcal{O}(1)$），$L$ 步总期望错误数累积至 <strong>$\mathcal{O}(L^2 \epsilon)$</strong>——这正是小模型蒸馏长思维链（$L = 4\text{K}\sim 16\text{K}$）时常出现“开头像模像样、中后段死循环复读或逻辑崩盘”的病根。反之，OPD 每步先由当前学生 $\pi_\theta$ 自由采样生成轨迹，再请冻结教师 $\pi_T$ 对学生真实踩到的每一个状态 $s_t$ 给出下一步分布监督；只要教师在这些状态上具备合理纠偏能力且优化满足在线无悔条件，复合误差即降阶为线性的 <strong>$\mathcal{O}(L \epsilon)$</strong>。同时相较于仅靠序列末尾 $0/1$ 结果奖励盲目试错的稀疏 RL，OPD 在每个词元位置直接注入教师对数概率，大幅压缩了探索方差与训练 GPU 时长（例如 Qwen3 技术报告 <code>arXiv:2505.09388</code> 与 Thinking Machines 实测均报告在同等数学基准收益下，OPD 所需算力约为从零组采样 RL 的 $\frac{1}{10}$ 量级，但具体倍率高度依赖冷启动质量与师生尺寸比）。</p>
+<h4 id="12-前向-kl求全覆盖vs-逆向-kl寻峰锁定与-gkd-双超参辨析">1.2 前向 KL（求全覆盖）vs 逆向 KL（寻峰锁定）与 GKD 双超参辨析</h4>
+<p>当教师参数量远大于学生（如 $235\text{B} \to 8\text{B}$）时，同一道数学题往往存在代数法、几何法等多种等价正确解法（多峰分布 $\pi_T$），而小学生模型的表征容量不足以同时刻画全部模态：</p>
+<ul>
+<li><strong>前向 KL（Forward KL, Mode-Covering / Zero-Avoiding）</strong>：
+$$D_{\text{KL}}(\pi_T | \pi_\theta) = \sum_{v \in \mathcal{V}} \pi_T(v|s_t) \log \frac{\pi_T(v|s_t)}{\pi_\theta(v|s_t)}$$
+只要某词元 $\pi_T(v|s_t) &gt; 0$，一旦学生赋予 $\pi_\theta(v|s_t) \to 0$，惩罚即趋于 $+\infty$。容量不足的学生被迫将概率质量摊平横跨所有教师模态，甚至把大量概率堆在两个合法模态中间<strong>教师概率极低的非法过渡区</strong>，导致生成文本平庸模糊、频繁幻觉。</li>
+<li><strong>逆向 KL（Reverse KL, Mode-Seeking / Zero-Forcing，MiniLLM <code>arXiv:2306.08543</code>）</strong>：
+$$D_{\text{KL}}(\pi_\theta | \pi_T) = \sum_{v \in \mathcal{V}} \pi_\theta(v|s_t) \log \frac{\pi_\theta(v|s_t)}{\pi_T(v|s_t)}$$
+期望权重变成学生自身概率 $\pi_\theta(v|s_t)$：凡是教师认为绝不可能的词元（$\pi_T(v|s_t) \to 0$），学生只要敢赋正概率就会遭受无穷大惩罚（迫使 $\pi_\theta(v|s_t) \to 0$）；而对教师的多个合法峰值，学生只需专注学好自己力所能及的<strong>其中一个峰</strong>即可令逆向 KL 极小，生成既锐利又连贯。</li>
+<li><strong>GKD（Generalized Knowledge Distillation，<code>arXiv:2306.13649</code>）的双轴统一与源码惯例辨析</strong>：GKD 用混合采样概率 $\lambda \in [0, 1]$ 控制每个批次以概率 $\lambda$ 由学生在线自生成、以 $1-\lambda$ 取离线数据；并用广义 Jensen-Shannon 散度插值两侧特性。<strong>面试高频源码坑点</strong>：注意原论文记号与 Hugging Face <code>TRL</code> 源码（<code>trl/experimental/gkd/gkd_trainer.py</code> 第 279–299 行）对混合权重 $\beta$ 的方向约定恰好互为镜像——在 <code>TRL</code> 的 <code>GKDTrainer.generalized_jsd_loss</code> 中，混合分布定义为 $M_\beta = \beta \pi_T + (1-\beta)\pi_\theta$，损失为 $\beta D_{\text{KL}}(\pi_T | M_\beta) + (1-\beta) D_{\text{KL}}(\pi_\theta | M_\beta)$，并在端点硬编码分支：<code>beta == 0</code> 直接调用 <code>F.kl_div(student_log_probs, teacher_log_probs)</code> 计算<strong>前向 KL</strong> $D_{\text{KL}}(\pi_T | \pi_\theta)$，<code>beta == 1</code> 调用反向参数计算<strong>逆向 KL</strong> $D_{\text{KL}}(\pi_\theta | \pi_T)$！（注：对内部 $(0,1)$ 区间公式而言，直接代入 $\beta=0$ 或 $1$ 会使 $D_\beta$ 恒等于 $0$，严格数学意义上是缩放单侧极限 $\lim_{\beta \to 0^+} \frac{D_\beta}{\beta} = D_{\text{KL}}(\pi_T | \pi_\theta)$ 与 $\lim_{\beta \to 1^-} \frac{D_\beta}{1-\beta} = D_{\text{KL}}(\pi_\theta | \pi_T)$，工程实现用 <code>if/elif</code> 分支直接拼接了极限目标。）</li>
+</ul>
+<hr />
+<h3 id="2-opd-梯度估计双路线致命数值陷阱与-grpo-混合架构">2. OPD 梯度估计双路线、致命数值陷阱与 GRPO 混合架构</h3>
+<h4 id="21-全词表直接求导路线-avs-采样词元策略梯度路线-b--pg-opd">2.1 全词表直接求导（路线 A）vs 采样词元策略梯度（路线 B / PG-OPD）</h4>
+<p>在 OPD 目标 $\mathcal{L}<em>{\text{OPD}}(\theta) = \mathbb{E}</em>{x \sim \mathcal{D}, y \sim \pi_\theta(\cdot|x)}\big[\frac{1}{|y|}\sum_{t=1}^{|y|} D_{\text{KL}}(\pi_\theta(\cdot|s_t) | \pi_T(\cdot|s_t))\big]$ 中，参数 $\theta$ 同时出现在<strong>内层单步散度</strong>与<strong>外层轨迹状态访问分布</strong> $\rho_{\pi_\theta}$ 中。对固定前缀 $s_t$，先对内层逆向 KL 求精确梯度（利用恒等式 $\sum_v \nabla_\theta \pi_\theta(v|s_t) = \nabla_\theta 1 = 0$）：
+$$\nabla_\theta D_{\text{KL}}\big(\pi_\theta(\cdot|s_t) ,|, \pi_T(\cdot|s_t)\big) = \sum_{v \in \mathcal{V}} \nabla_\theta \pi_\theta(v|s_t) \left(\log \frac{\pi_\theta(v|s_t)}{\pi_T(v|s_t)} + 1\right) = \mathbb{E}<em>{y_t \sim \pi</em>\theta(\cdot|s_t)} \left[ \nabla_\theta \log \pi_\theta(y_t|s_t) \cdot \operatorname{sg}!\left(\underbrace{\log \pi_\theta(y_t|s_t) - \log \pi_T(y_t|s_t)}_{\hat{r}_t^{\text{k1}} \text{（有符号对数比成本）}}\right) \right]$$</p>
+<p>由此衍生出工业界两条期望严格等价、但显存与方差特性迥异的实现路线：</p>
+<ol>
+<li><strong>路线 A：词表级闭式监督反传（Supervised OPD，如 <code>TRL</code> GKD / <code>veRL</code> <code>use_policy_gradient=False</code>）</strong>：将采样出的序列视作固定离线缓冲（对状态转移分布 <code>stopgrad</code>），在每个位置直接对词表求和 $\sum_v \pi_\theta(v|s_t)(\log \pi_\theta(v|s_t) - \log \pi_T(v|s_t))$ 执行 <code>.backward()</code>。给定前缀 $s_t$ 时<strong>无蒙特卡洛采样方差</strong>，但朴素实现需同时物化师生 <code>[B, L, V]</code> 巨型张量。</li>
+<li><strong>路线 B：采样词元策略梯度（PG-OPD，如 <code>MiniLLM</code>、<code>Thinking Machines Tinker</code> 与 <code>veRL</code> <code>use_policy_gradient=True</code>）</strong>：仅需向教师查询学生实际采出词元 $y_t$ 的标量对数概率 $\log \pi_T(y_t|s_t)$，定义即时正向奖励 $r_t = \operatorname{sg}(\log \pi_T(y_t|s_t) - \log \pi_\theta(y_t|s_t)) = -\operatorname{sg}(\hat{r}_t^{\text{k1}})$，直接复用 PPO/GRPO 的采样词元策略梯度算子！
+<ul>
+<li><strong>闭式控制变量降方差（vOPD Baseline）</strong>：若当前学生端本就计算了局部散度 $B(s_t) = \operatorname{sg}(D_{\text{KL}}(\pi_\theta | \pi_T)(s_t))$，将其作为状态基线从 $\hat{r}<em>t^{\text{k1}}$ 中减去，因 $\mathbb{E}</em>{y_t \sim \pi_\theta}[\nabla_\theta \log \pi_\theta(y_t|s_t) \cdot B(s_t)] = 0$，在保持严格无偏的同时可免费削减单样本梯度方差。</li>
+<li><strong>MiniLLM 对跨步状态访问梯度的折中处理</strong>：完整保留轨迹访问分布 $\rho_{\pi_\theta}$ 梯度需要对未来所有步的整词表 KL 累加（Return-to-Go），方差极易爆炸；对照官方源码 <code>microsoft/LMOps/minillm/losses.py</code> 第 27–56 行，MiniLLM 采用<strong>单步分解 + 剩余长度归一化</strong>（$R_t = \frac{1}{L - t + 1}\sum_{t' \ge t} \gamma^{t'-t}(\log \pi_T(y_{t'}|s_{t'}) - \log \pi_\theta(y_{t'}|s_{t'}))$）外加单步交叉熵-熵正则（<code>_reg_loss</code>）与 $\alpha=0.2$ 的师生混合采样（<code>sampler.py</code> 第 112–115 行的重要性权重修正），兼顾长程引导与训练稳定。</li>
+</ul>
+</li>
+</ol>
+<h4 id="22-面试必考三大实现-bugstopgrad-丢失k3-符号反转与-ppo-ratio-错配">2.2 面试必考三大实现 Bug：<code>stopgrad</code> 丢失、<code>k3</code> 符号反转与 PPO Ratio 错配</h4>
+<p>对照 <code>veRL</code> 官方文档与源码（<code>docs/algo/opd.md</code> 第 128 行与第 342–350 行校验逻辑），以下三个 Bug 在手写 OPD 时出现频率极高：</p>
+<ol>
+<li><strong>Bug 1：对采样词元 <code>k1</code>（$\log \pi_\theta(y_t|s_t) - \log \pi_T(y_t|s_t)$）不加 <code>stopgrad</code> 直接 <code>.backward()</code></strong>：
+若把 <code>loss = log_pi_student(y_t) - log_pi_teacher(y_t)</code> 直接反传，由于 $\log \pi_T(y_t|s_t)$ 对学生参数 $\theta$ 是常数（导数为 $0$），损失对 $\theta$ 的梯度退化为纯粹的 $\nabla_\theta \log \pi_\theta(y_t|s_t)$——不仅<strong>教师信号完完全全从梯度里消失了</strong>，而且在期望意义下 $\mathbb{E}<em>{y_t \sim \pi</em>\theta}[\nabla_\theta \log \pi_\theta(y_t|s_t)] \equiv \mathbf{0}$，训练纯属空转加随机游走！因此 <code>veRL</code> 明确对 <code>use_policy_gradient=False</code> 搭配 <code>loss_mode=&quot;k1&quot;</code> 抛出 <code>ValueError</code>。</li>
+<li><strong>Bug 2：在 PG-OPD 中把非负的 Schulman <code>k3</code> 估计器取负号当作策略梯度奖励</strong>：
+在常规 GRPO 的直接正则项中，Schulman $k_3 = (\frac{\pi_T}{\pi_\theta} - 1) - \log \frac{\pi_T}{\pi_\theta} \ge 0$ 因恒非负且低方差而备受推崇（直接对 $k_3$ 求导可正确最小化逆向 KL）；但若在 <strong>PG-OPD</strong>（<code>use_policy_gradient=True</code>）中令奖励 $r_t = -\operatorname{sg}(k_3) \le 0$ 代入 $-r_t \nabla_\theta \log \pi_\theta(y_t|s_t)$，就会酿成灾难——无论学生是<strong>高估</strong>了教师讨厌的词元（$\pi_\theta &gt; \pi_T$），还是<strong>低估</strong>了教师最偏爱的正确推理词元（$\pi_\theta &lt; \pi_T$），$k_3$ 都严格为正（奖励 $-k_3$ 严格为负）！结果当学生好不容易采样出教师极力推荐但学生尚不自信的高价值词元时，反而遭到重罚，把学生推离教师峰值。因此 PG-OPD 奖励<strong>必须保留 $(\log \pi_T - \log \pi_\theta)$ 的正负号</strong>（即 <code>loss_mode=&quot;k1&quot;</code>），<code>veRL</code> 对 <code>use_policy_gradient=True</code> 搭配 <code>k2 / k3 / mse / abs</code> 直接拦截报错。</li>
+<li><strong>Bug 3：OPD + GRPO 混合训练时把教师概率塞进 PPO Ratio 分母</strong>：
+当同时结合可验证结果奖励 $R_{\text{task}}(x, y)$ 与教师蒸馏信号时，PPO 裁剪比值<strong>永远衡量当前学生相对采样期旧学生行为策略的偏移</strong>：
+$$\rho_t(\theta) = \exp\big(\log \pi_\theta(y_t|s_t) - \log \pi_{\theta_{\text{old}}}(y_t|s_t)\big)$$
+<strong>教师 $\pi_T$ 绝不能进入 $\rho_t(\theta)$ 的分母！</strong> 教师仅在两个正交槽位工作：要么以逐词元优势增量 $A_t = A_i^{\text{GRPO}} + \lambda_{\text{opd}} \operatorname{sg}(\log \pi_T(y_t|s_t) - \log \pi_{\theta_{\text{old}}}(y_t|s_t))$ 注入策略梯度，要么作为独立闭式蒸馏损失 $\mathcal{L} = \mathcal{L}<em>{\text{GRPO}} + \lambda</em>{\text{distill}} \mathcal{L}<em>{\text{distill}}(\pi</em>\theta, \pi_T)$ 叠加（且此时应关闭原有的 SFT 参考模型 KL <code>use_kl_loss=False</code>，防止学生被旧底座和强教师双向拉扯）。</li>
+</ol>
+<hr />
+<h3 id="3-分布式推理服约束下的系统落地与生产失败模式治理">3. 分布式推理服约束下的系统落地与生产失败模式治理</h3>
+<h4 id="31-为什么截断-top-k-kl-会出现负值verl-尾桶感知-kltail-aware--ghost-token-kl">3.1 为什么截断 Top-$K$ KL 会出现负值？<code>veRL</code> 尾桶感知 KL（Tail-Aware / Ghost-Token KL）</h4>
+<p>在现代生产框架（如 <code>veRL</code> 异步教师池，部署超大尺寸 <code>Qwen3-235B</code> 或多领域专家教师）中，教师运行在独立的 vLLM / SGLang 推理集群上（将 <code>prompt_ids + student_response_ids</code> 拼作输入做单步 Prefill，<code>response_length := 1</code>）。倘若跨节点传输全词表（$V \approx 152\text{K}$）浮点 Logits，单条 $8\text{K}$ 轨迹就要搬运逾 $2.4\text{ GB}$ 数据！因此推理引擎仅支持回传：<strong>① 学生采样词元的精确对数概率</strong>（供 PG-OPD <code>k1</code> 使用），或 <strong>② 教师概率最高的 Top-$K$ 词元索引 $T_k(s_t)$ 及其对数概率</strong>（如 $K=32$ 或 $128$，供分布级 GKD-OPD 使用；注意推理引擎不支持按学生任意 Top-$K$ 索引反向 Gather，故分布级接口天然适配前向 KL）。</p>
+<p>然而对照 <code>veRL</code> 源码（<code>verl/trainer/distillation/fsdp/losses.py</code> 第 76–115 行与 <code>tail_kl.py</code>），若直接在教师 Top-$K$ 子集上做朴素截断求和：
+$$\mathcal{L}<em>{\text{trunc}}^{(k)}(s_t) = \sum</em>{v \in T_k} \pi_T(v|s_t) \log \frac{\pi_T(v|s_t)}{\pi_\theta(v|s_t)}$$
+会引发严重的数学破缺——因为子集概率和 $P_k = \sum_{v \in T_k}\pi_T(v|s_t) \le 1$ 与 $Q_k = \sum_{v \in T_k}\pi_\theta(v|s_t) \le 1$ 均未归一化为 $1$！当学生在教师 Top-$K$ 集合上过度集中概率（$Q_k &gt; P_k$，例如教师 $P_k = 0.70$ 留了 $0.30$ 长尾给其他合理表达，而学生 $Q_k = 0.95$）时，<strong>$\mathcal{L}_{\text{trunc}}^{(k)}$ 会直接变成负数</strong>；若简单用 <code>clamp(min=0)</code> 截断，所有被学生高估的词元梯度瞬间归零，且 $T_k$ 之外的 $V - K$ 个词元完全失去约束。</p>
+<p>**尾桶感知 KL（<code>forward_kl_topk_tail</code> / Ghost-Token KL）**在不增加任何教师网络传输字节的前提下，把 $T_k$ 之外的所有词元折叠成第 $K+1$ 个聚合尾桶（Tail Bucket），构造两个严格归一化的 $(K+1)$ 类粗粒化分布 $\tilde{P} = [\pi_T|<em>{T_k},, 1 - P_k]$ 与 $\tilde{Q} = [\pi</em>\theta|<em>{T_k},, 1 - Q_k]$：
+$$\mathcal{L}</em>{\text{tail}}^{(k)}(s_t) = \sum_{v \in T_k} \pi_T(v|s_t) \log \frac{\pi_T(v|s_t)}{\pi_\theta(v|s_t)} + (1 - P_k) \log \frac{1 - P_k}{\max(1 - Q_k, \epsilon_{\text{tail}})}$$
+由信息论数据处理不等式（Data Processing Inequality），$\mathcal{L}<em>{\text{tail}}^{(k)}(s_t)$ 既是两个合法概率分布的精确 KL（恒满足 $0 \le \mathcal{L}</em>{\text{tail}}^{(k)}(s_t) \le D_{\text{KL}}(\pi_T | \pi_\theta)$），又能向全部 $V-K$ 个非 Top-$K$ 词元回传解析梯度（同时配合 <code>_chunked_topk_log_probs</code> 分块流式计算 <code>logsumexp</code>，免除学生端 <code>[B, T, V]</code> <code>log_softmax</code> 显存峰值，支撑 $\ge 64\text{K}$ 超长上下文蒸馏）。</p>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">生产级三阶段蒸馏与多专才教师整合（MOPD）流水线拓扑：
+Stage 1 (Off-Policy SFT 冷启动) : 强教师生成合成轨迹 -&gt; 学生交叉熵微调（对齐思维链格式与基础支撑集，弥合大尺寸鸿沟）
+                                      │
+Stage 2 (On-Policy Distillation): 学生自采样 y ~ π_θ(·|x) + 严格屏蔽 Prompt/EOS 后填充位 (labels[:prompt_len] = -100)
+                                      ├──► [单教师 / MOPD 路由池 (按 data_source 分发至 Math / Code / Chat 专才教师)]
+                                      │        ├─ 灰盒采样接口: 回传 log π_T(y_t|s_t) ──► PG-OPD (k1 有符号优势 + PPO Clip)
+                                      │        └─ Top-K 分布接口: 回传 Top-K logprobs ──► Tail-Aware KL (K+1 尾桶精确下界)
+                                      ▼
+Stage 3 (OPD + RLVR 按需融合)   : 叠加可验证结果奖励 R_task，突破纯模仿天花板并抑制奖励黑客与长度失控
+</code></pre>
+<h4 id="32-生产三大高频失败模式与工程护栏">3.2 生产三大高频失败模式与工程护栏</h4>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">失败模式</th>
+<th style="text-align:left">现象与底层机理</th>
+<th style="text-align:left">生产级监控与根治方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>长度膨胀与截断崩塌（Truncation Collapse）</strong></td>
+<td style="text-align:left">逆向 KL 寻峰鼓励学生不断续写教师偏好的高概率连接词，平均生成长度单调暴涨直至撞上 <code>max_tokens</code> 硬截断；被截断未完残篇占满批次词元，引发梯度偏置与验证集断崖下跌</td>
+<td style="text-align:left">① 损失归约严禁用序列求和（<code>sum</code>），必须按有效生成词元数归一化（Per-Token Mean / 全局 <code>num_items_in_batch</code>）；② 监控 <code>truncation_rate &lt; 5%</code>，配置宽松生成上限或长度惩罚</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>师生能力/思维模式鸿沟（Capability &amp; Pattern Gap）</strong></td>
+<td style="text-align:left">如直接拿 $1.5\text{B}$ Base 蒸馏 $671\text{B}$ 教师，学生采样全落在教师概率趋零区：一方面单步逆向 KL 因 $-\log \pi_T \to +\infty$ 触发极端梯度尖峰，另一方面学生永远踩不到教师核心推理模态（<code>Rethinking OPD, arXiv:2604.13016</code>）</td>
+<td style="text-align:left">① <strong>两阶段铁律</strong>：先用离线教师轨迹 SFT 冷启动拉近思维模式与支撑集，再切 OPD；② 对对数概率设下界保护（<code>log_prob_min_clamp</code>）或引入中间尺寸桥梁教师（如 $235\text{B} \to 32\text{B} \to 8\text{B}$）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>前缀错切与 EOS 后泄漏（Masking Misalignment）</strong></td>
+<td style="text-align:left">左填充或变长批次下若按批最大宽度切片而非逐样本 <code>prompt_len</code> 掩码，或未屏蔽首个 <code>&lt;eos&gt;</code> 之后的填充词元（对照 <code>TRL</code> <code>gkd_trainer.py</code> 第 340–404 行），模型会把注意力浪费在模仿填充噪声上</td>
+<td style="text-align:left">严格构造因果错位掩码（<code>logits[:, :-1]</code> 对齐 <code>labels[:, 1:]</code>），逐样本将 Prompt 区间及首个停止符（含多停止符列表 <code>&lt;|eot_id|&gt;</code>）之后全部置 <code>-100</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h3 id="4-标准库数值仿真验证寻峰散度pg-opd-无偏估计与尾桶-kl">4. 标准库数值仿真验证：寻峰散度、PG-OPD 无偏估计与尾桶 KL</h3>
+<p>下面的零依赖 Python 3 标准库脚本端到端验证了上述四项核心定理：（1）容量受限学生在双峰教师分布下，前向 KL 将逾 $99%$ 概率堆在双峰间的非法低概率区，而逆向 KL 将非法区概率压至 $&lt;1%$，且在策略纠偏显著消除 24 步复合曝光误差；（2）采样词元策略梯度（<code>k1</code> 配合闭式 KL 基线）的数学期望与精确逆向 KL 梯度在机器精度 $10^{-16}$ 下完全一致且显著降低方差，而漏加 <code>stopgrad</code> 会令期望梯度恒等于 $0$，误用 <code>-k3</code> 作奖励会对被低估的教师最优词元给出反向负激励；（3）朴素截断 Top-$K$ 前向 KL 会跌破 $0$ 出现负值，而尾桶感知 KL 严格恢复非负下界并与 <code>TRL</code> 广义 JSD 端点对齐：</p>
+<pre tabindex="0" aria-label="python代码或示意图"><code class="language-python">import math
+from typing import Dict, List, Tuple
+
+
+def softmax_1d(logits: List[float]) -&gt; List[float]:
+    m = max(logits)
+    exps = [math.exp(z - m) for z in logits]
+    s = sum(exps)
+    return [e / s for e in exps]
+
+
+def verify_fkl_vs_rkl_and_exposure_bias() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;1. Compare Forward KL (mode-covering) vs Reverse KL (mode-seeking) on a bimodal teacher.&quot;&quot;&quot;
+    # Teacher has two sharp valid modes at token 0 and token 3, near-zero bridge at tokens 1, 2
+    p_t = [0.499, 0.001, 0.001, 0.499]
+    # Under-expressive student restricted to a 1-parameter Gaussian-like unimodal family centered at mu in [-1.8, 1.8]
+    coords = [-1.5, -0.5, 0.5, 1.5]
+    sigma2 = 0.16
+
+    best_fkl = (float(&quot;inf&quot;), 0.0, [])
+    best_rkl = (float(&quot;inf&quot;), 0.0, [])
+    for step in range(-180, 181):
+        mu = step / 100.0
+        q = softmax_1d([-((x - mu) ** 2) / (2.0 * sigma2) for x in coords])
+        fkl = sum(pt * math.log(pt / qi) for pt, qi in zip(p_t, q))
+        rkl = sum(qi * math.log(qi / pt) for pt, qi in zip(p_t, q))
+        if fkl &lt; best_fkl[0]:
+            best_fkl = (fkl, mu, q)
+        if rkl &lt; best_rkl[0]:
+            best_rkl = (rkl, mu, q)
+
+    fkl_forbidden_mass = best_fkl[2][1] + best_fkl[2][2]  # mass placed on invalid bridge tokens {1, 2}
+    rkl_forbidden_mass = best_rkl[2][1] + best_rkl[2][2]
+
+    # Exposure bias compounding over horizon T=24: off-policy O(T^2 * eps) vs on-policy O(T * eps)
+    # State 0 = on-track (per-step mistake eps=0.02); State 1 = off-track unvisited by teacher (off-policy err=0.50)
+    horizon, eps, off_track_err = 24, 0.02, 0.50
+    p_off_track = 0.0
+    off_policy_expected_errors = 0.0
+    on_policy_expected_errors = 0.0
+    for _ in range(horizon):
+        step_err_off = (1.0 - p_off_track) * eps + p_off_track * off_track_err
+        off_policy_expected_errors += step_err_off
+        p_off_track = p_off_track + (1.0 - p_off_track) * eps  # once off-track without recovery, stays off-track
+        on_policy_expected_errors += eps  # teacher supervises recovery on student-visited states
+
+    return {
+        &quot;fkl_forbidden_mass&quot;: fkl_forbidden_mass,
+        &quot;rkl_forbidden_mass&quot;: rkl_forbidden_mass,
+        &quot;off_policy_errors&quot;: off_policy_expected_errors,
+        &quot;on_policy_errors&quot;: on_policy_expected_errors,
+    }
+
+
+def verify_opd_gradient_estimators() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;2. Verify exact Reverse KL gradient == E[PG k1 + baseline], and why un-detached k1 or k3-as-PG-reward fail.&quot;&quot;&quot;
+    t_logits = [2.2, 1.1, -2.5, -3.5]
+    s_logits = [0.5, 1.8, 1.4, 0.2]
+    p_t = softmax_1d(t_logits)
+    q_s = softmax_1d(s_logits)
+    v_size = len(s_logits)
+
+    # For softmax q_v = softmax(z_v), d(log q_y)/d(z_i) = 1_{i==y} - q_i
+    # Exact gradient of D_KL(q_s || p_t) = sum_y q_y (log q_y - log p_t) w.r.t. student logits z_i:
+    r_k1 = [math.log(q_s[y]) - math.log(p_t[y]) for y in range(v_size)]  # k1 estimator (signed!)
+    baseline_kl = sum(q_s[y] * r_k1[y] for y in range(v_size))            # closed-form full-vocab KL
+
+    exact_grad = [0.0] * v_size
+    pg_k1_cv_grad = [0.0] * v_size     # Route B: E_y [ grad_z log q(y) * stopgrad(r_k1(y) - baseline) ]
+    naive_undetached_grad = [0.0] * v_size  # BUG 1: differentiating (log q(y) - log p(y)) directly without stopgrad!
+
+    for y in range(v_size):
+        grad_log_q_y = [(1.0 if i == y else 0.0) - q_s[i] for i in range(v_size)]
+        for i in range(v_size):
+            # Exact / Route A full-vocab gradient uses E_y[grad_log_q_y * (r_k1 + 1)] == E_y[grad_log_q_y * r_k1]
+            exact_grad[i] += q_s[y] * grad_log_q_y[i] * r_k1[y]
+            pg_k1_cv_grad[i] += q_s[y] * grad_log_q_y[i] * (r_k1[y] - baseline_kl)
+            # Naive pathwise derivative of (log q_y - log p_y) w.r.t z_i drops log p_y completely: just grad_log_q_y!
+            naive_undetached_grad[i] += q_s[y] * grad_log_q_y[i]
+
+    max_exact_vs_pg_diff = max(abs(a - b) for a, b in zip(exact_grad, pg_k1_cv_grad))
+    max_naive_grad_norm = max(abs(g) for g in naive_undetached_grad)  # E_y[grad log q_y] == 0 identically!
+
+    # Monte Carlo variance comparison across all categorical outcomes weighted by q_s:
+    var_no_cv = sum(
+        q_s[y] * sum((((1.0 if i == y else 0.0) - q_s[i]) * r_k1[y] - exact_grad[i]) ** 2 for i in range(v_size))
+        for y in range(v_size)
+    )
+    var_with_cv = sum(
+        q_s[y] * sum((((1.0 if i == y else 0.0) - q_s[i]) * (r_k1[y] - baseline_kl) - exact_grad[i]) ** 2 for i in range(v_size))
+        for y in range(v_size)
+    )
+
+    # BUG 2: Why non-negative k3 = (p_t/q_s - 1) - log(p_t/q_s) &gt;= 0 fails as negative PG reward (-k3):
+    # Suppose student currently UNDERESTIMATES teacher&#x27;s best token y=0 (q_s[0]=0.227 &lt; p_t[0]=0.708)
+    # and MATCHES teacher at mediocre token y=1 (say q_s[1]=0.558 &gt; p_t[1]=0.236).
+    # True PG reward (-r_k1 = log p_t - log q_s) is POSITIVE (+1.138) on token 0, pushing q_s[0] UP.
+    # But -k3 is NEGATIVE (-0.981) on token 0 AND closer to 0 (-0.281) on token 1 -&gt; pushes q_s[0] DOWN!
+    ratio_0 = p_t[0] / q_s[0]
+    k3_token0 = (ratio_0 - 1.0) - math.log(ratio_0)
+    signed_reward_token0 = -r_k1[0]   # +1.138 &gt; 0 (reinforce underestimated teacher mode!)
+    wrong_k3_reward_token0 = -k3_token0  # -0.981 &lt; 0 (penalizes underestimated teacher mode!)
+
+    return {
+        &quot;max_exact_vs_pg_diff&quot;: max_exact_vs_pg_diff,
+        &quot;max_naive_grad_norm&quot;: max_naive_grad_norm,
+        &quot;var_reduction_ratio&quot;: var_no_cv / var_with_cv,
+        &quot;signed_reward_token0&quot;: signed_reward_token0,
+        &quot;wrong_k3_reward_token0&quot;: wrong_k3_reward_token0,
+    }
+
+
+def verify_topk_tail_kl_and_gkd_jsd() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;3. Verify Top-K truncated KL negativity bug vs Tail-Aware (Ghost-Token) KL &amp; GKD JSD endpoint limits.&quot;&quot;&quot;
+    # Vocab=6, Top-K=2. Teacher top-2 = {0, 1} with mass P_k = 0.70; Student over-allocates Q_k = 0.95 on {0, 1}!
+    p_full = [0.45, 0.25, 0.10, 0.08, 0.07, 0.05]
+    q_full = [0.60, 0.35, 0.02, 0.01, 0.01, 0.01]
+    topk_idx = [0, 1]
+
+    full_fkl = sum(p * math.log(p / q) for p, q in zip(p_full, q_full))
+    trunc_topk_kl = sum(p_full[i] * math.log(p_full[i] / q_full[i]) for i in topk_idx)  # NEGATIVE (-0.2137)!
+
+    p_mass = sum(p_full[i] for i in topk_idx)
+    q_mass = sum(q_full[i] for i in topk_idx)
+    tail_bucket_kl = (1.0 - p_mass) * math.log((1.0 - p_mass) / max(1.0 - q_mass, 1e-6))
+    tail_aware_kl = trunc_topk_kl + tail_bucket_kl  # Exact (K+1)-class coarse-grained KL: 0 &lt;= tail_aware &lt;= full_fkl!
+
+    # Verify TRL GKDTrainer generalized_jsd_loss convention:
+    # beta == 0.0 yields Forward KL D(p_T || q_S), beta == 1.0 yields Reverse KL D(q_S || p_T) in TRL&#x27;s code.
+    fkl_exact = full_fkl
+    rkl_exact = sum(q * math.log(q / p) for p, q in zip(p_full, q_full))
+
+    def trl_generalized_jsd(p_t_dist: List[float], q_s_dist: List[float], beta: float) -&gt; float:
+        if beta == 0.0:
+            # F.kl_div(input=student_log_probs, target=teacher_log_probs) = sum p_T * (log p_T - log q_S) = Forward KL
+            return sum(pt * math.log(pt / qs) for pt, qs in zip(p_t_dist, q_s_dist))
+        if beta == 1.0:
+            # F.kl_div(input=teacher_log_probs, target=student_log_probs) = sum q_S * (log q_S - log p_T) = Reverse KL
+            return sum(qs * math.log(qs / pt) for pt, qs in zip(p_t_dist, q_s_dist))
+        mix = [(1.0 - beta) * qs + beta * pt for pt, qs in zip(p_t_dist, q_s_dist)]
+        kl_t = sum(pt * math.log(pt / m) for pt, m in zip(p_t_dist, mix))
+        kl_s = sum(qs * math.log(qs / m) for qs, m in zip(q_s_dist, mix))
+        return beta * kl_t + (1.0 - beta) * kl_s
+
+    jsd_b0 = trl_generalized_jsd(p_full, q_full, 0.0)
+    jsd_b1 = trl_generalized_jsd(p_full, q_full, 1.0)
+    jsd_mid = trl_generalized_jsd(p_full, q_full, 0.5)
+
+    return {
+        &quot;full_fkl&quot;: full_fkl,
+        &quot;trunc_topk_kl&quot;: trunc_topk_kl,
+        &quot;tail_aware_kl&quot;: tail_aware_kl,
+        &quot;jsd_b0_diff_fkl&quot;: abs(jsd_b0 - fkl_exact),
+        &quot;jsd_b1_diff_rkl&quot;: abs(jsd_b1 - rkl_exact),
+        &quot;jsd_mid&quot;: jsd_mid,
+    }
+
+
+if __name__ == &quot;__main__&quot;:
+    eb = verify_fkl_vs_rkl_and_exposure_bias()
+    assert eb[&quot;fkl_forbidden_mass&quot;] &gt; 0.70 and eb[&quot;rkl_forbidden_mass&quot;] &lt; 0.05
+    assert eb[&quot;off_policy_errors&quot;] &gt; 4.0 * eb[&quot;on_policy_errors&quot;]
+
+    pg = verify_opd_gradient_estimators()
+    assert pg[&quot;max_exact_vs_pg_diff&quot;] &lt; 1e-12, &quot;Expected PG(k1 - baseline) must match exact Reverse KL gradient!&quot;
+    assert pg[&quot;max_naive_grad_norm&quot;] &lt; 1e-12, &quot;Un-detached sampled k1 has zero expected teacher gradient!&quot;
+    assert pg[&quot;var_reduction_ratio&quot;] &gt; 1.5, &quot;Closed-form KL baseline must reduce single-sample PG variance!&quot;
+    assert pg[&quot;signed_reward_token0&quot;] &gt; 0.0 and pg[&quot;wrong_k3_reward_token0&quot;] &lt; 0.0
+
+    tk = verify_topk_tail_kl_and_gkd_jsd()
+    assert tk[&quot;trunc_topk_kl&quot;] &lt; 0.0, &quot;Uncorrected Top-K truncated KL can become negative!&quot;
+    assert 0.0 &lt; tk[&quot;tail_aware_kl&quot;] &lt;= tk[&quot;full_fkl&quot;] + 1e-12, &quot;Tail-aware KL must satisfy data-processing inequality!&quot;
+    assert tk[&quot;jsd_b0_diff_fkl&quot;] &lt; 1e-12 and tk[&quot;jsd_b1_diff_rkl&quot;] &lt; 1e-12 and tk[&quot;jsd_mid&quot;] &gt; 0.0
+
+    print(
+        f&quot;[Mode &amp; Exposure] forbidden_mass: FKL={eb[&#x27;fkl_forbidden_mass&#x27;]:.1%} vs RKL={eb[&#x27;rkl_forbidden_mass&#x27;]:.2%}; &quot;
+        f&quot;24-step errors: off_policy={eb[&#x27;off_policy_errors&#x27;]:.2f} vs on_policy={eb[&#x27;on_policy_errors&#x27;]:.2f}&quot;
+    )
+    print(
+        f&quot;[OPD Estimators] |grad_exact - grad_PG_k1|={pg[&#x27;max_exact_vs_pg_diff&#x27;]:.1e}, &quot;
+        f&quot;|E[grad_undetached]|={pg[&#x27;max_naive_grad_norm&#x27;]:.1e}, CV_var_reduction={pg[&#x27;var_reduction_ratio&#x27;]:.2f}x; &quot;
+        f&quot;underest_mode_reward: -k1={pg[&#x27;signed_reward_token0&#x27;]:+.3f} vs -k3={pg[&#x27;wrong_k3_reward_token0&#x27;]:+.3f}&quot;
+    )
+    print(
+        f&quot;[TopK-Tail &amp; JSD] trunc_topk_kl={tk[&#x27;trunc_topk_kl&#x27;]:+.4f} (neg!) -&gt; &quot;
+        f&quot;tail_aware_kl={tk[&#x27;tail_aware_kl&#x27;]:.4f} &lt;= full_fkl={tk[&#x27;full_fkl&#x27;]:.4f}; &quot;
+        f&quot;TRL_JSD(beta=0.5)={tk[&#x27;jsd_mid&#x27;]:.4f}&quot;
+    )
+</code></pre>
+<p>运行输出：</p>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">[Mode &amp; Exposure] forbidden_mass: FKL=99.8% vs RKL=0.67%; 24-step errors: off_policy=2.78 vs on_policy=0.48
+[OPD Estimators] |grad_exact - grad_PG_k1|=1.7e-16, |E[grad_undetached]|=7.6e-17, CV_var_reduction=1.80x; underest_mode_reward: -k1=+1.766 vs -k3=-3.083
+[TopK-Tail &amp; JSD] trunc_topk_kl=-0.2136 (neg!) -&gt; tail_aware_kl=0.3240 &lt;= full_fkl=0.3304; TRL_JSD(beta=0.5)=0.0595
+</code></pre>
+</div></section>
+
+<section class="supplementary-section"><h3>常见误区</h3><div class="prose"><ul>
+<li><strong>误区一：认为 <code>DeepSeek-R1-Distill-Qwen</code> 或 <code>Gemma 2</code> 官方蒸馏流程就是 On-Policy Distillation（OPD）</strong>。概念边界必须严格厘清：<code>DeepSeek-R1-Distill</code> 官方流水线是由 R1 教师离线生成 80 万条精选推理轨迹后对小模型做纯监督微调（Off-Policy Hard-Label SFT），既无学生自采样也无教师 KL 信号；<code>Gemma 2/3</code> 官方主蒸馏是在固定预训练/指令语料上匹配教师软分布（Off-Policy Soft-Target KD）。唯有包含<strong>训练期学生在线自采样（$y \sim \pi_\theta$）+ 教师在学生状态上实时打分</strong>（如 MiniLLM、GKD、Qwen3 小尺寸模型后训练第二阶段、MiMo-V2-Flash MOPD）才属于真正的 OPD；实战中离线 SFT 常作为 OPD 不可或缺的第一阶段冷启动底座。</li>
+<li><strong>误区二：写采样词元 OPD 时直接对 <code>log_pi_student(y_t) - log_pi_teacher(y_t)</code> 调用 <code>.backward()</code>，或者把 <code>veRL</code> 默认的非负 <code>k3</code> 散度直接取负塞进策略梯度奖励</strong>。前者漏掉了 REINFORCE 得分函数法必需的 <code>stopgrad</code> 权重封装，由于教师项对学生参数导数为零，反传梯度变成纯 $\nabla_\theta \log \pi_\theta(y_t|s_t)$（期望恒为零，完全丢弃教师指导）；后者混淆了“直接对闭式可微代理损失求导”与“作为策略梯度标量奖励乘上 $\nabla_\theta \log \pi_\theta$”的符号要求——非负的 $k_3$ 对正负偏离一视同仁给出正惩罚，作为负奖励时连被学生低估的教师最优词元也会一并打压，PG-OPD 必须使用保留正负方向的 <code>k1</code> 对数概率差。</li>
+<li><strong>误区三：认为从分布式教师推理服拉回 Top-$K$ 对数概率后，直接算 $\sum_{v \in T_k} \pi_T(v) \log(\pi_T(v)/\pi_\theta(v))$ 就是合法的近似前向 KL</strong>。由于截断后的子集概率质量之和小于 $1$，一旦学生在教师 Top-$K$ 词元上的总概率 $Q_k$ 超过教师总概率 $P_k$，该截断式就会算出负损失；用 <code>clamp(min=0)</code> 硬截断则会抹杀过估计词元的修正梯度并放任非 Top-$K$ 尾部失控。正确做法是引入第 $K+1$ 个聚合尾桶项 $(1-P_k)\log\frac{1-P_k}{\max(1-Q_k, \epsilon)}$（即 <code>forward_kl_topk_tail</code>），在零额外通信开销下恢复严格非负的粗粒化精确 KL。</li>
+</ul>
+</div></section>
+<section class="supplementary-section"><h3>参考</h3><div class="prose references-prose"><ul>
+<li><a href="https://github.com/wanshuiyin/ARIS-in-AI-Offer/blob/59636aab0042e8aef8baec9c4f2a3dd5bde07096/docs/tutorials/llm_opd_tutorial.md" target="_blank" rel="noopener noreferrer">wanshuiyin/ARIS-in-AI-Offer — LLM On-Policy Distillation (OPD) 面试教程与 25 题解析（Pinned Commit <code>59636aab</code>）</a>（公开面试题线索来源一：涵盖前向/逆向 KL 寻峰、曝光偏差阶数、Route A/B 梯度估计、控制变量与生产塌缩模式；核实日期：2026-12-16）</li>
+<li><a href="https://github.com/bojieli/ai-infra-book/blob/382e7febec1baa2e481c5820b6816e2d30ced355/references/interviews/2026-09-09/eleventh-pass/rl-secondary.md" target="_blank" rel="noopener noreferrer">bojieli/ai-infra-book — 2026 大模型 RL 与后训练面试题单深解（Pinned Commit <code>382e7feb</code>）</a>（公开面试题线索来源二：涵盖 OPD 相比 SFT 与稀疏 RL 的状态对齐定位及系统吞吐边界；核实日期：2026-12-16）</li>
+<li><a href="https://arxiv.org/abs/2306.08543" target="_blank" rel="noopener noreferrer">Gu et al., <em>MiniLLM: Knowledge Distillation of Large Language Models</em> (ICLR 2024, arXiv:2306.08543)</a> 与 <a href="https://github.com/microsoft/LMOps/blob/1518d70818d2ae2a0344247315e14714996d493f/minillm/minillm/losses.py" target="_blank" rel="noopener noreferrer">microsoft/LMOps <code>minillm/losses.py</code> &amp; <code>sampler.py</code>（Pinned Commit <code>1518d708</code>）</a></li>
+<li><a href="https://arxiv.org/abs/2306.13649" target="_blank" rel="noopener noreferrer">Agarwal et al., <em>On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes</em> (GKD, ICLR 2024, arXiv:2306.13649)</a> 与 <a href="https://github.com/huggingface/trl/blob/35e348dad6577986df9ab7fd0731f12205d2ae8f/trl/experimental/gkd/gkd_trainer.py" target="_blank" rel="noopener noreferrer">Hugging Face TRL <code>gkd_trainer.py</code>（Pinned Commit <code>35e348da</code>）</a></li>
+<li><a href="https://arxiv.org/abs/2505.09388" target="_blank" rel="noopener noreferrer">Yang et al., <em>Qwen3 Technical Report</em> (arXiv:2505.09388)</a>、<a href="https://arxiv.org/abs/2604.00626" target="_blank" rel="noopener noreferrer">Song &amp; Zheng, <em>A Survey of On-Policy Distillation for Large Language Models</em> (arXiv:2604.00626)</a> 与 <a href="https://arxiv.org/abs/2604.13016" target="_blank" rel="noopener noreferrer">Li et al., <em>Rethinking On-Policy Distillation of Large Language Models</em> (arXiv:2604.13016)</a></li>
+<li><a href="https://github.com/verl-project/verl/blob/3108bebc2d2f2bbe4642cd95f82a778667252d39/docs/algo/opd.md" target="_blank" rel="noopener noreferrer">veRL Official Documentation &amp; FSDP Distillation Losses — <code>docs/algo/opd.md</code>（Pinned Commit <code>3108bebc</code>）</a>、<a href="https://github.com/verl-project/verl/blob/4b10abad366ab881636d279363ae77a01b11b51b/verl/trainer/distillation/fsdp/losses.py" target="_blank" rel="noopener noreferrer"><code>verl/trainer/distillation/fsdp/losses.py</code>（Pinned Commit <code>4b10abad</code>）</a> 与 <a href="https://github.com/thinking-machines-lab/tinker-cookbook/blob/88fb643c913341279f7c7a666e1e8fbb5c6e8f63/tinker_cookbook/recipes/distillation/on_policy_distillation.py" target="_blank" rel="noopener noreferrer">Thinking Machines <code>tinker-cookbook</code> OPD Recipe（Pinned Commit <code>88fb643c</code>）</a></li>
+</ul>
+</div></section>
+        </div>
+      </details>
+<section class="followups" id="followups" aria-labelledby="followups-title"><div class="followups-heading"><h2 id="followups-title">追问</h2><p>每个追答均可单独展开。</p></div><article class="followup" aria-labelledby="followup-1">
+          <div class="followup-label">追问 01</div><h3 id="followup-1">当师生使用完全不同的分词器（Cross-Tokenizer，如把 <code>DeepSeek-V3</code> 词表蒸馏到 <code>Qwen</code> 或端侧自研词表）时，为什么标准逐词元 OPD 直接失效？工程上有哪些可行解法？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：当师生使用完全不同的分词器（Cross-Tokenizer，如把 DeepSeek-V3 词表蒸馏到 Qwen 或端侧自研词表）时，为什么标准逐词元 OPD 直接失效？工程上有哪些可行解法？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>标准 OPD（无论是 <code>TRL</code> 的 <code>GKDTrainer</code> 还是 <code>veRL</code> 的 <code>forward_kl_topk_tail</code> / <code>k1</code>）都在初始化时强制校验 <code>student_vocab_size == teacher_vocab_size</code> 且要求同一字节序列切出完全一致的 Token 边界：因为逐位置散度 $D(\pi_\theta(\cdot|s_t) | \pi_T(\cdot|s_t))$ 要求下标 $v$ 在师生词表中指代同一个离散事件，且第 $t$ 步条件前缀 $s_t$ 对应的字符切点严格对齐；一旦分词不同（例如教师把 <code>&quot;1024&quot;</code> 切成 1 个词元，学生切成 2 个词元），两边序列长度与条件概率空间彻底错位。工程上有三条主流出路：（1）<strong>序列级 / 跨分词器最优传输对齐（如 ULD / GOLD / MinED）</strong>：将学生采样出的解码文本重新喂给教师分词编码，按字符跨度（Character Span）对齐公共前缀切点，并在局部子词分布间通过动态时间规整（DTW）或 Wasserstein 最优传输距离替代逐 ID KL；（2）<strong>字节级边缘化（Byte-Level Probability Marginalization）</strong>：将师生词元概率统一投射到共享的 UTF-8 字节级自回归条件分布上再计算采样字节的 <code>k1</code> 对数比；（3）<strong>黑盒 / 准则式 OPD（Black-Box / Rubric OPD）</strong>：当教师甚至是完全不返回 Logprobs 的闭源 API 时，退化为由教师对学生自采样轨迹生成细粒度过程评判（Rubric / Critique）或局部改写，转为步级优势信号训练。</p>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-2">
+          <div class="followup-label">追问 02</div><h3 id="followup-2">什么是“在线策略自蒸馏（On-Policy Self-Distillation, OPSD）”与“提示词蒸馏（Context / Prompt Distillation）”？没有更大参数量的外部教师时，学生模型为什么能“自己教自己”变强？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：什么是“在线策略自蒸馏（On-Policy Self-Distillation, OPSD）”与“提示词蒸馏（Context / Prompt Distillation）”？没有更大参数量的外部教师时，学生模型为什么能“自己教自己”变强？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>两者的核心奥秘都在于<strong>上下文信息的不对称性（Privileged Context Asymmetry）</strong>：虽然教师和学生共享同一套（或同尺寸 EMA 冻结副本）模型权重，但教师端拥有学生推理时拿不到的“特权先验信息”。具体而言：（1）在 <strong>提示词 / 上下文蒸馏（Prompt Distillation，如 Tinker Cookbook Recipe）</strong> 中，教师输入挂载了长达数千字的超长复杂业务规则、Few-Shot 范例或安全宪法（$\pi_T(\cdot | c_{\text{sys}}, x, y_{&lt;t})$），而学生只接收精简用户提问（$\pi_\theta(\cdot | x, y_{&lt;t})$）；学生在无长系统提示词下自采样生成回答，并在自身访问的每个状态上对齐带完整规则的教师分布，从而把高昂的在线 Prompt KV Cache 成本永久“编译内化”进模型权重；（2）在 <strong>推理自蒸馏（OPSD，<code>arXiv:2601.18734</code>）</strong> 中，针对训练集中带标准参考解答 $y^\star$ 的数学/代码难题，教师侧在 Prompt 中额外注入参考答案或解题提示作为特权后验（$\pi_{\theta^-}(\cdot | x, y^\star, y_{&lt;t})$），学生侧仅看裸题 $x$ 自采样轨迹 $y \sim \pi_\theta(\cdot|x)$——当学生推理走偏时，看过参考答案的同尺寸教师能立即在学生当前前缀上给出高信噪比的逐词元纠偏分布，无需昂贵的超大外部教师即可高效激活推理潜能。</p>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-3">
+          <div class="followup-label">追问 03</div><h3 id="followup-3">多专才教师在线蒸馏（Multi-Teacher OPD, MOPD，如 MiMo-V2-Flash、GLM-5 与 Nemotron-Cascade 2）相比多奖励模型混合强化学习（Multi-RM Mixed RL）为什么成为旗舰基座整合阶段（Model Consolidation）的新宠？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：多专才教师在线蒸馏（Multi-Teacher OPD, MOPD，如 MiMo-V2-Flash、GLM-5 与 Nemotron-Cascade 2）相比多奖励模型混合强化学习（Multi-RM Mixed RL）为什么成为旗舰基座整合阶段（Model Consolidation）的新宠？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>在旗舰模型发布的最后整合阶段，团队往往需要先分别针对数学推理、代码生成、SWE 多轮工具调用、创意写作与安全对齐训练出多个领域专才模型（Domain Specialists），再融合回单一全能基座。传统做法是在统一的多任务混合 RL 中同时挂载多个规则验证器与奖励模型，但这面临极其棘手的<strong>跨领域奖励尺度冲突（Reward Scale Interference）与梯度稀疏失衡</strong>：代码沙箱跑一次测试耗时数分钟只给一个 $0/1$ 分，而闲聊 RM 每条都给连续稠密分，稍有不慎某领域的优势方差就会吞没其他领域，或者引发跨领域遗忘。采用 <strong>MOPD</strong>（对照 <code>veRL</code> 的 <code>distillation.teacher_key=&quot;data_source&quot;</code> 路由机制）时，不同领域的学生自采样轨迹被自动路由给对应的领域专才教师推理池计算逐词元对数概率或 Top-$K$ 尾桶 KL——所有领域被天然统一到<strong>同一个无量纲物理尺度（纳特/词元的 KL 散度或对数概率比）</strong>，每一步每个词元都享有同质的稠密分布监督，既消除了多 RM 调权炼丹，又彻底避开了离线权重平均（Model Soup）在非线性专才分化过大时的精度折损。</p>
+</div></div></details>
+        </article></section>
+    </main>
+    <footer class="page-footer"><span>LLM-0055 · 单题笔记</span><a href="../questions/llm-0055-on-policy-distillation-minillm-gkd-opd.md" target="_blank" rel="noopener noreferrer">查看题目原文 ↗</a></footer>
+  </div>
+  <dialog class="media-dialog" id="media-dialog" aria-labelledby="media-title"><div class="media-dialog-header"><h2 id="media-title">图片与流程图</h2><button type="button" class="button" id="close-media">关闭</button></div><div class="media-scroll" id="media-content"></div></dialog>
+  <script type="application/json" id="page-data">{"questionId": "llm-0055", "language": "zh"}</script>
+  <script>
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const { questionId, language } = JSON.parse($('#page-data').textContent);
+  const embedded = window.parent !== window;
+  if (embedded) document.body.classList.add('embedded-question');
+  function notifyWorkspace(type, extra = {}) {
+    if (!embedded) return;
+    const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+    window.parent.postMessage({ type, questionId, ...extra }, targetOrigin);
+  }
+  const suffix = language === 'zh' ? '' : `:${language}`;
+  const draftKey = `agent-interview:${questionId}${suffix}:answer:v2`;
+  const legacyKey = `agent-interview:${questionId}${suffix}:v1`;
+  const input = $('#my-answer');
+  let draft = { text: '', updatedAt: null };
+  let storageAvailable = true;
+  // Preserve an earlier prototype's draft without reviving its review controls.
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey) || 'null');
+    if (stored && typeof stored.text === 'string') {
+      draft = { text: stored.text, updatedAt: stored.updatedAt ?? null };
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+      if (legacy && typeof legacy.note === 'string') draft.text = legacy.note;
+    }
+  } catch { storageAvailable = false; }
+  input.value = draft.text;
+  function renderDraft() {
+    $('#word-count').textContent = `${Array.from(draft.text).length} 字`;
+    $('#draft-state').textContent = !storageAvailable ? '仅本次页面保留' : draft.text ? '已自动保存' : '尚未记录';
+    $('#draft-hint').textContent = storageAvailable ? '仅保存在当前浏览器，刷新后保留。' : '浏览器暂不支持保存，请自行复制回答以免丢失。';
+  }
+  input.addEventListener('input', () => {
+    draft = { text: input.value, updatedAt: Date.now() };
+    try { localStorage.setItem(draftKey, JSON.stringify(draft)); storageAvailable = true; }
+    catch { storageAvailable = false; }
+    renderDraft();
+    notifyWorkspace('interview:draft-saved');
+  });
+  renderDraft();
+  $('#reference-answer').addEventListener('toggle', event => {
+    $('#answer-toggle-label').textContent = event.target.open ? '收起答案' : '展开答案';
+  });
+  $$('.followup-answer').forEach(details => details.addEventListener('toggle', () => {
+    details.querySelector('[data-followup-label]').textContent = details.open ? '收起追答' : '展开追答';
+  }));
+  const mediaDialog = $('#media-dialog');
+  let mediaTrigger = null;
+  $$('[data-image-preview]').forEach(button => button.addEventListener('click', () => {
+    const source = button.querySelector('img');
+    const image = new Image();
+    image.src = source.src;
+    image.alt = source.alt;
+    $('#media-content').replaceChildren(image);
+    mediaTrigger = button;
+    mediaDialog.showModal();
+    document.body.style.overflow = 'hidden';
+    $('#close-media').focus();
+  }));
+  $('#close-media').addEventListener('click', () => mediaDialog.close());
+  mediaDialog.addEventListener('close', () => {
+    document.body.style.overflow = '';
+    mediaTrigger?.focus();
+  });
+  let printStates = null;
+  window.addEventListener('beforeprint', () => {
+    if (!printStates) printStates = $$('details').map(details => [details, details.open]);
+    $('#print-draft').textContent = input.value.trim() ? input.value : '（尚未作答）';
+    $$('details').forEach(details => { details.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    printStates?.forEach(([details, open]) => { details.open = open; });
+    printStates = null;
+  });
+  $('#print-page').addEventListener('click', () => window.print());
+  if (embedded) document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.download || link.target === '_blank' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    const file = decodeURIComponent(url.pathname.split('/').pop());
+    if (/^(?:agent|llm|rag|engineering|product)-\d{4}-.+\.html$/.test(file)) {
+      event.preventDefault();
+      notifyWorkspace('interview:navigate', { file });
+    } else if (file === 'index.html') {
+      event.preventDefault();
+      notifyWorkspace('interview:home');
+    }
+  });
+  notifyWorkspace('interview:ready');
+})();
+
+  </script>
+
+</body>
+</html>

@@ -1796,6 +1796,17 @@
       "images": 0
     },
     {
+      "id": "llm-0055",
+      "file": "llm-0055-on-policy-distillation-minillm-gkd-opd.html",
+      "source": "questions/llm-0055-on-policy-distillation-minillm-gkd-opd.md",
+      "source_sha256": "9a9ebce2643359c2d580f821e5369878f66da4524457bb8058a574a0024f8594",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 3,
+      "images": 0
+    },
+    {
       "id": "product-0001",
       "file": "product-0001-ai-scenario-prioritization.html",
       "source": "questions/product-0001-ai-scenario-prioritization.md",
