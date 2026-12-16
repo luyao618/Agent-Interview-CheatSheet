@@ -5137,6 +5137,29 @@
       "source": "公开大模型后训练面试题库（wanshuiyin/ARIS-in-AI-Offer OPD 专题与 bojieli/ai-infra-book 2026 RL 后训练题单）扩展改编；MiniLLM（arXiv:2306.08543）、GKD（arXiv:2306.13649）、Qwen3（arXiv:2505.09388）及 TRL / veRL / Tinker 源码核实（见参考）",
       "updated": "2026-12-16",
       "answers_count": 1
+    },
+    {
+      "id": "engineering-0051",
+      "title": "大模型与智能体评测统计协议（pass@k vs pass^k 无偏估计、簇级置信区间与风格解耦 Bradley-Terry 榜单）是如何消除估计偏差、伪显著性与长度刷榜瓶颈的？",
+      "file": "engineering-0051-eval-passk-passhatk-cluster-ci-style-bt.md",
+      "language": "zh",
+      "category": "engineering",
+      "category_label": "工程化、部署、性能、成本",
+      "tags": [
+        "evaluation",
+        "pass-at-k",
+        "pass-hat-k",
+        "cluster-bootstrap",
+        "bradley-terry",
+        "style-control"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开大模型评测与 Agent Benchmark 面试题库（wanshuiyin/ARIS-in-AI-Offer 评测与基准测试专题及 bojieli/ai-infra-book 2026 评测面经）扩展改编；Codex（arXiv:2107.03374）、τ-bench（arXiv:2406.12045）、Chatbot Arena（arXiv:2403.04132）、LC-AlpacaEval（arXiv:2404.04475）及官方源码核实（见参考）",
+      "updated": "2026-12-17",
+      "answers_count": 1
     }
   ]
 }

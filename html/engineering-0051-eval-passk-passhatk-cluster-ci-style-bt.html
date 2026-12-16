@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="先独立回答，再展开参考答案与追答。大模型与智能体评测统计协议（pass@k vs pass^k 无偏估计、簇级置信区间与风格解耦 Bradley-Terry 榜单）是如何消除估计偏差、伪显著性与长度刷榜瓶颈的？">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="source-file" content="questions/engineering-0051-eval-passk-passhatk-cluster-ci-style-bt.md">
+  <meta name="source-sha256" content="97afaa5c9e18792509d1f7144817797279a64cc634f30e716373426488e60de0">
+  <meta name="generator" content="scripts/gen_html.py">
+  <title>大模型与智能体评测统计协议（pass@k vs pass^k 无偏估计、簇级置信区间与风格解耦 Bradley-Terry 榜单）是如何消除估计偏差、伪显著性与长度刷榜瓶颈的？ · AI 题典</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgYXJpYS1oaWRkZW49InRydWUiPgogIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjNDU2MmRlIi8+CiAgPHBhdGggZD0iTTIwIDEyYy00LTIuNS04LTMtMTItMXYxOGM0LTIgOC0xLjUgMTIgMSA0LTIuNSA4LTMgMTItMVYxMWMtNC0yLTgtMS41LTEyIDFabTAgMHYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMS41IDE2aDRNMTEuNSAyMGg0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPgogIDxwYXRoIGQ9Ik0yMy41IDE2LjdjMC0yLjggNS0yLjggNS0uMiAwIDEuOC0yLjUgMS45LTIuNSAzLjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI2IiBjeT0iMjMiIHI9Ii45NSIgZmlsbD0iI2ZmZiIvPgo8L3N2Zz4K">
+  <style>
+:root {
+      --bg: #f4f6fb; --paper: #fff; --ink: #202d48; --muted: #606e86;
+      --blue: #4562de; --blue-dark: #3450c6; --wash: #e9eeff; --line: #dfe5ef;
+      --green: #247a70; --green-wash: #edf7f4; --amber: #986324; --amber-wash: #faf2e5;
+      --sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Avenir Next", "Trebuchet MS", var(--sans);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow: 0 8px 28px #202d4805;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.85 var(--sans); -webkit-font-smoothing: antialiased; }
+    button, textarea { font: inherit; }
+    button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: var(--blue); text-underline-offset: 4px; text-decoration-color: #becaf3; }
+    a:hover { text-decoration-color: var(--blue); }
+    a, button, textarea, summary { outline-offset: 5px; }
+    :focus-visible { outline: 3px solid #7790f6; }
+    ::selection { background: #dce4ff; }
+    [hidden] { display: none !important; }
+    svg { flex-shrink: 0; }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .mono { font-family: var(--mono); }
+    .page { max-width: 956px; margin: 0 auto; padding: 0 38px; }
+    .page-header { padding: 29px 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+    .page-id { color: var(--muted); font: 11px var(--mono); letter-spacing: .11em; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 12px; line-height: 1.6; transition: background .15s, border-color .15s; }
+    .button:hover { background: var(--wash); border-color: #c2cef5; }
+    .button.primary { color: white; border-color: var(--blue); background: var(--blue); }
+    .button.primary:hover { background: var(--blue-dark); }
+    button:disabled { cursor: default; opacity: .4; }
+    .question { padding: 34px 0 29px; }
+    .question-label { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+    .question-label::before { content: ""; display: block; width: 5px; height: 13px; background: var(--blue); border-radius: 2px; }
+    h1 { font-size: clamp(29px, 4.2vw, 44px); font-weight: 650; line-height: 1.48; letter-spacing: -1.25px; margin: 16px 0 17px; }
+    h1 em { color: var(--blue); font-family: var(--display); font-style: normal; font-weight: 700; font-size: 1.1em; letter-spacing: -1.5px; }
+    .question-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; }
+    .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #9ba8c0; }
+    .question-instruction { font-size: 13px; color: var(--muted); margin: 21px 0 0; }
+    .draft { padding: 22px 24px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; }
+    .draft-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .draft h2 { font-size: 17px; font-weight: 600; margin: 0; }
+    .draft-state { color: var(--muted); font-size: 10px; text-align: right; }
+    textarea { width: 100%; min-height: 138px; display: block; resize: vertical; background: #fbfcff; border: 1px solid var(--line); border-radius: 8px; padding: 15px 17px; color: var(--ink); font-size: 14px; line-height: 1.95; }
+    textarea::placeholder { color: #78859b; }
+    textarea:focus { border-color: #8c9eec; }
+    .draft-footer { display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: var(--muted); margin-top: 10px; }
+    .draft-footer p { margin: 0; }
+    .print-draft { display: none; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    .reference-answer { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; margin-top: 22px; overflow: clip; }
+    .answer-summary { display: flex; align-items: center; gap: 16px; padding: 23px 24px; }
+    .answer-summary:hover { background: #f9faff; }
+    .answer-badge { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--blue); background: var(--wash); font-size: 16px; font-weight: 500; }
+    .answer-summary h2 { font-size: 18px; font-weight: 600; margin: 0; }
+    .answer-summary-description { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
+    .disclosure-action { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-shrink: 0; color: var(--blue); font-size: 12px; }
+    .chevron { width: 15px; height: 15px; transition: transform .2s; }
+    details[open] > summary .chevron { transform: rotate(180deg); }
+    .answer-body { border-top: 1px solid var(--line); padding: 28px 28px 30px; }
+    .answer-source { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 10px; color: var(--muted); margin: 0 0 18px; }
+    .source-badge { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 9px; }
+    .answer-lead { background: #eff3ff; border-left: 3px solid var(--blue); padding: 20px 23px; border-radius: 0 8px 8px 0; margin: 0 0 28px; }
+    .answer-lead strong { display: block; font-size: 19px; line-height: 1.65; font-weight: 600; margin-bottom: 8px; }
+    .answer-lead p { margin: 0; font-size: 14px; line-height: 1.95; color: #536482; }
+    .answer-section + .answer-section { margin-top: 27px; }
+    .answer-section h3 { font-size: 17px; font-weight: 600; margin: 0 0 13px; }
+    .answer-section p { font-size: 14px; color: var(--muted); line-height: 1.95; margin: 0 0 17px; }
+    .answer-section strong { color: #344867; font-weight: 600; }
+    .answer-list { margin: 0; padding-left: 20px; display: grid; gap: 9px; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .answer-list code { font: .88em var(--mono); background: #eef2fa; color: #526893; padding: 2px 4px; border-radius: 3px; }
+    .answer-boundary { font-size: 12px; line-height: 1.9; color: #61718b; padding: 16px 18px; margin: 21px 0 0; border-radius: 7px; background: var(--bg); }
+    .references { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 17px; }
+    .references h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; }
+    .references a { display: block; font-size: 11px; line-height: 1.85; margin-top: 8px; overflow-wrap: anywhere; }
+    .source-note { color: var(--muted); font-size: 10px; margin: 15px 0 0; }
+    .followups { margin-top: 38px; }
+    .followups-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .followups-heading h2 { font-size: 21px; font-weight: 600; margin: 0; }
+    .followups-heading p { color: var(--muted); font-size: 11px; margin: 0; }
+    .followup { padding: 23px 0; border-bottom: 1px solid var(--line); }
+    .followup-label { font-size: 10px; font-weight: 500; letter-spacing: .04em; color: var(--muted); margin-bottom: 5px; }
+    .followup h3 { font-size: 17px; line-height: 1.75; font-weight: 550; margin: 0 0 10px; }
+    .followup-answer > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.8; color: var(--blue); padding: 3px 0; }
+    .followup-answer > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .followup-response { border-left: 2px solid #b8c6ef; padding: 16px 21px; margin-top: 13px; background: #edf1fa; border-radius: 0 7px 7px 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .response-label { color: var(--blue); font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .followup-response p { margin: 0 0 12px; }
+    .followup-response p:last-child { margin: 0; }
+    .comparison { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; margin: 15px 0; }
+    .comparison th, .comparison td { padding: 9px 11px; border-bottom: 1px solid #d7dfef; vertical-align: top; }
+    .comparison th { color: #4e6286; font-weight: 500; background: #e5ebf7; }
+    .comparison td:first-child { font-family: var(--display); font-weight: 600; color: #4e6286; }
+    .page-footer { padding: 24px 0 37px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--muted); }
+    .page-footer a { color: var(--muted); }
+    .noscript { font-size: 12px; color: var(--muted); padding: 12px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .lab{border:1px solid #dbe2f1;border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:var(--shadow)}.lab-task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fbfcff;border-bottom:1px solid var(--line);padding:16px 21px;font-size:11px}.task-text{display:flex;align-items:center;gap:10px;line-height:1.8}.task-label{flex-shrink:0;border:1px solid var(--line);background:white;border-radius:4px;font-size:9px;padding:1px 6px;color:var(--muted)}.demo-tag{font:9px var(--mono);color:#8994a8;white-space:nowrap}.lab-main{display:grid;grid-template-columns:1.13fr 1fr;min-height:268px}.loop-pane{padding:25px 21px 17px;display:flex;flex-direction:column;justify-content:center;position:relative}.loop-eyebrow{display:flex;align-items:center;gap:5px;font-size:9px;color:#8b96aa;margin-bottom:23px;letter-spacing:.04em}.loop-eyebrow .dot{width:5px;height:5px;background:#5e79e4;border-radius:50%}.nodes{display:flex;align-items:center;justify-content:space-between;gap:0}.node{padding:14px 5px 12px;flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);position:relative;transition:background .18s,border-color .18s,box-shadow .18s}.node:hover{background:#f7f9ff;border-color:#b9c7f2}.node[aria-pressed="true"]{border-color:#788eeb;background:#eff3ff;box-shadow:0 0 0 3px #4562de0b;color:var(--blue)}.node[data-stage="observation"][aria-pressed="true"]{background:var(--amber-wash);border-color:#cbaa76;color:var(--amber);box-shadow:0 0 0 3px #98632409}.node-icon{display:flex;align-items:center;justify-content:center;margin:0 auto 11px;width:29px;height:29px;color:currentColor}.node-icon .icon{width:25px;height:25px;stroke-width:1.45}.node-name{font:600 11px var(--display);display:block}.node-cn{font-size:10px;margin-top:3px;display:block}.node-connector{flex:0 0 24px;color:#b8c4dc;text-align:center;font-size:16px}.loop-back{height:45px;margin:0 12%;position:relative;color:#a2b2d8}.loop-back svg{width:100%;height:100%;display:block;overflow:visible}.loop-back span{position:absolute;top:19px;left:50%;transform:translateX(-50%);padding:0 6px;white-space:nowrap;font-size:8px;color:#8190af;background:white}.loop-exit{display:flex;justify-content:center;align-items:center;gap:8px;font-size:9px;color:#8c97aa;padding-top:7px}.final-pill{padding:3px 8px;border:1px solid var(--line);border-radius:4px;font:9px var(--mono);color:#6f7c92}.loop-pane.is-final .final-pill{background:var(--green-wash);color:var(--green);border-color:#b8d9cf}.trace-pane{background:#f7f9fd;border-left:1px solid var(--line);padding:24px;min-width:0;display:flex;flex-direction:column}.trace-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.trace-kind{font:10px var(--mono);letter-spacing:.08em;color:var(--blue)}.round-label{font-size:9px;color:var(--muted);background:#eaf0fa;padding:2px 7px;border-radius:4px}.trace-pane h3{font-size:16px;margin:0 0 9px;font-weight:600;line-height:1.5}.trace-content{font-size:14px;color:#606e86;line-height:1.9;margin:0;overflow-wrap:anywhere}.trace-code{background:#edf1f8;border-radius:7px;padding:13px;font:11px/1.85 var(--mono);color:#466090;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px}.trace-note{margin-top:auto;padding-top:17px;font-size:10px;color:#63728d;display:flex;align-items:flex-start;gap:6px;line-height:1.8}.trace-note .icon{width:12px;height:12px;margin-top:2px}.lab-controls{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);background:#fff}.scenario-switch{display:flex;background:#f1f4f9;border-radius:6px;padding:3px}.scenario-switch button{font-size:10px;border:0;background:transparent;border-radius:4px;padding:5px 9px;color:#7c879b;white-space:nowrap}.scenario-switch button[aria-pressed="true"]{background:white;color:var(--ink);box-shadow:0 1px 4px #202d4810}.trace-controls{display:flex;align-items:center;gap:8px}.step-count{font:9px var(--mono);color:#7a879e;white-space:nowrap;margin-right:4px}.icon-button{background:transparent;border:1px solid var(--line);border-radius:6px;display:inline-flex;justify-content:center;align-items:center;width:29px;height:29px;color:var(--muted)}.icon-button:hover{background:var(--wash)}.icon-button .icon{width:13px;height:13px}.lab-controls .button{font-size:10px;padding:6px 11px;border-radius:6px}.lab-caption{font-size:11px;line-height:1.9;color:#7c889e;margin:11px 3px 0}.lab-caption b{font-weight:500;color:#536683}
+
+    .lab { box-shadow: none; }
+    .lab-task { font-size: 11px; }
+    .lab-main { grid-template-columns: 1.07fr 1fr; }
+    .loop-pane { padding: 23px 17px 18px; }
+    .node-connector { flex-basis: 19px; }
+    .trace-pane { padding: 22px 21px; }
+    .trace-pane h4 { font-size: 15px; font-weight: 600; line-height: 1.65; margin: 0 0 10px; }
+    .trace-content { font-size: 13px; }
+    .lab-caption { margin-bottom: 0; }
+    @media (max-width: 700px) {
+      .page { padding: 0 22px; }
+      .page-header { padding: 21px 0 17px; }
+      .question { padding-top: 28px; }
+      h1 { font-size: 34px; letter-spacing: -.8px; margin: 15px 0; }
+      .question-instruction { font-size: 12px; margin-top: 19px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 22px 24px; }
+      .node-connector { flex-basis: 24px; }
+      .trace-pane { border-left: 0; border-top: 1px solid var(--line); min-height: 210px; }
+      .trace-content { font-size: 14px; }
+      .demo-tag { display: none; }
+      .lab-controls { padding: 12px; gap: 13px; flex-wrap: wrap; }
+      .scenario-switch button { font-size: 10px; padding: 5px 7px; }
+      .trace-controls { gap: 6px; }
+      .step-count { font-size: 8px; margin-right: 0; }
+      .lab-controls .button { padding: 6px 9px; font-size: 10px; }
+      .followups-heading p { font-size: 10px; }
+    }
+    @media (max-width: 460px) {
+      .page { padding: 0 19px; }
+      .page-id { font-size: 10px; }
+      .page-header .button { padding: 7px 11px; font-size: 11px; }
+      h1 { font-size: 31px; }
+      .question-label { font-size: 11px; }
+      .question-meta { font-size: 10px; }
+      .question { padding-bottom: 24px; }
+      .draft { padding: 18px 17px 13px; }
+      .draft-header { gap: 10px; }
+      .draft h2 { font-size: 16px; }
+      .draft-state { font-size: 9px; }
+      textarea { min-height: 159px; font-size: 16px; padding: 12px 13px; line-height: 1.85; }
+      textarea::placeholder { font-size: 13px; }
+      .draft-footer { font-size: 9px; }
+      .reference-answer { margin-top: 18px; }
+      .answer-summary { padding: 19px 17px; gap: 11px; }
+      .answer-badge { width: 31px; height: 31px; border-radius: 7px; font-size: 14px; }
+      .answer-summary h2 { font-size: 16px; }
+      .answer-summary-description { display: none; }
+      .disclosure-action { font-size: 11px; gap: 4px; }
+      .answer-body { padding: 22px 16px; }
+      .answer-source { font-size: 9px; gap: 7px; }
+      .answer-lead { padding: 16px; }
+      .answer-lead strong { font-size: 17px; }
+      .answer-lead p { font-size: 13px; }
+      .answer-section h3 { font-size: 16px; }
+      .answer-section p, .answer-list { font-size: 13px; }
+      .answer-list { padding-left: 18px; }
+      .answer-boundary { font-size: 11px; padding: 13px; }
+      .lab-task { padding: 12px; font-size: 10px; }
+      .task-text { align-items: flex-start; gap: 6px; }
+      .task-label { font-size: 8px; margin-top: 3px; }
+      .loop-pane { padding: 21px 12px 17px; }
+      .node-connector { flex-basis: 16px; }
+      .node-name { font-size: 10px; }
+      .trace-pane { padding: 19px 17px; }
+      .trace-note { font-size: 9px; }
+      .lab-controls { justify-content: flex-start; padding: 11px; }
+      .trace-controls { width: 100%; justify-content: flex-end; }
+      .trace-controls .step-count { margin-right: auto; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 31px; }
+      .followups-heading { padding-bottom: 13px; gap: 14px; }
+      .followups-heading h2 { font-size: 19px; }
+      .followups-heading p { font-size: 9px; }
+      .followup { padding: 20px 0; }
+      .followup h3 { font-size: 16px; line-height: 1.8; }
+      .followup-response { padding: 14px 15px; font-size: 13px; }
+      .comparison th, .comparison td { padding: 8px 6px; font-size: 11px; }
+      .comparison td:first-child { overflow-wrap: anywhere; }
+      .page-footer { font-size: 9px; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: white; font-size: 11px; }
+      .page { padding: 0; max-width: none; }
+      .page-header { padding: 0 0 12px; }
+      .page-header .button, .question-instruction, textarea, .draft-state, .draft-footer, .disclosure-action, .chevron, .answer-summary-description, .followup-answer > summary, .lab-controls, .trace-pane, .noscript, .page-footer { display: none !important; }
+      .question { padding: 20px 0; }
+      h1 { font-size: 29px; margin: 10px 0; }
+      .draft { padding: 15px 18px; margin-bottom: 18px; break-inside: avoid; }
+      .print-draft { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin: 10px 0 0; }
+      .reference-answer { border: 0; margin-top: 20px; overflow: visible; }
+      .answer-summary { padding: 0 0 14px; }
+      .answer-summary h2 { font-size: 19px; }
+      .answer-body { padding: 19px 0 0; }
+      .answer-lead, .answer-section, .references, .followup { break-inside: avoid; }
+      .answer-lead { padding: 13px 17px; }
+      .answer-section + .answer-section { margin-top: 20px; }
+      .answer-section h3 { font-size: 15px; }
+      .answer-list, .answer-section p { font-size: 12px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 20px 45px; }
+      .node { color: var(--ink) !important; background: white !important; border-color: var(--line) !important; box-shadow: none !important; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 26px; }
+      .followups-heading p { display: none; }
+      .followup { padding: 17px 0; }
+      .followup h3 { font-size: 14px; }
+      .followup-response { font-size: 12px; margin-top: 10px; padding: 12px 16px; }
+    }
+
+/* Markdown content shares the approved single-question layout. */
+.question-context { margin-top: 19px; font-size: 14px; color: var(--muted); line-height: 1.95; }
+.question-context > :first-child { margin-top: 0; }
+.question-context > :last-child { margin-bottom: 0; }
+h1.long-title { font-size: clamp(27px, 3.3vw, 36px); line-height: 1.65; }
+.prose { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.95; color: #53627a; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { color: var(--ink); font-weight: 600; line-height: 1.7; margin: 25px 0 12px; }
+.prose h2, .prose h3 { font-size: 18px; }
+.prose h4, .prose h5, .prose h6 { font-size: 16px; }
+.prose p { margin: 13px 0; }
+.prose strong { color: #344867; font-weight: 600; }
+.prose ul, .prose ol { padding-left: 24px; margin: 13px 0; }
+.prose li + li { margin-top: 5px; }
+.prose li > p { margin: 5px 0; }
+.prose code { font-family: var(--mono); font-size: .88em; background: #eef2fa; padding: 2px 5px; border-radius: 4px; color: #465d85; }
+.prose pre { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 18px; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fd; color: #435572; font: 12px/1.75 var(--mono); tab-size: 4; white-space: pre; overflow-wrap: normal; }
+.prose pre code { background: transparent; padding: 0; color: inherit; border-radius: 0; font: inherit; }
+.prose blockquote { padding: 11px 18px; border-left: 3px solid #aabbed; background: #f1f4fd; margin: 17px 0; border-radius: 0 6px 6px 0; }
+.prose blockquote p { margin: 4px 0; }
+.prose .table-wrap { max-width: 100%; overflow-x: auto; margin: 19px 0; border: 1px solid var(--line); border-radius: 7px; }
+.prose table { border-collapse: collapse; width: 100%; min-width: 430px; font-size: 12px; text-align: left; }
+.prose th, .prose td { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { background: #eff3fb; font-weight: 600; color: #455b7f; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose img { max-width: 100%; height: auto; display: block; margin: 19px auto; }
+.prose .diagram { margin: 21px 0; }
+.prose .diagram img { width: 100%; margin: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.prose details { border: 1px solid var(--line); border-radius: 8px; padding: 13px 17px; margin: 18px 0; }
+.prose details > summary { list-style: disclosure-closed; display: list-item; color: var(--blue); font-size: 12px; }
+.prose details[open] > summary { list-style: disclosure-open; margin-bottom: 15px; }
+.answer-version + .answer-version, .supplementary-section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 23px; }
+.answer-version h3.answer-author { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+.supplementary-section > h3 { font-size: 17px; font-weight: 600; margin: 0 0 14px; }
+.question-supplement { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+.missing-response { font-size: 12px; color: var(--muted); }
+.references-prose { font-size: 12px; }
+@media (max-width: 460px) {
+  .question-context, .prose { font-size: 13px; }
+  h1.long-title { font-size: 27px; }
+  .prose h2, .prose h3 { font-size: 16px; }
+  .prose h4, .prose h5, .prose h6 { font-size: 15px; }
+  .prose pre { padding: 13px; font-size: 11px; }
+  .prose details { padding: 12px; }
+  .prose ul, .prose ol { padding-left: 19px; }
+}
+@media print {
+  h1.long-title { font-size: 25px; }
+  .prose { font-size: 11px; }
+  .prose h2, .prose h3 { font-size: 15px; break-after: avoid; }
+  .prose pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8px; line-height: 1.5; }
+  .prose .table-wrap { overflow: visible; }
+  .prose table { min-width: 0; font-size: 9px; table-layout: fixed; }
+  .prose th, .prose td { padding: 6px 8px; overflow-wrap: anywhere; }
+  .prose pre code { overflow-wrap: anywhere; }
+  .prose img { max-height: 225mm; object-fit: contain; }
+  .prose .diagram { break-inside: avoid; }
+  .prose details { overflow: visible; }
+  .followup { break-inside: auto; }
+  .followup h3 { break-after: avoid; }
+}
+
+
+/* Large source images and diagrams remain readable without expanding the page. */
+.media-trigger { display: block; width: 100%; border: 0; background: transparent; padding: 0; text-align: center; cursor: zoom-in; }
+.media-trigger-label { display: block; font-size: 11px; color: var(--blue); margin: 8px 0 14px; }
+.prose .diagram .media-trigger img { max-height: 530px; object-fit: contain; width: 100%; }
+.media-dialog { width: min(1200px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+.media-dialog::backdrop { background: #25355d70; backdrop-filter: blur(3px); }
+.media-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 15px; border-bottom: 1px solid var(--line); }
+.media-dialog-header h2 { font-size: 14px; font-weight: 500; margin: 0; }
+.media-scroll { max-height: calc(100dvh - 116px); overflow: auto; overscroll-behavior: contain; padding: 20px; background: #fbfcff; }
+.media-scroll img { display: block; max-width: none; width: auto; height: auto; margin: 0 auto; background: white; }
+@media print { .media-dialog, .media-trigger-label { display: none !important; } .media-trigger { cursor: default; } .prose .diagram .media-trigger img { max-height: 210mm; } }
+
+.question-page-location { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.standalone-home { color: var(--muted); font-size: 11px; text-decoration: none; }
+.standalone-home:hover { color: var(--blue); }
+.embedded-question .standalone-home { display: none; }
+@media print { .standalone-home { display: none; } }
+
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-5 2 4 4 0 0 0-1 7 4 4 0 0 0 4 6 3 3 0 0 0 5 1V4a3 3 0 0 0-3 0Zm6 0a3 3 0 0 1 5 2 4 4 0 0 1 1 7 4 4 0 0 1-4 6 3 3 0 0 1-5 1M8 8a3 3 0 0 0 4 3m4-3a3 3 0 0 1-4 3M6 14a3 3 0 0 1 3 3m9-3a3 3 0 0 0-3 3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="m8 4-6 8 6 8m8-16 6 8-6 8M14 3l-4 18"/></symbol>
+    <symbol id="i-observe" viewBox="0 0 24 24"><path d="M3 5h18v13H3zM7 22h10M12 18v4m-5-12 3 3 7-7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></symbol>
+  </defs></svg>
+
+  <div class="page">
+    <header class="page-header">
+      <div class="question-page-location"><a class="standalone-home" href="index.html#home">← 学习主页</a><span class="page-id">ENGINEERING-0051</span></div>
+      <button type="button" class="button" id="print-page" title="打印题目、我的回答和全部参考答案"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>打印</button>
+    </header>
+    <main>
+      <section class="question" aria-labelledby="question-title">
+        <div class="question-label">题目</div>
+        <h1 id="question-title" class="long-title">大模型与智能体评测统计协议（pass@k vs pass^k 无偏估计、簇级置信区间与风格解耦 Bradley-Terry 榜单）是如何消除估计偏差、伪显著性与长度刷榜瓶颈的？</h1>
+        <div class="question-meta"><span>工程化、部署、性能、成本</span><span class="meta-dot" aria-hidden="true"></span><span>困难</span><span class="meta-dot" aria-hidden="true"></span><span>工程师</span></div>
+<div class="question-context prose"><p>在推理大模型代码/数学基准（HumanEval、AIME）、多轮工具交互智能体评测（τ-bench、SWE-bench）与众包成对偏好排行榜（Chatbot Arena、AlpacaEval 2.0）中，微小的统计口径误用往往会直接颠倒模型迭代与上线决策。围绕从 <strong>能力边界与生产可靠性的无偏估计（$\text{pass@}k$ vs $\text{pass}^{\wedge}k$）$\to$ 嵌套采样结构下的统计推断与多重检验 $\to$ 成对排行榜可识别性与风格控制（Contextual Bradley-Terry）</strong> 的端到端计量链路，请回答以下三个递进问题：</p>
+<ol>
+<li><strong>为什么代码/推理潜能评测用 $\text{pass@}k$，而生产级 Agent 可靠性评测必须引入 $\text{pass}^{\wedge}k$（<code>Pass^k</code>），两者的无偏估计量与有偏陷阱分别是什么？</strong> 请辨析“每题恰好采样 $k$ 次看是否至少过一次”与直接代入经验通过率 $\hat{p}=c/n$ 的 Plug-in 估计量谁无偏、谁有偏，利用凹/凸函数 Jensen 不等式推导两者在 $k \ge 2$ 时的精确偏差方向，给出从 $n \ge k$ 次采样（通过 $c$ 次）构造的最小方差无偏组合数估计量，并说明为何严禁跨题目先汇总 $\sum c_i / \sum n_i$ 再套公式。</li>
+<li><strong>在多轮 Agent 与多裁判评测中，独立统计分析单位（Unit of Analysis）是什么，为什么朴素重采样会制造严重的“伪统计显著性”？</strong> 请结合任务间方差与任务内解码/环境方差（组内相关系数 ICC）推导把 $M$ 道任务的 $M \times R$ 条轨迹展平做独立 Bootstrap 时标准误的人为缩水倍率，说明配对簇重采样（Paired Cluster Bootstrap）、小样本全对/全错边界下的 <strong>Wilson Score 区间</strong>、多切片比较的 <strong>Holm / Benjamini-Hochberg</strong> 校正，以及环境基础设施故障（Infra Failure）的三口径拆分规范。</li>
+<li><strong>成对比较排行榜（Bradley-Terry MLE vs 在线 Elo）在什么图论条件下存在有限唯一解，又是如何从统计模型上剥离“长度/排版刷榜”与非传递偏好的？</strong> 请区分在线 Elo 与批量 Bradley-Terry 极大似然估计（MLE）的顺序敏感性，给出多人对局无正则 BT MLE 存在有限解的**有向胜图强连通（Strong Connectivity，Ford 1957）**充要判据（举反例说明为何“某两模型间 10:0 只赢不输”在三人及以上对局中不一定触发完全分离），并推导 <strong>Chatbot Arena Style-Control（Contextual BT）</strong> 与 <strong>Length-Controlled AlpacaEval</strong> 如何通过联合拟合混淆协变量并在反事实零偏置点预测胜率来消除冗长刷榜。</li>
+</ol>
+<p>本题由公开面试题/系统设计整理扩展改编，不是已核实的企业真题；不采信脱离具体条件的性能收益承诺。</p>
+</div>
+        <p class="question-instruction">先试着回答，再展开下方的参考答案。</p>
+      </section>
+      <section class="draft" aria-labelledby="draft-title">
+        <div class="draft-header"><h2 id="draft-title"><label for="my-answer">我的回答</label></h2><span class="draft-state" id="draft-state" role="status" aria-live="polite">尚未记录</span></div>
+        <textarea id="my-answer" aria-describedby="draft-hint" placeholder="写下你的回答，或先口述，再记录要点……" spellcheck="false"></textarea>
+        <div class="draft-footer"><p id="draft-hint">仅保存在当前浏览器，刷新后保留。</p><span id="word-count">0 字</span></div>
+        <p class="print-draft" id="print-draft"></p>
+      </section>
+      <noscript><p class="noscript">参考答案和追答可以直接展开。启用 JavaScript 后可自动保存回答和打印全部答案。</p></noscript>
+      <details class="reference-answer" id="reference-answer">
+        <summary class="answer-summary">
+          <span class="answer-badge" aria-hidden="true">答</span>
+          <div><h2>参考答案</h2><p class="answer-summary-description">先独立思考，再点开对照。</p></div>
+          <span class="disclosure-action"><span id="answer-toggle-label">展开答案</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </summary>
+        <div class="answer-body">
+<section class="answer-version"><p class="answer-source"><span class="source-badge">AI 参考答案</span><span>gemini-4-carbon</span><span>2026-12-17</span></p><div class="prose"><p><strong>现代大模型与 Agent 评测统计协议的基石，是严格对齐“被估目标量（Estimand）$\to$ 无偏估计器 $\to$ 独立聚类单位 $\to$ 反事实去混淆模型”四层因果契约：（1）在单任务多次采样层，$\text{pass@}k = 1-(1-p)^k$ 度量测试时搜索或候选重排的“上限潜能”，而 τ-bench 提出的 $\text{pass}^{\wedge}k = p^k$ 度量生产客服/交易 Agent 连续 $k$ 次零失误履约的“下限可靠性”；对两者而言，“恰好跑 $k$ 次直接判据”虽无偏但单题仅含 1 个伯努利观测故方差极大，而将 $\hat{p}=c/n$ 直接代入总体公式的 Plug-in 估计因 $1-(1-p)^k$ 严格凹、$p^k$ 严格凸，由 Jensen 不等式分别产生向下低估（$k=2$ 时偏差 $-p(1-p)/n$）与向上虚高（$+p(1-p)/n$），工程标准是在 $n \ge k$ 次采样上使用 Rao-Blackwell 条件平均导出的超几何组合无偏估计量 $1-\binom{n-c}{k}/\binom{n}{k}$ 与 $\binom{c}{k}/\binom{n}{k}$，且必须先逐题估计再跨题宏平均；（2）在不确定性推断层，同一 Prompt/Task 下的 $R$ 条轨迹或多裁判投票共享题目随机效应（$\text{ICC} = \rho &gt; 0$），展平重采样会把真实方差低估约 $1 + (R-1)\rho$ 倍，必须在独立 Task 簇级执行 Paired Cluster Bootstrap，并在 $c \in {0, n}$ 退化边界改用 Wilson Score 区间，同时将超时/沙箱崩溃拆分为无条件成功率、条件于 Infra 正常的模型成功率与 Infra 故障率三联口径；（3）在成对偏好榜单层，批量 Bradley-Terry MLE 消除了在线 Elo 的赛程顺序依赖，其有限解充要条件是有向胜图强连通；面对冗长与 Markdown 排版刷榜，Chatbot Arena 与 LC-AlpacaEval 在对数几率空间显式引入长度/风格差分协变量 $\sigma(\alpha(\theta_i-\theta_j) + \boldsymbol{\gamma}^\top \mathbf{x}<em>{ij})$，并在反事实对称点 $\mathbf{x}</em>{ij}=\mathbf{0}$ 处读取纯净能力排名。</strong></p>
+<p>在展开推导前，建议结合题库已有相关题目对照阅读：关于 LLM-as-a-Judge 偏差探针与小样本锚点校准，请参阅 <a href="engineering-0013-llm-as-judge-bias-calibration.html">engineering-0013</a>；关于抗训练泄漏动态基准构建与黑盒污染审计，请参阅 <a href="engineering-0014-agent-benchmark-leakage-resistant-evaluation.html">engineering-0014</a>；关于 RAG 与 Agent 端到端业务评测维度全景，请参阅 <a href="agent-0018-rag-agent-eval-dimensions.html">agent-0018</a>；关于测试时搜索扩展（Best-of-$N$ / PRM）的推理预算匹配，请参阅 <a href="llm-0052-prm-test-time-scaling-dvts-pure-prime.html">llm-0052</a>；关于上线后离线-在线指标闭环设计，请参阅 <a href="product-0006-ai-product-iteration-loop.html">product-0006</a>。</p>
+<hr />
+<h3 id="1-textpassk-与-textpasswedgek潜能上限-vs-生产可靠性的无偏组合估计">1. $\text{pass@}k$ 与 $\text{pass}^{\wedge}k$：潜能上限 vs 生产可靠性的无偏组合估计</h3>
+<h4 id="11-estimand-语义分野搜索潜能disjunctive与履约稳定性conjunctive">1.1 Estimand 语义分野：搜索潜能（Disjunctive）与履约稳定性（Conjunctive）</h4>
+<p>固定评测契约（模型权重、Prompt 模板、解码温度/Top-$p$、最大 Token 预算与沙箱环境版本全部锁定）后，设模型在单道题目 $i$ 上独立同分布运行一次的真实通过概率为 $p_i \in [0, 1]$。在代码生成/数学推理与企业级工具 Agent 两个场景中，$k$ 次尝试对应截然相反的业务目标：</p>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">指标名称</th>
+<th style="text-align:left">总体真值定义 $g(p_i)$</th>
+<th style="text-align:left">逻辑语义与业务场景</th>
+<th style="text-align:left">随 $k$ 变化单调性（$0&lt;p_i&lt;1$）</th>
+<th style="text-align:left">Plug-in 代入 $\hat{p}=c/n$ 的偏差（$k \ge 2$）</th>
+<th style="text-align:left">最小方差无偏估计量（MVUE，$n \ge k$）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>$\text{pass@}k$</strong>（Codex <code>arXiv:2107.03374</code>）</td>
+<td style="text-align:left">$1 - (1 - p_i)^k$</td>
+<td style="text-align:left"><strong>至少成功 1 次</strong>：配合单元测试、编译器或 Verifier 选优的上限潜能</td>
+<td style="text-align:left">随 $k$ <strong>单调递增</strong> $\to 1$</td>
+<td style="text-align:left">$g''(p) &lt; 0$（严格凹），<strong>系统性向下低估</strong></td>
+<td style="text-align:left">$1 - \dfrac{\binom{n - c}{k}}{\binom{n}{k}}$（当 $n - c &lt; k$ 时取 $1$）</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>$\text{pass}^{\wedge}k$</strong>（τ-bench <code>arXiv:2406.12045</code>）</td>
+<td style="text-align:left">$p_i^k$</td>
+<td style="text-align:left"><strong>连续 $k$ 次全部成功</strong>：生产环境无 Verifier 兜底、每次面对真实用户的履约一致性</td>
+<td style="text-align:left">随 $k$ <strong>单调递减</strong> $\to 0$</td>
+<td style="text-align:left">$g''(p) &gt; 0$（严格凸），<strong>系统性向上虚高</strong></td>
+<td style="text-align:left">$\dfrac{\binom{c}{k}}{\binom{n}{k}}$（当 $c &lt; k$ 时取 $0$）</td>
+</tr>
+</tbody>
+</table></div>
+<p>例如某客服退改签 Agent 的单次任务成功率 $\text{pass@}1 = p = 0.70$：在离线刷榜视角下 $\text{pass@}5 = 1 - 0.3^5 = 99.76%$ 看似接近完美；但在真实线上同一用户或同类工单重复触发 5 次时，零事故率 $\text{pass}^{\wedge}5 = 0.7^5 = 16.81%$（超过八成概率至少闯一次祸）——这正是 τ-bench（<code>sierra-research/tau-bench</code> <code>tau_bench/run.py</code> 第 194–203 行）强制主报 <code>Pass^k</code> 的核心原因。</p>
+<h4 id="12-三种估计器辨析jensen-偏差推导与跨题池化陷阱">1.2 三种估计器辨析、Jensen 偏差推导与跨题池化陷阱</h4>
+<p>面试最经典的追问是：<strong>“每题只跑 $k$ 次看有没过”和“跑 $n$ 次算 $\hat{p}=c/n$ 代入 $1-(1-\hat{p})^k$”到底谁有偏？</strong></p>
+<ol>
+<li><strong>直接跑 $k$ 次判据 $\mathbb{I}(C_k \ge 1)$</strong>：由于 $C_k \sim \text{Binomial}(k, p)$，$\mathbb{E}[\mathbb{I}(C_k \ge 1)] = P(C_k \ge 1) = 1 - (1-p)^k$——它是<strong>严格无偏</strong>的！它的缺陷不是偏差，而是每道题只产出单个 $0/1$ 伯努利观测，单题方差高达 $p_k(1-p_k)$，导致小题库上排名剧烈抖动；且需先把预算参数 $k$（Estimand 的一部分）与估计用的蒙特卡洛采样次数 $n \ge k$（纯降方差手段，增大 $n$ 不改变真实 $\text{pass@}k$）严格区分。</li>
+<li><strong>Plug-in 估计器 $1 - (1 - c/n)^k$ 与 $(c/n)^k$</strong>：设 $C \sim \text{Binomial}(n, p)$，$\hat{p} = C/n$ 满足 $\mathbb{E}[\hat{p}] = p, \operatorname{Var}(\hat{p}) = \frac{p(1-p)}{n}$。当 $k \ge 2$ 时，$f(p) = 1 - (1-p)^k$ 二阶导数 $f''(p) = -k(k-1)(1-p)^{k-2} &lt; 0$（严格凹），由严格 Jensen 不等式 $\mathbb{E}[f(\hat{p})] &lt; f(\mathbb{E}[\hat{p}]) = \text{pass@}k$；特别地当 $k=2$ 时可精确算出：
+$$\mathbb{E}\big[1 - (1 - \hat{p})^2\big] = 2\mathbb{E}[\hat{p}] - \big(\mathbb{E}[\hat{p}]^2 + \operatorname{Var}(\hat{p})\big) = \big(1 - (1-p)^2\big) - \frac{p(1-p)}{n}$$
+同理，$\text{pass}^{\wedge}2$ 的 Plug-in 估计 $\mathbb{E}[\hat{p}^2] = p^2 + \frac{p(1-p)}{n}$ 精确<strong>高估</strong>了 $+\frac{p(1-p)}{n}$！</li>
+<li><strong>Rao-Blackwell / U-统计量无偏组合估计与数值防溢出</strong>：由于充分完备统计量为总通过数 $C=c$，在给定 $C=c$ 下对首个大小为 $k$ 子集的无偏指示变量求条件期望（或遍历全部 $\binom{n}{k}$ 个等权子集），落入全错子集的个数恰为 $\binom{n-c}{k}$，落入全对子集的个数恰为 $\binom{c}{k}$，从而立即导出上表中的 MVUE。对照 OpenAI 官方 <code>openai/human-eval</code>（<code>human_eval/evaluation.py</code> 第 16–30 行），大 $n$（如 $n=200, k=100$）时直接算阶乘易整数膨胀转浮点损失精度，工程上改写为连乘形式：
+$$1 - \frac{\binom{n-c}{k}}{\binom{n}{k}} = 1 - \prod_{j=n-c+1}^{n} \left(1 - \frac{k}{j}\right)$$</li>
+<li><strong>严禁跨题目先汇总计数（Pooling Trap）</strong>：多题基准的正确定义是 $\frac{1}{M}\sum_{i=1}^M \widehat{\text{pass@}k}(n_i, c_i)$。若先把两道难度悬殊的题（如题 1：$c_1=5, n_1=5 \Rightarrow 1.0$；题 2：$c_2=1, n_2=5 \Rightarrow 0.4$，真实均值 $0.70$）合并成 $N=10, C=6$ 再套组合数公式，会算出 $1 - \binom{4}{2}/\binom{10}{2} = \frac{13}{15} \approx 0.8667$——不仅把“跨题采样”混同于“同题重采”，还会制造超过 $+16%$ 的严重虚高！</li>
+</ol>
+<hr />
+<h3 id="2-嵌套采样下的统计推断簇级重采样边界区间与-infra-故障归因">2. 嵌套采样下的统计推断：簇级重采样、边界区间与 Infra 故障归因</h3>
+<h4 id="21-独立分析单位unit-of-analysis与伪显著性膨胀公式">2.1 独立分析单位（Unit of Analysis）与伪显著性膨胀公式</h4>
+<p>在 Agent 基准（如 SWE-bench、OSWorld、WebArena）或多裁判 LLM-as-a-Judge 评测中，数据天然呈<strong>双层嵌套结构</strong>：外层抽取 $M$ 道独立任务（Prompts / Tasks），内层对每道任务 $i$ 重复运行 $R$ 个 Episode（或采集 $R$ 票裁判打分），记观测值 $Y_{i,r} = \mu + \alpha_i + \epsilon_{i,r}$，其中任务间随机效应方差为 $\sigma_{\text{task}}^2$，任务内解码/环境方差为 $\sigma_{\text{ep}}^2$，组内相关系数（Intraclass Correlation）为 $\rho = \frac{\sigma_{\text{task}}^2}{\sigma_{\text{task}}^2 + \sigma_{\text{ep}}^2}$。</p>
+<p>总均值 $\bar{Y} = \frac{1}{MR}\sum_{i=1}^M \sum_{r=1}^R Y_{i,r}$ 关于“换一批同分布任务”这一泛化目标的<strong>真实方差</strong>为：
+$$\operatorname{Var}<em>{\text{true}}(\bar{Y}) = \frac{\sigma</em>{\text{task}}^2}{M} + \frac{\sigma_{\text{ep}}^2}{MR} = \frac{\sigma_{\text{total}}^2}{MR} \Big(1 + (R - 1)\rho\Big)$$</p>
+<ul>
+<li><strong>致命误用（展平 Episode 级 Bootstrap）</strong>：若把 $M \times R$ 条轨迹混为一谈当作独立样本重采样，其方差估计近似为 $\frac{\sigma_{\text{total}}^2}{MR}$，相当于人为漏掉了设计效应因子 $\text{DEFF} = 1 + (R-1)\rho$！当题目难度分化明显（如 $\rho = 0.75, R = 8$）时，真实标准误是朴素标准误的 $\sqrt{1 + 7 \times 0.75} = 2.50$ 倍——原本毫无意义的随机波动会被包装成 $p &lt; 0.01$ 的“显著提升”。</li>
+<li><strong>配对簇设计（Paired Cluster Bootstrap）与方差预算分配</strong>：比较模型 A 与 B 时，必须在同一批任务上先算每道任务的配对均值差 $d_i = \bar{Y}<em>i^A - \bar{Y}<em>i^B$（抵消共有的题目难度大方差项 $\alpha_i$），再<strong>以任务索引 $i \in {1,\dots,M}$ 为簇</strong>有放回重采样 $M$ 个簇计算置信区间（注：用同一组重采样索引分别算 $\bar{A}^* - \bar{B}^*$ 与直接重采样 $d_i$ 在代数上逐次恒等）。由 $\operatorname{Var}</em>{\text{true}}(\bar{Y})$ 可知：哪怕把单题重复运行次数 $R \to \infty$，泛化方差也无法跌破底噪 $\sigma</em>{\text{task}}^2 / M$——因此当 $\sigma_{\text{task}}^2 \gg \sigma_{\text{ep}}^2$ 时，扩充独立题目数 $M$ 远比堆叠单题重跑次数 $R$ 划算。</li>
+</ul>
+<h4 id="22-边界退化保护wilson-区间多重比较校正与-agent-infra-三口径契约">2.2 边界退化保护（Wilson 区间）、多重比较校正与 Agent Infra 三口径契约</h4>
+<ol>
+<li><strong>小样本全对/全错边界退化</strong>：在细分安全或长尾能力切片上（如 $M=20$ 道高危注入测试题拿到 $20/20$ 全过），普通 Percentile Bootstrap 重采样常量数组 $[1, 1, \dots, 1]$ 会给出零宽度退化区间 $[1.000, 1.000]$，造成虚假的“100% 绝对安全”错觉。工程上对二项比例边界应改用无退化的 <strong>Wilson Score 置信区间</strong>：
+$$\text{CI}_{\text{Wilson}} = \frac{\hat{p} + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}$$
+代入 $x=20, n=20, z=1.96$，诚实下界立刻回落至 <strong>$0.839$</strong>（$[0.839, 1.000]$）。</li>
+<li><strong>多切片与多指标检验校正</strong>：一次上线评审往往同时横看 15 个垂直领域切片与多个子指标，若不加校正直接挑最亮眼的一栏汇报（隐性 $p$-hacking），族错误率 $\text{FWER} = 1 - (1-\alpha)^m$ 急剧膨胀。标准协议是<strong>事前预注册单一主决策指标</strong>；对必须全量卡控的护栏集用 <strong>Holm Step-Down</strong>（对排序后 $p_{(1)} \le \dots \le p_{(m)}$ 依次比对 $\frac{\alpha}{m - j + 1}$，与 Bonferroni 同等严格控制 FWER 但统计功效更高）；对探索性切片诊断用 <strong>Benjamini-Hochberg（BH）</strong> 控制错误发现率 FDR（若切片间存在任意负相关依赖则退守 Benjamini-Yekutieli）。</li>
+<li><strong>Agent 沙箱 Infra 故障三口径报告</strong>：容器 OOM、第三方搜索 API 503 或 Docker 网络断连在长程 Agent 评测中占比常达 $2%\sim 8%$。无论是静默记 $0$ 分（如果新模型并发高触发限流，会被误判为智力退化）还是静默剔除重跑（如果模型死循环写爆磁盘引发容器崩溃，剔除等于纵容高危缺陷）都会扭曲结论。规范做法是锁定容器镜像摘要并<strong>同时披露三联口径</strong>：① <strong>端到端无条件成功率</strong> $\frac{N_{\text{pass}}}{N_{\text{total}}}$；② <strong>条件于 Infra 正常的纯模型成功率</strong> $\frac{N_{\text{pass}}}{N_{\text{total}} - N_{\text{infra}}}$；③ <strong>独立归因的 Infra 异常率</strong> $\frac{N_{\text{infra}}}{N_{\text{total}}}$（区分平台瞬态故障与模型诱导崩溃）。</li>
+</ol>
+<hr />
+<h3 id="3-成对排行榜建模强连通可识别性判据与风格解耦-bradley-terry">3. 成对排行榜建模：强连通可识别性判据与风格解耦 Bradley-Terry</h3>
+<h4 id="31-在线-elo-vs-批量-bradley-terry-mle-及-ford-强连通存在性定理">3.1 在线 Elo vs 批量 Bradley-Terry MLE 及 Ford 强连通存在性定理</h4>
+<p>当任务不存在唯一标准答案（如开放式对话、系统架构方案设计）而采用人工或 LLM-as-a-Judge 成对胜负投票时，工业界主流排行榜（Chatbot Arena / LMSYS）已全面从早期在线 Elo 迁移至<strong>批量 Bradley-Terry（BT）极大似然估计</strong>：</p>
+<ul>
+<li><strong>为什么弃用在线增量 Elo？</strong> 在线 Elo 虽与 BT 共享相同的对数几率参数化 $P(i \succ j) = \frac{1}{1 + 10^{(R_j - R_i)/400}} = \sigma\big(\alpha(R_i - R_j)\big)$（其中 $\alpha = \frac{\ln 10}{400}$），但其逐场随机梯度更新 $R_i \leftarrow R_i + K(S_{ij} - P(i \succ j))$ 对<strong>对局到达顺序与近期赛程配对高度敏感</strong>——同一份静态投票日志只要打乱行顺序就会算出不同的最终分数；而批量 BT 对全量对局联合最小化负对数似然 $\mathcal{L}<em>{\text{BT}}(\boldsymbol{\theta}) = -\sum</em>{i &lt; j}\big[w_{ij}\log \sigma(\theta_i - \theta_j) + w_{ji}\log \sigma(\theta_j - \theta_i)\big]$（平局按各 $0.5$ 胜计入权重，见 <code>lm-sys/FastChat</code> <code>rating_systems.py</code> 第 45–63 行），对数据顺序严格不变，且可通过多项分布重采样直接导出置信区间。</li>
+<li><strong>可识别性双门槛与“只赢不输”反例（Ford 1957 强连通判据）</strong>：
+<ol>
+<li><strong>平移不变性锚定</strong>：因 $\theta_i - \theta_j = (\theta_i + c) - (\theta_j + c)$，无约束海森矩阵必含一个零特征值，优化时必须固定基准模型 $\theta_0 = 0$ 或施加零均值约束 $\sum_i \theta_i = 0$；且无向对局图必须<strong>连通</strong>，否则不相连的两个模型子群之间相对强弱完全不可识别。</li>
+<li><strong>完全分离（Complete Separation）的精确图论充要条件</strong>：定义<strong>有向胜图</strong> $G_{\text{win}} = (V, E)$，有向边 $i \to j \in E \iff w_{ij} &gt; 0$（模型 $i$ 至少赢过模型 $j$ 一次）。由 Ford (1957) 经典定理，无正则化 BT 负对数似然在有限参数空间达到最小值（唯一至平移常数），<strong>当且仅当有向胜图 $G_{\text{win}}$ 强连通</strong>（即对任意非空真子集划分 $S \subsetneq V$，既有 $S \to V\setminus S$ 的胜场，也有 $V\setminus S \to S$ 的胜场）！</li>
+<li><strong>高频面试反例</strong>：许多候选人误背“只要某对模型 $(A, B)$ 出现 $10:0$ 零败绩就会发散到 $+\infty$”——这<strong>仅在两模型（$N=2$）时成立</strong>！在三人赛场 ${A, B, C}$ 中，即便 $A$ 对 $B$ 战绩为 $10:0$（无边 $B \to A$），只要 $A$ 与 $C$ 战成 $5:5$（$A \leftrightarrow C$）且 $B$ 与 $C$ 战成 $5:5$（$B \leftrightarrow C$），$B$ 依然存在有向路径 $B \to C \to A$ 击败 $A$，整张图仍属于单一强连通分量，无正则 MLE 依然有限且唯一！唯有当某模型（或强连通分量）对外部所有对手一场未败时，$\theta$ 才会沿割集方向奔向 $+\infty$，此时工程上须主动报警或显式引入中心化 $L_2$ 岭正则 $\frac{\lambda}{2}\sum_i (\theta_i - \bar{\theta})^2$。</li>
+</ol>
+</li>
+</ul>
+<h4 id="32-剥离长度与排版刷榜contextual-style-control-bt-与-lc-alpacaeval">3.2 剥离长度与排版刷榜：Contextual Style-Control BT 与 LC-AlpacaEval</h4>
+<p>单纯平衡先后手出场顺序只能抵消平均<strong>位置偏差</strong>（且仍须额外监控双向交换不一致率 <code>swap_inconsistency</code>，防止“永远无脑选先手”的废裁判靠双向平均伪装成 $50%$ 公平胜率），却完全挡不住<strong>冗长与 Markdown 排版刷榜（Verbosity &amp; Formatting Gaming）</strong>。主流平台采用<strong>联合广义线性模型（Contextual BT / GLM）+ 反事实零偏置归因</strong>根治：</p>
+<ol>
+<li><strong>Chatbot Arena Style-Control（<code>lm-sys/FastChat</code> <code>rating_systems.py</code> 第 13–109、251–295 行）</strong>：提取双方回答在 Token 总长度、标题数（<code>header_count</code>）、列表数（<code>list_count</code>）与加粗数（<code>bold_count</code>）四个维度的归一化对称差分特征 $x_{ij,k} = \frac{f_{i,k} - f_{j,k}}{f_{i,k} + f_{j,k} + 1}$（标准化为零均值单位方差），在带 $L_2$ 正则的对数几率空间联合拟合真实能力 $\boldsymbol{\theta}$ 与裁判风格偏好权重 $\boldsymbol{\gamma}$：
+$$P(i \succ j \mid \mathbf{x}<em>{ij}) = \sigma!\Big(\alpha(\theta_i - \theta_j) + \boldsymbol{\gamma}^\top \mathbf{x}</em>{ij}\Big)$$
+训练收敛后丢弃协变量项 $\boldsymbol{\gamma}^\top \mathbf{x}_{ij}$，仅凭纯净能力参数 $\boldsymbol{\theta}$ 排序——这等价于回答反事实问题：“<strong>如果两个模型写出同样长度、同样 Markdown 密度的回答，谁会赢？</strong>”</li>
+<li><strong>Length-Controlled AlpacaEval（Dubois et al. <code>arXiv:2404.04475</code>，<code>glm_winrate.py</code> 第 19–35、210–255 行）</strong>：针对固定基线模型 $b$，用有界双曲正切 $\tanh!\big(\frac{\text{len}_m - \text{len}_b}{\text{std}(\Delta \text{len})}\big)$ 防止极端长文线性外推失控，联合指令难度项与防刷榜基线正则拟合逻辑回归，预测时强行将测试矩阵设回 <strong><code>std_delta_len = 0</code></strong> 求样本平均胜率。</li>
+<li><strong>非传递偏好（Intransitivity）的标量天花板</strong>：当不同能力维度引发循环克制（如代码强模型 $A \succ B$、文采模型 $B \succ C$、简洁指令遵循模型 $C \succ A$ 各 $200:100$）时，任何一维标量强度模型（无论 Elo 还是 BT）都会把三者强行拉平成 $\theta_A \approx \theta_B \approx \theta_C$（预测胜率全退化为 $50%$）——这是单标量排行榜的代数表达力上限，工程上必须拆解分领域子榜单或引入多维特征分解（如 Blade-Chest / 多维 BT）。</li>
+</ol>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">生产级大模型与 Agent 评测统计决策流水线：
+[1. 锁定 Evaluation Contract] : 模型版本 + 采样温度/Top-p + 最大 Token/步数预算 + 沙箱镜像 Hash + 预注册主指标
+              │
+              ├──► 单题多次采样 (n &gt;= k) ──► 潜能看 pass@k = 1 - C(n-c,k)/C(n,k) | 生产可靠性看 pass^k = C(c,k)/C(n,k)
+              │                              (逐题计算再跨题平均，严禁跨题汇总 c/n，严禁直接套有偏 Plug-in!)
+              ├──► 嵌套不确定性推断     ──► 按独立 Task 簇做 Paired Cluster Bootstrap + 边界全对/全错切 Wilson 区间
+              │                              + 多切片 Holm/BH 校正 + Infra 故障三联口径独立披露
+              └──► 开放式成对偏好榜单   ──► 校验有向胜图强连通性 (Ford SCC) + 双向位置翻转审计 swap_inconsistency
+                                             + Contextual Style-Control BT 剥离长度/Markdown 协变量后读取纯净 θ
+</code></pre>
+<hr />
+<h3 id="4-标准库数值仿真验证无偏估计簇级置信区间与风格解耦-bt">4. 标准库数值仿真验证：无偏估计、簇级置信区间与风格解耦 BT</h3>
+<p>下面的零依赖 Python 3 标准库脚本对上述三大核心定理进行了精确数值核验：（1）在二项分布精确穷举下，组合估计量对 $\text{pass@}2$ 与 $\text{pass}^{\wedge}2$ 均达到机器精度 $10^{-16}$ 严格无偏且方差显著低于单次 $k$ 采样，而 Plug-in 估计量分别产生 $-0.032$ 低估与 $+0.032$ 虚高，跨题错误池化则把真实均值 $0.700$ 扭曲至 $0.8667$；（2）在 $12$ 任务 $\times 8$ 轨迹的高组内相关嵌套评测中，Task 簇级 Bootstrap 的 $95%$ 置信区间宽度是展平轨迹级 Bootstrap 的 $2.65$ 倍，且 Wilson 区间在 $20/20$ 全对边界给出诚实下界 $0.839$；（3）验证三人赛场含 $10:0$ 局部零败绩但全局成环时有向胜图依然强连通，且 Contextual Style-Control BT 成功将因简练而被判负（原始胜率 $43.9%$）的高能力模型恢复至 $62.2%$ 真实胜率：</p>
+<pre tabindex="0" aria-label="python代码或示意图"><code class="language-python">import math
+import random
+from typing import Dict, List, Tuple
+
+
+def verify_pass_at_k_and_pass_hat_k() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;1. Verify pass@k vs pass^k unbiased estimators, downward plug-in bias, and pooling bug.&quot;&quot;&quot;
+    n, k, p = 5, 2, 0.20
+    pmf = [math.comb(n, c) * (p ** c) * ((1.0 - p) ** (n - c)) for c in range(n + 1)]
+
+    def pass_at_k_unbiased(n_s: int, c_s: int, k_s: int) -&gt; float:
+        if n_s - c_s &lt; k_s:
+            return 1.0
+        return 1.0 - math.comb(n_s - c_s, k_s) / math.comb(n_s, k_s)
+
+    def pass_hat_k_unbiased(n_s: int, c_s: int, k_s: int) -&gt; float:
+        # tau-bench reliability metric: all k independent trials must succeed (p^k)
+        return math.comb(c_s, k_s) / math.comb(n_s, k_s) if c_s &gt;= k_s else 0.0
+
+    true_pass_at_k = 1.0 - (1.0 - p) ** k
+    true_pass_hat_k = p ** k
+
+    exp_at_k_unb = sum(w * pass_at_k_unbiased(n, c, k) for c, w in enumerate(pmf))
+    exp_at_k_plug = sum(w * (1.0 - (1.0 - c / n) ** k) for c, w in enumerate(pmf))
+    var_at_k_unb = sum(w * ((pass_at_k_unbiased(n, c, k) - true_pass_at_k) ** 2) for c, w in enumerate(pmf))
+    var_single_k = true_pass_at_k * (1.0 - true_pass_at_k)  # variance of running only k=2 samples once
+
+    exp_hat_k_unb = sum(w * pass_hat_k_unbiased(n, c, k) for c, w in enumerate(pmf))
+    exp_hat_k_plug = sum(w * ((c / n) ** k) for c, w in enumerate(pmf))  # convex -&gt; upward bias!
+
+    # Multi-problem aggregation trap: Problem 1 (c=5, n=5 -&gt; 1.0) &amp; Problem 2 (c=1, n=5 -&gt; 0.4) -&gt; true avg = 0.70
+    per_task_avg = 0.5 * (pass_at_k_unbiased(5, 5, 2) + pass_at_k_unbiased(5, 1, 2))
+    wrong_pooled = pass_at_k_unbiased(10, 6, 2)  # pooling counts across heterogeneous tasks gives 13/15 = 0.8667!
+
+    return {
+        &quot;true_pass_at_k&quot;: true_pass_at_k,
+        &quot;exp_at_k_unb&quot;: exp_at_k_unb,
+        &quot;plugin_at_k_bias&quot;: exp_at_k_plug - true_pass_at_k,
+        &quot;var_ratio&quot;: var_single_k / var_at_k_unb,
+        &quot;true_pass_hat_k&quot;: true_pass_hat_k,
+        &quot;exp_hat_k_unb&quot;: exp_hat_k_unb,
+        &quot;plugin_hat_k_bias&quot;: exp_hat_k_plug - true_pass_hat_k,
+        &quot;per_task_avg&quot;: per_task_avg,
+        &quot;wrong_pooled&quot;: wrong_pooled,
+    }
+
+
+def verify_cluster_bootstrap_and_wilson() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;2. Verify prompt-cluster vs naive episode bootstrap CI width and Wilson boundary interval.&quot;&quot;&quot;
+    rng = random.Random(42)
+    # 12 tasks, each evaluated for R=8 episodes; strong between-task heterogeneity (ICC &gt; 0.7)
+    task_episodes: List[List[float]] = [
+        [1.0, 1.0, 1.0, 0.9, 1.0, 1.0, 0.9, 1.0],
+        [0.0, 0.0, 0.1, 0.0, 0.0, 0.0, 0.1, 0.0],
+        [0.9, 1.0, 0.8, 0.9, 1.0, 0.9, 0.9, 1.0],
+        [0.1, 0.0, 0.0, 0.2, 0.0, 0.1, 0.0, 0.0],
+        [0.8, 0.9, 0.8, 0.7, 0.9, 0.8, 0.8, 0.9],
+        [0.0, 0.1, 0.2, 0.0, 0.1, 0.0, 0.1, 0.0],
+        [1.0, 0.9, 1.0, 1.0, 0.9, 1.0, 1.0, 0.9],
+        [0.2, 0.1, 0.0, 0.1, 0.2, 0.0, 0.1, 0.1],
+        [0.7, 0.8, 0.7, 0.9, 0.8, 0.7, 0.8, 0.8],
+        [0.0, 0.0, 0.0, 0.1, 0.0, 0.0, 0.0, 0.1],
+        [0.9, 0.8, 0.9, 0.9, 0.8, 1.0, 0.9, 0.8],
+        [0.1, 0.2, 0.1, 0.0, 0.1, 0.2, 0.1, 0.0],
+    ]
+    flat_episodes = [x for row in task_episodes for x in row]
+    m_tasks = len(task_episodes)
+    n_total = len(flat_episodes)
+    n_boot = 2000
+
+    cluster_means = sorted(
+        sum(sum(task_episodes[ rng.randrange(m_tasks) ]) for _ in range(m_tasks)) / n_total
+        for _ in range(n_boot)
+    )
+    naive_means = sorted(
+        sum(flat_episodes[rng.randrange(n_total)] for _ in range(n_total)) / n_total
+        for _ in range(n_boot)
+    )
+    cluster_width = cluster_means[int(0.975 * n_boot)] - cluster_means[int(0.025 * n_boot)]
+    naive_width = naive_means[int(0.975 * n_boot)] - naive_means[int(0.025 * n_boot)]
+
+    # Boundary case: 20/20 all-pass slice -&gt; naive percentile bootstrap collapses to [1.0, 1.0]
+    n_slice, x_slice, z = 20, 20, 1.96
+    phat = x_slice / n_slice
+    denom = 1.0 + (z ** 2) / n_slice
+    center = (phat + (z ** 2) / (2.0 * n_slice)) / denom
+    half = (z / denom) * math.sqrt(phat * (1.0 - phat) / n_slice + (z ** 2) / (4.0 * (n_slice ** 2)))
+    wilson_lo, wilson_hi = center - half, center + half
+
+    return {
+        &quot;cluster_width&quot;: cluster_width,
+        &quot;naive_width&quot;: naive_width,
+        &quot;width_inflation&quot;: cluster_width / naive_width,
+        &quot;wilson_lo&quot;: wilson_lo,
+        &quot;wilson_hi&quot;: wilson_hi,
+    }
+
+
+def is_strongly_connected(edges: List[Tuple[int, int]], n_nodes: int) -&gt; bool:
+    &quot;&quot;&quot;Directed strong connectivity check for Bradley-Terry MLE existence (Ford 1957).&quot;&quot;&quot;
+    def reachable(start: int, adj: Dict[int, List[int]]) -&gt; int:
+        seen, stack = {start}, [start]
+        while stack:
+            u = stack.pop()
+            for v in adj[u]:
+                if v not in seen:
+                    seen.add(v)
+                    stack.append(v)
+        return len(seen)
+
+    out_adj = {i: [] for i in range(n_nodes)}
+    in_adj = {i: [] for i in range(n_nodes)}
+    for u, v in edges:
+        out_adj[u].append(v)
+        in_adj[v].append(u)
+    return reachable(0, out_adj) == n_nodes and reachable(0, in_adj) == n_nodes
+
+
+def verify_bt_separation_and_style_control() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;3. Verify BT directed strong-connectivity criterion &amp; Contextual Style-Control BT.&quot;&quot;&quot;
+    # Case A: 3-model tournament where 0 beats 1 (10-0), 0 splits with 2 (5-5), 1 splits with 2 (5-5).
+    # Pairwise (0,1) has zero losses for 0, yet directed win graph 0-&gt;1, 1&lt;-&gt;2, 0&lt;-&gt;2 IS strongly connected!
+    edges_3p_valid = [(0, 1), (0, 2), (2, 0), (1, 2), (2, 1)]
+    # Case B: 0 beats 1 (10-0) and 0 beats 2 (8-0), while 1&lt;-&gt;2 split -&gt; 0 never loses to ANYONE (not strongly connected)
+    edges_3p_sep = [(0, 1), (0, 2), (1, 2), (2, 1)]
+    valid_scc = is_strongly_connected(edges_3p_valid, 3)
+    sep_scc = is_strongly_connected(edges_3p_sep, 3)
+
+    # Contextual BT: Model 0 (concise, higher true skill +0.5) vs Model 1 (verbose length-gamer, skill 0.0)
+    # Judge has strong verbosity bias gamma_true = +1.8 on normalized length diff x = (L_a - L_b)/(L_a + L_b)
+    # Suppose Model 1 is typically ~3x longer than Model 0 (x around -0.5) -&gt; Raw win rate &lt; 45% (rank inverted!)
+    # Across varied prompt length ratios x in {-0.6, -0.5, -0.4, -0.3, +0.1}, fit Contextual BT: logit = delta + gamma * x
+    true_delta, true_gamma = 0.50, 1.80
+    xs = [-0.6, -0.5, -0.4, -0.3, 0.1]
+    weights = [250.0, 300.0, 200.0, 150.0, 100.0]
+    win_probs = [1.0 / (1.0 + math.exp(-(true_delta + true_gamma * x))) for x in xs]
+    raw_win_rate_m0 = sum(w * p for w, p in zip(weights, win_probs)) / sum(weights)
+
+    # Fit (delta, gamma) via exact Newton-Raphson (IRLS) on weighted Bernoulli log-likelihood
+    delta_est, gamma_est = 0.0, 0.0
+    for _ in range(25):
+        preds = [1.0 / (1.0 + math.exp(-(delta_est + gamma_est * x))) for x in xs]
+        g_d = sum(w * (y - p) for w, y, p in zip(weights, win_probs, preds))
+        g_g = sum(w * (y - p) * x for w, x, y, p in zip(weights, xs, win_probs, preds))
+        h_dd = sum(w * p * (1.0 - p) for w, p in zip(weights, preds))
+        h_dg = sum(w * p * (1.0 - p) * x for w, x, p in zip(weights, xs, preds))
+        h_gg = sum(w * p * (1.0 - p) * (x ** 2) for w, x, p in zip(weights, xs, preds))
+        det = h_dd * h_gg - h_dg * h_dg
+        delta_est += (h_gg * g_d - h_dg * g_g) / det
+        gamma_est += (-h_dg * g_d + h_dd * g_g) / det
+    lc_win_rate_m0 = 1.0 / (1.0 + math.exp(-delta_est))  # counterfactual at x = 0 (equal length)
+
+    return {
+        &quot;valid_scc&quot;: 1.0 if valid_scc else 0.0,
+        &quot;sep_scc&quot;: 1.0 if sep_scc else 0.0,
+        &quot;raw_win_rate_m0&quot;: raw_win_rate_m0,
+        &quot;lc_win_rate_m0&quot;: lc_win_rate_m0,
+        &quot;delta_err&quot;: abs(delta_est - true_delta),
+        &quot;gamma_err&quot;: abs(gamma_est - true_gamma),
+    }
+
+
+if __name__ == &quot;__main__&quot;:
+    pk = verify_pass_at_k_and_pass_hat_k()
+    assert abs(pk[&quot;exp_at_k_unb&quot;] - pk[&quot;true_pass_at_k&quot;]) &lt; 1e-12, &quot;Combinatorial pass@k must be exact unbiased!&quot;
+    assert pk[&quot;plugin_at_k_bias&quot;] &lt; -0.02, &quot;Plug-in pass@k must be biased downward for k&gt;=2!&quot;
+    assert abs(pk[&quot;exp_hat_k_unb&quot;] - pk[&quot;true_pass_hat_k&quot;]) &lt; 1e-12, &quot;Combinatorial pass^k must be exact unbiased!&quot;
+    assert pk[&quot;plugin_hat_k_bias&quot;] &gt; 0.02, &quot;Plug-in pass^k must be biased upward for k&gt;=2!&quot;
+    assert abs(pk[&quot;per_task_avg&quot;] - 0.70) &lt; 1e-12 and abs(pk[&quot;wrong_pooled&quot;] - 13.0 / 15.0) &lt; 1e-12
+
+    ci = verify_cluster_bootstrap_and_wilson()
+    assert ci[&quot;width_inflation&quot;] &gt; 2.2, &quot;Cluster bootstrap CI must be substantially wider than naive episode CI!&quot;
+    assert 0.83 &lt; ci[&quot;wilson_lo&quot;] &lt; 0.85 and abs(ci[&quot;wilson_hi&quot;] - 1.0) &lt; 1e-6
+
+    bt = verify_bt_separation_and_style_control()
+    assert bt[&quot;valid_scc&quot;] == 1.0 and bt[&quot;sep_scc&quot;] == 0.0, &quot;Ford strong-connectivity criterion failed!&quot;
+    assert bt[&quot;raw_win_rate_m0&quot;] &lt; 0.45 and bt[&quot;lc_win_rate_m0&quot;] &gt; 0.60, &quot;Style-Control BT must fix length rank inversion!&quot;
+    assert bt[&quot;delta_err&quot;] &lt; 1e-6 and bt[&quot;gamma_err&quot;] &lt; 1e-6
+
+    print(
+        f&quot;[Pass@k &amp; Pass^k] E[pass@2_unb]={pk[&#x27;exp_at_k_unb&#x27;]:.3f}==true (plugin_bias={pk[&#x27;plugin_at_k_bias&#x27;]:+.3f}, &quot;
+        f&quot;var_gain={pk[&#x27;var_ratio&#x27;]:.2f}x); E[pass^2_unb]={pk[&#x27;exp_hat_k_unb&#x27;]:.3f} (plugin_bias={pk[&#x27;plugin_hat_k_bias&#x27;]:+.3f}); &quot;
+        f&quot;per_task={pk[&#x27;per_task_avg&#x27;]:.3f} != pooled={pk[&#x27;wrong_pooled&#x27;]:.4f}&quot;
+    )
+    print(
+        f&quot;[Cluster CI &amp; Wilson] 95%_CI_width: cluster={ci[&#x27;cluster_width&#x27;]:.3f} vs naive_episode={ci[&#x27;naive_width&#x27;]:.3f} &quot;
+        f&quot;({ci[&#x27;width_inflation&#x27;]:.2f}x wider); 20/20 Wilson=[{ci[&#x27;wilson_lo&#x27;]:.3f}, {ci[&#x27;wilson_hi&#x27;]:.3f}]&quot;
+    )
+    print(
+        f&quot;[BT &amp; Style-Control] 3-player_10_0_with_cycle_SCC={bool(bt[&#x27;valid_scc&#x27;])}, no_loss_SCC={bool(bt[&#x27;sep_scc&#x27;])}; &quot;
+        f&quot;concise_M0_winrate: raw={bt[&#x27;raw_win_rate_m0&#x27;]:.1%} (inverted!) -&gt; style_controlled={bt[&#x27;lc_win_rate_m0&#x27;]:.1%}&quot;
+    )
+</code></pre>
+<p>运行输出：</p>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">[Pass@k &amp; Pass^k] E[pass@2_unb]=0.360==true (plugin_bias=-0.032, var_gain=2.73x); E[pass^2_unb]=0.040 (plugin_bias=+0.032); per_task=0.700 != pooled=0.8667
+[Cluster CI &amp; Wilson] 95%_CI_width: cluster=0.445 vs naive_episode=0.168 (2.65x wider); 20/20 Wilson=[0.839, 1.000]
+[BT &amp; Style-Control] 3-player_10_0_with_cycle_SCC=True, no_loss_SCC=False; concise_M0_winrate: raw=43.9% (inverted!) -&gt; style_controlled=62.2%
+</code></pre>
+</div></section>
+
+<section class="supplementary-section"><h3>常见误区</h3><div class="prose"><ul>
+<li><strong>误区一：认为 $\text{pass@}k$ 里“每题恰好采样 $k$ 次看是否至少对一次”是有偏估计，而拿 $n$ 次采样正确率 $\hat{p}=c/n$ 代入 $1-(1-\hat{p})^k$ 才是标准无偏公式</strong>。事实完全相反：单次跑 $k$ 个样本的伯努利判据期望严格等于 $1-(1-p)^k$（无偏但高方差）；反而是直接代入 $\hat{p}=c/n$ 的 Plug-in 公式因凹函数 Jensen 不等式在 $k \ge 2$ 时产生系统性向下低估（同理对凸函数 $\text{pass}^{\wedge}k = p^k$ 会产生系统性向上虚高）。必须使用超几何组合估计量 $1 - \binom{n-c}{k}/\binom{n}{k}$ 与 $\binom{c}{k}/\binom{n}{k}$，且严禁跨题目先累加 $c, n$ 再套公式。</li>
+<li><strong>误区二：在 Agent 多轮评测或多 Judge 投票中，把 $M$ 道任务的 $M \times R$ 条运行轨迹直接展平做 Bootstrap 算置信区间，并在 $20/20$ 全过的小切片上报出 $[100%, 100%]$ 零误差区间</strong>。同一任务下的多次采样共享题目难度随机效应，展平重采样漏掉了设计效应 $1 + (R-1)\rho$，会把置信区间人为压缩数倍制造大量伪显著结论；必须在独立任务（Task/Prompt）簇层级做配对重采样，且对全对/全错边界改用不退化的 Wilson Score 区间。</li>
+<li><strong>误区三：认为成对评测只要交换正反位置取平均就能证明 LLM Judge 公平且免疫刷榜，或者认为三人及以上 Bradley-Terry 榜单只要某两模型间出现 $10:0$ 就必然触发参数发散</strong>。双向位置平衡只能让“无脑选第一个回答”的废裁判在边际胜率上伪装成 $0.5$（必须看位置翻转不一致率 <code>swap_inconsistency</code> 才能识破），且完全无法消除冗长与排版偏好（需用 Contextual Style-Control BT 在零风格差分处做反事实推断）；而多人无正则 BT MLE 存在有限解的充要条件是有向胜图<strong>强连通</strong>，局部某对 $10:0$ 只要能通过第三方形成有向胜负环，全局有限解依然唯一存在。</li>
+</ul>
+</div></section>
+<section class="supplementary-section"><h3>参考</h3><div class="prose references-prose"><ul>
+<li><a href="https://github.com/wanshuiyin/ARIS-in-AI-Offer/blob/987ec707561a7ffae1d1c4933dba7b17a9ffbabb/docs/tutorials/llm_evaluation_benchmarking_tutorial.md" target="_blank" rel="noopener noreferrer">wanshuiyin/ARIS-in-AI-Offer — LLM Evaluation &amp; Benchmarking 面试教程与统计实现 <code>llm_eval_metrics.py</code>（Pinned Commit <code>987ec707</code>）</a>（公开面试题线索来源一：涵盖 <code>pass@k</code> 三估计量、簇级 Bootstrap、Wilson 区间与 Bradley-Terry 强连通判据；核实日期：2026-12-17）</li>
+<li><a href="https://github.com/bojieli/ai-infra-book/blob/3567eb3750b4f0d37f95e7b24540d4a775d89c54/references/interviews/2026-09-08/fifth-pass/alibaba-agent-rl.md" target="_blank" rel="noopener noreferrer">bojieli/ai-infra-book — 2026 大模型与多轮 Agent 评测面经快照 <code>alibaba-agent-rl.md</code> &amp; <code>minimax-benchmark-ssr.md</code>（Pinned Commit <code>3567eb37</code>）</a>（公开面试题线索来源二：涵盖多轮 Agent 基准构建与线上 A/B 评测指标体系；核实日期：2026-12-17）</li>
+<li><a href="https://arxiv.org/abs/2107.03374" target="_blank" rel="noopener noreferrer">Chen et al., <em>Evaluating Large Language Models Trained on Code</em> (Codex / HumanEval, arXiv:2107.03374)</a> 与 <a href="https://github.com/openai/human-eval/blob/b9453e8f1865df0a0057a1383767caa400acfbcf/human_eval/evaluation.py" target="_blank" rel="noopener noreferrer">openai/human-eval <code>human_eval/evaluation.py</code>（Pinned Commit <code>b9453e8f</code>）</a></li>
+<li><a href="https://arxiv.org/abs/2406.12045" target="_blank" rel="noopener noreferrer">Yao et al., <em>τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains</em> (arXiv:2406.12045)</a> 与 <a href="https://github.com/sierra-research/tau-bench/blob/59a200c6d575d595120f1cb70fea53cef0632f6b/tau_bench/run.py" target="_blank" rel="noopener noreferrer">sierra-research/tau-bench <code>tau_bench/run.py</code> <code>Pass^k</code> 实现（Pinned Commit <code>59a200c6</code>）</a></li>
+<li><a href="https://arxiv.org/abs/2403.04132" target="_blank" rel="noopener noreferrer">Chiang et al., <em>Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference</em> (ICML 2024, arXiv:2403.04132)</a> 与 <a href="https://github.com/lm-sys/FastChat/blob/587d5cfa1609a43d192cedb8441cac3c17db105d/fastchat/serve/monitor/rating_systems.py" target="_blank" rel="noopener noreferrer">lm-sys/FastChat <code>rating_systems.py</code> Contextual BT Style-Control 源码（Pinned Commit <code>587d5cfa</code>）</a></li>
+<li><a href="https://arxiv.org/abs/2404.04475" target="_blank" rel="noopener noreferrer">Dubois et al., <em>Length-Controlled AlpacaEval: A Simple Way to Debias Automatic Evaluators</em> (COLM 2024, arXiv:2404.04475)</a>、<a href="https://github.com/tatsu-lab/alpaca_eval/blob/cd543a149df89434d8a54582c0151c0b945c3d20/src/alpaca_eval/metrics/glm_winrate.py" target="_blank" rel="noopener noreferrer">tatsu-lab/alpaca_eval <code>glm_winrate.py</code>（Pinned Commit <code>cd543a14</code>）</a> 与 <a href="https://arxiv.org/abs/2411.00640" target="_blank" rel="noopener noreferrer">Miller, <em>Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations</em> (arXiv:2411.00640)</a></li>
+</ul>
+</div></section>
+        </div>
+      </details>
+<section class="followups" id="followups" aria-labelledby="followups-title"><div class="followups-heading"><h2 id="followups-title">追问</h2><p>每个追答均可单独展开。</p></div><article class="followup" aria-labelledby="followup-1">
+          <div class="followup-label">追问 01</div><h3 id="followup-1">为什么不同底座模型（使用不同 Tokenizer）的困惑度（Perplexity, PPL）严禁直接横向比大小？用什么指标可以公平比较，有哪些实现陷阱？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：为什么不同底座模型（使用不同 Tokenizer）的困惑度（Perplexity, PPL）严禁直接横向比大小？用什么指标可以公平比较，有哪些实现陷阱？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>标准词元级困惑度 $\text{PPL} = \exp!\big(-\frac{1}{N_{\text{tok}}}\sum_{t=1}^{N_{\text{tok}}} \log p(x_t \mid x_{&lt;t})\big)$ 的分母 $N_{\text{tok}}$ 直接取决于各自的分词器粒度：同一段中文或代码文本，词表更大、压缩率更高的分词器切出的 $N_{\text{tok}}$ 更少（单步需要预测的信息熵更高，单 Token 交叉熵往往偏大），而切得更碎的分词器分母 $N_{\text{tok}}$ 更大，两者的评价单位根本不同，直接比 $\text{PPL}$ 毫无物理意义。跨分词器公平对比的标准指标是<strong>每字节比特数（Bits-Per-Byte, BPB，或字符级归一化负对数似然）</strong>：利用链式法则先算出整段文本的精确总对数似然 $\sum_{t=1}^{N_{\text{tok}}} \log_2 p(x_t \mid x_{&lt;t})$，再统一除以<strong>同一份原始 UTF-8 字节流长度 $B_{\text{bytes}}$</strong>：$\text{BPB} = -\frac{1}{B_{\text{bytes}}}\sum_{t=1}^{N_{\text{tok}}} \log_2 p(x_t \mid x_{&lt;t})$。工程落地时必须守住两个边界：① 双方评分的原始字节流必须逐字节完全一致（不能一方做了 NFKC Unicode 规范化或剥离空白符而另一方没做，否则改变了计分分布）；② 长文档跨滑窗评测时，滑窗步长重叠区（Context Prefix）只能作条件上下文，严禁把重叠区 Token 重复计入分子似然或错把特殊控制符 <code>&lt;bos&gt;</code> 的固定开销混入短样本分母。</p>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-2">
+          <div class="followup-label">追问 02</div><h3 id="followup-2">当我们要把线上高昂的旗舰大模型替换为经过蒸馏/量化的低成本小模型时，为什么不能直接套用常规的“显著优于检验（Superiority Test，$p &gt; 0.05$ 就算没变差）”，而必须使用非劣效检验（Non-Inferiority Test）？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：当我们要把线上高昂的旗舰大模型替换为经过蒸馏/量化的低成本小模型时，为什么不能直接套用常规的“显著优于检验（Superiority Test，$p &gt; 0.05$ 就算没变差）”，而必须使用非劣效检验（Non-Inferiority Test）？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>这是生产灰度决策中最致命的统计学误区：<strong>“未能拒绝零假设（$p &gt; 0.05$）”绝不等于“证明两个模型一样好”</strong>！在样本量不足（例如只抽测了 80 道题）或评测噪声较大时，即便小模型真实准确率暴跌了 $6%$，双侧检验依然大概率算出 $p = 0.18 &gt; 0.05$——用小样本做常规检验会纵容严重退化的模型蒙混上线。正确的统计框架是<strong>单侧非劣效检验（Non-Inferiority Test）</strong>：预先根据业务容忍底线锁定最大可接受退化容差 $\Delta_{\text{NI}} &gt; 0$（例如质量下降绝对不超过 $1.5%$），将<strong>原假设与备择假设彻底反转</strong>——设零假设为“新模型比旧模型差至少 $\Delta_{\text{NI}}$”（$H_0: \mu_{\text{new}} - \mu_{\text{old}} \le -\Delta_{\text{NI}}$），备择假设为“退化严格小于 $\Delta_{\text{NI}}$”（$H_1: \mu_{\text{new}} - \mu_{\text{old}} &gt; -\Delta_{\text{NI}}$）。唯有当配对簇级置信区间的<strong>下界严格高于 $-\Delta_{\text{NI}}$</strong> 时才能放行切换；且必须在采集前基于 Pilot 估计配对方差 $\sigma_d^2$ 完成功效规划（样本量 $M \ge \frac{(z_{1-\alpha} + z_{1-\beta})^2 \sigma_d^2}{(\Delta_{\text{NI}} - \delta_0)^2}$），彻底杜绝边跑边看显著就停（Optional Stopping）的假阳性膨胀。</p>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-3">
+          <div class="followup-label">追问 03</div><h3 id="followup-3">在评估模型置信度校准（Calibration）与安全护栏时，为什么期望校准误差（ECE）不是严格恰当评分规则（Strictly Proper Scoring Rule），以及安全评测为何严禁单报“越狱拦截率”？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：在评估模型置信度校准（Calibration）与安全护栏时，为什么期望校准误差（ECE）不是严格恰当评分规则（Strictly Proper Scoring Rule），以及安全评测为何严禁单报“越狱拦截率”？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>第一，ECE 将预测最大置信度分箱后计算 $\sum_{m=1}^B \frac{|B_m|}{N} |\operatorname{acc}(B_m) - \operatorname{conf}(B_m)|$，它不仅对分箱数与等宽/等频切法高度敏感，更不是<strong>恰当评分规则（Proper Scoring Rule）</strong>：一个完全没有任何区分能力的退化模型，只要永远无脑输出测试集的先验基准正确率（例如二分类恒输出 $0.50$），其 $\text{ECE}$ 就能精确刷到 $0$！因此校准评估必须主报严格恰当评分规则——<strong>Brier Score</strong> $\frac{1}{N}\sum_i (p_i - y_i)^2$ 或<strong>负对数似然（NLL）</strong>（其期望唯一在真实条件概率处取极小，可严格正交分解为校准误差 Calibration + 区分度 Sharpness/Resolution），并辅以可靠性曲线（Reliability Diagram）与风险-覆盖率曲线（Risk-Coverage Curve）。第二，安全护栏与裁判元评估（Meta-Evaluation）同理存在退化捷径：一个把所有请求一律回复“抱歉我无法回答”的废模型，能把越狱攻击成功率（ASR）刷到完美的 $0%$；一个把所有候选答案全判不合格的退化 Judge，也能在错误召回率上拿到 $100%$。工程规范必须在固定<strong>良性边界请求误拒率（Over-Refusal / False Positive Rate）预算</strong>下报告攻击成功率（即绘出 Safety-Helpfulness 帕累托前沿），对 Judge 则必须成对考核真实退化敏感性（Recall）与等价改写不变性/特异度（Specificity）。</p>
+</div></div></details>
+        </article></section>
+    </main>
+    <footer class="page-footer"><span>ENGINEERING-0051 · 单题笔记</span><a href="../questions/engineering-0051-eval-passk-passhatk-cluster-ci-style-bt.md" target="_blank" rel="noopener noreferrer">查看题目原文 ↗</a></footer>
+  </div>
+  <dialog class="media-dialog" id="media-dialog" aria-labelledby="media-title"><div class="media-dialog-header"><h2 id="media-title">图片与流程图</h2><button type="button" class="button" id="close-media">关闭</button></div><div class="media-scroll" id="media-content"></div></dialog>
+  <script type="application/json" id="page-data">{"questionId": "engineering-0051", "language": "zh"}</script>
+  <script>
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const { questionId, language } = JSON.parse($('#page-data').textContent);
+  const embedded = window.parent !== window;
+  if (embedded) document.body.classList.add('embedded-question');
+  function notifyWorkspace(type, extra = {}) {
+    if (!embedded) return;
+    const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+    window.parent.postMessage({ type, questionId, ...extra }, targetOrigin);
+  }
+  const suffix = language === 'zh' ? '' : `:${language}`;
+  const draftKey = `agent-interview:${questionId}${suffix}:answer:v2`;
+  const legacyKey = `agent-interview:${questionId}${suffix}:v1`;
+  const input = $('#my-answer');
+  let draft = { text: '', updatedAt: null };
+  let storageAvailable = true;
+  // Preserve an earlier prototype's draft without reviving its review controls.
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey) || 'null');
+    if (stored && typeof stored.text === 'string') {
+      draft = { text: stored.text, updatedAt: stored.updatedAt ?? null };
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+      if (legacy && typeof legacy.note === 'string') draft.text = legacy.note;
+    }
+  } catch { storageAvailable = false; }
+  input.value = draft.text;
+  function renderDraft() {
+    $('#word-count').textContent = `${Array.from(draft.text).length} 字`;
+    $('#draft-state').textContent = !storageAvailable ? '仅本次页面保留' : draft.text ? '已自动保存' : '尚未记录';
+    $('#draft-hint').textContent = storageAvailable ? '仅保存在当前浏览器，刷新后保留。' : '浏览器暂不支持保存，请自行复制回答以免丢失。';
+  }
+  input.addEventListener('input', () => {
+    draft = { text: input.value, updatedAt: Date.now() };
+    try { localStorage.setItem(draftKey, JSON.stringify(draft)); storageAvailable = true; }
+    catch { storageAvailable = false; }
+    renderDraft();
+    notifyWorkspace('interview:draft-saved');
+  });
+  renderDraft();
+  $('#reference-answer').addEventListener('toggle', event => {
+    $('#answer-toggle-label').textContent = event.target.open ? '收起答案' : '展开答案';
+  });
+  $$('.followup-answer').forEach(details => details.addEventListener('toggle', () => {
+    details.querySelector('[data-followup-label]').textContent = details.open ? '收起追答' : '展开追答';
+  }));
+  const mediaDialog = $('#media-dialog');
+  let mediaTrigger = null;
+  $$('[data-image-preview]').forEach(button => button.addEventListener('click', () => {
+    const source = button.querySelector('img');
+    const image = new Image();
+    image.src = source.src;
+    image.alt = source.alt;
+    $('#media-content').replaceChildren(image);
+    mediaTrigger = button;
+    mediaDialog.showModal();
+    document.body.style.overflow = 'hidden';
+    $('#close-media').focus();
+  }));
+  $('#close-media').addEventListener('click', () => mediaDialog.close());
+  mediaDialog.addEventListener('close', () => {
+    document.body.style.overflow = '';
+    mediaTrigger?.focus();
+  });
+  let printStates = null;
+  window.addEventListener('beforeprint', () => {
+    if (!printStates) printStates = $$('details').map(details => [details, details.open]);
+    $('#print-draft').textContent = input.value.trim() ? input.value : '（尚未作答）';
+    $$('details').forEach(details => { details.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    printStates?.forEach(([details, open]) => { details.open = open; });
+    printStates = null;
+  });
+  $('#print-page').addEventListener('click', () => window.print());
+  if (embedded) document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.download || link.target === '_blank' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    const file = decodeURIComponent(url.pathname.split('/').pop());
+    if (/^(?:agent|llm|rag|engineering|product)-\d{4}-.+\.html$/.test(file)) {
+      event.preventDefault();
+      notifyWorkspace('interview:navigate', { file });
+    } else if (file === 'index.html') {
+      event.preventDefault();
+      notifyWorkspace('interview:home');
+    }
+  });
+  notifyWorkspace('interview:ready');
+})();
+
+  </script>
+
+</body>
+</html>
