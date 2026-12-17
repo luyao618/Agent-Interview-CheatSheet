@@ -5160,6 +5160,29 @@
       "source": "公开大模型评测与 Agent Benchmark 面试题库（wanshuiyin/ARIS-in-AI-Offer 评测与基准测试专题及 bojieli/ai-infra-book 2026 评测面经）扩展改编；Codex（arXiv:2107.03374）、τ-bench（arXiv:2406.12045）、Chatbot Arena（arXiv:2403.04132）、LC-AlpacaEval（arXiv:2404.04475）及官方源码核实（见参考）",
       "updated": "2026-12-17",
       "answers_count": 1
+    },
+    {
+      "id": "llm-0056",
+      "title": "大模型强化学习策略优化演进（GSPO、CISPO、SAPO、DPPO 与 KL 正则梯度等价性）是如何消除词元级比率崩塌、反射分叉词元截断与泰勒梯度偏置的？",
+      "file": "llm-0056-rl-policy-optimization-gspo-cispo-sapo-kl.md",
+      "language": "zh",
+      "category": "llm",
+      "category_label": "大模型基础与原理",
+      "tags": [
+        "gspo",
+        "cispo",
+        "sapo",
+        "dppo",
+        "kl-regularization",
+        "rlvr"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开大模型 RL 后训练面试题单（bojieli/ai-infra-book 2026 RL Interview Questions 35 问与 wanshuiyin/ARIS-in-AI-Offer KL 正则专题）扩展改编；GSPO（arXiv:2507.18071）、MiniMax-M1 / CISPO（arXiv:2506.13585）、SAPO（arXiv:2511.20347）、DPPO（arXiv:2602.04879）、Rethinking KL（arXiv:2510.01555）及 verl 官方源码核实（见参考）",
+      "updated": "2026-12-18",
+      "answers_count": 1
     }
   ]
 }
