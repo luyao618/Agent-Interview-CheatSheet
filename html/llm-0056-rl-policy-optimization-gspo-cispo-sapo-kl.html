@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="先独立回答，再展开参考答案与追答。大模型强化学习策略优化演进（GSPO、CISPO、SAPO、DPPO 与 KL 正则梯度等价性）是如何消除词元级比率崩塌、反射分叉词元截断与泰勒梯度偏置的？">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="source-file" content="questions/llm-0056-rl-policy-optimization-gspo-cispo-sapo-kl.md">
+  <meta name="source-sha256" content="cd7463847d01ea55d5ba7ec63178ca7368e9e7f850f575c02711bd0d42d800b1">
+  <meta name="generator" content="scripts/gen_html.py">
+  <title>大模型强化学习策略优化演进（GSPO、CISPO、SAPO、DPPO 与 KL 正则梯度等价性）是如何消除词元级比率崩塌、反射分叉词元截断与泰勒梯度偏置的？ · AI 题典</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgYXJpYS1oaWRkZW49InRydWUiPgogIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjNDU2MmRlIi8+CiAgPHBhdGggZD0iTTIwIDEyYy00LTIuNS04LTMtMTItMXYxOGM0LTIgOC0xLjUgMTIgMSA0LTIuNSA4LTMgMTItMVYxMWMtNC0yLTgtMS41LTEyIDFabTAgMHYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMS41IDE2aDRNMTEuNSAyMGg0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPgogIDxwYXRoIGQ9Ik0yMy41IDE2LjdjMC0yLjggNS0yLjggNS0uMiAwIDEuOC0yLjUgMS45LTIuNSAzLjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI2IiBjeT0iMjMiIHI9Ii45NSIgZmlsbD0iI2ZmZiIvPgo8L3N2Zz4K">
+  <style>
+:root {
+      --bg: #f4f6fb; --paper: #fff; --ink: #202d48; --muted: #606e86;
+      --blue: #4562de; --blue-dark: #3450c6; --wash: #e9eeff; --line: #dfe5ef;
+      --green: #247a70; --green-wash: #edf7f4; --amber: #986324; --amber-wash: #faf2e5;
+      --sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Avenir Next", "Trebuchet MS", var(--sans);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow: 0 8px 28px #202d4805;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.85 var(--sans); -webkit-font-smoothing: antialiased; }
+    button, textarea { font: inherit; }
+    button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: var(--blue); text-underline-offset: 4px; text-decoration-color: #becaf3; }
+    a:hover { text-decoration-color: var(--blue); }
+    a, button, textarea, summary { outline-offset: 5px; }
+    :focus-visible { outline: 3px solid #7790f6; }
+    ::selection { background: #dce4ff; }
+    [hidden] { display: none !important; }
+    svg { flex-shrink: 0; }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .mono { font-family: var(--mono); }
+    .page { max-width: 956px; margin: 0 auto; padding: 0 38px; }
+    .page-header { padding: 29px 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+    .page-id { color: var(--muted); font: 11px var(--mono); letter-spacing: .11em; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 12px; line-height: 1.6; transition: background .15s, border-color .15s; }
+    .button:hover { background: var(--wash); border-color: #c2cef5; }
+    .button.primary { color: white; border-color: var(--blue); background: var(--blue); }
+    .button.primary:hover { background: var(--blue-dark); }
+    button:disabled { cursor: default; opacity: .4; }
+    .question { padding: 34px 0 29px; }
+    .question-label { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+    .question-label::before { content: ""; display: block; width: 5px; height: 13px; background: var(--blue); border-radius: 2px; }
+    h1 { font-size: clamp(29px, 4.2vw, 44px); font-weight: 650; line-height: 1.48; letter-spacing: -1.25px; margin: 16px 0 17px; }
+    h1 em { color: var(--blue); font-family: var(--display); font-style: normal; font-weight: 700; font-size: 1.1em; letter-spacing: -1.5px; }
+    .question-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; }
+    .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #9ba8c0; }
+    .question-instruction { font-size: 13px; color: var(--muted); margin: 21px 0 0; }
+    .draft { padding: 22px 24px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; }
+    .draft-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .draft h2 { font-size: 17px; font-weight: 600; margin: 0; }
+    .draft-state { color: var(--muted); font-size: 10px; text-align: right; }
+    textarea { width: 100%; min-height: 138px; display: block; resize: vertical; background: #fbfcff; border: 1px solid var(--line); border-radius: 8px; padding: 15px 17px; color: var(--ink); font-size: 14px; line-height: 1.95; }
+    textarea::placeholder { color: #78859b; }
+    textarea:focus { border-color: #8c9eec; }
+    .draft-footer { display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: var(--muted); margin-top: 10px; }
+    .draft-footer p { margin: 0; }
+    .print-draft { display: none; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    .reference-answer { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; margin-top: 22px; overflow: clip; }
+    .answer-summary { display: flex; align-items: center; gap: 16px; padding: 23px 24px; }
+    .answer-summary:hover { background: #f9faff; }
+    .answer-badge { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--blue); background: var(--wash); font-size: 16px; font-weight: 500; }
+    .answer-summary h2 { font-size: 18px; font-weight: 600; margin: 0; }
+    .answer-summary-description { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
+    .disclosure-action { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-shrink: 0; color: var(--blue); font-size: 12px; }
+    .chevron { width: 15px; height: 15px; transition: transform .2s; }
+    details[open] > summary .chevron { transform: rotate(180deg); }
+    .answer-body { border-top: 1px solid var(--line); padding: 28px 28px 30px; }
+    .answer-source { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 10px; color: var(--muted); margin: 0 0 18px; }
+    .source-badge { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 9px; }
+    .answer-lead { background: #eff3ff; border-left: 3px solid var(--blue); padding: 20px 23px; border-radius: 0 8px 8px 0; margin: 0 0 28px; }
+    .answer-lead strong { display: block; font-size: 19px; line-height: 1.65; font-weight: 600; margin-bottom: 8px; }
+    .answer-lead p { margin: 0; font-size: 14px; line-height: 1.95; color: #536482; }
+    .answer-section + .answer-section { margin-top: 27px; }
+    .answer-section h3 { font-size: 17px; font-weight: 600; margin: 0 0 13px; }
+    .answer-section p { font-size: 14px; color: var(--muted); line-height: 1.95; margin: 0 0 17px; }
+    .answer-section strong { color: #344867; font-weight: 600; }
+    .answer-list { margin: 0; padding-left: 20px; display: grid; gap: 9px; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .answer-list code { font: .88em var(--mono); background: #eef2fa; color: #526893; padding: 2px 4px; border-radius: 3px; }
+    .answer-boundary { font-size: 12px; line-height: 1.9; color: #61718b; padding: 16px 18px; margin: 21px 0 0; border-radius: 7px; background: var(--bg); }
+    .references { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 17px; }
+    .references h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; }
+    .references a { display: block; font-size: 11px; line-height: 1.85; margin-top: 8px; overflow-wrap: anywhere; }
+    .source-note { color: var(--muted); font-size: 10px; margin: 15px 0 0; }
+    .followups { margin-top: 38px; }
+    .followups-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .followups-heading h2 { font-size: 21px; font-weight: 600; margin: 0; }
+    .followups-heading p { color: var(--muted); font-size: 11px; margin: 0; }
+    .followup { padding: 23px 0; border-bottom: 1px solid var(--line); }
+    .followup-label { font-size: 10px; font-weight: 500; letter-spacing: .04em; color: var(--muted); margin-bottom: 5px; }
+    .followup h3 { font-size: 17px; line-height: 1.75; font-weight: 550; margin: 0 0 10px; }
+    .followup-answer > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.8; color: var(--blue); padding: 3px 0; }
+    .followup-answer > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .followup-response { border-left: 2px solid #b8c6ef; padding: 16px 21px; margin-top: 13px; background: #edf1fa; border-radius: 0 7px 7px 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .response-label { color: var(--blue); font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .followup-response p { margin: 0 0 12px; }
+    .followup-response p:last-child { margin: 0; }
+    .comparison { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; margin: 15px 0; }
+    .comparison th, .comparison td { padding: 9px 11px; border-bottom: 1px solid #d7dfef; vertical-align: top; }
+    .comparison th { color: #4e6286; font-weight: 500; background: #e5ebf7; }
+    .comparison td:first-child { font-family: var(--display); font-weight: 600; color: #4e6286; }
+    .page-footer { padding: 24px 0 37px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--muted); }
+    .page-footer a { color: var(--muted); }
+    .noscript { font-size: 12px; color: var(--muted); padding: 12px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .lab{border:1px solid #dbe2f1;border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:var(--shadow)}.lab-task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fbfcff;border-bottom:1px solid var(--line);padding:16px 21px;font-size:11px}.task-text{display:flex;align-items:center;gap:10px;line-height:1.8}.task-label{flex-shrink:0;border:1px solid var(--line);background:white;border-radius:4px;font-size:9px;padding:1px 6px;color:var(--muted)}.demo-tag{font:9px var(--mono);color:#8994a8;white-space:nowrap}.lab-main{display:grid;grid-template-columns:1.13fr 1fr;min-height:268px}.loop-pane{padding:25px 21px 17px;display:flex;flex-direction:column;justify-content:center;position:relative}.loop-eyebrow{display:flex;align-items:center;gap:5px;font-size:9px;color:#8b96aa;margin-bottom:23px;letter-spacing:.04em}.loop-eyebrow .dot{width:5px;height:5px;background:#5e79e4;border-radius:50%}.nodes{display:flex;align-items:center;justify-content:space-between;gap:0}.node{padding:14px 5px 12px;flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);position:relative;transition:background .18s,border-color .18s,box-shadow .18s}.node:hover{background:#f7f9ff;border-color:#b9c7f2}.node[aria-pressed="true"]{border-color:#788eeb;background:#eff3ff;box-shadow:0 0 0 3px #4562de0b;color:var(--blue)}.node[data-stage="observation"][aria-pressed="true"]{background:var(--amber-wash);border-color:#cbaa76;color:var(--amber);box-shadow:0 0 0 3px #98632409}.node-icon{display:flex;align-items:center;justify-content:center;margin:0 auto 11px;width:29px;height:29px;color:currentColor}.node-icon .icon{width:25px;height:25px;stroke-width:1.45}.node-name{font:600 11px var(--display);display:block}.node-cn{font-size:10px;margin-top:3px;display:block}.node-connector{flex:0 0 24px;color:#b8c4dc;text-align:center;font-size:16px}.loop-back{height:45px;margin:0 12%;position:relative;color:#a2b2d8}.loop-back svg{width:100%;height:100%;display:block;overflow:visible}.loop-back span{position:absolute;top:19px;left:50%;transform:translateX(-50%);padding:0 6px;white-space:nowrap;font-size:8px;color:#8190af;background:white}.loop-exit{display:flex;justify-content:center;align-items:center;gap:8px;font-size:9px;color:#8c97aa;padding-top:7px}.final-pill{padding:3px 8px;border:1px solid var(--line);border-radius:4px;font:9px var(--mono);color:#6f7c92}.loop-pane.is-final .final-pill{background:var(--green-wash);color:var(--green);border-color:#b8d9cf}.trace-pane{background:#f7f9fd;border-left:1px solid var(--line);padding:24px;min-width:0;display:flex;flex-direction:column}.trace-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.trace-kind{font:10px var(--mono);letter-spacing:.08em;color:var(--blue)}.round-label{font-size:9px;color:var(--muted);background:#eaf0fa;padding:2px 7px;border-radius:4px}.trace-pane h3{font-size:16px;margin:0 0 9px;font-weight:600;line-height:1.5}.trace-content{font-size:14px;color:#606e86;line-height:1.9;margin:0;overflow-wrap:anywhere}.trace-code{background:#edf1f8;border-radius:7px;padding:13px;font:11px/1.85 var(--mono);color:#466090;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px}.trace-note{margin-top:auto;padding-top:17px;font-size:10px;color:#63728d;display:flex;align-items:flex-start;gap:6px;line-height:1.8}.trace-note .icon{width:12px;height:12px;margin-top:2px}.lab-controls{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);background:#fff}.scenario-switch{display:flex;background:#f1f4f9;border-radius:6px;padding:3px}.scenario-switch button{font-size:10px;border:0;background:transparent;border-radius:4px;padding:5px 9px;color:#7c879b;white-space:nowrap}.scenario-switch button[aria-pressed="true"]{background:white;color:var(--ink);box-shadow:0 1px 4px #202d4810}.trace-controls{display:flex;align-items:center;gap:8px}.step-count{font:9px var(--mono);color:#7a879e;white-space:nowrap;margin-right:4px}.icon-button{background:transparent;border:1px solid var(--line);border-radius:6px;display:inline-flex;justify-content:center;align-items:center;width:29px;height:29px;color:var(--muted)}.icon-button:hover{background:var(--wash)}.icon-button .icon{width:13px;height:13px}.lab-controls .button{font-size:10px;padding:6px 11px;border-radius:6px}.lab-caption{font-size:11px;line-height:1.9;color:#7c889e;margin:11px 3px 0}.lab-caption b{font-weight:500;color:#536683}
+
+    .lab { box-shadow: none; }
+    .lab-task { font-size: 11px; }
+    .lab-main { grid-template-columns: 1.07fr 1fr; }
+    .loop-pane { padding: 23px 17px 18px; }
+    .node-connector { flex-basis: 19px; }
+    .trace-pane { padding: 22px 21px; }
+    .trace-pane h4 { font-size: 15px; font-weight: 600; line-height: 1.65; margin: 0 0 10px; }
+    .trace-content { font-size: 13px; }
+    .lab-caption { margin-bottom: 0; }
+    @media (max-width: 700px) {
+      .page { padding: 0 22px; }
+      .page-header { padding: 21px 0 17px; }
+      .question { padding-top: 28px; }
+      h1 { font-size: 34px; letter-spacing: -.8px; margin: 15px 0; }
+      .question-instruction { font-size: 12px; margin-top: 19px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 22px 24px; }
+      .node-connector { flex-basis: 24px; }
+      .trace-pane { border-left: 0; border-top: 1px solid var(--line); min-height: 210px; }
+      .trace-content { font-size: 14px; }
+      .demo-tag { display: none; }
+      .lab-controls { padding: 12px; gap: 13px; flex-wrap: wrap; }
+      .scenario-switch button { font-size: 10px; padding: 5px 7px; }
+      .trace-controls { gap: 6px; }
+      .step-count { font-size: 8px; margin-right: 0; }
+      .lab-controls .button { padding: 6px 9px; font-size: 10px; }
+      .followups-heading p { font-size: 10px; }
+    }
+    @media (max-width: 460px) {
+      .page { padding: 0 19px; }
+      .page-id { font-size: 10px; }
+      .page-header .button { padding: 7px 11px; font-size: 11px; }
+      h1 { font-size: 31px; }
+      .question-label { font-size: 11px; }
+      .question-meta { font-size: 10px; }
+      .question { padding-bottom: 24px; }
+      .draft { padding: 18px 17px 13px; }
+      .draft-header { gap: 10px; }
+      .draft h2 { font-size: 16px; }
+      .draft-state { font-size: 9px; }
+      textarea { min-height: 159px; font-size: 16px; padding: 12px 13px; line-height: 1.85; }
+      textarea::placeholder { font-size: 13px; }
+      .draft-footer { font-size: 9px; }
+      .reference-answer { margin-top: 18px; }
+      .answer-summary { padding: 19px 17px; gap: 11px; }
+      .answer-badge { width: 31px; height: 31px; border-radius: 7px; font-size: 14px; }
+      .answer-summary h2 { font-size: 16px; }
+      .answer-summary-description { display: none; }
+      .disclosure-action { font-size: 11px; gap: 4px; }
+      .answer-body { padding: 22px 16px; }
+      .answer-source { font-size: 9px; gap: 7px; }
+      .answer-lead { padding: 16px; }
+      .answer-lead strong { font-size: 17px; }
+      .answer-lead p { font-size: 13px; }
+      .answer-section h3 { font-size: 16px; }
+      .answer-section p, .answer-list { font-size: 13px; }
+      .answer-list { padding-left: 18px; }
+      .answer-boundary { font-size: 11px; padding: 13px; }
+      .lab-task { padding: 12px; font-size: 10px; }
+      .task-text { align-items: flex-start; gap: 6px; }
+      .task-label { font-size: 8px; margin-top: 3px; }
+      .loop-pane { padding: 21px 12px 17px; }
+      .node-connector { flex-basis: 16px; }
+      .node-name { font-size: 10px; }
+      .trace-pane { padding: 19px 17px; }
+      .trace-note { font-size: 9px; }
+      .lab-controls { justify-content: flex-start; padding: 11px; }
+      .trace-controls { width: 100%; justify-content: flex-end; }
+      .trace-controls .step-count { margin-right: auto; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 31px; }
+      .followups-heading { padding-bottom: 13px; gap: 14px; }
+      .followups-heading h2 { font-size: 19px; }
+      .followups-heading p { font-size: 9px; }
+      .followup { padding: 20px 0; }
+      .followup h3 { font-size: 16px; line-height: 1.8; }
+      .followup-response { padding: 14px 15px; font-size: 13px; }
+      .comparison th, .comparison td { padding: 8px 6px; font-size: 11px; }
+      .comparison td:first-child { overflow-wrap: anywhere; }
+      .page-footer { font-size: 9px; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: white; font-size: 11px; }
+      .page { padding: 0; max-width: none; }
+      .page-header { padding: 0 0 12px; }
+      .page-header .button, .question-instruction, textarea, .draft-state, .draft-footer, .disclosure-action, .chevron, .answer-summary-description, .followup-answer > summary, .lab-controls, .trace-pane, .noscript, .page-footer { display: none !important; }
+      .question { padding: 20px 0; }
+      h1 { font-size: 29px; margin: 10px 0; }
+      .draft { padding: 15px 18px; margin-bottom: 18px; break-inside: avoid; }
+      .print-draft { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin: 10px 0 0; }
+      .reference-answer { border: 0; margin-top: 20px; overflow: visible; }
+      .answer-summary { padding: 0 0 14px; }
+      .answer-summary h2 { font-size: 19px; }
+      .answer-body { padding: 19px 0 0; }
+      .answer-lead, .answer-section, .references, .followup { break-inside: avoid; }
+      .answer-lead { padding: 13px 17px; }
+      .answer-section + .answer-section { margin-top: 20px; }
+      .answer-section h3 { font-size: 15px; }
+      .answer-list, .answer-section p { font-size: 12px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 20px 45px; }
+      .node { color: var(--ink) !important; background: white !important; border-color: var(--line) !important; box-shadow: none !important; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 26px; }
+      .followups-heading p { display: none; }
+      .followup { padding: 17px 0; }
+      .followup h3 { font-size: 14px; }
+      .followup-response { font-size: 12px; margin-top: 10px; padding: 12px 16px; }
+    }
+
+/* Markdown content shares the approved single-question layout. */
+.question-context { margin-top: 19px; font-size: 14px; color: var(--muted); line-height: 1.95; }
+.question-context > :first-child { margin-top: 0; }
+.question-context > :last-child { margin-bottom: 0; }
+h1.long-title { font-size: clamp(27px, 3.3vw, 36px); line-height: 1.65; }
+.prose { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.95; color: #53627a; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { color: var(--ink); font-weight: 600; line-height: 1.7; margin: 25px 0 12px; }
+.prose h2, .prose h3 { font-size: 18px; }
+.prose h4, .prose h5, .prose h6 { font-size: 16px; }
+.prose p { margin: 13px 0; }
+.prose strong { color: #344867; font-weight: 600; }
+.prose ul, .prose ol { padding-left: 24px; margin: 13px 0; }
+.prose li + li { margin-top: 5px; }
+.prose li > p { margin: 5px 0; }
+.prose code { font-family: var(--mono); font-size: .88em; background: #eef2fa; padding: 2px 5px; border-radius: 4px; color: #465d85; }
+.prose pre { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 18px; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fd; color: #435572; font: 12px/1.75 var(--mono); tab-size: 4; white-space: pre; overflow-wrap: normal; }
+.prose pre code { background: transparent; padding: 0; color: inherit; border-radius: 0; font: inherit; }
+.prose blockquote { padding: 11px 18px; border-left: 3px solid #aabbed; background: #f1f4fd; margin: 17px 0; border-radius: 0 6px 6px 0; }
+.prose blockquote p { margin: 4px 0; }
+.prose .table-wrap { max-width: 100%; overflow-x: auto; margin: 19px 0; border: 1px solid var(--line); border-radius: 7px; }
+.prose table { border-collapse: collapse; width: 100%; min-width: 430px; font-size: 12px; text-align: left; }
+.prose th, .prose td { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { background: #eff3fb; font-weight: 600; color: #455b7f; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose img { max-width: 100%; height: auto; display: block; margin: 19px auto; }
+.prose .diagram { margin: 21px 0; }
+.prose .diagram img { width: 100%; margin: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.prose details { border: 1px solid var(--line); border-radius: 8px; padding: 13px 17px; margin: 18px 0; }
+.prose details > summary { list-style: disclosure-closed; display: list-item; color: var(--blue); font-size: 12px; }
+.prose details[open] > summary { list-style: disclosure-open; margin-bottom: 15px; }
+.answer-version + .answer-version, .supplementary-section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 23px; }
+.answer-version h3.answer-author { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+.supplementary-section > h3 { font-size: 17px; font-weight: 600; margin: 0 0 14px; }
+.question-supplement { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+.missing-response { font-size: 12px; color: var(--muted); }
+.references-prose { font-size: 12px; }
+@media (max-width: 460px) {
+  .question-context, .prose { font-size: 13px; }
+  h1.long-title { font-size: 27px; }
+  .prose h2, .prose h3 { font-size: 16px; }
+  .prose h4, .prose h5, .prose h6 { font-size: 15px; }
+  .prose pre { padding: 13px; font-size: 11px; }
+  .prose details { padding: 12px; }
+  .prose ul, .prose ol { padding-left: 19px; }
+}
+@media print {
+  h1.long-title { font-size: 25px; }
+  .prose { font-size: 11px; }
+  .prose h2, .prose h3 { font-size: 15px; break-after: avoid; }
+  .prose pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8px; line-height: 1.5; }
+  .prose .table-wrap { overflow: visible; }
+  .prose table { min-width: 0; font-size: 9px; table-layout: fixed; }
+  .prose th, .prose td { padding: 6px 8px; overflow-wrap: anywhere; }
+  .prose pre code { overflow-wrap: anywhere; }
+  .prose img { max-height: 225mm; object-fit: contain; }
+  .prose .diagram { break-inside: avoid; }
+  .prose details { overflow: visible; }
+  .followup { break-inside: auto; }
+  .followup h3 { break-after: avoid; }
+}
+
+
+/* Large source images and diagrams remain readable without expanding the page. */
+.media-trigger { display: block; width: 100%; border: 0; background: transparent; padding: 0; text-align: center; cursor: zoom-in; }
+.media-trigger-label { display: block; font-size: 11px; color: var(--blue); margin: 8px 0 14px; }
+.prose .diagram .media-trigger img { max-height: 530px; object-fit: contain; width: 100%; }
+.media-dialog { width: min(1200px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+.media-dialog::backdrop { background: #25355d70; backdrop-filter: blur(3px); }
+.media-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 15px; border-bottom: 1px solid var(--line); }
+.media-dialog-header h2 { font-size: 14px; font-weight: 500; margin: 0; }
+.media-scroll { max-height: calc(100dvh - 116px); overflow: auto; overscroll-behavior: contain; padding: 20px; background: #fbfcff; }
+.media-scroll img { display: block; max-width: none; width: auto; height: auto; margin: 0 auto; background: white; }
+@media print { .media-dialog, .media-trigger-label { display: none !important; } .media-trigger { cursor: default; } .prose .diagram .media-trigger img { max-height: 210mm; } }
+
+.question-page-location { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.standalone-home { color: var(--muted); font-size: 11px; text-decoration: none; }
+.standalone-home:hover { color: var(--blue); }
+.embedded-question .standalone-home { display: none; }
+@media print { .standalone-home { display: none; } }
+
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-5 2 4 4 0 0 0-1 7 4 4 0 0 0 4 6 3 3 0 0 0 5 1V4a3 3 0 0 0-3 0Zm6 0a3 3 0 0 1 5 2 4 4 0 0 1 1 7 4 4 0 0 1-4 6 3 3 0 0 1-5 1M8 8a3 3 0 0 0 4 3m4-3a3 3 0 0 1-4 3M6 14a3 3 0 0 1 3 3m9-3a3 3 0 0 0-3 3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="m8 4-6 8 6 8m8-16 6 8-6 8M14 3l-4 18"/></symbol>
+    <symbol id="i-observe" viewBox="0 0 24 24"><path d="M3 5h18v13H3zM7 22h10M12 18v4m-5-12 3 3 7-7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></symbol>
+  </defs></svg>
+
+  <div class="page">
+    <header class="page-header">
+      <div class="question-page-location"><a class="standalone-home" href="index.html#home">← 学习主页</a><span class="page-id">LLM-0056</span></div>
+      <button type="button" class="button" id="print-page" title="打印题目、我的回答和全部参考答案"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>打印</button>
+    </header>
+    <main>
+      <section class="question" aria-labelledby="question-title">
+        <div class="question-label">题目</div>
+        <h1 id="question-title" class="long-title">大模型强化学习策略优化演进（GSPO、CISPO、SAPO、DPPO 与 KL 正则梯度等价性）是如何消除词元级比率崩塌、反射分叉词元截断与泰勒梯度偏置的？</h1>
+        <div class="question-meta"><span>大模型基础与原理</span><span class="meta-dot" aria-hidden="true"></span><span>困难</span><span class="meta-dot" aria-hidden="true"></span><span>工程师</span></div>
+<div class="question-context prose"><p>在千亿参数混合专家模型（MoE，如 Qwen3-235B-A22B、MiniMax-M1-456B）与数万 Token 超长思维链（Long-CoT）的可验证奖励强化学习（RLVR）扩展中，传统 PPO / GRPO 的**词元级硬裁剪（Token-level Hard Clipping）<strong>与</strong>朴素 KL 散度损失（<code>$k_3$ as loss</code>）**频繁触发不可逆策略崩塌或推理分叉熵枯竭。围绕从 <strong>重要性采样粒度重构（GSPO vs GRPO）$\to$ 分叉词元保护与软/散度信任域（CISPO、SAPO 与 DPPO）$\to$ KL 散度估计器与梯度优化的等价性陷阱（$k_1 / k_2 / k_3 / k_3^+$）</strong> 的完整算法演进链路，请回答以下三个递进问题：</p>
+<ol>
+<li><strong>为什么原版 GRPO 在长序列与 MoE 模型多步小批次更新（Off-Policy Updates）下容易发生不可逆崩溃，而 GSPO（Group Sequence Policy Optimization）如何从根源上消除对 MoE 路由重放（Routing Replay）的依赖？</strong> 请剖析单样本词元级重要性比率 $r_{i,t}(\theta)$ 的原理缺陷与 MoE 专家激活跳变机理，推导 GSPO 长度归一化序列似然比 $s_i(\theta)$ 及其梯度相对 GRPO 的本质区别，说明为何 GSPO 裁剪阈值（$\sim 10^{-4}$）比 GRPO（$\sim 0.2$）小三个数量级，并证明 <code>GSPO-token</code> 如何借由停止梯度技巧（Stop-Gradient）在保留序列级比率的同时支持逐词元优势定制。</li>
+<li><strong>针对硬裁剪引发的“低概率反射分叉词元（Fork Tokens）被砍断”与“单离群词元连坐整条序列”两大痛点，CISPO、SAPO 与 DPPO 分别提出了怎样的替代代理目标？</strong> 请推导 MiniMax-M1 <strong>CISPO</strong>（裁剪重要性权重而非裁剪梯度更新）与 PPO 硬掩码的精确梯度差异，推导 Qwen3-VL <strong>SAPO</strong> 的非对称温度 Sigmoid 软门控（为何必须令负优势温度 $\tau_{\text{neg}} &gt; \tau_{\text{pos}}$？）及其向序列级 $\operatorname{sech}^2$ 软门控退化的二阶泰勒误差界，并解释 <strong>DPPO</strong> 如何用二元总变差/KL 散度（Binary-TV / Binary-KL）修正大词表下高低频词元的比率裁剪非对称畸变。</li>
+<li><strong>在 RLHF / RLVR 引入参考模型逆向 KL 正则时，为什么“无偏的散度数值估计器”不等于“无偏的正则化损失梯度”？</strong> 请在统一得分函数视角下证明：为何将无偏估计器 <code>$k_1$ as loss</code> 直接反向传播会产生零期望纯噪声梯度？为何值有偏的二次惩罚 <strong><code>$k_2$ as loss</code> 在策略采样下与原则性的 <code>$k_1$ in reward</code> 严格梯度等价</strong>，而广泛使用的 Schulman <strong><code>$k_3$ as loss</code> 仅是一阶泰勒有偏近似（Taylor Trap）</strong>？最后说明 Off-Policy 更新下的 KL 重要性采样修正以及 <code>veRL</code> 中 <code>k3+</code> 直通估计器（Straight-Through Estimator）是如何同时兼顾无偏指标监控与无偏梯度反传的。</li>
+</ol>
+<p>本题由公开面试题/系统设计整理扩展改编，不是已核实的企业真题；不采信脱离具体条件的性能收益承诺。</p>
+</div>
+        <p class="question-instruction">先试着回答，再展开下方的参考答案。</p>
+      </section>
+      <section class="draft" aria-labelledby="draft-title">
+        <div class="draft-header"><h2 id="draft-title"><label for="my-answer">我的回答</label></h2><span class="draft-state" id="draft-state" role="status" aria-live="polite">尚未记录</span></div>
+        <textarea id="my-answer" aria-describedby="draft-hint" placeholder="写下你的回答，或先口述，再记录要点……" spellcheck="false"></textarea>
+        <div class="draft-footer"><p id="draft-hint">仅保存在当前浏览器，刷新后保留。</p><span id="word-count">0 字</span></div>
+        <p class="print-draft" id="print-draft"></p>
+      </section>
+      <noscript><p class="noscript">参考答案和追答可以直接展开。启用 JavaScript 后可自动保存回答和打印全部答案。</p></noscript>
+      <details class="reference-answer" id="reference-answer">
+        <summary class="answer-summary">
+          <span class="answer-badge" aria-hidden="true">答</span>
+          <div><h2>参考答案</h2><p class="answer-summary-description">先独立思考，再点开对照。</p></div>
+          <span class="disclosure-action"><span id="answer-toggle-label">展开答案</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </summary>
+        <div class="answer-body">
+<section class="answer-version"><p class="answer-source"><span class="source-badge">AI 参考答案</span><span>gemini-4-carbon</span><span>2026-12-18</span></p><div class="prose"><p><strong>新一代大模型强化学习策略优化算法的核心演进脉络，是从“词元级启发式比率硬截断与数值估计器直连损失”，全面升级为“粒度对齐的平滑/散度信任域与无偏得分梯度优化”：（1）在优化粒度与 MoE 稳定性层，GRPO 在每个词元位置仅凭单次采样词元构造重要性权重 $r_{i,t}(\theta)=\pi_\theta/\pi_{\theta_{\text{old}}}$，不仅违背重要性采样多样本期望校正前提，更在 MoE 梯度更新引发约 $10%$ 专家路由翻转时产生剧烈逐词元噪声；Qwen3 提出的 GSPO 将优化与奖励单位对齐，采用长度归一化几何均值序列似然比 $s_i(\theta) = (\pi_\theta(y_i|x)/\pi_{\theta_{\text{old}}}(y_i|x))^{1/|y_i|}$ 对整条回复统一加权与裁剪，并用 <code>GSPO-token</code> 的停止梯度代理 $s_{i,t}(\theta)=\operatorname{sg}[s_i(\theta)]\cdot \pi_\theta(y_{i,t})/\operatorname{sg}[\pi_\theta(y_{i,t})]$ 兼容多轮细粒度优势，彻底免除了高开销的 MoE 路由重放（Routing Replay）；（2）在信任域形态与词表适应层，MiniMax-M1 的 CISPO 改用 $\operatorname{sg}(\operatorname{clip}(r_{i,t})) \hat{A}<em>{i,t} \log \pi</em>\theta$ 只封顶权重而不清零梯度，拯救了首轮更新后即越界被砍的低频反射分叉词元（<code>Wait</code>/<code>However</code>）；SAPO 用峰值锚定在 $r=1$ 的连续软门控 $\frac{4}{\tau}\sigma(\tau(r-1))$（导数为 $\operatorname{sech}^2(\frac{\tau}{2}(r-1))$）消除单离群词元整句连坐，并以 $\tau_{\text{neg}} &gt; \tau_{\text{pos}}$ 压制负优势向数十万无关词表扩散的不稳定性；DPPO 则以真实分布偏移（Binary-TV / Binary-KL）取代概率比，根治“严惩低频探索、纵容高频剧变”的结构错配；（3）在 KL 正则梯度层，直接把无偏数值估计器 <code>$k_1$ as loss</code> 反传会因参考项导数为零且得分函数期望为零而彻底丢失正则信号；逆向 KL 的精确策略梯度系数 $-\log(\pi_{\text{ref}}/\pi_\theta)$ 在在策略下与二次损失 <strong><code>$k_2$ as loss</code> 严格梯度等价</strong>，而 GRPO 默认的 <strong><code>$k_3$ as loss</code> 实为系数 $1-\pi_{\text{ref}}/\pi_\theta$ 的一阶泰勒有偏近似</strong>（高概率区饱和过弱、低概率区 $\chi^2$ 方差爆炸），<code>veRL</code> 通过 <code>k3+</code> 直通算子绑定 <code>$k_3$</code> 前向值与 <code>$k_2$</code> 反向梯度实现了监控与优化的双重精确。</strong></p>
+<p>在展开数学推导与源码对照前，建议结合题库已有相关题目串联完整知识图谱：关于离线成对偏好优化 DPO 与在线 PPO 式 RLHF 的基础边界，请参阅 <a href="llm-0021-dpo-vs-ppo-preference-optimization.html">llm-0021</a>；关于过程奖励模型（PRM）与测试时扩展搜索预算分配，请参阅 <a href="llm-0052-prm-test-time-scaling-dvts-pure-prime.html">llm-0052</a>；关于在线策略蒸馏（OPD）的采样词元 <code>k1</code> 奖励与逆向 KL 寻峰性质，请参阅 <a href="llm-0055-on-policy-distillation-minillm-gkd-opd.html">llm-0055</a>；关于分布式 RL 训推共卡重分片、训推引擎数值不一致三策略校正与 MoE 专家并行通信拓扑，请参阅 <a href="engineering-0046-rl-post-training-infra-hybridflow-mismatch-async.html">engineering-0046</a> 与 <a href="engineering-0047-moe-expert-parallelism-deepep-eplb.html">engineering-0047</a>。</p>
+<hr />
+<h3 id="1-从词元级错配到序列级对齐gspomoe-路由波动消除与-gspo-token">1. 从词元级错配到序列级对齐：GSPO、MoE 路由波动消除与 <code>GSPO-token</code></h3>
+<h4 id="11-为什么-grpo-的词元级重要性权重在长序列与-moe-上是病态ill-posed的">1.1 为什么 GRPO 的词元级重要性权重在长序列与 MoE 上是病态（Ill-Posed）的？</h4>
+<p>在大规模 RL 训练中，每个生成批次（Rollout Batch）通常被切分为多个 Mini-batch 执行多步参数更新（Off-Policy 设定）。GRPO 虽通过组内奖励标准化 $\widehat{A}<em>i = \frac{r(x,y_i) - \operatorname{mean}({r_j})}{\operatorname{std}({r_j})}$ 省去了高显存 Critic，却沿用了 PPO 的<strong>逐词元重要性比率</strong>：
+$$r</em>{i,t}(\theta) = \frac{\pi_\theta(y_{i,t} \mid x, y_{i,&lt;t})}{\pi_{\theta_{\text{old}}}(y_{i,t} \mid x, y_{i,&lt;t})}$$
+对照 Qwen3 团队论文（Zheng et al., <code>arXiv:2507.18071</code> §3–§5.3），这一设计在长链推理与稀疏 MoE 模型上存在两大致命缺陷：</p>
+<ol>
+<li><strong>单样本分布校正失效与非均匀梯度噪声累积</strong>：重要性采样恒等式 $\mathbb{E}<em>{z\sim\pi</em>{\text{tar}}}[f(z)] = \mathbb{E}<em>{z\sim\pi</em>{\text{beh}}}[\frac{\pi_{\text{tar}}(z)}{\pi_{\text{beh}}(z)}f(z)]$ 成立的前提是在固定条件分布上对大量样本求平均；但在自回归生成的前缀 $(x, y_{i,&lt;t})$ 处，历史轨迹只采出了<strong>唯一一个词元 $y_{i,t}$</strong>！此时 $r_{i,t}(\theta)$ 根本无法校正条件下一词分布偏移，反而把剧烈波动的单点随机比值（正优势时分布在 $(0, 1+\varepsilon]$，负优势时分布在 $[1-\varepsilon, +\infty)$）直接乘在各词元的对数似然梯度 $\nabla_\theta \log \pi_\theta(y_{i,t}\mid x, y_{i,&lt;t})$ 上，噪声随序列长度 $|y_i|$ 持续累积放大。</li>
+<li><strong>MoE 专家激活翻转（Expert-Activation Volatility）</strong>：在 48 层 <code>Qwen3-30B-A3B</code> 等稀疏 MoE 模型中，仅经过一次 RL 梯度步，同一条离线回复在新策略 $\pi_\theta$ 下就有<strong>约 $10%$ 的激活专家与旧策略 $\pi_{\theta_{\text{old}}}$ 不同</strong>。专家集合突变导致个别词元的局部概率 $\pi_\theta(y_{i,t}\mid x,y_{i,&lt;t})$ 瞬间暴涨或暴跌数倍，$r_{i,t}(\theta)$ 彻底失真并诱发不可逆崩塌。此前工业界被迫引入<strong>路由重放（Routing Replay）</strong>——缓存 $\pi_{\theta_{\text{old}}}$ 的路由索引并在计算 $\pi_\theta$ 时强行重放同一批专家——但这既增加显存与跨机通信开销，又人为锁死了路由器的探索容量。</li>
+</ol>
+<h4 id="12-gspo-序列似然几何均值量级差异与-gspo-token-停止梯度恒等式">1.2 GSPO 序列似然几何均值、量级差异与 <code>GSPO-token</code> 停止梯度恒等式</h4>
+<p>遵循“<strong>优化目标的粒度应当严格匹配奖励授予的粒度</strong>”原则，GSPO 直接在序列层级定义<strong>长度归一化重要性比率</strong>（即词元比率的几何均值）并执行整句裁剪：
+$$s_i(\theta) = \left(\frac{\pi_\theta(y_i \mid x)}{\pi_{\theta_{\text{old}}}(y_i \mid x)}\right)^{\frac{1}{|y_i|}} = \exp!\left(\frac{1}{|y_i|}\sum_{t=1}^{|y_i|} \log \frac{\pi_\theta(y_{i,t}\mid x, y_{i,&lt;t})}{\pi_{\theta_{\text{old}}}(y_{i,t}\mid x, y_{i,&lt;t})}\right), \qquad \mathcal{J}<em>{\text{GSPO}}(\theta) = \mathbb{E}!\left[\frac{1}{G}\sum</em>{i=1}^G \min!\Big(s_i(\theta)\widehat{A}<em>i,; \operatorname{clip}\big(s_i(\theta), 1-\varepsilon</em>{\text{low}}, 1+\varepsilon_{\text{high}}\big)\widehat{A}_i\Big)\right]$$</p>
+<ul>
+<li><strong>梯度结构对比与为何彻底免除 Routing Replay</strong>：对未裁剪项求导可得：
+$$\nabla_\theta \mathcal{J}<em>{\text{GSPO}}(\theta) = \mathbb{E}!\left[\frac{1}{G}\sum</em>{i=1}^G \widehat{A}<em>i \cdot s_i(\theta) \cdot \frac{1}{|y_i|}\sum</em>{t=1}^{|y_i|} \nabla_\theta \log \pi_\theta(y_{i,t}\mid x, y_{i,&lt;t})\right]$$
+与 GRPO 梯度 $\frac{1}{|y_i|}\sum_t r_{i,t}(\theta)\nabla_\theta \log \pi_\theta(y_{i,t})$ 相比，GSPO 对同一条回复内的<strong>所有词元赋予完全相等的序列级标量权重 $s_i(\theta)$</strong>！即便 MoE 内部有 $10%$ 的专家发生路由切换，只要模型整体语言建模能力连续，整句平均对数似然 $\frac{1}{|y_i|}\log \pi_\theta(y_i\mid x)$ 就极其平稳（波动被 $\frac{1}{|y_i|}$ 集中平均，这也解释了为何 GSPO 的裁剪带 $\varepsilon_{\text{low}}=3\times 10^{-4}, \varepsilon_{\text{high}}=4\times 10^{-4}$ 比 GRPO 的 $0.2\sim 0.27$ 整整小三个数量级；且尽管整句裁剪掉的词元比例比 GRPO 高出两个量级，剔除高噪离群序列后训练效率反而显著提升），同时对训推引擎浮点精度差异也具备天然鲁棒性。</li>
+<li><strong><code>GSPO-token</code> 与 <code>veRL</code> 源码实现</strong>：在多轮工具交互或结合 PRM 时，同句内不同词元需要分配不同优势 $\widehat{A}<em>{i,t}$。对照 <code>verl/trainer/ppo/core_algos.py</code> 第 1645–1656 行，<code>GSPO-token</code> 利用对数空间**停止梯度（Stop-Gradient / <code>.detach()</code>）**构造逐词元代理比率：
+$$\log s</em>{i,t}(\theta) = \operatorname{sg}!\big[\log s_i(\theta)\big] + \log \pi_\theta(y_{i,t}\mid x, y_{i,&lt;t}) - \operatorname{sg}!\big[\log \pi_\theta(y_{i,t}\mid x, y_{i,&lt;t})\big], \qquad s_{i,t}(\theta) = \exp!\big(\log s_{i,t}(\theta)\big)$$
+在前向求值点处，后两项数值精确抵消，故 $s_{i,t}(\theta) \equiv s_i(\theta)$（裁剪条件与原版 GSPO 完全一致）；反向求导时 $\nabla_\theta s_{i,t}(\theta) = \operatorname{sg}[s_i(\theta)]\nabla_\theta \log \pi_\theta(y_{i,t}\mid x, y_{i,&lt;t})$，当 $\widehat{A}_{i,t} \equiv \widehat{A}_i$ 时其目标值、裁剪判据与理论梯度与原版 GSPO 逐字恒等，同时无缝解锁了逐词元优势定制能力。</li>
+</ul>
+<hr />
+<h3 id="2-保护推理分叉词元与消除硬裁剪脆性cisposapo-与-dppo">2. 保护推理分叉词元与消除硬裁剪脆性：CISPO、SAPO 与 DPPO</h3>
+<h4 id="21-cispominimax-m1裁剪重要性权重而非裁剪策略梯度更新">2.1 CISPO（MiniMax-M1）：裁剪重要性权重而非裁剪策略梯度更新</h4>
+<p>在 16 轮小批次 Off-Policy 更新的 Zero-RL 实验中，MiniMax-M1 团队（<code>arXiv:2506.13585</code> §3.1）发现了一个反直觉现象：引导长链反思与路径切换的关键**分叉词元（Fork Tokens，如 <code>Wait</code>、<code>However</code>、<code>Recheck</code>、<code>Aha</code>）**在预训练底座中的初始概率 $\pi_{\theta_{\text{old}}}$ 往往极低（如 $0.002$）。一旦某条正确轨迹采样到该词元并获得 $\widehat{A}<em>i &gt; 0$，第 1 轮梯度步只要把其概率微调至 $0.003$，词元比率 $r</em>{i,t} = 1.5$ 就立刻冲破 PPO/GRPO 上界 $1+\varepsilon_{\text{high}}$（即便像 DAPO 那样把 <code>Clip-Higher</code> 放宽到 $1.28$ 也无济于事）——<strong>在第 2 至第 16 轮 Off-Policy 更新中，这些决定推理涌现的分叉词元梯度被硬生生全部置零丢弃</strong>！</p>
+<p>为此，**CISPO（Clipped IS-weight Policy Optimization，<code>verl</code> <code>core_algos.py</code> 第 2106–2144 行）**回到带离线重要性校正的 REINFORCE 形式，<strong>只对脱离计算图的标量重要性权重施加封顶裁剪，绝不截断 $\log \pi_\theta$ 的梯度流</strong>：
+$$\mathcal{J}<em>{\text{CISPO}}(\theta) = \mathbb{E}!\left[\frac{1}{\sum</em>{i=1}^G |o_i|}\sum_{i=1}^G \sum_{t=1}^{|o_i|} \operatorname{sg}!\Big(\operatorname{clip}\big(r_{i,t}(\theta),, 1-\epsilon_{\text{low}}^{\text{IS}},, 1+\epsilon_{\text{high}}^{\text{IS}}\big)\Big), \widehat{A}<em>{i,t}, \log \pi</em>\theta(o_{i,t}\mid q, o_{i,&lt;t})\right]$$
+将其与 PPO 隐式硬掩码统一式对比便一目了然：PPO 一旦越界就令掩码 $M_{i,t} = 0$（梯度彻底归零），而 CISPO 恒有 $M_{i,t} \equiv 1$——越界的高潜能分叉词元在后续所有小批次中依然保持有界权重 $(1+\epsilon_{\text{high}}^{\text{IS}})\widehat{A}<em>{i,t}\nabla</em>\theta \log \pi_\theta$ 持续学习（轻微裁剪有偏换取全量词元信号留存与熵稳定，在 Qwen2.5-32B Zero-RL 上仅用 $50%$ 步数即追平 DAPO）。</p>
+<h4 id="22-sapoqwen3-vl与-dppo连续非对称软门控与大词表散度信任域">2.2 SAPO（Qwen3-VL）与 DPPO：连续非对称软门控与大词表散度信任域</h4>
+<p>硬裁剪不仅存在词元级“全有或全无”断裂，在序列级 GSPO 中还存在**“单颗老鼠屎坏一锅汤”的连坐效应**：若一条 4096 词元的优质长轨迹中有区区两三个 MoE 路由离群词元把几何均值 $s_i(\theta)$ 顶出 $[1-3\times 10^{-4}, 1+4\times 10^{-4}]$，GSPO 会把其余四千多个几乎在策略（$r_{i,t}\approx 1$）的健康词元梯度全部作废。工业界从两个正交维度根治了硬比率信任域：</p>
+<ol>
+<li><strong>SAPO（Soft Adaptive Policy Optimization，Gao et al. <code>arXiv:2511.20347</code>；<code>verl</code> 第 1681–1750 行）</strong>：用峰值对准 $r=1$ 的温度受控 Sigmoid 软门控替代 <code>min-clip</code>：
+$$f_{i,t}^{\text{SAPO}}(r_{i,t}) = \frac{4}{\tau_{i,t}}, \sigma!\Big(\tau_{i,t}\big(r_{i,t}(\theta) - 1\big)\Big), \qquad w_{i,t}(\theta) = \frac{\partial f_{i,t}^{\text{SAPO}}}{\partial r_{i,t}} = 4\sigma\big(1-\sigma\big) = \operatorname{sech}^2!\left(\frac{\tau_{i,t}}{2}\big(r_{i,t}(\theta) - 1\big)\right)$$
+<ul>
+<li><strong>系数 $\frac{4}{\tau}$ 的校准意义与退化定理</strong>：在 $r_{i,t}=1$ 处，$\sigma(0)=\frac{1}{2}$，故无论温度 $\tau$ 取何值，恒有 $w_{i,t}(1) = 1$（完美保持在策略无偏梯度），偏离 $1$ 时按双曲正割平方平滑指数衰减。更妙的是，在小步长（$\log r_{i,t} \approx r_{i,t}-1$）与低序列内离散度 $\operatorname{Var}<em>i(\log r)$ 下，由 $\sup_z |\frac{\mathrm{d}^2}{\mathrm{d}z^2}\operatorname{sech}^2(\frac{\tau}{2}z)| = \frac{\tau^2}{2}$ 及二阶泰勒展开，词元平均软门控与序列级软门控的偏差严格满足一致上界：
+$$\left|\frac{1}{|y_i|}\sum</em>{t=1}^{|y_i|} g_\tau(z_{i,t}) - g_\tau(\log s_i(\theta))\right| \le \frac{\tau^2}{4}\operatorname{Var}_i(\log r)$$
+即平滑轨迹上 SAPO 自动收敛为连续版 GSPO；一旦出现个别极端离群词元，只有该离群词元的 $\operatorname{sech}^2$ 趋近于 $0$，其余近策略词元梯度完好保留！</li>
+<li><strong>为什么必须设非对称温度 $\tau_{\text{neg}} &gt; \tau_{\text{pos}}$（如 $\tau_{\text{pos}}=1.0, \tau_{\text{neg}}=1.05$）？</strong> 对全词表 Softmax Logits $z_v$ 求偏导可得：
+$$\frac{\partial \big(\widehat{A}<em>{i,t}\log \pi</em>\theta(y_{i,t}\mid s_t)\big)}{\partial z_v} = \begin{cases} \big(1 - \pi_\theta(y_{i,t}\mid s_t)\big)\widehat{A}<em>{i,t}, &amp; v = y</em>{i,t}\text{（采样词元）} \ -\pi_\theta(v\mid s_t)\widehat{A}<em>{i,t}, &amp; v \neq y</em>{i,t}\text{（未采样词元）} \end{cases}$$
+当 $\widehat{A}<em>{i,t} &gt; 0$ 时梯度集中拉升单个正确采样词元并压低其余词元；而当 $\widehat{A}</em>{i,t} &lt; 0$ 时，负优势会把概率质量<strong>无差别地反向推高至词表中数十万个未采样的无关/非法词元</strong>，在 Off-Policy 偏移下极易诱发词表分布发散，因此必须用更大的 $\tau_{\text{neg}}$ 让负样本权重更快衰减。</li>
+</ul>
+</li>
+<li><strong>DPPO（Divergence PPO，Qi et al. <code>arXiv:2602.04879</code>；<code>verl</code> 第 1438–1601 行）</strong>：指出单词元比率 $r_t = \pi_\theta(y_t)/\pi_{\theta_{\text{old}}}(y_t)$ 对真实分布散度的刻画存在严重概率基数偏置——低频探索词元从 $0.002 \to 0.006$（总变差仅 $0.004$，分布几乎未动）比率高达 $3.0$ 被粗暴封杀；而高频主干词元在负优势下从 $0.90 \to 0.75$（总变差高达 $0.15$，分布剧变）比率仅 $0.833 &gt; 0.80$ 却毫无阻拦！DPPO 免除全词表巨量显存开销，直接将词表坍缩为“采样词元 vs 其余词元总和”的二元伯努利分布，用 <strong>Binary-TV</strong>（$|\pi_\theta - \pi_{\theta_{\text{old}}}| \le \delta_{\text{TV}}$）或 <strong>Binary-KL</strong>（$p_{\text{old}}\log\frac{p_{\text{old}}}{p} + (1-p_{\text{old}})\log\frac{1-p_{\text{old}}}{1-p} \le \delta_{\text{KL}}$）构造精确散度信任域掩码，彻底矫正高低频失衡。</li>
+</ol>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">算法范式</th>
+<th style="text-align:left">核心代理目标 / 门控函数（最大化形式）</th>
+<th style="text-align:left">相对 $\nabla_\theta \log \pi_\theta(y_{i,t})$ 的有效权重</th>
+<th style="text-align:left">核心解决痛点与局限边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>GRPO / DAPO</strong></td>
+<td style="text-align:left">$\min\big(r_{i,t}\widehat{A}<em>i, \operatorname{clip}(r</em>{i,t}, 1-\varepsilon_{\text{low}}, 1+\varepsilon_{\text{high}})\widehat{A}_i\big)$</td>
+<td style="text-align:left">界内为 $r_{i,t}$，越界硬归零 $0$</td>
+<td style="text-align:left">省 Critic；但 MoE 路由翻转噪声大，低频分叉词元首轮后即被截断</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>GSPO (<code>GSPO-token</code>)</strong></td>
+<td style="text-align:left">$\min\big(s_{i,t}\widehat{A}<em>{i,t}, \operatorname{clip}(s</em>{i,t}, 1-\varepsilon_{\text{low}}, 1+\varepsilon_{\text{high}})\widehat{A}_{i,t}\big)$</td>
+<td style="text-align:left">同句等权 $s_i(\theta)$，整句越界归零</td>
+<td style="text-align:left">消除逐词元噪声、免除 MoE Routing Replay；但少数离群词元会连坐整句</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>CISPO (MiniMax-M1)</strong></td>
+<td style="text-align:left">$\operatorname{sg}!\big(\operatorname{clip}(r_{i,t}, 1-\epsilon_{\text{low}}^{\text{IS}}, 1+\epsilon_{\text{high}}^{\text{IS}})\big)\widehat{A}<em>{i,t}\log \pi</em>\theta$</td>
+<td style="text-align:left">恒非零 $\operatorname{clip}(r_{i,t})$，永不丢弃词元</td>
+<td style="text-align:left">完整保留低频反思分叉词元梯度与策略熵；权重硬封顶引入轻微渐近偏差</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>SAPO (Qwen3-VL)</strong></td>
+<td style="text-align:left">$\frac{4}{\tau_{i,t}}\sigma!\big(\tau_{i,t}(r_{i,t}-1)\big)\widehat{A}<em>{i,t}$（$\tau</em>{\text{neg}} &gt; \tau_{\text{pos}}$）</td>
+<td style="text-align:left">平滑核 $\operatorname{sech}^2!\big(\frac{\tau_{i,t}}{2}(r_{i,t}-1)\big) r_{i,t}$</td>
+<td style="text-align:left">兼具序列连贯性与单点离群词元隔离，压制负梯度扩散；需调优正负双温度</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>DPPO (Binary-TV/KL)</strong></td>
+<td style="text-align:left">$\operatorname{sg}!\big(\min(r_{i,t}, C)\big)\mathbb{I}!\big(D_{\text{bin}}(\pi_{\text{old}}, \pi_\theta) \le \delta\big)\widehat{A}<em>{i,t}\log\pi</em>\theta$</td>
+<td style="text-align:left">真实散度界内保留，界外置零</td>
+<td style="text-align:left">零词表显存膨胀、精准放行低频探索并拦截高频崩塌；仍属硬边界掩码</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h3 id="3-kl-正则化的数值估计-vs-梯度优化鸿沟k_1--k_2--k_3-等价性定理与-k3-直通修正">3. KL 正则化的“数值估计 vs 梯度优化”鸿沟：$k_1 / k_2 / k_3$ 等价性定理与 <code>k3+</code> 直通修正</h3>
+<h4 id="31-统一得分函数框架为何-k_1-as-loss-零梯度失效而-k_2-as-loss-才是精确无偏代理">3.1 统一得分函数框架：为何 <code>$k_1$ as loss</code> 零梯度失效，而 <code>$k_2$ as loss</code> 才是精确无偏代理？</h4>
+<p>在 RLHF / RLVR 中，我们希望最小化当前策略对冻结参考策略的<strong>逆向 KL 散度</strong> $\mathcal{J}<em>{\text{RKL}}(\theta) = \mathbb{E}</em>{y\sim\pi_\theta}[\log\frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}]$。利用乘积求导法则与得分函数恒等式 $\mathbb{E}<em>{y\sim\pi</em>\theta}[\nabla_\theta \log \pi_\theta(y|x)] = \mathbf{0}$，真实逆向 KL 的精确在策略梯度为：
+$$\nabla_\theta \mathcal{J}<em>{\text{RKL}}(\theta) = \mathbb{E}</em>{y \sim \pi_{\text{sg}(\theta)}(\cdot|x)} \left[ \underbrace{\left(\log \frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}\right)}<em>{\text{脱离计算图的标量系数 } c^*(y)} \nabla</em>\theta \log \pi_\theta(y|x) \right]$$</p>
+<p>长期以来，工程界将 Schulman (2020) 针对<strong>散度标量值估计</strong>提出的三种蒙特卡洛估计量（令 $\delta = \frac{\pi_{\text{ref}}(y|x)}{\pi_\theta(y|x)}$：$k_1 = -\log\delta$，$k_2 = \frac{1}{2}(\log\delta)^2$，$k_3 = \delta - 1 - \log\delta$）不加区分地当作可微损失函数塞进计算图（<code>as loss</code>）。对照 Liu et al.（<code>arXiv:2510.01555</code> §5）的严格证明，“好数值估计器”与“好优化损失”之间存在惊人错位：</p>
+<ol>
+<li><strong>反例：<code>k1 as loss</code> 彻底丢失参考信号且期望梯度恒为零</strong>！若在在策略采样下直接对 $\mathcal{L}<em>{k_1}(\theta) = \log \pi</em>\theta(y|x) - \log \pi_{\text{ref}}(y|x)$ 调用 <code>.backward()</code>，由于 $\log \pi_{\text{ref}}$ 对 $\theta$ 无梯度，求导结果退化为 $1 \cdot \nabla_\theta \log \pi_\theta(y|x)$——<strong>参考策略 $\pi_{\text{ref}}$ 完全消失</strong>，且其期望梯度 $\mathbb{E}<em>{\pi</em>\theta}[\nabla_\theta \log \pi_\theta] \equiv \mathbf{0}$，只向训练注入零均值方差噪声！唯有把 $k_1$ 脱离计算图放进奖励（<strong><code>k1 in reward</code></strong>：$-\beta\operatorname{sg}(\log\frac{\pi_\theta}{\pi_{\text{ref}}})\log\pi_\theta$，PPO 经典做法），才能精确还原目标梯度系数 $c^*(y) = -\log\delta$。</li>
+<li><strong>核心等价定理：值有偏的 <code>k2 as loss</code> $\Longleftrightarrow$ 梯度精确无偏的 <code>k1 in reward</code></strong>！二次损失 $k_2(\theta) = \frac{1}{2}(\log \pi_\theta(y|x) - \log \pi_{\text{ref}}(y|x))^2$ 作为标量值的期望虽是 $f$-散度而非精确 KL 值（有偏），但对其关于 $\theta$ 直接求导：
+$$\nabla_\theta \left[\frac{1}{2}\left(\log \frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}\right)^2\right] = \left(\log \frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}\right) \nabla_\theta \log \pi_\theta(y|x)$$
+链式法则弹出的标量系数<strong>分毫不差正是 $c^*(y) = -\log\delta$</strong>！因此在策略采样下，<code>k2 as loss</code> 与 <code>k1 in reward</code> 在梯度期望上严格等价，是唯一精确实现逆向 KL 正则的直接损失。</li>
+<li><strong>泰勒陷阱（The Taylor Trap）：为何 GRPO 标配的 <code>k3 as loss</code> 是有偏一阶近似？</strong> 对 $k_3(\theta) = \frac{\pi_{\text{ref}}}{\pi_\theta} - \log\frac{\pi_{\text{ref}}}{\pi_\theta} - 1$ 直接关于 $\theta$ 求导（注意 $\nabla_\theta \frac{\pi_{\text{ref}}}{\pi_\theta} = -\frac{\pi_{\text{ref}}}{\pi_\theta}\nabla_\theta \log\pi_\theta$），所得有效得分系数为：
+$$c_{k_3\text{-loss}}(y) = 1 - \frac{\pi_{\text{ref}}(y|x)}{\pi_\theta(y|x)} = 1 - \delta \approx -\log\delta + \mathcal{O}\big((\delta-1)^2\big)$$
+它仅仅是精确系数 $-\log\delta$ 在 $\delta=1$ 附近的一阶泰勒展开！在分布尾部会产生严重病态不对称：① <strong>过覆盖区（$\pi_\theta \gg \pi_{\text{ref}}, \delta \to 0$）</strong>：精确系数 $-\log\delta \to +\infty$ 持续施加强拉回力，而 $1-\delta \to 1$ 发生<strong>常数饱和</strong>，导致训练中后期约束过弱（这也是 DAPO/CISPO 在部分纯规则数学任务上干脆移除 <code>k3</code> 项的诱因之一）；② <strong>欠覆盖区（$\pi_\theta \ll \pi_{\text{ref}}, \delta \to +\infty$）</strong>：精确系数仅按对数缓慢增长，而 $1-\delta \to -\infty$ 呈线性/指数级爆炸，其梯度方差正比于极不稳定的卡方散度 $\operatorname{Var}<em>{\pi</em>\theta}[1-\delta] = \chi^2(\pi_{\text{ref}}|\pi_\theta)$，极易触发梯度尖峰。</li>
+</ol>
+<h4 id="32-off-policy-kl-修正与-verl-中的-k3-直通估计器straight-through-estimator">3.2 Off-Policy KL 修正与 <code>veRL</code> 中的 <code>k3+</code> 直通估计器（Straight-Through Estimator）</h4>
+<ul>
+<li><strong>Off-Policy 小批次更新下的 KL 采样偏差修正</strong>：上述 <code>k2 as loss</code> 的无偏性仅在采样分布等于当前策略（$y \sim \pi_\theta$）时成立。当轨迹采自旧策略 $y \sim \pi_{\theta_{\text{old}}}$ 执行多轮 PPO/GRPO 更新时，直接对未加权的 <code>k2 / k3 as loss</code> 求导会缺失重要性比率 $\frac{\pi_\theta}{\pi_{\theta_{\text{old}}}}$。严谨做法是将导出的脱离梯度系数 $k_{n'} = \operatorname{sg}(\log\frac{\pi_\theta}{\pi_{\text{ref}}})$ 并入组合优势 $A_{\text{comb}} = A_{\text{reward}} - \beta k_{n'}$（注意：<strong>必须在奖励组内标准化之后再减去 $\beta k_{n'}$</strong>，严禁把 KL 项混进组标准差归一化，否则会随奖励方差动态扭曲实际正则强度 $\beta$），或为其单独配置 PPO 裁剪头。</li>
+<li><strong>鱼与熊掌兼得的工程巧思——<code>veRL</code> <code>k3+</code> 直通算子</strong>：我们在监控面板上需要<strong>非负无偏的标量 KL 估计值</strong>（$k_3$ 最佳，$k_2$ 值有偏），而在反向传播时需要<strong>精确无偏的逆向 KL 梯度</strong>（$k_2$ 最佳，$k_3$ 梯度有偏）。对照 <code>verl/trainer/ppo/core_algos.py</code> 第 2319–2333 行，<code>kl_penalty=&quot;k3+&quot;</code> 用一行直通技巧完美统一两者：
+$$\mathcal{L}<em>{k_3^+}(\theta) = \underbrace{\frac{1}{2}\big(\log \pi</em>\theta - \log \pi_{\text{ref}}\big)^2}<em>{k_2\text{（提供精确反向梯度）}} - \operatorname{sg}!\left[\frac{1}{2}\big(\log \pi</em>\theta - \log \pi_{\text{ref}}\big)^2\right] + \operatorname{sg}!\left[\frac{\pi_{\text{ref}}}{\pi_\theta} - \log\frac{\pi_{\text{ref}}}{\pi_\theta} - 1\right]$$
+前向日志输出严格等于非负无偏的 $k_3$，反向传播梯度严格等于无偏的 $\nabla_\theta k_2$！</li>
+</ul>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">大模型 RL 策略优化与信任域演进决策全景：
+[采样偏移与模型架构诊断]
+   ├── 稀疏 MoE 路由剧烈翻转 (10% 专家跳变) ──► 弃用词元比率 GRPO ──► 选 GSPO (几何均值序列比, 免除 Routing Replay)
+   │                                                                   └── 需多轮/步级优势? ──► 用 GSPO-token (stopgrad 桥接)
+   ├── 多步 Off-Policy 砍断低频反思分叉词元 ──► 选 CISPO (sg(clip(r_t))*A*log_pi, 封顶权重但永不丢弃词元梯度)
+   ├── 长序列含少量离群点、怕整句连坐误伤   ──► 选 SAPO (4/τ·σ(τ(r-1)) 平滑软门控, 设 τ_neg &gt; τ_pos 抑负梯度扩散)
+   ├── 大词表高低频词元比率裁剪严重失衡     ──► 选 DPPO (二元坍缩 Binary-TV / Binary-KL 精确散度掩码)
+   └── 需加参考模型逆向 KL 锚定防遗忘/防坍缩 ──► 严禁 k1-as-loss (零梯度)! 选 k1-in-reward 或 veRL k3+ (k3 前向值 + k2 精确梯度)
+</code></pre>
+<hr />
+<h3 id="4-python-3-标准库仿真验证门控权重对比dppo-高低频纠偏与-kl-梯度等价性">4. Python 3 标准库仿真验证：门控权重对比、DPPO 高低频纠偏与 KL 梯度等价性</h3>
+<p>下面的零依赖 Python 3 标准库脚本对上述全部核心公式做精确数值检验：（1）验证 <code>GSPO</code> 与 <code>GSPO-token</code> 停止梯度形式在共享优势下的逐词元梯度严格恒等，对比 GRPO、CISPO、GSPO 与 SAPO 在包含低频反射分叉词元（<code>Wait</code>，$r=2.5$）及单点离群词元序列上的有效梯度权重，并校验 SAPO 序列退化上界 $\frac{\tau^2}{4}\operatorname{Var}(\log r)$；（2）验证 DPPO <code>Binary-TV</code> 对低频探索与高频主干退化的双向纠偏；（3）在分类 Softmax 分布上解析求导，验证 <code>k1 as loss</code> 零期望梯度、<code>k1 in reward</code> $\Leftrightarrow$ <code>k2 as loss</code> 精确梯度等价、<code>k3 as loss</code> 泰勒梯度偏差、<code>veRL</code> <code>k3+</code> 值与梯度双无偏以及 Off-Policy IS 修正。</p>
+<pre tabindex="0" aria-label="python代码或示意图"><code class="language-python">import math
+from typing import Dict, List
+
+
+def verify_gspo_cispo_sapo_gates() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Compare token gradient weights on a positive-advantage trajectory with a rare fork token &amp; MoE routing spike.&quot;&quot;&quot;
+    # Sequence of 5 tokens with A_i = +1.0:
+    # t=0: rare reflective fork token (&#x27;Wait&#x27;): old_p = 0.002 -&gt; new_p = 0.006 (ratio = 3.00, far above 1 + eps_grpo=1.20!)
+    # t=1..3: normal reasoning tokens: ratios = [1.0002, 1.0001, 1.0002]
+    # t=4: MoE routing-shift token in off-policy step: ratio = 0.40 (or consider a milder MoE fluctuation sequence)
+    # First check GSPO vs GSPO-token exact algebraic equivalence on uniform advantage A_t = A = 1.25:
+    log_old = [-6.2146, -1.2040, -0.9163, -1.6094]
+    log_new = [-6.2141, -1.2038, -0.9161, -1.6091]  # mean log-ratio = +0.000275 (&lt; eps_gspo = 4e-4)
+    adv_uniform = 1.25
+    seq_len = len(log_old)
+    log_s = sum(ln - lo for ln, lo in zip(log_new, log_old)) / seq_len
+    s_seq = math.exp(log_s)
+
+    # Exact sequence-level GSPO gradient multiplier wrt each token&#x27;s log_prob: (1/L) * s_i * A
+    grad_gspo_seq = [(s_seq * adv_uniform) / seq_len for _ in range(seq_len)]
+    # GSPO-token surrogate: L_t = sg(s_i) * exp(log_prob - sg(log_prob)) * A_t; dL/d(log_prob_t) at evaluation point:
+    # Since d/d(log_p)[exp(log_p - sg(log_p))] = 1.0, token gradient is (1/L) * sg(s_i) * A_t:
+    grad_gspo_tok = [(s_seq * adv_uniform) / seq_len for _ in range(seq_len)]
+    gspo_equiv_err = max(abs(a - b) for a, b in zip(grad_gspo_seq, grad_gspo_tok))
+
+    # Next, compare fork-token preservation &amp; outlier resilience on a 5-token sequence (A = +1.0):
+    # t=0 is a rare fork token (&#x27;Aha&#x27;/&#x27;Wait&#x27;): ratio = 2.50; t=1..4 are steady near-on-policy tokens: ratio = 1.0002
+    ratios = [2.50, 1.0002, 1.0002, 1.0002, 1.0002]
+    eps_grpo, eps_cispo_hi, eps_gspo = 0.20, 0.20, 4e-4
+    tau_pos, tau_neg = 1.00, 1.20
+
+    # 1) GRPO effective coefficient on grad log pi_t (before 1/L): r_t if r_t &lt;= 1 + eps_grpo else 0.0
+    grpo_weights = [r if r &lt;= 1.0 + eps_grpo else 0.0 for r in ratios]
+    # 2) CISPO effective coefficient on grad log pi_t: sg(clip(r_t, 1 - eps_lo, 1 + eps_hi)) -&gt; NEVER drops to 0!
+    cispo_weights = [min(max(r, 1.0 - eps_cispo_hi), 1.0 + eps_cispo_hi) for r in ratios]
+    # 3) GSPO sequence ratio: s_i = exp(mean(log r_t)); clipped if s_i &gt; 1 + eps_gspo -&gt; ALL 5 tokens zeroed by 1 outlier!
+    s_outlier = math.exp(sum(math.log(r) for r in ratios) / len(ratios))
+    gspo_weights = [s_outlier if s_outlier &lt;= 1.0 + eps_gspo else 0.0 for _ in ratios]
+    # 4) SAPO effective coefficient on grad log pi_t: f&#x27;(r_t) * r_t = sech^2(tau/2 * (r_t - 1)) * r_t
+    def sapo_gate_deriv(r: float, tau: float) -&gt; float:
+        p = 1.0 / (1.0 + math.exp(-tau * (r - 1.0)))
+        return 4.0 * p * (1.0 - p)
+
+    sapo_weights = [sapo_gate_deriv(r, tau_pos) * r for r in ratios]
+    # Verify SAPO uniform sequence-reduction bound D_i &lt;= (tau^2 / 4) * Var(log r) on a smooth MoE sequence
+    smooth_ratios = [0.96, 0.99, 1.01, 1.02, 1.04]
+    z_vals = [math.log(r) for r in smooth_ratios]
+    mu_z = sum(z_vals) / len(z_vals)
+    var_z = sum((z - mu_z) ** 2 for z in z_vals) / len(z_vals)
+    g_tokens = [1.0 / (math.cosh(0.5 * tau_pos * z) ** 2) for z in z_vals]
+    g_seq = 1.0 / (math.cosh(0.5 * tau_pos * mu_z) ** 2)
+    sapo_gap = abs(sum(g_tokens) / len(g_tokens) - g_seq)
+    sapo_bound = 0.25 * (tau_pos ** 2) * var_z
+
+    # Verify asymmetric SAPO attenuation at r = 2.2: negative advantage decays faster than positive when tau_neg &gt; tau_pos
+    w_pos_far = sapo_gate_deriv(2.2, tau_pos)
+    w_neg_far = sapo_gate_deriv(2.2, tau_neg)
+
+    # 5) DPPO Binary-TV vs PPO ratio asymmetry:
+    # Rare fork token: old_p=0.002 -&gt; new_p=0.006 (ratio=3.0, TV=|0.006-0.002|=0.004 &lt;= delta_tv=0.05) -&gt; PPO clips, DPPO keeps!
+    # High-prob backbone token: old_p=0.90 -&gt; new_p=0.75 on A&lt;0 (ratio=0.833 &gt;= 0.80, TV=0.15 &gt; delta_tv=0.05) -&gt; PPO misses, DPPO blocks!
+    ppo_keeps_rare = (0.006 / 0.002) &lt;= (1.0 + eps_grpo)
+    dppo_keeps_rare = (0.006 - 0.002) &lt;= 0.05
+    ppo_blocks_high_drop = (0.75 / 0.90) &lt; (1.0 - eps_grpo)
+    dppo_blocks_high_drop = (0.75 - 0.90) &lt; -0.05
+
+    return {
+        &quot;gspo_equiv_err&quot;: gspo_equiv_err,
+        &quot;grpo_fork_w&quot;: grpo_weights[0],
+        &quot;cispo_fork_w&quot;: cispo_weights[0],
+        &quot;gspo_near_w&quot;: gspo_weights[1],
+        &quot;sapo_fork_w&quot;: sapo_weights[0],
+        &quot;sapo_near_w&quot;: sapo_weights[1],
+        &quot;sapo_gap&quot;: sapo_gap,
+        &quot;sapo_bound&quot;: sapo_bound,
+        &quot;w_pos_far&quot;: w_pos_far,
+        &quot;w_neg_far&quot;: w_neg_far,
+        &quot;ppo_keeps_rare&quot;: 1.0 if ppo_keeps_rare else 0.0,
+        &quot;dppo_keeps_rare&quot;: 1.0 if dppo_keeps_rare else 0.0,
+        &quot;ppo_blocks_high_drop&quot;: 1.0 if ppo_blocks_high_drop else 0.0,
+        &quot;dppo_blocks_high_drop&quot;: 1.0 if dppo_blocks_high_drop else 0.0,
+    }
+
+
+def verify_kl_value_vs_gradient_equivalence() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Verify exact categorical Reverse-KL value &amp; logit-gradient against k1/k2/k3/k3+ estimators.&quot;&quot;&quot;
+    logits_theta = [2.2, 0.4, -0.8, -1.5]
+    logits_ref = [-0.3, 1.2, 0.5, -0.2]
+
+    def softmax(z: List[float]) -&gt; List[float]:
+        m = max(z)
+        exps = [math.exp(v - m) for v in z]
+        s = sum(exps)
+        return [e / s for e in exps]
+
+    pi = softmax(logits_theta)
+    pi_ref = softmax(logits_ref)
+    vocab = len(pi)
+
+    # Exact Reverse KL = sum_v pi_v * (log pi_v - log pi_ref_v)
+    exact_rkl = sum(p * math.log(p / q) for p, q in zip(pi, pi_ref))
+
+    # Exact expectation of value estimators under y ~ pi_theta:
+    val_k1 = sum(p * math.log(p / q) for p, q in zip(pi, pi_ref))
+    val_k2 = sum(p * 0.5 * (math.log(p / q) ** 2) for p, q in zip(pi, pi_ref))
+    val_k3 = sum(p * ((q / p) - 1.0 - math.log(q / p)) for p, q in zip(pi, pi_ref))
+
+    # Score function wrt logit z_j when token y is sampled: d(log pi_y)/d(z_j) = 1(y==j) - pi_j
+    def expected_grad_from_coeff(coeffs: List[float]) -&gt; List[float]:
+        grads = [0.0] * vocab
+        for y in range(vocab):
+            for j in range(vocab):
+                score_yj = (1.0 if y == j else 0.0) - pi[j]
+                grads[j] += pi[y] * coeffs[y] * score_yj
+        return grads
+
+    # Exact analytical gradient of Reverse KL wrt logits_theta: sum_y pi_y * (log(pi_y/pi_ref_y) + 1) * score_y
+    exact_grad = expected_grad_from_coeff([math.log(p / q) + 1.0 for p, q in zip(pi, pi_ref)])
+
+    # 1) &#x27;k1 as loss&#x27;: d/dz [log pi_y - log pi_ref_y] = 1.0 * score_y -&gt; expected gradient is IDENTICALLY ZERO!
+    grad_k1_loss = expected_grad_from_coeff([1.0] * vocab)
+    # 2) &#x27;k1 in reward&#x27; (detached k1 * log pi_y) AND &#x27;k2 as loss&#x27; (0.5 * (log pi_y - log pi_ref_y)^2):
+    # Both have score coefficient c_y = log(pi_y / pi_ref_y)!
+    grad_k1_reward = expected_grad_from_coeff([math.log(p / q) for p, q in zip(pi, pi_ref)])
+    grad_k2_loss = expected_grad_from_coeff([math.log(p / q) for p, q in zip(pi, pi_ref)])
+    # 3) &#x27;k3 as loss&#x27;: d/d(log pi_y) [q/p - log(q/p) - 1] = 1 - q/p -&gt; biased Taylor surrogate!
+    grad_k3_loss = expected_grad_from_coeff([1.0 - (q / p) for p, q in zip(pi, pi_ref)])
+    # 4) veRL &#x27;k3+&#x27; straight-through: forward value = k3, backward gradient = k2!
+    val_k3_plus = val_k3
+    grad_k3_plus = grad_k2_loss
+
+    # Off-policy check: suppose behavior policy pi_old != pi_theta; naive &#x27;k2 as loss&#x27; without IS is biased,
+    # whereas IS-weighted (pi_theta / pi_old) * sg(log(pi_theta/pi_ref)) * score recovers exact on-policy gradient!
+    pi_old = softmax([0.7, 0.5, -0.2, -0.8])
+    grad_k2_offpolicy_naive = [0.0] * vocab
+    grad_k2_offpolicy_is = [0.0] * vocab
+    for y in range(vocab):
+        c_y = math.log(pi[y] / pi_ref[y])
+        is_ratio = pi[y] / pi_old[y]
+        for j in range(vocab):
+            score_yj = (1.0 if y == j else 0.0) - pi[j]
+            grad_k2_offpolicy_naive[j] += pi_old[y] * c_y * score_yj
+            grad_k2_offpolicy_is[j] += pi_old[y] * is_ratio * c_y * score_yj
+
+    l2 = lambda a, b: math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)))
+    return {
+        &quot;exact_rkl&quot;: exact_rkl,
+        &quot;val_k1_err&quot;: abs(val_k1 - exact_rkl),
+        &quot;val_k2_err&quot;: abs(val_k2 - exact_rkl),
+        &quot;val_k3_err&quot;: abs(val_k3 - exact_rkl),
+        &quot;val_k3_plus_err&quot;: abs(val_k3_plus - exact_rkl),
+        &quot;grad_k1_loss_norm&quot;: math.sqrt(sum(g * g for g in grad_k1_loss)),
+        &quot;grad_k1_rew_err&quot;: l2(grad_k1_reward, exact_grad),
+        &quot;grad_k2_loss_err&quot;: l2(grad_k2_loss, exact_grad),
+        &quot;grad_k3_loss_err&quot;: l2(grad_k3_loss, exact_grad),
+        &quot;grad_k3_plus_err&quot;: l2(grad_k3_plus, exact_grad),
+        &quot;offpolicy_naive_err&quot;: l2(grad_k2_offpolicy_naive, exact_grad),
+        &quot;offpolicy_is_err&quot;: l2(grad_k2_offpolicy_is, exact_grad),
+    }
+
+
+if __name__ == &quot;__main__&quot;:
+    gates = verify_gspo_cispo_sapo_gates()
+    assert gates[&quot;gspo_equiv_err&quot;] &lt; 1e-12, &quot;GSPO and GSPO-token must match under uniform token advantage!&quot;
+    assert gates[&quot;grpo_fork_w&quot;] == 0.0 and gates[&quot;cispo_fork_w&quot;] == 1.20, &quot;GRPO drops fork token while CISPO keeps it!&quot;
+    assert gates[&quot;gspo_near_w&quot;] == 0.0 and gates[&quot;sapo_near_w&quot;] &gt; 0.99, &quot;GSPO clips whole sequence on 1 outlier while SAPO preserves near-on-policy tokens!&quot;
+    assert gates[&quot;sapo_gap&quot;] &lt;= gates[&quot;sapo_bound&quot;] + 1e-12, &quot;SAPO sequence reduction bound violated!&quot;
+    assert gates[&quot;w_neg_far&quot;] &lt; gates[&quot;w_pos_far&quot;], &quot;Asymmetric SAPO must attenuate negative tokens faster!&quot;
+    assert gates[&quot;ppo_keeps_rare&quot;] == 0.0 and gates[&quot;dppo_keeps_rare&quot;] == 1.0
+    assert gates[&quot;ppo_blocks_high_drop&quot;] == 0.0 and gates[&quot;dppo_blocks_high_drop&quot;] == 1.0
+
+    kl = verify_kl_value_vs_gradient_equivalence()
+    assert kl[&quot;val_k1_err&quot;] &lt; 1e-12 and kl[&quot;val_k3_err&quot;] &lt; 1e-12 and kl[&quot;val_k2_err&quot;] &gt; 0.05
+    assert kl[&quot;grad_k1_loss_norm&quot;] &lt; 1e-12, &quot;k1-as-loss expected gradient must be identically zero!&quot;
+    assert kl[&quot;grad_k1_rew_err&quot;] &lt; 1e-12 and kl[&quot;grad_k2_loss_err&quot;] &lt; 1e-12, &quot;k1-in-reward and k2-as-loss must match exact RKL gradient!&quot;
+    assert kl[&quot;grad_k3_loss_err&quot;] &gt; 0.10, &quot;k3-as-loss must exhibit non-zero Taylor gradient bias!&quot;
+    assert kl[&quot;val_k3_plus_err&quot;] &lt; 1e-12 and kl[&quot;grad_k3_plus_err&quot;] &lt; 1e-12, &quot;k3+ straight-through must be unbiased in BOTH value and gradient!&quot;
+    assert kl[&quot;offpolicy_naive_err&quot;] &gt; 0.05 and kl[&quot;offpolicy_is_err&quot;] &lt; 1e-12
+
+    print(
+        f&quot;[Gates &amp; Clipping] GSPO_tok_err={gates[&#x27;gspo_equiv_err&#x27;]:.1e}; fork_token(r=2.5): GRPO={gates[&#x27;grpo_fork_w&#x27;]:.2f}, &quot;
+        f&quot;CISPO={gates[&#x27;cispo_fork_w&#x27;]:.2f}, SAPO={gates[&#x27;sapo_fork_w&#x27;]:.2f}; steady_token_with_outlier: &quot;
+        f&quot;GSPO={gates[&#x27;gspo_near_w&#x27;]:.2f} vs SAPO={gates[&#x27;sapo_near_w&#x27;]:.4f} (seq_gap={gates[&#x27;sapo_gap&#x27;]:.5f}&lt;={gates[&#x27;sapo_bound&#x27;]:.5f})&quot;
+    )
+    print(
+        f&quot;[DPPO vs PPO] rare_fork(0.002-&gt;0.006): PPO_keep={bool(gates[&#x27;ppo_keeps_rare&#x27;])}, DPPO_keep={bool(gates[&#x27;dppo_keeps_rare&#x27;])}; &quot;
+        f&quot;backbone_drop(0.90-&gt;0.75): PPO_block={bool(gates[&#x27;ppo_blocks_high_drop&#x27;])}, DPPO_block={bool(gates[&#x27;dppo_blocks_high_drop&#x27;])}&quot;
+    )
+    print(
+        f&quot;[KL Value vs Grad] RKL={kl[&#x27;exact_rkl&#x27;]:.4f} (k3_val_err={kl[&#x27;val_k3_err&#x27;]:.1e}, k2_val_err={kl[&#x27;val_k2_err&#x27;]:.4f}); &quot;
+        f&quot;grad_err: k1_loss_norm={kl[&#x27;grad_k1_loss_norm&#x27;]:.1e}, k2_loss={kl[&#x27;grad_k2_loss_err&#x27;]:.1e}, &quot;
+        f&quot;k3_loss={kl[&#x27;grad_k3_loss_err&#x27;]:.4f}, k3+_ST={kl[&#x27;grad_k3_plus_err&#x27;]:.1e}, offpolicy_naive={kl[&#x27;offpolicy_naive_err&#x27;]:.4f}-&gt;IS={kl[&#x27;offpolicy_is_err&#x27;]:.1e}&quot;
+    )
+</code></pre>
+<p>运行输出：</p>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">[Gates &amp; Clipping] GSPO_tok_err=0.0e+00; fork_token(r=2.5): GRPO=0.00, CISPO=1.20, SAPO=1.49; steady_token_with_outlier: GSPO=0.00 vs SAPO=1.0002 (seq_gap=0.00019&lt;=0.00019)
+[DPPO vs PPO] rare_fork(0.002-&gt;0.006): PPO_keep=False, DPPO_keep=True; backbone_drop(0.90-&gt;0.75): PPO_block=False, DPPO_block=True
+[KL Value vs Grad] RKL=1.2929 (k3_val_err=4.4e-16, k2_val_err=0.4794); grad_err: k1_loss_norm=1.4e-16, k2_loss=5.7e-17, k3_loss=0.1835, k3+_ST=5.7e-17, offpolicy_naive=0.4196-&gt;IS=5.7e-17
+</code></pre>
+</div></section>
+
+<section class="supplementary-section"><h3>常见误区</h3><div class="prose"><ul>
+<li><strong>误区一：认为 GSPO 只是把 GRPO 的词元比率求和再裁剪，所以两者的裁剪超参 $\varepsilon$ 可以直接通用（都设成 $0.2$）</strong>。GSPO 定义的 $s_i(\theta) = \exp(\frac{1}{|y_i|}\sum_t \log r_{i,t}(\theta))$ 是词元比率的<strong>几何均值</strong>，对数空间除以序列长度 $|y_i|$ 后方差缩小数百倍，正常更新下 $s_i(\theta)$ 紧密聚集在 $1 \pm 10^{-4}$ 量级；若误套用 GRPO 的 $\varepsilon = 0.2$，信任域会形同虚设导致严重 Off-Policy 发散（标准配置约为 $3\times 10^{-4} \sim 4\times 10^{-4}$）。</li>
+<li><strong>误区二：认为 PPO / GRPO 的裁剪只是“限制步长上限”，不会丢失有效训练信号；或者认为 CISPO 不裁剪梯度会导致权重爆炸</strong>。PPO 的 $\min(r A, \operatorname{clip}(r) A)$ 在越界区域导数恒为 $0$，会把预训练概率极低但对长思维链自我纠错至关重要的分叉词元（<code>Wait</code>/<code>However</code>）在首轮更新后彻底静音；CISPO 通过 $\operatorname{sg}(\operatorname{clip}(r_{i,t})) \hat{A}<em>{i,t} \log \pi</em>\theta$ 严格封顶了乘法重要性权重上限（防方差爆炸），同时让 $\nabla_\theta \log \pi_\theta$ 保持非零连续更新。</li>
+<li><strong>误区三：认为既然 Schulman <code>k1</code> 和 <code>k3</code> 是无偏的 KL 散度估计器，把它们直接加进 Loss 反向传播就一定能得到无偏的 KL 正则梯度</strong>。数值估计无偏与梯度无偏完全是两码事：直接反传 <code>k1 as loss</code> 的期望梯度恒等于 $\mathbf{0}$ 且完全不含参考模型信息；直接反传 <code>k3 as loss</code> 得到的是偏置系数 $1 - \pi_{\text{ref}}/\pi_\theta$（在低概率区存在 $\chi^2$ 方差爆炸风险）；反而是标量值有偏的二次损失 <strong><code>k2 as loss</code> 在在策略下与 <code>k1 in reward</code> 严格梯度等价</strong>，工业界可通过 <code>k3+</code> 直通算子兼得无偏日志值与无偏反向梯度。</li>
+</ul>
+</div></section>
+<section class="supplementary-section"><h3>参考</h3><div class="prose references-prose"><ul>
+<li><a href="https://github.com/bojieli/ai-infra-book/blob/3567eb3750b4f0d37f95e7b24540d4a775d89c54/references/interviews/2026-09-09/eleventh-pass/rl-x-primary.md" target="_blank" rel="noopener noreferrer">bojieli/ai-infra-book — RL Interview Questions 2026 35 问快照 <code>rl-x-primary.md</code>（Pinned Commit <code>3567eb37</code>）</a> 与 <a href="https://github.com/wanshuiyin/ARIS-in-AI-Offer/blob/987ec707561a7ffae1d1c4933dba7b17a9ffbabb/docs/tutorials/kl_divergence_rlhf_tutorial.md" target="_blank" rel="noopener noreferrer">wanshuiyin/ARIS-in-AI-Offer — KL Divergence in RLHF 面试教程 <code>kl_divergence_rlhf_tutorial.md</code>（Pinned Commit <code>987ec707</code>）</a>（公开面试题线索来源：涵盖 PPO/CISPO/GSPO/SAPO/DPPO 对比与 KL <code>k1/k2/k3</code> 放置偏差；核实日期：2026-12-18）</li>
+<li><a href="https://arxiv.org/abs/2507.18071" target="_blank" rel="noopener noreferrer">Zheng et al., <em>Group Sequence Policy Optimization</em> (GSPO / Qwen3, arXiv:2507.18071)</a> 与 <a href="https://arxiv.org/abs/2511.20347" target="_blank" rel="noopener noreferrer">Gao et al., <em>Soft Adaptive Policy Optimization</em> (SAPO / Qwen3-VL, arXiv:2511.20347)</a></li>
+<li><a href="https://arxiv.org/abs/2506.13585" target="_blank" rel="noopener noreferrer">MiniMax et al., <em>MiniMax-M1: Scaling Test-Time Compute Efficiently with Lightning Attention</em> (CISPO, arXiv:2506.13585)</a> 与 <a href="https://arxiv.org/abs/2602.04879" target="_blank" rel="noopener noreferrer">Qi et al., <em>Rethinking the Trust Region in LLM Reinforcement Learning</em> (DPPO, arXiv:2602.04879)</a></li>
+<li><a href="https://arxiv.org/abs/2510.01555" target="_blank" rel="noopener noreferrer">Liu et al., <em>Rethinking KL Regularization in RLHF: From Value Estimation to Gradient Optimization</em> (arXiv:2510.01555)</a> 与 <a href="https://arxiv.org/abs/2505.10978" target="_blank" rel="noopener noreferrer">Feng et al., <em>Group-in-Group Policy Optimization for LLM Agent Training</em> (GiGPO, NeurIPS 2025, arXiv:2505.10978)</a></li>
+<li><a href="https://github.com/verl-project/verl/blob/7335a578f86f561e46afd9231666cd785ef668d7/verl/trainer/ppo/core_algos.py" target="_blank" rel="noopener noreferrer">verl-project/verl <code>verl/trainer/ppo/core_algos.py</code>（GSPO / SAPO / CISPO / DPPO / <code>k3+</code> 官方实现，Pinned Commit <code>7335a578</code>）</a> 与 <a href="https://github.com/langfengQ/verl-agent/blob/20bd331bdbc9026a5668e11362178e10ab7400c8/gigpo/core_gigpo.py" target="_blank" rel="noopener noreferrer">langfengQ/verl-agent <code>gigpo/core_gigpo.py</code>（Pinned Commit <code>20bd331b</code>）</a></li>
+</ul>
+</div></section>
+        </div>
+      </details>
+<section class="followups" id="followups" aria-labelledby="followups-title"><div class="followups-heading"><h2 id="followups-title">追问</h2><p>每个追答均可单独展开。</p></div><article class="followup" aria-labelledby="followup-1">
+          <div class="followup-label">追问 01</div><h3 id="followup-1">为什么在 GRPO 优势计算 $\widehat{A}_i = \frac{R_i - \mu_G}{\sigma_G}$ 中，组内标准差归一化 $\sigma_G$ 与样本级长度平均 $\frac{1}{|y_i|}$ 会联合制造长度偏置与难度偏置？Dr.GRPO 与 DAPO 分别如何拆解修复？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：为什么在 GRPO 优势计算 $\widehat{A}_i = \frac{R_i - \mu_G}{\sigma_G}$ 中，组内标准差归一化 $\sigma_G$ 与样本级长度平均 $\frac{1}{|y_i|}$ 会联合制造长度偏置与难度偏置？Dr.GRPO 与 DAPO 分别如何拆解修复？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>对照 Liu et al.（<em>Understanding R1-Zero-Like Training</em>, <code>arXiv:2503.20783</code>）与 ByteDance DAPO（<code>arXiv:2503.14476</code>），原版 GRPO 潜藏两处统计失真：第一是<strong>样本级长度归一化偏置（Response-level Length Bias）</strong>——损失先在每条回复内部除以各自长度 $\frac{1}{|y_i|}$ 再对组求平均；对于正优势（$\widehat{A}<em>i &gt; 0$），更短的正确回复单 Token 梯度权重更大（合理鼓励简洁），但对于<strong>负优势（$\widehat{A}_i &lt; 0$）</strong>，更长的错误回复因为分母 $|y_i|$ 极大，其单 Token 惩罚反而被严重稀释！模型为了逃避错误惩罚，会把不会做的题故意拉长胡言乱语直至撑爆上下文。<strong>Dr.GRPO</strong> 将分母替换为固定生成预算常数 $\frac{1}{L</em>{\max}}$ 消除长度偏置，<strong>DAPO</strong> 则改为按批次总有效词元数归约（<code>token-mean</code>：$\frac{1}{\sum_{i=1}^G |y_i|}\sum_i \sum_t$）使长错误序列承担与其词元数成正比的惩罚。第二是<strong>组内标准差难度偏置（Difficulty Bias）</strong>——当某道题太简单（95% 全对）或太难（95% 全错）时，组标准差 $\sigma_G \to 0$，除以 $\sigma_G$ 会把极微小的格式分波动人为放大百倍主导梯度更新；若全组同分（$\sigma_G = 0$）则整组优势归零浪费算力。因此 <strong>Dr.GRPO</strong> 直接移除标准差除法仅保留均值基线 $R_i - \mu_G$（无偏 REINFORCE 基线），而 <strong>DAPO</strong> 引入**动态采样（Dynamic Sampling）**在线过滤掉全对/全错的零方差组，确保进入训练池的每个组都具备非退化的有效对比信号。</p>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-2">
+          <div class="followup-label">追问 02</div><h3 id="followup-2">当把无 Critic 的群组策略优化迁移到 10～50 步多轮工具交互智能体（Agentic RL）时，整条轨迹共享单一标量优势 $\widehat{A}_i$ 为什么会失灵？GiGPO（Group-in-Group Policy Optimization）是如何在零额外采样开销下实现步级信用分配的？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：当把无 Critic 的群组策略优化迁移到 10～50 步多轮工具交互智能体（Agentic RL）时，整条轨迹共享单一标量优势 $\widehat{A}_i$ 为什么会失灵？GiGPO（Group-in-Group Policy Optimization）是如何在零额外采样开销下实现步级信用分配的？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>在多轮 Agent 任务（如 WebShop、ALFWorld 或多跳搜索）中，一条失败轨迹的前 6 步工具查询可能完全正确、仅最后一步参数写错，而成功轨迹中也可能混杂原地打转的冗余动作；整条轨迹广播同一个结果优势 $\widehat{A}<em>i$ 会严重误伤好动作并纵容坏动作，而模仿 VinePPO 在每个中间状态分叉重采 $K$ 条子轨迹又会让环境沙箱成本暴涨 $T \times K$ 倍。NeurIPS 2025 <strong>GiGPO</strong>（Feng et al., <code>arXiv:2505.10978</code>；官方实现 <code>langfengQ/verl-agent</code> <code>gigpo/core_gigpo.py</code>）利用了同一任务下 $G$ 条并行 Rollout 轨迹在前期与关键瓶颈处天然会<strong>重复经过相同（或高相似度）环境观测状态</strong>的结构特性，在事后<strong>零额外采样、零 Critic 显存</strong>下构建两级嵌套优势：① <strong>宏优势（Episode-level $A^E$）</strong>：按完整轨迹终局奖励计算常规组内相对优势，刻画全局成败；② <strong>锚点状态微优势（Anchor-State Step-level $A^S$）</strong>：回溯扫描同组全部轨迹的所有步骤，通过哈希精确匹配或文本相似度聚类（<code>build_step_group</code>）识别出跨轨迹共享的重复锚点观测 $s</em>{\text{anchor}}$，将从同一锚点出发的不同动作聚成“组中之组”，用各自的后续折扣回报 $G_{i,t} = \sum_{k=t}^T \gamma^{k-t} r_{i,k}$ 计算局部步级相对优势 $A^S_{i,t} = G_{i,t} - \operatorname{mean}<em>{s</em>{\text{anchor}}}(G)$，最终合成联合优势 $\widehat{A}<em>{i,t} = A^E_i + \omega A^S</em>{i,t}$（并对环境返回的 Observation 词元严格置 <code>response_mask = 0</code>），直接剥离出同一起点下哪一步工具调用真正拉高了后续胜率。</p>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-3">
+          <div class="followup-label">追问 03</div><h3 id="followup-3">在训练超大规模混合注意力或 MoE 推理模型（如 MiniMax-M1 456B 扩展至 80K 思考长度）时，除了替换策略损失，优化器与采样侧还有哪些反常规的数值稳定性工程配方？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：在训练超大规模混合注意力或 MoE 推理模型（如 MiniMax-M1 456B 扩展至 80K 思考长度）时，除了替换策略损失，优化器与采样侧还有哪些反常规的数值稳定性工程配方？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>对照 MiniMax-M1 技术报告（<code>arXiv:2506.13585</code> §3.2），算法公式之外有三个极易踩坑的系统级稳定性命门：① <strong><code>lm_head</code> 输出层强制升 <code>FP32</code></strong>：在千亿级混合架构中，最后一层隐藏态进入词表投影层时常伴随高幅值激活，<code>BF16</code> 仅有 7 位尾数会导致训练引擎与推理引擎算出的词元概率皮尔逊相关系数跌至 $0.9\text{x}$ 附近，奖励彻底停滞；仅将输出头 <code>lm_head</code> 单独升为 <code>FP32</code> 即可把训推概率相关性拉回 $0.99\text{x}$ 以上且显存增量极小。② <strong>AdamW 超参重调（极端微梯度区间保护）</strong>：长链 RL 中绝大多数参数的梯度幅值低至 $10^{-18} \sim 10^{-14}$ 且相邻步梯度相关性极弱；若沿用预训练/veRL 默认的 <code>eps = 1e-8</code> 与 <code>beta2 = 0.999</code>，分母 $\sqrt{\hat{v}_t} + \epsilon$ 完全被常数 <code>1e-8</code> 淹没，AdamW 退化为极小步长随机梯度而无法收敛，工程上需将 <code>eps</code> 下探至 <code>1e-15</code> 并将 <code>beta2</code> 调低至 <code>0.95</code> 以加快二阶矩适应。③ <strong>基于词元高置信度连击的病态复读早停（Probability-based Repetition Early Truncation）</strong>：长上下文探索中模型一旦陷入变体式循环复读，不仅拖慢整批 Rollout 吞吐，还会产生病态大梯度冲垮权重；简单的字符串规则防不住同义改写循环，但模型陷入复读环时每步预测概率都会飙升至接近 $1$——在线监控若连续 $3000$ 个词元的采样概率均超过 $0.99$ 则立即提前熔断截断，既保护训练稳定性又大幅回收长尾算力。</p>
+</div></div></details>
+        </article></section>
+    </main>
+    <footer class="page-footer"><span>LLM-0056 · 单题笔记</span><a href="../questions/llm-0056-rl-policy-optimization-gspo-cispo-sapo-kl.md" target="_blank" rel="noopener noreferrer">查看题目原文 ↗</a></footer>
+  </div>
+  <dialog class="media-dialog" id="media-dialog" aria-labelledby="media-title"><div class="media-dialog-header"><h2 id="media-title">图片与流程图</h2><button type="button" class="button" id="close-media">关闭</button></div><div class="media-scroll" id="media-content"></div></dialog>
+  <script type="application/json" id="page-data">{"questionId": "llm-0056", "language": "zh"}</script>
+  <script>
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const { questionId, language } = JSON.parse($('#page-data').textContent);
+  const embedded = window.parent !== window;
+  if (embedded) document.body.classList.add('embedded-question');
+  function notifyWorkspace(type, extra = {}) {
+    if (!embedded) return;
+    const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+    window.parent.postMessage({ type, questionId, ...extra }, targetOrigin);
+  }
+  const suffix = language === 'zh' ? '' : `:${language}`;
+  const draftKey = `agent-interview:${questionId}${suffix}:answer:v2`;
+  const legacyKey = `agent-interview:${questionId}${suffix}:v1`;
+  const input = $('#my-answer');
+  let draft = { text: '', updatedAt: null };
+  let storageAvailable = true;
+  // Preserve an earlier prototype's draft without reviving its review controls.
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey) || 'null');
+    if (stored && typeof stored.text === 'string') {
+      draft = { text: stored.text, updatedAt: stored.updatedAt ?? null };
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+      if (legacy && typeof legacy.note === 'string') draft.text = legacy.note;
+    }
+  } catch { storageAvailable = false; }
+  input.value = draft.text;
+  function renderDraft() {
+    $('#word-count').textContent = `${Array.from(draft.text).length} 字`;
+    $('#draft-state').textContent = !storageAvailable ? '仅本次页面保留' : draft.text ? '已自动保存' : '尚未记录';
+    $('#draft-hint').textContent = storageAvailable ? '仅保存在当前浏览器，刷新后保留。' : '浏览器暂不支持保存，请自行复制回答以免丢失。';
+  }
+  input.addEventListener('input', () => {
+    draft = { text: input.value, updatedAt: Date.now() };
+    try { localStorage.setItem(draftKey, JSON.stringify(draft)); storageAvailable = true; }
+    catch { storageAvailable = false; }
+    renderDraft();
+    notifyWorkspace('interview:draft-saved');
+  });
+  renderDraft();
+  $('#reference-answer').addEventListener('toggle', event => {
+    $('#answer-toggle-label').textContent = event.target.open ? '收起答案' : '展开答案';
+  });
+  $$('.followup-answer').forEach(details => details.addEventListener('toggle', () => {
+    details.querySelector('[data-followup-label]').textContent = details.open ? '收起追答' : '展开追答';
+  }));
+  const mediaDialog = $('#media-dialog');
+  let mediaTrigger = null;
+  $$('[data-image-preview]').forEach(button => button.addEventListener('click', () => {
+    const source = button.querySelector('img');
+    const image = new Image();
+    image.src = source.src;
+    image.alt = source.alt;
+    $('#media-content').replaceChildren(image);
+    mediaTrigger = button;
+    mediaDialog.showModal();
+    document.body.style.overflow = 'hidden';
+    $('#close-media').focus();
+  }));
+  $('#close-media').addEventListener('click', () => mediaDialog.close());
+  mediaDialog.addEventListener('close', () => {
+    document.body.style.overflow = '';
+    mediaTrigger?.focus();
+  });
+  let printStates = null;
+  window.addEventListener('beforeprint', () => {
+    if (!printStates) printStates = $$('details').map(details => [details, details.open]);
+    $('#print-draft').textContent = input.value.trim() ? input.value : '（尚未作答）';
+    $$('details').forEach(details => { details.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    printStates?.forEach(([details, open]) => { details.open = open; });
+    printStates = null;
+  });
+  $('#print-page').addEventListener('click', () => window.print());
+  if (embedded) document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.download || link.target === '_blank' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    const file = decodeURIComponent(url.pathname.split('/').pop());
+    if (/^(?:agent|llm|rag|engineering|product)-\d{4}-.+\.html$/.test(file)) {
+      event.preventDefault();
+      notifyWorkspace('interview:navigate', { file });
+    } else if (file === 'index.html') {
+      event.preventDefault();
+      notifyWorkspace('interview:home');
+    }
+  });
+  notifyWorkspace('interview:ready');
+})();
+
+  </script>
+
+</body>
+</html>
