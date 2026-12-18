@@ -5183,6 +5183,29 @@
       "source": "公开大模型 RL 后训练面试题单（bojieli/ai-infra-book 2026 RL Interview Questions 35 问与 wanshuiyin/ARIS-in-AI-Offer KL 正则专题）扩展改编；GSPO（arXiv:2507.18071）、MiniMax-M1 / CISPO（arXiv:2506.13585）、SAPO（arXiv:2511.20347）、DPPO（arXiv:2602.04879）、Rethinking KL（arXiv:2510.01555）及 verl 官方源码核实（见参考）",
       "updated": "2026-12-18",
       "answers_count": 1
+    },
+    {
+      "id": "rag-0055",
+      "title": "十亿级向量索引进阶演进（DiskANN / Vamana SSD 图索引、谓词无关过滤搜索 ACORN 与 RaBitQ 无偏旋转量化）是如何协同突破内存墙、负相关断连与无界压缩瓶颈的？",
+      "file": "rag-0055-diskann-acorn-rabitq-vector-index.md",
+      "language": "zh",
+      "category": "rag",
+      "category_label": "检索增强生成",
+      "tags": [
+        "diskann",
+        "vamana",
+        "acorn",
+        "filtered-ann",
+        "rabitq",
+        "vector-quantization"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开向量数据库与语义检索面试题库（vanos001/placement_prep DiskANN 专题与 neurarch-ai/awesome-llm-system-design Semantic Search Interview Q&A）扩展改编；DiskANN / FreshDiskANN（NeurIPS 2019 / ICML 2021 arXiv:2105.09613）、Filtered-DiskANN（WWW 2023）、ACORN（SIGMOD 2024 arXiv:2403.04871）、RaBitQ（SIGMOD 2024/2025 arXiv:2405.12497 / arXiv:2409.09913）及官方源码核实（见参考）",
+      "updated": "2026-12-19",
+      "answers_count": 1
     }
   ]
 }

@@ -2553,6 +2553,17 @@
       "missing_followup_answers": 0,
       "code_blocks": 3,
       "images": 0
+    },
+    {
+      "id": "rag-0055",
+      "file": "rag-0055-diskann-acorn-rabitq-vector-index.html",
+      "source": "questions/rag-0055-diskann-acorn-rabitq-vector-index.md",
+      "source_sha256": "a3c43261aa008ff81eca9c377ad0c741881a6fa359f4b4f3e5df5be76b496d26",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 3,
+      "images": 0
     }
   ]
 }
