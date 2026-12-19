@@ -5206,6 +5206,29 @@
       "source": "公开向量数据库与语义检索面试题库（vanos001/placement_prep DiskANN 专题与 neurarch-ai/awesome-llm-system-design Semantic Search Interview Q&A）扩展改编；DiskANN / FreshDiskANN（NeurIPS 2019 / ICML 2021 arXiv:2105.09613）、Filtered-DiskANN（WWW 2023）、ACORN（SIGMOD 2024 arXiv:2403.04871）、RaBitQ（SIGMOD 2024/2025 arXiv:2405.12497 / arXiv:2409.09913）及官方源码核实（见参考）",
       "updated": "2026-12-19",
       "answers_count": 1
+    },
+    {
+      "id": "agent-0074",
+      "title": "Agent 间接提示注入防御演进（Spotlighting 连续来源标记、Instruction Hierarchy / Meta-SecAlign 权重级层级对齐与 CaMeL 能力控制数据流沙箱）是如何协同突破“指令-数据混淆”、防御微调捷径坍缩与 Dual-LLM 数据流劫持瓶颈的？",
+      "category": "agent",
+      "category_label": "Agent 架构与编排",
+      "tags": [
+        "indirect-prompt-injection",
+        "spotlighting",
+        "instruction-hierarchy",
+        "meta-secalign",
+        "camel",
+        "capabilities"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开 AI Agent 面试与安全手册（harrisliangsu/ai-agent-engineer-handbook I2/C7 专题与 laoshan-song/Awesome-LLM-Interview LLM 安全与红队专题）扩展改编；Spotlighting（arXiv:2403.14720）、TaskTracker（SaTML 2025, arXiv:2406.00799）、Instruction Hierarchy（arXiv:2404.13208）、Meta-SecAlign（arXiv:2507.02735）与 CaMeL（arXiv:2503.18813）及官方源码核实（见参考）",
+      "file": "agent-0074-indirect-prompt-injection-spotlighting-secalign-camel.md",
+      "language": "zh",
+      "updated": "2026-12-20",
+      "answers_count": 1
     }
   ]
 }
