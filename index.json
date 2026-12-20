@@ -5229,6 +5229,29 @@
       "language": "zh",
       "updated": "2026-12-20",
       "answers_count": 1
+    },
+    {
+      "id": "engineering-0052",
+      "title": "批大小不变性（Batch Invariance）与确定性推理/零失配 RL（固定归约序算子、Fixed Split-Size 注意力与 TII 训练-推理不变性）是如何根治 Temperature=0 输出漂移与重要性采样爆炸的？",
+      "file": "engineering-0052-batch-invariance-deterministic-serving-zero-mismatch-rl.md",
+      "language": "zh",
+      "category": "engineering",
+      "category_label": "工程化、部署、性能、成本",
+      "tags": [
+        "batch-invariance",
+        "deterministic-inference",
+        "vllm",
+        "zero-mismatch-rl",
+        "reinforce-zero",
+        "numerics"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开大模型推理与 RL 系统面试题库（Question406/LLM-interview-handbook sys-batch-invariance 专题）扩展改编；Defeating Nondeterminism in LLM Inference（Thinking Machines Lab, DOI:10.64434/tml.20250910）、REINFORCE Zero（NVIDIA & Inferact）及 vllm-project/vllm、zero-mismatch-rl 源码核实（见参考）",
+      "updated": "2026-12-21",
+      "answers_count": 1
     }
   ]
 }

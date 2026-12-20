@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="先独立回答，再展开参考答案与追答。批大小不变性（Batch Invariance）与确定性推理/零失配 RL（固定归约序算子、Fixed Split-Size 注意力与 TII 训练-推理不变性）是如何根治 Temperature=0 输出漂移与重要性采样爆炸的？">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="source-file" content="questions/engineering-0052-batch-invariance-deterministic-serving-zero-mismatch-rl.md">
+  <meta name="source-sha256" content="bf75873756e7f87f24c56f011269d70a459f22549b786e9b73340590b34eb6b6">
+  <meta name="generator" content="scripts/gen_html.py">
+  <title>批大小不变性（Batch Invariance）与确定性推理/零失配 RL（固定归约序算子、Fixed Split-Size 注意力与 TII 训练-推理不变性）是如何根治 Temperature=0 输出漂移与重要性采样爆炸的？ · AI 题典</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgYXJpYS1oaWRkZW49InRydWUiPgogIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjNDU2MmRlIi8+CiAgPHBhdGggZD0iTTIwIDEyYy00LTIuNS04LTMtMTItMXYxOGM0LTIgOC0xLjUgMTIgMSA0LTIuNSA4LTMgMTItMVYxMWMtNC0yLTgtMS41LTEyIDFabTAgMHYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMS41IDE2aDRNMTEuNSAyMGg0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPgogIDxwYXRoIGQ9Ik0yMy41IDE2LjdjMC0yLjggNS0yLjggNS0uMiAwIDEuOC0yLjUgMS45LTIuNSAzLjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI2IiBjeT0iMjMiIHI9Ii45NSIgZmlsbD0iI2ZmZiIvPgo8L3N2Zz4K">
+  <style>
+:root {
+      --bg: #f4f6fb; --paper: #fff; --ink: #202d48; --muted: #606e86;
+      --blue: #4562de; --blue-dark: #3450c6; --wash: #e9eeff; --line: #dfe5ef;
+      --green: #247a70; --green-wash: #edf7f4; --amber: #986324; --amber-wash: #faf2e5;
+      --sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Avenir Next", "Trebuchet MS", var(--sans);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow: 0 8px 28px #202d4805;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.85 var(--sans); -webkit-font-smoothing: antialiased; }
+    button, textarea { font: inherit; }
+    button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: var(--blue); text-underline-offset: 4px; text-decoration-color: #becaf3; }
+    a:hover { text-decoration-color: var(--blue); }
+    a, button, textarea, summary { outline-offset: 5px; }
+    :focus-visible { outline: 3px solid #7790f6; }
+    ::selection { background: #dce4ff; }
+    [hidden] { display: none !important; }
+    svg { flex-shrink: 0; }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .mono { font-family: var(--mono); }
+    .page { max-width: 956px; margin: 0 auto; padding: 0 38px; }
+    .page-header { padding: 29px 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+    .page-id { color: var(--muted); font: 11px var(--mono); letter-spacing: .11em; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 12px; line-height: 1.6; transition: background .15s, border-color .15s; }
+    .button:hover { background: var(--wash); border-color: #c2cef5; }
+    .button.primary { color: white; border-color: var(--blue); background: var(--blue); }
+    .button.primary:hover { background: var(--blue-dark); }
+    button:disabled { cursor: default; opacity: .4; }
+    .question { padding: 34px 0 29px; }
+    .question-label { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+    .question-label::before { content: ""; display: block; width: 5px; height: 13px; background: var(--blue); border-radius: 2px; }
+    h1 { font-size: clamp(29px, 4.2vw, 44px); font-weight: 650; line-height: 1.48; letter-spacing: -1.25px; margin: 16px 0 17px; }
+    h1 em { color: var(--blue); font-family: var(--display); font-style: normal; font-weight: 700; font-size: 1.1em; letter-spacing: -1.5px; }
+    .question-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; }
+    .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #9ba8c0; }
+    .question-instruction { font-size: 13px; color: var(--muted); margin: 21px 0 0; }
+    .draft { padding: 22px 24px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; }
+    .draft-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .draft h2 { font-size: 17px; font-weight: 600; margin: 0; }
+    .draft-state { color: var(--muted); font-size: 10px; text-align: right; }
+    textarea { width: 100%; min-height: 138px; display: block; resize: vertical; background: #fbfcff; border: 1px solid var(--line); border-radius: 8px; padding: 15px 17px; color: var(--ink); font-size: 14px; line-height: 1.95; }
+    textarea::placeholder { color: #78859b; }
+    textarea:focus { border-color: #8c9eec; }
+    .draft-footer { display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: var(--muted); margin-top: 10px; }
+    .draft-footer p { margin: 0; }
+    .print-draft { display: none; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    .reference-answer { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; margin-top: 22px; overflow: clip; }
+    .answer-summary { display: flex; align-items: center; gap: 16px; padding: 23px 24px; }
+    .answer-summary:hover { background: #f9faff; }
+    .answer-badge { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--blue); background: var(--wash); font-size: 16px; font-weight: 500; }
+    .answer-summary h2 { font-size: 18px; font-weight: 600; margin: 0; }
+    .answer-summary-description { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
+    .disclosure-action { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-shrink: 0; color: var(--blue); font-size: 12px; }
+    .chevron { width: 15px; height: 15px; transition: transform .2s; }
+    details[open] > summary .chevron { transform: rotate(180deg); }
+    .answer-body { border-top: 1px solid var(--line); padding: 28px 28px 30px; }
+    .answer-source { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 10px; color: var(--muted); margin: 0 0 18px; }
+    .source-badge { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 9px; }
+    .answer-lead { background: #eff3ff; border-left: 3px solid var(--blue); padding: 20px 23px; border-radius: 0 8px 8px 0; margin: 0 0 28px; }
+    .answer-lead strong { display: block; font-size: 19px; line-height: 1.65; font-weight: 600; margin-bottom: 8px; }
+    .answer-lead p { margin: 0; font-size: 14px; line-height: 1.95; color: #536482; }
+    .answer-section + .answer-section { margin-top: 27px; }
+    .answer-section h3 { font-size: 17px; font-weight: 600; margin: 0 0 13px; }
+    .answer-section p { font-size: 14px; color: var(--muted); line-height: 1.95; margin: 0 0 17px; }
+    .answer-section strong { color: #344867; font-weight: 600; }
+    .answer-list { margin: 0; padding-left: 20px; display: grid; gap: 9px; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .answer-list code { font: .88em var(--mono); background: #eef2fa; color: #526893; padding: 2px 4px; border-radius: 3px; }
+    .answer-boundary { font-size: 12px; line-height: 1.9; color: #61718b; padding: 16px 18px; margin: 21px 0 0; border-radius: 7px; background: var(--bg); }
+    .references { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 17px; }
+    .references h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; }
+    .references a { display: block; font-size: 11px; line-height: 1.85; margin-top: 8px; overflow-wrap: anywhere; }
+    .source-note { color: var(--muted); font-size: 10px; margin: 15px 0 0; }
+    .followups { margin-top: 38px; }
+    .followups-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .followups-heading h2 { font-size: 21px; font-weight: 600; margin: 0; }
+    .followups-heading p { color: var(--muted); font-size: 11px; margin: 0; }
+    .followup { padding: 23px 0; border-bottom: 1px solid var(--line); }
+    .followup-label { font-size: 10px; font-weight: 500; letter-spacing: .04em; color: var(--muted); margin-bottom: 5px; }
+    .followup h3 { font-size: 17px; line-height: 1.75; font-weight: 550; margin: 0 0 10px; }
+    .followup-answer > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.8; color: var(--blue); padding: 3px 0; }
+    .followup-answer > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .followup-response { border-left: 2px solid #b8c6ef; padding: 16px 21px; margin-top: 13px; background: #edf1fa; border-radius: 0 7px 7px 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .response-label { color: var(--blue); font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .followup-response p { margin: 0 0 12px; }
+    .followup-response p:last-child { margin: 0; }
+    .comparison { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; margin: 15px 0; }
+    .comparison th, .comparison td { padding: 9px 11px; border-bottom: 1px solid #d7dfef; vertical-align: top; }
+    .comparison th { color: #4e6286; font-weight: 500; background: #e5ebf7; }
+    .comparison td:first-child { font-family: var(--display); font-weight: 600; color: #4e6286; }
+    .page-footer { padding: 24px 0 37px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--muted); }
+    .page-footer a { color: var(--muted); }
+    .noscript { font-size: 12px; color: var(--muted); padding: 12px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .lab{border:1px solid #dbe2f1;border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:var(--shadow)}.lab-task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fbfcff;border-bottom:1px solid var(--line);padding:16px 21px;font-size:11px}.task-text{display:flex;align-items:center;gap:10px;line-height:1.8}.task-label{flex-shrink:0;border:1px solid var(--line);background:white;border-radius:4px;font-size:9px;padding:1px 6px;color:var(--muted)}.demo-tag{font:9px var(--mono);color:#8994a8;white-space:nowrap}.lab-main{display:grid;grid-template-columns:1.13fr 1fr;min-height:268px}.loop-pane{padding:25px 21px 17px;display:flex;flex-direction:column;justify-content:center;position:relative}.loop-eyebrow{display:flex;align-items:center;gap:5px;font-size:9px;color:#8b96aa;margin-bottom:23px;letter-spacing:.04em}.loop-eyebrow .dot{width:5px;height:5px;background:#5e79e4;border-radius:50%}.nodes{display:flex;align-items:center;justify-content:space-between;gap:0}.node{padding:14px 5px 12px;flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);position:relative;transition:background .18s,border-color .18s,box-shadow .18s}.node:hover{background:#f7f9ff;border-color:#b9c7f2}.node[aria-pressed="true"]{border-color:#788eeb;background:#eff3ff;box-shadow:0 0 0 3px #4562de0b;color:var(--blue)}.node[data-stage="observation"][aria-pressed="true"]{background:var(--amber-wash);border-color:#cbaa76;color:var(--amber);box-shadow:0 0 0 3px #98632409}.node-icon{display:flex;align-items:center;justify-content:center;margin:0 auto 11px;width:29px;height:29px;color:currentColor}.node-icon .icon{width:25px;height:25px;stroke-width:1.45}.node-name{font:600 11px var(--display);display:block}.node-cn{font-size:10px;margin-top:3px;display:block}.node-connector{flex:0 0 24px;color:#b8c4dc;text-align:center;font-size:16px}.loop-back{height:45px;margin:0 12%;position:relative;color:#a2b2d8}.loop-back svg{width:100%;height:100%;display:block;overflow:visible}.loop-back span{position:absolute;top:19px;left:50%;transform:translateX(-50%);padding:0 6px;white-space:nowrap;font-size:8px;color:#8190af;background:white}.loop-exit{display:flex;justify-content:center;align-items:center;gap:8px;font-size:9px;color:#8c97aa;padding-top:7px}.final-pill{padding:3px 8px;border:1px solid var(--line);border-radius:4px;font:9px var(--mono);color:#6f7c92}.loop-pane.is-final .final-pill{background:var(--green-wash);color:var(--green);border-color:#b8d9cf}.trace-pane{background:#f7f9fd;border-left:1px solid var(--line);padding:24px;min-width:0;display:flex;flex-direction:column}.trace-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.trace-kind{font:10px var(--mono);letter-spacing:.08em;color:var(--blue)}.round-label{font-size:9px;color:var(--muted);background:#eaf0fa;padding:2px 7px;border-radius:4px}.trace-pane h3{font-size:16px;margin:0 0 9px;font-weight:600;line-height:1.5}.trace-content{font-size:14px;color:#606e86;line-height:1.9;margin:0;overflow-wrap:anywhere}.trace-code{background:#edf1f8;border-radius:7px;padding:13px;font:11px/1.85 var(--mono);color:#466090;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px}.trace-note{margin-top:auto;padding-top:17px;font-size:10px;color:#63728d;display:flex;align-items:flex-start;gap:6px;line-height:1.8}.trace-note .icon{width:12px;height:12px;margin-top:2px}.lab-controls{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);background:#fff}.scenario-switch{display:flex;background:#f1f4f9;border-radius:6px;padding:3px}.scenario-switch button{font-size:10px;border:0;background:transparent;border-radius:4px;padding:5px 9px;color:#7c879b;white-space:nowrap}.scenario-switch button[aria-pressed="true"]{background:white;color:var(--ink);box-shadow:0 1px 4px #202d4810}.trace-controls{display:flex;align-items:center;gap:8px}.step-count{font:9px var(--mono);color:#7a879e;white-space:nowrap;margin-right:4px}.icon-button{background:transparent;border:1px solid var(--line);border-radius:6px;display:inline-flex;justify-content:center;align-items:center;width:29px;height:29px;color:var(--muted)}.icon-button:hover{background:var(--wash)}.icon-button .icon{width:13px;height:13px}.lab-controls .button{font-size:10px;padding:6px 11px;border-radius:6px}.lab-caption{font-size:11px;line-height:1.9;color:#7c889e;margin:11px 3px 0}.lab-caption b{font-weight:500;color:#536683}
+
+    .lab { box-shadow: none; }
+    .lab-task { font-size: 11px; }
+    .lab-main { grid-template-columns: 1.07fr 1fr; }
+    .loop-pane { padding: 23px 17px 18px; }
+    .node-connector { flex-basis: 19px; }
+    .trace-pane { padding: 22px 21px; }
+    .trace-pane h4 { font-size: 15px; font-weight: 600; line-height: 1.65; margin: 0 0 10px; }
+    .trace-content { font-size: 13px; }
+    .lab-caption { margin-bottom: 0; }
+    @media (max-width: 700px) {
+      .page { padding: 0 22px; }
+      .page-header { padding: 21px 0 17px; }
+      .question { padding-top: 28px; }
+      h1 { font-size: 34px; letter-spacing: -.8px; margin: 15px 0; }
+      .question-instruction { font-size: 12px; margin-top: 19px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 22px 24px; }
+      .node-connector { flex-basis: 24px; }
+      .trace-pane { border-left: 0; border-top: 1px solid var(--line); min-height: 210px; }
+      .trace-content { font-size: 14px; }
+      .demo-tag { display: none; }
+      .lab-controls { padding: 12px; gap: 13px; flex-wrap: wrap; }
+      .scenario-switch button { font-size: 10px; padding: 5px 7px; }
+      .trace-controls { gap: 6px; }
+      .step-count { font-size: 8px; margin-right: 0; }
+      .lab-controls .button { padding: 6px 9px; font-size: 10px; }
+      .followups-heading p { font-size: 10px; }
+    }
+    @media (max-width: 460px) {
+      .page { padding: 0 19px; }
+      .page-id { font-size: 10px; }
+      .page-header .button { padding: 7px 11px; font-size: 11px; }
+      h1 { font-size: 31px; }
+      .question-label { font-size: 11px; }
+      .question-meta { font-size: 10px; }
+      .question { padding-bottom: 24px; }
+      .draft { padding: 18px 17px 13px; }
+      .draft-header { gap: 10px; }
+      .draft h2 { font-size: 16px; }
+      .draft-state { font-size: 9px; }
+      textarea { min-height: 159px; font-size: 16px; padding: 12px 13px; line-height: 1.85; }
+      textarea::placeholder { font-size: 13px; }
+      .draft-footer { font-size: 9px; }
+      .reference-answer { margin-top: 18px; }
+      .answer-summary { padding: 19px 17px; gap: 11px; }
+      .answer-badge { width: 31px; height: 31px; border-radius: 7px; font-size: 14px; }
+      .answer-summary h2 { font-size: 16px; }
+      .answer-summary-description { display: none; }
+      .disclosure-action { font-size: 11px; gap: 4px; }
+      .answer-body { padding: 22px 16px; }
+      .answer-source { font-size: 9px; gap: 7px; }
+      .answer-lead { padding: 16px; }
+      .answer-lead strong { font-size: 17px; }
+      .answer-lead p { font-size: 13px; }
+      .answer-section h3 { font-size: 16px; }
+      .answer-section p, .answer-list { font-size: 13px; }
+      .answer-list { padding-left: 18px; }
+      .answer-boundary { font-size: 11px; padding: 13px; }
+      .lab-task { padding: 12px; font-size: 10px; }
+      .task-text { align-items: flex-start; gap: 6px; }
+      .task-label { font-size: 8px; margin-top: 3px; }
+      .loop-pane { padding: 21px 12px 17px; }
+      .node-connector { flex-basis: 16px; }
+      .node-name { font-size: 10px; }
+      .trace-pane { padding: 19px 17px; }
+      .trace-note { font-size: 9px; }
+      .lab-controls { justify-content: flex-start; padding: 11px; }
+      .trace-controls { width: 100%; justify-content: flex-end; }
+      .trace-controls .step-count { margin-right: auto; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 31px; }
+      .followups-heading { padding-bottom: 13px; gap: 14px; }
+      .followups-heading h2 { font-size: 19px; }
+      .followups-heading p { font-size: 9px; }
+      .followup { padding: 20px 0; }
+      .followup h3 { font-size: 16px; line-height: 1.8; }
+      .followup-response { padding: 14px 15px; font-size: 13px; }
+      .comparison th, .comparison td { padding: 8px 6px; font-size: 11px; }
+      .comparison td:first-child { overflow-wrap: anywhere; }
+      .page-footer { font-size: 9px; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: white; font-size: 11px; }
+      .page { padding: 0; max-width: none; }
+      .page-header { padding: 0 0 12px; }
+      .page-header .button, .question-instruction, textarea, .draft-state, .draft-footer, .disclosure-action, .chevron, .answer-summary-description, .followup-answer > summary, .lab-controls, .trace-pane, .noscript, .page-footer { display: none !important; }
+      .question { padding: 20px 0; }
+      h1 { font-size: 29px; margin: 10px 0; }
+      .draft { padding: 15px 18px; margin-bottom: 18px; break-inside: avoid; }
+      .print-draft { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin: 10px 0 0; }
+      .reference-answer { border: 0; margin-top: 20px; overflow: visible; }
+      .answer-summary { padding: 0 0 14px; }
+      .answer-summary h2 { font-size: 19px; }
+      .answer-body { padding: 19px 0 0; }
+      .answer-lead, .answer-section, .references, .followup { break-inside: avoid; }
+      .answer-lead { padding: 13px 17px; }
+      .answer-section + .answer-section { margin-top: 20px; }
+      .answer-section h3 { font-size: 15px; }
+      .answer-list, .answer-section p { font-size: 12px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 20px 45px; }
+      .node { color: var(--ink) !important; background: white !important; border-color: var(--line) !important; box-shadow: none !important; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 26px; }
+      .followups-heading p { display: none; }
+      .followup { padding: 17px 0; }
+      .followup h3 { font-size: 14px; }
+      .followup-response { font-size: 12px; margin-top: 10px; padding: 12px 16px; }
+    }
+
+/* Markdown content shares the approved single-question layout. */
+.question-context { margin-top: 19px; font-size: 14px; color: var(--muted); line-height: 1.95; }
+.question-context > :first-child { margin-top: 0; }
+.question-context > :last-child { margin-bottom: 0; }
+h1.long-title { font-size: clamp(27px, 3.3vw, 36px); line-height: 1.65; }
+.prose { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.95; color: #53627a; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { color: var(--ink); font-weight: 600; line-height: 1.7; margin: 25px 0 12px; }
+.prose h2, .prose h3 { font-size: 18px; }
+.prose h4, .prose h5, .prose h6 { font-size: 16px; }
+.prose p { margin: 13px 0; }
+.prose strong { color: #344867; font-weight: 600; }
+.prose ul, .prose ol { padding-left: 24px; margin: 13px 0; }
+.prose li + li { margin-top: 5px; }
+.prose li > p { margin: 5px 0; }
+.prose code { font-family: var(--mono); font-size: .88em; background: #eef2fa; padding: 2px 5px; border-radius: 4px; color: #465d85; }
+.prose pre { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 18px; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fd; color: #435572; font: 12px/1.75 var(--mono); tab-size: 4; white-space: pre; overflow-wrap: normal; }
+.prose pre code { background: transparent; padding: 0; color: inherit; border-radius: 0; font: inherit; }
+.prose blockquote { padding: 11px 18px; border-left: 3px solid #aabbed; background: #f1f4fd; margin: 17px 0; border-radius: 0 6px 6px 0; }
+.prose blockquote p { margin: 4px 0; }
+.prose .table-wrap { max-width: 100%; overflow-x: auto; margin: 19px 0; border: 1px solid var(--line); border-radius: 7px; }
+.prose table { border-collapse: collapse; width: 100%; min-width: 430px; font-size: 12px; text-align: left; }
+.prose th, .prose td { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { background: #eff3fb; font-weight: 600; color: #455b7f; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose img { max-width: 100%; height: auto; display: block; margin: 19px auto; }
+.prose .diagram { margin: 21px 0; }
+.prose .diagram img { width: 100%; margin: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.prose details { border: 1px solid var(--line); border-radius: 8px; padding: 13px 17px; margin: 18px 0; }
+.prose details > summary { list-style: disclosure-closed; display: list-item; color: var(--blue); font-size: 12px; }
+.prose details[open] > summary { list-style: disclosure-open; margin-bottom: 15px; }
+.answer-version + .answer-version, .supplementary-section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 23px; }
+.answer-version h3.answer-author { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+.supplementary-section > h3 { font-size: 17px; font-weight: 600; margin: 0 0 14px; }
+.question-supplement { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+.missing-response { font-size: 12px; color: var(--muted); }
+.references-prose { font-size: 12px; }
+@media (max-width: 460px) {
+  .question-context, .prose { font-size: 13px; }
+  h1.long-title { font-size: 27px; }
+  .prose h2, .prose h3 { font-size: 16px; }
+  .prose h4, .prose h5, .prose h6 { font-size: 15px; }
+  .prose pre { padding: 13px; font-size: 11px; }
+  .prose details { padding: 12px; }
+  .prose ul, .prose ol { padding-left: 19px; }
+}
+@media print {
+  h1.long-title { font-size: 25px; }
+  .prose { font-size: 11px; }
+  .prose h2, .prose h3 { font-size: 15px; break-after: avoid; }
+  .prose pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8px; line-height: 1.5; }
+  .prose .table-wrap { overflow: visible; }
+  .prose table { min-width: 0; font-size: 9px; table-layout: fixed; }
+  .prose th, .prose td { padding: 6px 8px; overflow-wrap: anywhere; }
+  .prose pre code { overflow-wrap: anywhere; }
+  .prose img { max-height: 225mm; object-fit: contain; }
+  .prose .diagram { break-inside: avoid; }
+  .prose details { overflow: visible; }
+  .followup { break-inside: auto; }
+  .followup h3 { break-after: avoid; }
+}
+
+
+/* Large source images and diagrams remain readable without expanding the page. */
+.media-trigger { display: block; width: 100%; border: 0; background: transparent; padding: 0; text-align: center; cursor: zoom-in; }
+.media-trigger-label { display: block; font-size: 11px; color: var(--blue); margin: 8px 0 14px; }
+.prose .diagram .media-trigger img { max-height: 530px; object-fit: contain; width: 100%; }
+.media-dialog { width: min(1200px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+.media-dialog::backdrop { background: #25355d70; backdrop-filter: blur(3px); }
+.media-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 15px; border-bottom: 1px solid var(--line); }
+.media-dialog-header h2 { font-size: 14px; font-weight: 500; margin: 0; }
+.media-scroll { max-height: calc(100dvh - 116px); overflow: auto; overscroll-behavior: contain; padding: 20px; background: #fbfcff; }
+.media-scroll img { display: block; max-width: none; width: auto; height: auto; margin: 0 auto; background: white; }
+@media print { .media-dialog, .media-trigger-label { display: none !important; } .media-trigger { cursor: default; } .prose .diagram .media-trigger img { max-height: 210mm; } }
+
+.question-page-location { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.standalone-home { color: var(--muted); font-size: 11px; text-decoration: none; }
+.standalone-home:hover { color: var(--blue); }
+.embedded-question .standalone-home { display: none; }
+@media print { .standalone-home { display: none; } }
+
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-5 2 4 4 0 0 0-1 7 4 4 0 0 0 4 6 3 3 0 0 0 5 1V4a3 3 0 0 0-3 0Zm6 0a3 3 0 0 1 5 2 4 4 0 0 1 1 7 4 4 0 0 1-4 6 3 3 0 0 1-5 1M8 8a3 3 0 0 0 4 3m4-3a3 3 0 0 1-4 3M6 14a3 3 0 0 1 3 3m9-3a3 3 0 0 0-3 3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="m8 4-6 8 6 8m8-16 6 8-6 8M14 3l-4 18"/></symbol>
+    <symbol id="i-observe" viewBox="0 0 24 24"><path d="M3 5h18v13H3zM7 22h10M12 18v4m-5-12 3 3 7-7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></symbol>
+  </defs></svg>
+
+  <div class="page">
+    <header class="page-header">
+      <div class="question-page-location"><a class="standalone-home" href="index.html#home">← 学习主页</a><span class="page-id">ENGINEERING-0052</span></div>
+      <button type="button" class="button" id="print-page" title="打印题目、我的回答和全部参考答案"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>打印</button>
+    </header>
+    <main>
+      <section class="question" aria-labelledby="question-title">
+        <div class="question-label">题目</div>
+        <h1 id="question-title" class="long-title">批大小不变性（Batch Invariance）与确定性推理/零失配 RL（固定归约序算子、Fixed Split-Size 注意力与 TII 训练-推理不变性）是如何根治 Temperature=0 输出漂移与重要性采样爆炸的？</h1>
+        <div class="question-meta"><span>工程化、部署、性能、成本</span><span class="meta-dot" aria-hidden="true"></span><span>困难</span><span class="meta-dot" aria-hidden="true"></span><span>工程师</span></div>
+<div class="question-context prose"><p>在在线大模型推理服务（如 <code>vLLM</code>、<code>SGLang</code>）与大规模强化学习后训练（RLVR / Agentic RL）生产集群中，工程师经常遭遇两大顽疾：（a）即便将采样参数设为 <code>temperature=0</code> 并固定随机种子，同一条 Prompt 在不同并发负载下仍会生成多达数十种不同的文本结果，导致评测回归与故障回放失真；（b）在异步或分离式 RL 中，即便 Rollout 推理引擎与训练引擎加载完全相同的权重，两侧算出的词元对数概率仍存在剧烈尖峰差异，导致重要性采样（Importance Sampling, IS）比率爆炸与长程训练崩塌。围绕从 <strong>“并发 <code>atomicAdd</code> 假说”纠偏与批大小不变性（Batch Invariance）根因剖析 $\to$ <code>RMSNorm</code> / <code>Matmul</code> / <code>Attention</code> / 分布式通信的全链路逐比特不变算子设计 $\to$ 训练-推理不变性（TII / Zero-Mismatch RL）解锁无截断异步 RL</strong> 的完整技术栈，请深入回答以下三个递进问题：</p>
+<ol>
+<li><strong>为什么传统“GPU 并发乱序 + <code>atomicAdd</code>”假说并不能解释线上大模型推理的 <code>temperature=0</code> 非确定性？真实根源“缺乏批大小不变性（Lack of Batch Invariance）”是如何与服务器动态负载复合放大成输出分叉的？</strong> 请区分 <strong>单次运行确定性（Run-to-Run Determinism）</strong> 与 <strong>批大小不变性（Batch Invariance）</strong>，结合 <code>vLLM</code> 源码剖析 <code>RMSNorm</code> 线程块宽度切换、<code>Matmul</code>（cuBLAS / Triton）随批量维度 $M$ 切换的 Tensor Core Tile / <code>Split-K</code> / <code>Stream-K</code> 归约策略，以及张量并行下 <code>NCCL AllReduce / ReduceScatter</code> 消息分块切换为何会让同一 Token 的归约树随同批邻居请求而改变，并给出对应的批不变算子与集合通信改造方案。</li>
+<li><strong>在引入 Paged KV Cache、Chunked Prefill 与长上下文解码的注意力层中，为什么“分别归约历史缓存与当前新增 KV”以及传统的“固定切分数（Fixed <code>#Splits</code> / FlashDecode）”都会破坏批大小不变性？工业界如何实现逐比特一致的批不变注意力与混合架构（MoE / 线性注意力）前向？</strong> 请用具体的块大小边界算例（如 <code>block_size=32</code> 下 <code>80</code> 缓存词元 + <code>48</code> 新增词元 vs <code>128</code> 全量词元）证明预注意力 KV 页表写回的必要性，对比 <strong>固定切分数（Fixed <code>#Splits</code>）</strong> 与 <strong>固定切分长度（Fixed Split-Size）</strong> 的归约树差异，并结合 <code>vllm</code>（<code>VLLM_BATCH_INVARIANT=1</code>）与 <code>zero-mismatch-rl</code> 源码说明 <code>PIECEWISE</code> CUDA Graph 阈值切换、<code>torch.compile</code> <code>.out</code> 重载分发、MoE 稳定 Top-K 平局决胜以及 Mamba-2 / GDN 分块边界重放等关键工程契约。</li>
+<li><strong>在强化学习后训练中，训练-推理不变性（Trainer–Inference Invariance, TII）如何将策略偏移精确解耦为“核失配（Kernel Mismatch）”与“权重滞后（Weight Lag）”？为什么 <code>REINFORCE Zero</code> 消除核失配后，仅靠不加截断与拒绝门控的普通词元级重要性采样（Unclipped Token-IS）就能稳定支撑 20,000 步异步训练？</strong> 请推导采样分布 $q$ 下未校正梯度中的<strong>得分均值漂移（Score-Mean Drift）</strong>，证明为何 <strong>得分中心化（Score Centering）</strong> 仍残留协方差偏置 $\operatorname{Cov}<em>q(A, s) - \operatorname{Cov}<em>p(A, s)$ 而无截断 IS 严格无偏，并利用一维高斯目标策略二阶矩递推 $V</em>{k+1} = \rho V_k + \eta^2 b</em>\kappa$（$\rho = (1-\eta)^2 + \eta^2 v_\kappa$）定量解释为何微小核失配会使稳定步长上界收缩并引发均方误差指数发散。</li>
+</ol>
+<p>本题由公开面试题/系统设计整理扩展改编，不是已核实的企业真题；不采信脱离具体条件的性能收益承诺。</p>
+</div>
+        <p class="question-instruction">先试着回答，再展开下方的参考答案。</p>
+      </section>
+      <section class="draft" aria-labelledby="draft-title">
+        <div class="draft-header"><h2 id="draft-title"><label for="my-answer">我的回答</label></h2><span class="draft-state" id="draft-state" role="status" aria-live="polite">尚未记录</span></div>
+        <textarea id="my-answer" aria-describedby="draft-hint" placeholder="写下你的回答，或先口述，再记录要点……" spellcheck="false"></textarea>
+        <div class="draft-footer"><p id="draft-hint">仅保存在当前浏览器，刷新后保留。</p><span id="word-count">0 字</span></div>
+        <p class="print-draft" id="print-draft"></p>
+      </section>
+      <noscript><p class="noscript">参考答案和追答可以直接展开。启用 JavaScript 后可自动保存回答和打印全部答案。</p></noscript>
+      <details class="reference-answer" id="reference-answer">
+        <summary class="answer-summary">
+          <span class="answer-badge" aria-hidden="true">答</span>
+          <div><h2>参考答案</h2><p class="answer-summary-description">先独立思考，再点开对照。</p></div>
+          <span class="disclosure-action"><span id="answer-toggle-label">展开答案</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </summary>
+        <div class="answer-body">
+<section class="answer-version"><p class="answer-source"><span class="source-badge">AI 参考答案</span><span>gemini-4-carbon</span><span>2026-12-21</span></p><div class="prose"><p><strong>根治大模型线上 <code>temperature=0</code> 非确定性与 RL 训推概率尖峰的核心，不在于禁用根本未参与前向计算的 <code>atomicAdd</code>，而在于构建贯穿单卡算子、注意力分块、集合通信与编译图调度的“批大小不变性（Batch Invariance）”及“训练-推理逐比特不变性（TII）”契约：（1）在根因诊断与基础算子层（Horace He / Thinking Machines Lab &amp; <code>vLLM</code>），标准 LLM 前向传播几乎不含任何 <code>atomicAdd</code>，在固定批输入下原本就是单次运行确定（Run-to-Run Deterministic）的；线上非确定性的真正元凶是算子浮点数归约顺序依赖批大小 $M$（Lack of Batch Invariance）与服务端并发请求数随机波动的复合——例如 <code>RMSNorm</code> 在 <code>num_tokens &gt;= 256</code> 时缩窄线程块宽度、<code>cuBLAS</code> 在小 $M$ 时切向 <code>Split-K</code> / 非 Tensor Core 指令、<code>NCCL</code> 按消息字节数动态切换 Ring/Tree 通道分块。工业解法是锁定每行固定归约宽度（如 <code>BLOCK_SIZE=1024</code>）、使用固定 <code>BLOCK_SIZE_K</code> 顺序累加的持久化矩阵乘（并同时注册 ATen 默认与 <code>.out</code> 编译重载），以及将跨卡 <code>AllReduce</code> / <code>ReduceScatter</code> 改写为纯数据搬运的 <code>AllGather</code> / <code>AllToAll</code> 加固定 Rank 升序 <code>FP32</code> 累加核；（2）在注意力与复杂模型执行层，分离计算缓存 KV 与新增 KV 会在块边界处制造多余掩码半块（如 <code>80+48</code> 拆成 <code>5</code> 块而非 <code>128</code> 的 <code>4</code> 块），而按空闲 SM 数平分序列的 <code>Fixed #Splits</code> 会让切分点随同批查询数漂移；必须先原位更新 KV 页表再统一扫描，并将长序列解码改为与批大小无关的“固定切分长度（Fixed Split-Size，如每片固定 <code>256</code> 或 <code>640</code> 个键）”，同时堵住 <code>PIECEWISE</code> 图回退 Eager、MoE Top-K 同分乱序及线性注意力（Mamba-2 / KDA / GDN）逐词递推与分块矩阵乘舍入路径分叉；（3）在异步 RL 理论与工程闭环层（<code>REINFORCE Zero</code> &amp; <code>zero-mismatch-rl</code>），对数概率比可严格分解为平滑的“权重滞后”与尖锐的“核失配”（标准核下 IS 诊断量 $D_3$ 峰中比高达 <code>442.54x</code>，对齐核骤降至 <code>1.50x</code>）；TII 令同权重核失配恒等于 <code>0</code>，消除了令二阶误差放大因子 $\rho = (1-\eta)^2 + \eta^2 v_\kappa &gt; 1$ 的二阶矩噪声，使无需 PPO 裁剪与拒绝采样门的极简无偏词元级 IS 在 <code>20,000</code> 步异步更新下保持平稳收敛并取得 <code>2.40x</code> 训练步吞吐。</strong></p>
+<p>在展开源码与数学推导前，建议结合题库内已有相关题目串联完整知识链路：关于贪心解码与采样基础以及非确定性 Agent 运行时的回放测试挑战，请参阅 <a href="llm-0012-decoding-sampling-beam.html">llm-0012</a> 与 <a href="engineering-0035-nondeterministic-agent-testing.html">engineering-0035</a>；关于分块预填充（Chunked Prefill）、FlashInfer 级联注意力与双模式 CUDA Graph 调度，以及 FlashAttention-3/4 硬件流水线与反向传播确定性设计，请参阅 <a href="llm-0047-chunked-prefill-prefix-caching-radix-attention.html">llm-0047</a>、<a href="engineering-0049-flashinfer-cudagraph-sorting-free-sampling.html">engineering-0049</a> 与 <a href="engineering-0050-flashattention-3-4-asymmetric-scaling-pipelining.html">engineering-0050</a>；关于 MLA 矩阵吸收、FP8/NVFP4 微缩放浮点、Gated DeltaNet 分块并行变换与分布式张量/序列并行，请参阅 <a href="llm-0034-mla-multi-head-latent-attention-rope-absorption.html">llm-0034</a>、<a href="llm-0048-fp8-nvfp4-mxfp4-microscaling-training-inference.html">llm-0048</a>、<a href="llm-0051-gated-deltanet-wy-chunkwise-kimi-linear.html">llm-0051</a> 与 <a href="engineering-0048-zero-fsdp2-megatron-tp-sp-selective-recomp.html">engineering-0048</a>；关于异步 RL 训推不一致的三策略软校正（Decoupled PPO / $K_3$-RS）与策略梯度裁剪变体（GSPO / CISPO），请参阅 <a href="engineering-0046-rl-post-training-infra-hybridflow-mismatch-async.html">engineering-0046</a> 与 <a href="llm-0056-rl-policy-optimization-gspo-cispo-sapo-kl.html">llm-0056</a>。</p>
+<hr />
+<h3 id="1-破除并发原子加迷思批大小不变性batch-invariance与单卡跨卡固定归约序算子">1. 破除“并发原子加”迷思：批大小不变性（Batch Invariance）与单卡/跨卡固定归约序算子</h3>
+<h4 id="11-为什么没有-atomicadd-的确定性前向内核在线上推理中依然表现为非确定性">1.1 为什么没有 <code>atomicAdd</code> 的确定性前向内核，在线上推理中依然表现为非确定性？</h4>
+<p>长期以来，社区常把大模型 API 在 <code>temperature=0</code> 下的输出随机归咎于“GPU 多线程并发竞争 + <code>atomicAdd</code> 乱序 + 浮点数非结合律 $(a+b)+c \neq a+(b+c)$”。Horace He 与 Thinking Machines Lab（<em>Defeating Nondeterminism in LLM Inference</em>, 2025, <code>DOI:10.64434/tml.20250910</code>）通过实证直接推翻了这一解释：</p>
+<ul>
+<li><strong>单次运行确定性（Run-to-Run Determinism）已成立</strong>：在标准 Transformer 的**前向传播（Forward Pass）**中，沿批次、头或输出通道的并行度通常充足，即便切分归约维也会采用确定性树归约或信号量保序（典型 LLM 中唯一重度依赖全局 <code>atomicAdd</code> 的是训练反向传播累加 $\mathbf{dQ}$ 的 FlashAttention Backward）。因此在单卡上用固定输入张量重复执行 1,000 次 <code>torch.mm(A, B)</code> 或整网前向，结果 <code>100%</code> 逐比特恒等（Bitwise Identical）。</li>
+<li><strong>批大小敏感性 $\circ$ 动态并发负载 = 用户视角的系统非确定性</strong>：虽然给定完全相同的批张量 $X \in \mathbb{R}^{B \times D}$，算子映射 $F(X)$ 是确定性的，但主流高性能算子普遍<strong>不满足批大小不变性（Batch Invariance）</strong>——即把同一条请求 $x_0$ 单独送入（$B=1$）与拼入大批量送入（$B=2048$）时，第 $0$ 行的计算结果并不相等：
+$$\big[F([x_0])\big]<em>0 \neq \big[F([x_0, x_1, \dots, x</em>{B-1}])\big]_0$$
+在连续批处理（Continuous Batching）服务端，任意时刻同机并行的其他用户请求数量、排队到达时刻与 Chunked Prefill 剩余预算是随机波动的。<strong>将一个对批大小 $B$ 敏感的确定性核函数，与一个随机变化的批大小 $B(t)$ 复合，对单个请求而言就彻底退化成了不可复现的非确定性系统！</strong> 实测在 <code>Qwen3-235B-A22B-Instruct</code> 上以 <code>temperature=0</code> 对同一提示词采样 1,000 次（长 1,000 词元），默认 <code>vLLM</code> 竟分化出 <strong>80 种完全不同的生成文本</strong>（前 102 个词元完全一致，第 103 个词元因逐层累积的尾数舍入翻转分裂为 <code>&quot;Queens, New York&quot;</code> 与 <code>&quot;New York City&quot;</code>）；开启批不变算子后，1,000 次输出坍缩回唯一的 <code>1</code> 种结果。</li>
+</ul>
+<h4 id="12-从-rmsnormmatmul-到分布式集合通信的源码级批不变改造">1.2 从 <code>RMSNorm</code>、<code>Matmul</code> 到分布式集合通信的源码级批不变改造</h4>
+<p>逐元素算子（Pointwise Ops）天然批不变（除极少数随起始地址对齐情况切换向量化分支的实现外），真正随批大小改变浮点归约树拓扑的是以下四类核心归约路径（核实自 <code>vllm/csrc/layernorm_kernels.cu</code> 与 <code>vllm/model_executor/determinism/batch_invariant.py</code>）：</p>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">归约算子层</th>
+<th style="text-align:left">默认高性能路径为何丧失批大小不变性（<code>BI=0</code>）</th>
+<th style="text-align:left">源码级批大小不变改造（<code>VLLM_BATCH_INVARIANT=1</code>）</th>
+<th style="text-align:left">性能代价与硬件边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>1. <code>RMSNorm</code> / <code>LayerNorm</code> / <code>LogSoftmax</code></strong></td>
+<td style="text-align:left">当行数极少时用大线程块（或跨 SM 切分归约维）；当 <code>num_tokens &gt;= 256</code> 时，<code>layernorm_kernels.cu</code> 将 <code>max_block_size</code> 从 <code>1024</code> 缩至 <code>256</code> 以提升 SM 驻留率，同时根据输入张量首地址是否 16B 对齐动态切换向量化路径 <code>LAUNCH_FUSED_ADD_RMS_NORM(8)</code> vs <code>(0)</code></td>
+<td style="text-align:left">强制<strong>一行固定绑定一个 CTA（Data-Parallel per Row）</strong>，锁死 <code>max_block_size = 1024</code> 且禁用依赖运行时指针偏移对齐的动态分支；<code>FP32</code> 按固定 <code>BLOCK_SIZE=1024</code> 步长顺序累加平方和；采样端 <code>logprobs</code> 统一由连续 <code>FP32</code> logits 经批不变 <code>log_softmax</code> 算出</td>
+<td style="text-align:left">极大批量下轻微损失延迟隐藏，极小批量（如 $B=1$）无法打满百余个 SM，但由于访存量极小，绝对耗时增量在微秒级</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>2. 稠密与量化矩阵乘（<code>Matmul</code> / <code>LoRA</code>）</strong></td>
+<td style="text-align:left">① $M$ 较小时切换更窄的 Tensor Core 指令（如 <code>wgmma</code> 不同 Tile 内部累加树不同，甚至 $M=1$ 退回非 Tensor Core SIMT 核）；② 小 $M$ 触发动态 <strong>Split-K</strong>（跨多核分段归约再合并）；③ <strong>Stream-K</strong> 按 SM 均衡切分 $K$，甚至连**批内位置不变性（Batch-Position Invariance）**都一并破坏（同一批内换一行结果就变）</td>
+<td style="text-align:left">禁用 <code>TF32</code>（设 <code>fp32_precision=&quot;ieee&quot;</code>），采用持久化 Triton 核 <code>matmul_kernel_persistent</code> 或调优表固定 <code>BLOCK_SIZE_K</code>（如 <code>64</code>），令每个输出 Tile 在单 CTA 内沿 $K$ 轴以恒定步长顺序累加至 <code>FP32</code>；LoRA Shrink 弃用原子加，改为固定 8 段 $K$ 切片顺序求和；GPTQ 弃用按词元数切分的 Marlin 核而先反量化走批不变 GEMM</td>
+<td style="text-align:left">极小批量受限于大指令 Tile 填充浪费，随 $M$ 增长呈现 Tile/Wave 量化锯齿曲线；在 <code>batch_invariant_ops</code> 未引入 TMA 前较 cuBLAS 慢约 <code>~20%</code>，经 Hopper/Blackwell 调优后端到端 Rollout 损耗压至 <code>2.3%~12.5%</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>3. 编译分发边界（<code>torch.compile</code> / Inductor）</strong></td>
+<td style="text-align:left">PyTorch <code>Inductor</code> 会将 <code>mm / addmm / bmm</code> 降级为 <code>extern_kernels.&lt;op&gt;(..., out=buf)</code>，命中 ATen 的 <strong><code>.out</code> 重载</strong>而非默认算子；若仅覆盖 <code>aten::mm</code> 而漏注册 <code>aten::mm.out</code> / <code>addmm.out</code> / <code>bmm.out</code>，编译图会静默回退至厂商非不变 cuBLAS 核</td>
+<td style="text-align:left">通过 <code>torch.library.Library(&quot;aten&quot;, &quot;IMPL&quot;)</code> 同时拦截默认算子与全部 <code>.out</code> 重载（对 <code>torch 2.12+</code> 内置 <code>bmm</code> 显式加 <code>allow_override=True</code>），并设 <code>inductor_config.batch_invariant = True</code></td>
+<td style="text-align:left">零额外算术开销，消除 Eager 与 Compiled 图之间的隐式核分叉</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>4. 张量并行集合通信（<code>AllReduce</code> / <code>ReduceScatter</code>）</strong></td>
+<td style="text-align:left"><code>NCCL</code> / <code>RCCL</code> 根据总消息字节数（正比于批词元数 <code>num_tokens</code>）自动切换 Ring / Tree 协议、通道数与分块边界，改变跨卡部分和的浮点相加顺序；同时禁用 FlashInfer / QuickReduce 自定义归约</td>
+<td style="text-align:left"><code>all_reduce_batch_invariant</code> 先做纯数据搬运的 <strong><code>all_gather_into_tensor</code></strong>（任意分块均逐比特无损），再调 <code>_fixed_order_sum_kernel</code> 按 <code>r = 0 ... WORLD_SIZE-1</code> 编译期静态升序在 <code>FP32</code> 累加并单次舍入；<code>reduce_scatter_batch_invariant</code> 同理拆为 <strong><code>all_to_all_single</code> + 固定 Rank 序 <code>FP32</code> 求和</strong></td>
+<td style="text-align:left">相比环状原地归约增加显存暂存与两阶段带宽，但彻底切断集合通信拓扑与消息长度（批大小）的耦合</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h3 id="2-批大小不变注意力batch-invariant-attention与复杂架构moe--混合线性注意力--图捕获契约">2. 批大小不变注意力（Batch-Invariant Attention）与复杂架构（MoE / 混合线性注意力 / 图捕获）契约</h3>
+<h4 id="21-kv-cache-分块边界错位陷阱与固定切分长度fixed-split-size定律">2.1 KV Cache 分块边界错位陷阱与“固定切分长度（Fixed Split-Size）”定律</h4>
+<p>相比仅沿特征维归约的 <code>RMSNorm</code> 与 <code>Matmul</code>，自注意力同时跨越特征维与序列维归约，且在线推理引擎中存在 Prefix Caching、Chunked Prefill 与 Paged Decode 三种截然不同的切片形态。要达到真正的请求级确定性，<strong>第 $t$ 个词元的注意力归约树不仅不能随并发请求数改变，还必须与“当前序列中有多少历史词元已在 KV Cache、本步一次送入多少查询词元”完全无关</strong>（Prefill-Decode / Chunk-Size Invariance）：</p>
+<ol>
+<li><strong>分离处理缓存 KV 与当前 KV 的边界陷阱（<code>80 + 48</code> vs <code>128</code> 算例）</strong>：
+早期部分推理核（如旧版 Triton Attention）习惯分成两路独立循环：先遍历历史 <code>KV Cache</code> 算部分状态 $P_{\text{cache}}$，再对当前步新算出的未入库 $K_{\text{cur}}, V_{\text{cur}}$ 算部分状态 $P_{\text{cur}}$ 后做 Online Softmax 合并。假设块大小 <code>BLOCK_N = 32</code>：
+<ul>
+<li><strong>冷启动全量 Prefill（<code>0</code> 缓存 + <code>128</code> 新增）</strong>：序列连续对齐切分为 $128 / 32 = \mathbf{4}$ 个满载块 <code>[32, 32, 32, 32]</code>，执行 4 步递推缩放累加；</li>
+<li><strong>命中前缀或分块续算（<code>80</code> 缓存 + <code>48</code> 新增）</strong>：历史 <code>80</code> 词元需切为 <strong>3 块</strong> <code>[32, 32, 16(尾块掩码)]</code>，当前 <code>48</code> 词元又切为 <strong>2 块</strong> <code>[32, 16(尾块掩码)]</code>——明明总长仍是 <code>128</code>，却平白裂变成 <strong>5 个归约分块</strong>，Online Softmax 局部最大值重缩放次数与指数和舍入路径彻底改变！</li>
+<li><strong>工程根治</strong>：<strong>必须在启动 Attention 内核之前，先将当前步新生成的 $K, V$ 写入物理 KV Cache 并完成页表（Page Table）更新</strong>，令注意力核永远只面对一张连续逻辑编址的统一 KV 视图，无论分几轮 Chunked Prefill 到达第 128 个词元，分块边界恒定为 <code>[0:32, 32:64, 64:96, 96:128]</code>。</li>
+</ul>
+</li>
+<li><strong>为什么传统的 <code>Fixed #Splits</code>（FlashDecode）与动态负载均衡调度会破坏不变性？</strong>
+在解码阶段（查询长度 $T_q = 1$），单请求仅靠查询行与头维度远不足以喂饱上百个 SM，必须沿序列归约维切分（Split-KV）。但两类主流方案均违反批不变性：
+<ul>
+<li><strong>固定切分数（Fixed <code>#Splits</code>）</strong>：若规定总切分数固定为 $S=4$，当 $L_{kv}=1000$ 时每片分得 $250$ 个词元；但在混合批次或动态并发下，内核常根据当前批次总查询数推算还缺多少并行度再决定切几份（例如 $B=1$ 切 $4$ 份每份 $250$，$B=8$ 切 $2$ 份每份 $500$），归约边界直接随同批负载漂移；同理，FlashInfer 默认的负载均衡调度器按 $L_{kv} = \lceil \sum_i l_{kv}(i) / #\text{CTA} \rceil$ 动态计算最大切片长度，虽然单步内确定，却天然随同批邻居请求长度而变。</li>
+<li><strong>固定切分长度（Fixed Split-Size）准则</strong>：批不变注意力<strong>固定每个切片的词元跨度 $S_{\text{size}}$（如恒取 <code>256</code> 或 FA-4 <code>FlashAttnFixedSplit</code> 的 <code>640</code>），让切分片数 $N_{\text{splits}} = \lceil L_{kv} / S_{\text{size}} \rceil$ 随序列自身长度自然浮动</strong>！例如 $L_{kv}=1000, S_{\text{size}}=256$ 时，无论当前批内只有 1 条解码请求还是混杂了 64 条长短请求，该序列永远确定性地切为 <code>[256, 256, 256, 232]</code> 四片并按固定片序做 <code>FP32 LSE</code> 归约。</li>
+</ul>
+</li>
+</ol>
+<h4 id="22-生产级大模型moe混合线性注意力与-cuda-graph的四大隐蔽失配源">2.2 生产级大模型（MoE、混合线性注意力与 CUDA Graph）的四大隐蔽失配源</h4>
+<p>对照 <code>vllm-project/zero-mismatch-rl</code> 在 <code>DeepSeek-V4-Flash</code>、<code>Kimi-K3.1</code>、<code>Nemotron-3.5</code> 与 <code>Qwen4-35B-A3B</code> 上的实战对齐档案，要实现推理内部批不变乃至训推逐比特零失配，还必须锁死四个极易漏检的离散/编译边界：</p>
+<ol>
+<li><strong>离散路由与采样截断集的平局决胜（Discrete Tie-Breaking Contract）</strong>：
+浮点尾数 1 ULP 的扰动一旦穿过 MoE Router Top-$K$、稀疏注意力 Indexer（如 DeepSeek NSA / QSA）或采样器 <code>Top-K / Top-P</code> 阈值，就会翻转离散集合并引发下游巨大跳变。即便两组候选得分完全相等（Tie），若不稳定排序交换了相等专家的槽位顺序，后续合并加权求和的浮点顺序也会改变！因此必须采用<strong>按请求局部索引（Request-Local Index，严禁用随批次偏移变化的全局平铺索引）决胜的确定性基数/归并 Top-$K$</strong>。</li>
+<li><strong>混合架构中的状态空间 / 线性注意力分块重放（Mamba-2 / KDA / GDN Chunk Replay）</strong>：
+训练与 Prefill 采用分块矩阵乘（如 <code>chunk_size=64</code> 的 Tensor Core SSD / WY 变换），而常规 Decode 采用逐词元状态递推 $S_t = \alpha_t S_{t-1} + \dots$——两者代数等价但舍入路径完全不同！<code>zero-mismatch-rl</code> 在前缀缓存块边界导出 <code>FP32</code> 精确检查点，并在 Decode 阶段<strong>从当前分块入口状态重放分块表达式的对应行（Partial-Chunk Decode Replay）</strong>，彻底统一 Prefill 与 Decode 数值轨迹。</li>
+<li><strong><code>PIECEWISE</code> CUDA Graph 的“图 vs Eager”阈值跳变陷阱</strong>：
+即便单张图内部和 Eager 路径各自满足批不变，<code>torch.compile</code> 生成的融合图内核与未捕获 Eager 内核之间往往并不逐比特相等！当批总词元数跨越 <code>max_cudagraph_capture_size</code> 导致某一步从 Graph 跌落回 Eager 时就会引入负载相关漂移，故严格对齐常将解码锁定于覆盖全并发范围的 <code>FULL</code> 图或受控可打断图（Breakable CUDA Graph）。</li>
+<li><strong>Autograd 设备的线程局部确定性漏洞（Thread-Local Inductor Flag）</strong>：
+在 PyTorch 2.x 中，<code>torch.use_deterministic_algorithms(True)</code> 仅修改主线程的 <code>ContextVar</code>；反向传播首次触发 <code>torch.compile</code> 时运行在 C++ Autograd 设备线程中，默认看到 <code>deterministic=False</code> 并启用计时竞速选块（<code>dynamic_scale_rblock</code>），导致第 0 步反向梯度不可复现，必须同时显式注入环境变量 <code>TORCHINDUCTOR_DETERMINISTIC=1</code>。</li>
+</ol>
+<hr />
+<h3 id="3-训练-推理不变性tii与-reinforce-zero为什么消除核失配能解锁无截断异步-rl">3. 训练-推理不变性（TII）与 <code>REINFORCE Zero</code>：为什么消除核失配能解锁无截断异步 RL？</h3>
+<h4 id="31-策略偏移精确分解尖峰核失配-vs-平滑权重滞后">3.1 策略偏移精确分解：尖峰“核失配” vs 平滑“权重滞后”</h4>
+<p>在分离式异步 RL 中，设当前学习器参数版本为 $\theta_k$，采集某条轨迹时的快照版本为 $\theta_v$（版本滞后步数 $k - v \ge 0$），训练器前向评估分布记为 $\pi_\theta$，而推理引擎实际采样分布记为 $\mu_v$。对任意固定历史 $h$ 与动作词元 $a$，真实对数重要性比率可恒等拆解为两项（Hu et al., <em>REINFORCE Zero: Kernel Alignment Unlocks Stable Asynchronous RL with Importance Sampling</em>, NVIDIA &amp; Inferact）：
+$$\log \frac{\pi_{\theta_k}(a \mid h)}{\mu_v(a \mid h)} = \underbrace{\log \frac{\pi_{\theta_k}(a \mid h)}{\pi_{\theta_v}(a \mid h)}}<em>{\text{权重滞后 (Weight Lag: 平滑演化)}} + \underbrace{\log \frac{\pi</em>{\theta_v}(a \mid h)}{\mu_v(a \mid h)}}<em>{\text{核失配 (Kernel Mismatch: 尖峰噪声)}}$$
+传统观念认为异步 RL 必须依赖繁重的双边 PPO Clip、序列级重要性截断或硬信任域拒绝门控（如 <code>Geo-RS</code> / $K_3$-RS），否则重要性权重必然爆炸。<code>REINFORCE Zero</code> 的大尺度对照实验揭示了一个颠覆性事实：用动作词元上的逆向 KL 诊断量 $D_3 = \text{mean}(w - 1 - \log w)$ 衡量权重离散度，在标准非对齐内核下，$D_3$ 的<strong>峰值与中位数之比（Peak-to-Median Ratio）高达 <code>442.54</code></strong>，且哪怕在刚同步完同版本权重（$k=v$）的瞬间，训推 Bernoulli KL 已达 $2 \times 10^{-4}$ 并随训练推进恶化 6 倍；而一旦引入 <strong>训练-推理不变性（TII，即推理端批不变 + 训推两侧共享完全对齐的前向算子契约）</strong>，同权重核失配项严格归零（$\log(\pi</em>{\theta_v}/\mu_v) \equiv 0$），异步训练下 $D_3$ 峰中比瞬间压扁至 <strong><code>1.50</code></strong>！</p>
+<h4 id="32-一阶无偏性证明与二阶高斯稳定性边界定理">3.2 一阶无偏性证明与二阶高斯稳定性边界定理</h4>
+<p>为什么消除核失配后，连 PPO Clip 都无需保留，直接优化最朴素的<strong>无截断词元级重要性采样 REINFORCE 目标</strong>：
+$$\widehat{\mathcal{L}}<em>{\text{RZ}}(\theta) = -\frac{1}{B}\sum</em>{i=1}^{B}\frac{1}{T_i}\sum_{t=1}^{T_i} \operatorname{sg}!\left(\frac{\pi_\theta(a_{it} \mid h_{it})}{\mu_i(a_{it} \mid h_{it})}\right) A_i \log \pi_\theta(a_{it} \mid h_{it}), \qquad A_i = R_i - \frac{1}{G}\sum_{j \in \mathcal{G}(i)} R_j$$
+反而能稳定跑通 20,000 步异步更新（平均策略滞后约 $10.5$ 步、长尾达 $36\sim 38$ 步）并获得 $2.40\times$ 吞吐？这可从一阶均值恒等式与二阶方差动力学严格证明：</p>
+<ol>
+<li><strong>一阶梯度：为什么 Score Centering 不够，而无截断 IS 严格恢复目标协方差？</strong>
+固定历史并简记目标策略 $p = \pi_\theta$、采样策略 $q = \mu$、得分函数 $s(a) = \nabla_\theta \log p(a)$。由概率归一性恒有 $\mathbb{E}_p[s] = 0$，故理想同策略梯度为纯协方差 $g^\star = \mathbb{E}_p[A s] = \operatorname{Cov}_p(A, s)$。当直接在异策略 $q$ 下采样而不做 IS 校正时，$\mathbb{E}_q[s] \neq 0$，梯度分裂为：
+$$\mathbb{E}_q[A s] = \operatorname{Cov}_q(A, s) + \underbrace{\mathbb{E}<em>q[A],\mathbb{E}<em>q[s]}</em>{\text{得分均值漂移 (Score-Mean Drift)}}$$
+若仅做得分中心化 $g</em>{\text{SC}} = \mathbb{E}_q\big[A(s - \mathbb{E}_q[s])\big] = \operatorname{Cov}_q(A, s)$，虽消除了漂移项，却仍残留协方差分布偏差 $\operatorname{Cov}_q(A, s) - \operatorname{Cov}_p(A, s)$；而采用<strong>无截断重要性权重 $w(a) = p(a)/q(a)$</strong> 时，同时满足 $\mathbb{E}_q[w s] = \mathbb{E}<em>p[s] = 0$ 与 $g</em>{\text{IS}} = \mathbb{E}_q[w A s] = \mathbb{E}_p[A s] = \operatorname{Cov}_p(A, s) = g^\star$（相反，人为施加 Clip 截断会重新破坏测度变换恒等式并引入渐近偏置）。</li>
+<li><strong>二阶矩稳定性：核失配如何击穿临界学习率？</strong>
+一阶无偏并不保证迭代收敛！单样本更新 $g = w A s$ 的二阶矩 $\mathbb{E}<em>q[|g|^2] = \int \frac{p(a)^2}{q(a)} A(a)^2 |s(a)|^2 da$ 对尾部微小失配呈指数级敏感。考察论文给出的精确解析高斯模型：目标策略 $p</em>\theta = \mathcal{N}(\theta, \sigma^2)$，二次奖励 $R(a) = -(a - a_\star)^2 / 2$（配脱离梯度的期望基线），采样策略存在幅度为 $\pm \kappa \sigma$ 的核失配均值扰动（从而 $\mathbb{E}<em>q[w^2] = e^{\kappa^2}$）。记参数误差 $x_k = \theta_k - a</em>\star$，批大小 $M$ 的无截断 IS 平均梯度满足 $\mathbb{E}<em>k[\bar{g}<em>k] = -x_k$，但条件方差膨胀为 $\operatorname{Var}<em>k(\bar{g}<em>k) = v</em>\kappa x_k^2 + b</em>\kappa$（其中 $M=1$ 时 $v</em>\kappa = e^{\kappa^2}(3 + 6\kappa^2 + \kappa^4) - 1$）。在学习率 $\eta$ 下，均方误差 $V_k = \mathbb{E}[x_k^2]$ 满足精确线性递推：
+$$V</em>{k+1} = \rho V_k + \eta^2 b_\kappa, \qquad \rho = (1 - \eta)^2 + \eta^2 v_\kappa \quad \Longrightarrow \quad \text{稳定充要条件 } 0 &lt; \eta &lt; \eta_{\max}(\kappa) = \frac{2}{1 + v_\kappa}$$
+代入论文数值（$\sigma = 0.2, M = 1, \eta = 0.6$）：
+<ul>
+<li><strong>TII 对齐核（$\kappa = 0$）</strong>：$v_0 = 2$，临界步长上界 $\eta_{\max}(0) = 2/3 \approx \mathbf{0.6667} &gt; 0.6$，收缩率 $\rho = (0.4)^2 + 0.36 \times 2 = \mathbf{0.88} &lt; 1$，均方误差单调收敛至有界稳态噪底 $\frac{\eta^2 b_0}{1 - \rho} = \mathbf{0.30}$；</li>
+<li><strong>存在轻微核失配（$\kappa = 0.2$）</strong>：尽管一阶均值误差依然按 $\mathbb{E}[x_k] = 0.4^k \to 0$ 衰减，但方差系数跃升至 $v_{0.2} \approx 2.3739$，将稳定步长阈值压低至 $\eta_{\max}(0.2) \approx \mathbf{0.5928} &lt; 0.6$，放大率 $\rho \approx \mathbf{1.0146} &gt; 1$，均方参数误差呈指数级爆炸！</li>
+</ul>
+</li>
+</ol>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">大模型批大小不变性（Batch Invariance）与零失配异步 RL（TII）全栈架构：
+
+  [动态并发推理请求 / 异步多版本 Rollout Worker]
+         │
+         ▼  1. 预注意力统一布局与固定分块 (Layout &amp; Attention Layer)
+  ┌─────────────────────────────────────────────────────────────────────────┐
+  │ • 启动 Attention 前原位写入 KV Cache 并刷新页表（消除 80+48 5块边界裂变）│
+  │ • 弃用随并发浮动的 Fixed #Splits，改用固定切分跨度 Fixed Split-Size     │
+  │ • Mamba-2 / KDA / GDN 导出块边界 FP32 状态，解码重放分块表达式对应行    │
+  └──────────────────────────────────┬──────────────────────────────────────┘
+                                     ▼
+         2. 算子、编译与集合通信固定归约树 (Kernel &amp; Collective Layer)
+  ┌─────────────────────────────────────────────────────────────────────────┐
+  │ • RMSNorm/LogSoftmax: 一行一 CTA + 锁定 BLOCK_SIZE=1024 + FP32 顺序累加 │
+  │ • Matmul/LoRA: 禁 TF32 与动态 Split-K/Stream-K，注册 ATen 默认及 .out   │
+  │ • TP 通信: AllGather / AllToAll 纯搬运 + 固定 Rank 升序 FP32 求和核     │
+  │ • 离散决策: MoE / Top-K 按请求内局部下标确定性平局决胜 + 锁死图捕获路径 │
+  └──────────────────────────────────┬──────────────────────────────────────┘
+                                     ▼
+         3. 训练-推理逐比特对齐解锁极简异步 RL (Zero-Mismatch RL Layer)
+  ┌─────────────────────────────────────────────────────────────────────────┐
+  │ • log(π_k / μ_v) = log(π_k / π_v)[权重滞后] + 0 [TII 彻底清零核失配尖峰]│
+  │ • D_3 峰中比 442.54x ──► 1.50x，维持二阶放大率 ρ &lt; 1，免裁剪稳定训 2 万步│
+  └─────────────────────────────────────────────────────────────────────────┘
+</code></pre>
+<hr />
+<h3 id="4-可运行-python-3-标准库仿真ieee-754-fp32-归约宽度与-split-k注意力分块边界及-reinforce-zero-稳定性">4. 可运行 Python 3 标准库仿真：IEEE-754 FP32 归约宽度与 Split-K、注意力分块边界及 REINFORCE Zero 稳定性</h3>
+<p>下面的零依赖 Python 3 标准库脚本利用 <code>struct.pack('&lt;f', ...)</code> 精确模拟硬件单精度 <code>IEEE-754 float32</code> 逐次舍入，对三大核心结论进行端到端仿真与断言验证：（1）复现 <code>vLLM</code> <code>RMSNorm</code> 在 <code>num_tokens &gt;= 256</code> 缩窄线程块宽度（<code>1024 -&gt; 256</code>）及动态 <code>Split-K</code> 引发的浮点归约漂移，验证锁定宽度与顺序累加实现严格 <code>0.0</code> 差异；（2）复现注意力层分离处理历史缓存与新增词元（<code>80 + 48</code> 裂变为 <code>5</code> 个分块 vs <code>128</code> 全量 <code>4</code> 个分块）以及 <code>Fixed #Splits</code> 的边界漂移，验证预写 KV 页表与 <code>Fixed Split-Size = 256</code> 在任意并发下保持 <code>0.0</code> 差异；（3）验证 <code>REINFORCE Zero</code> 中得分中心化（Score Centering）残留的协方差偏置、无截断 IS 的精确零偏置，以及一维高斯模型在 $\eta = 0.6$ 下对齐核（$\kappa = 0, \rho = 0.88$）有界收敛至 <code>0.3000</code> 而轻微核失配（$\kappa = 0.2, \rho = 1.0146 &gt; 1$）发散至 <code>9.5813</code>：</p>
+<pre tabindex="0" aria-label="python代码或示意图"><code class="language-python">import math
+import random
+import struct
+from typing import Dict, List, Tuple
+
+
+def f32(x: float) -&gt; float:
+    &quot;&quot;&quot;Round a Python IEEE-754 float64 to single-precision IEEE-754 float32.&quot;&quot;&quot;
+    return struct.unpack(&quot;&lt;f&quot;, struct.pack(&quot;&lt;f&quot;, x))[0]
+
+
+def reduce_tree_f32(vals: List[float], width: int) -&gt; float:
+    &quot;&quot;&quot;Simulate a GPU threadblock reduction of given width in IEEE-754 float32.&quot;&quot;&quot;
+    acc = [f32(0.0) for _ in range(width)]
+    for i, v in enumerate(vals):
+        lane = i % width
+        acc[lane] = f32(acc[lane] + f32(v))
+    # Pairwise warp/block tree reduction across lanes
+    cur = acc
+    while len(cur) &gt; 1:
+        nxt = [f32(cur[2 * j] + cur[2 * j + 1]) for j in range(len(cur) // 2)]
+        if len(cur) % 2 == 1:
+            nxt.append(cur[-1])
+        cur = nxt
+    return cur[0]
+
+
+def verify_reduction_and_splitk_batch_invariance() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Verify RMSNorm block-width switching &amp; Matmul dynamic Split-K vs persistent fixed-tile invariance.&quot;&quot;&quot;
+    rng = random.Random(20261221)
+    # 1) RMSNorm (vllm/csrc/layernorm_kernels.cu lines 255-257):
+    # BI=0 uses block width 1024 when num_tokens &lt; 256, and shrinks to 256 when num_tokens &gt;= 256!
+    # With residual outlier channel token0[0]=600 (sq=3.6e5) and small channels ~0.01..0.2:
+    # width=256 accumulates sq[256], sq[512], sq[768] sequentially onto lane 0&#x27;s huge sq[0] (swamping mantissa bits),
+    # whereas width=1024 reduces lanes 256/512/768 in separate subtrees before meeting lane 0!
+    hidden = 2048
+    token0 = [f32(600.0 if i == 0 else rng.uniform(0.01, 0.2)) for i in range(hidden)]
+    sq0 = [f32(x * x) for x in token0]
+    sum_bi0_bs1 = reduce_tree_f32(sq0, width=1024)
+    sum_bi0_bs300 = reduce_tree_f32(sq0, width=256)
+    sum_bi1_bs1 = sum_bi0_bs1
+    sum_bi1_bs300 = reduce_tree_f32(sq0, width=1024)
+
+    # 2) Linear / Matmul K-reduction (vllm batch_invariant.py):
+    # Dynamic Split-K uses split_k=4 at M=1 (small batch) and split_k=1 at M=256 (large batch);
+    # Batch-invariant persistent matmul fixes BLOCK_SIZE_K=64 and sequential K-tile accumulation across all M.
+    k_dim = 512
+    a_row = [f32(rng.gauss(0.0, 1.0) * (30.0 if i % 17 == 0 else 0.1)) for i in range(k_dim)]
+    w_col = [f32(rng.gauss(0.0, 0.5)) for _ in range(k_dim)]
+    prods = [f32(a * b) for a, b in zip(a_row, w_col)]
+
+    def dot_split_k(vals: List[float], tile_k: int, splits: int) -&gt; float:
+        # splits=1 accumulates all elements sequentially left-to-right in one CTA;
+        # splits=4 divides K into 4 parallel CTAs [0..128), [128..256), [256..384), [384..512) and sums the 4 partials!
+        chunk_len = len(vals) // splits
+        partial = []
+        for s in range(splits):
+            acc = f32(0.0)
+            for v in vals[s * chunk_len : (s + 1) * chunk_len]:
+                acc = f32(acc + v)
+            partial.append(acc)
+        total = f32(0.0)
+        for p in partial:
+            total = f32(total + p)
+        return total
+
+    mm_dyn_m1 = dot_split_k(prods, tile_k=64, splits=4)
+    mm_dyn_m256 = dot_split_k(prods, tile_k=64, splits=1)
+    mm_bi_m1 = dot_split_k(prods, tile_k=64, splits=1)
+    mm_bi_m256 = dot_split_k(prods, tile_k=64, splits=1)
+
+    return {
+        &quot;rms_bi0_diff&quot;: abs(sum_bi0_bs1 - sum_bi0_bs300),
+        &quot;rms_bi1_diff&quot;: abs(sum_bi1_bs1 - sum_bi1_bs300),
+        &quot;mm_dyn_diff&quot;: abs(mm_dyn_m1 - mm_dyn_m256),
+        &quot;mm_bi_diff&quot;: abs(mm_bi_m1 - mm_bi_m256),
+    }
+
+
+def online_softmax_merge_f32(chunks: List[List[Tuple[float, float]]]) -&gt; float:
+    &quot;&quot;&quot;Exact 1D FlashAttention online-softmax state merge in IEEE-754 float32.&quot;&quot;&quot;
+    partials: List[Tuple[float, float, float]] = []
+    for ch in chunks:
+        m = -math.inf
+        d = f32(0.0)
+        acc = f32(0.0)
+        for score, val in ch:
+            s32, v32 = f32(score), f32(val)
+            m_new = max(m, s32)
+            scale = f32(math.exp(f32(m - m_new))) if m != -math.inf else f32(0.0)
+            e_cur = f32(math.exp(f32(s32 - m_new)))
+            d = f32(f32(d * scale) + e_cur)
+            acc = f32(f32(acc * scale) + f32(e_cur * v32))
+            m = m_new
+        out_ch = f32(acc / d)
+        lse_ch = f32(m + f32(math.log(d)))
+        partials.append((out_ch, lse_ch, d))
+
+    # Sequential deterministic state merge across splits
+    o_cur, lse_cur, _ = partials[0]
+    for o_nxt, lse_nxt, _ in partials[1:]:
+        m_max = max(lse_cur, lse_nxt)
+        w1 = f32(math.exp(f32(lse_cur - m_max)))
+        w2 = f32(math.exp(f32(lse_nxt - m_max)))
+        denom = f32(w1 + w2)
+        o_cur = f32(f32(f32(w1 * o_cur) + f32(w2 * o_nxt)) / denom)
+        lse_cur = f32(m_max + f32(math.log(denom)))
+    return o_cur
+
+
+def verify_attention_cache_boundary_and_fixed_split_size() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Verify Horace He&#x27;s 80+48=128 boundary trap &amp; Fixed Split-Count vs Fixed Split-Size.&quot;&quot;&quot;
+    rng = random.Random(20261222)
+    block_c = 32
+    kv_128 = [(rng.uniform(-2.5, 2.5), rng.uniform(-5.0, 5.0)) for _ in range(128)]
+
+    # 1) Boundary condition trap (80 cached + 48 new tokens vs 128 uncached tokens, block_size=32):
+    # Separate P_cache / P_new produces 5 tiles: [32, 32, 16] + [32, 16]!
+    full_prefill_tiles = [kv_128[i : i + block_c] for i in range(0, 128, block_c)]  # 4 tiles: [32,32,32,32]
+    separate_cache_tiles = (
+        [kv_128[0:32], kv_128[32:64], kv_128[64:80]] + [kv_128[80:112], kv_128[112:128]]
+    )  # 5 tiles!
+    unified_page_table_tiles = [kv_128[i : i + block_c] for i in range(0, 128, block_c)]  # write KV before attn -&gt; 4 tiles
+
+    out_full_128 = online_softmax_merge_f32(full_prefill_tiles)
+    out_sep_80_48 = online_softmax_merge_f32(separate_cache_tiles)
+    out_unified_80_48 = online_softmax_merge_f32(unified_page_table_tiles)
+
+    # 2) Long-context Split-KV (L_kv = 1000):
+    # Dynamic balanced / fixed-# splits: batch=1 uses 4 even splits (250 each), batch=8 uses 2 even splits (500 each);
+    # Batch-invariant Fixed Split-Size (S_kv = 256) ALWAYS splits 1000 into [256, 256, 256, 232] regardless of batch!
+    kv_1000 = [(rng.uniform(-3.0, 3.0), rng.uniform(-4.0, 4.0)) for _ in range(1000)]
+    fixed_num_bs1 = [kv_1000[i : i + 250] for i in range(0, 1000, 250)]
+    fixed_num_bs8 = [kv_1000[i : i + 500] for i in range(0, 1000, 500)]
+    fixed_size_bs1 = [kv_1000[i : i + 256] for i in range(0, 1000, 256)]
+    fixed_size_bs8 = [kv_1000[i : i + 256] for i in range(0, 1000, 256)]
+
+    return {
+        &quot;sep_cache_diff&quot;: abs(out_full_128 - out_sep_80_48),
+        &quot;unified_cache_diff&quot;: abs(out_full_128 - out_unified_80_48),
+        &quot;fixed_count_diff&quot;: abs(online_softmax_merge_f32(fixed_num_bs1) - online_softmax_merge_f32(fixed_num_bs8)),
+        &quot;fixed_size_diff&quot;: abs(online_softmax_merge_f32(fixed_size_bs1) - online_softmax_merge_f32(fixed_size_bs8)),
+    }
+
+
+def verify_reinforce_zero_is_and_stability() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Verify REINFORCE Zero Score-Centering covariance bias &amp; Gaussian IS stability theorem.&quot;&quot;&quot;
+    # 1) Discrete 3-action MDP check: Score Centering vs Unclipped IS (REINFORCE Zero §Why TII unlocks IS)
+    p = [0.50, 0.30, 0.20]
+    q = [0.20, 0.50, 0.30]
+    adv = [1.50, -0.20, -1.80]
+    # Score s(a) = d/dtheta log p_theta(a) satisfying E_p[s] = 0:
+    scores = [0.60, -0.60, -0.60]
+    assert abs(sum(pi * si for pi, si in zip(p, scores))) &lt; 1e-12
+
+    g_star = sum(pi * ai * si for pi, ai, si in zip(p, adv, scores))
+    g_uncorr = sum(qi * ai * si for qi, ai, si in zip(q, adv, scores))
+    eq_s = sum(qi * si for qi, si in zip(q, scores))
+    g_sc = sum(qi * ai * (si - eq_s) for qi, ai, si in zip(q, adv, scores))
+    g_is = sum(qi * (pi / qi) * ai * si for pi, qi, ai, si in zip(p, q, adv, scores))
+
+    # 2) Gaussian analytical second-moment stability (ALGORITHM.md Figure 3: eta=0.6, M=1, sigma=0.2, x0=1.0)
+    def gaussian_dynamics(kappa: float, eta: float = 0.6, sigma: float = 0.2, steps: int = 80) -&gt; Tuple[float, float, float]:
+        v_k = math.exp(kappa**2) * (3.0 + 6.0 * kappa**2 + kappa**4) - 1.0
+        m2 = 1.0 + kappa**2
+        m4 = 3.0 + 6.0 * kappa**2 + kappa**4
+        m6 = 15.0 + 45.0 * kappa**2 + 15.0 * kappa**4 + kappa**6
+        b_k = 0.25 * (sigma**2) * math.exp(kappa**2) * (m6 - 2.0 * m4 + m2)
+        eta_crit = 2.0 / (1.0 + v_k)
+        rho = (1.0 - eta) ** 2 + (eta**2) * v_k
+        v_err = 1.0
+        for _ in range(steps):
+            v_err = rho * v_err + (eta**2) * b_k
+        return eta_crit, rho, v_err
+
+    eta_crit_0, rho_0, v80_0 = gaussian_dynamics(kappa=0.0)
+    eta_crit_m, rho_m, v80_m = gaussian_dynamics(kappa=0.2)
+
+    return {
+        &quot;g_star&quot;: g_star,
+        &quot;err_uncorr&quot;: abs(g_uncorr - g_star),
+        &quot;err_sc&quot;: abs(g_sc - g_star),
+        &quot;err_is&quot;: abs(g_is - g_star),
+        &quot;eta_crit_0&quot;: eta_crit_0,
+        &quot;rho_0&quot;: rho_0,
+        &quot;v80_0&quot;: v80_0,
+        &quot;eta_crit_m&quot;: eta_crit_m,
+        &quot;rho_m&quot;: rho_m,
+        &quot;v80_m&quot;: v80_m,
+    }
+
+
+if __name__ == &quot;__main__&quot;:
+    r = verify_reduction_and_splitk_batch_invariance()
+    assert r[&quot;rms_bi0_diff&quot;] &gt; 0.0 and r[&quot;rms_bi1_diff&quot;] == 0.0, &quot;Locked RMSNorm block width must be bitwise invariant!&quot;
+    assert r[&quot;mm_dyn_diff&quot;] &gt; 0.0 and r[&quot;mm_bi_diff&quot;] == 0.0, &quot;Fixed-tile persistent GEMM must eliminate Split-K drift!&quot;
+
+    a = verify_attention_cache_boundary_and_fixed_split_size()
+    assert a[&quot;sep_cache_diff&quot;] &gt; 0.0 and a[&quot;unified_cache_diff&quot;] == 0.0, &quot;Pre-attention KV page update fixes boundary drift!&quot;
+    assert a[&quot;fixed_count_diff&quot;] &gt; 0.0 and a[&quot;fixed_size_diff&quot;] == 0.0, &quot;Fixed split-size preserves Split-KV invariance!&quot;
+
+    z = verify_reinforce_zero_is_and_stability()
+    assert z[&quot;err_uncorr&quot;] &gt; 0.05 and z[&quot;err_sc&quot;] &gt; 0.05 and z[&quot;err_is&quot;] &lt; 1e-12
+    assert abs(z[&quot;eta_crit_0&quot;] - 2.0 / 3.0) &lt; 1e-9 and abs(z[&quot;rho_0&quot;] - 0.88) &lt; 1e-9
+    assert abs(z[&quot;eta_crit_m&quot;] - 0.5928) &lt; 1e-4 and abs(z[&quot;rho_m&quot;] - 1.0146) &lt; 1e-4
+    assert z[&quot;v80_0&quot;] &lt; 0.35 and z[&quot;v80_m&quot;] &gt; 3.5, &quot;Kernel mismatch destabilizes unbiased IS while TII stays bounded!&quot;
+
+    print(
+        f&quot;[Kernel Invariance] RMSNorm_f32_diff: BI0={r[&#x27;rms_bi0_diff&#x27;]:.3e} -&gt; BI1={r[&#x27;rms_bi1_diff&#x27;]:.1e}; &quot;
+        f&quot;Matmul_SplitK_diff: dynamic={r[&#x27;mm_dyn_diff&#x27;]:.3e} -&gt; persistent_BI={r[&#x27;mm_bi_diff&#x27;]:.1e}&quot;
+    )
+    print(
+        f&quot;[Attention Invariance] KV_boundary(80+48 vs 128): separate={a[&#x27;sep_cache_diff&#x27;]:.3e} -&gt; &quot;
+        f&quot;unified_KV={a[&#x27;unified_cache_diff&#x27;]:.1e}; SplitKV(L=1000): fixed_count={a[&#x27;fixed_count_diff&#x27;]:.3e} -&gt; &quot;
+        f&quot;fixed_size_256={a[&#x27;fixed_size_diff&#x27;]:.1e}&quot;
+    )
+    print(
+        f&quot;[REINFORCE Zero &amp; TII] grad_bias: uncorr={z[&#x27;err_uncorr&#x27;]:.4f}, score_center={z[&#x27;err_sc&#x27;]:.4f}, &quot;
+        f&quot;unclipped_IS={z[&#x27;err_is&#x27;]:.1e}; Gaussian(eta=0.6): TII(eta_max={z[&#x27;eta_crit_0&#x27;]:.4f}, rho={z[&#x27;rho_0&#x27;]:.4f}, &quot;
+        f&quot;V80={z[&#x27;v80_0&#x27;]:.4f}) vs Mismatch(eta_max={z[&#x27;eta_crit_m&#x27;]:.4f}, rho={z[&#x27;rho_m&#x27;]:.4f}, V80={z[&#x27;v80_m&#x27;]:.4f})&quot;
+    )
+</code></pre>
+<p>运行输出：</p>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">[Kernel Invariance] RMSNorm_f32_diff: BI0=3.125e-02 -&gt; BI1=0.0e+00; Matmul_SplitK_diff: dynamic=5.341e-05 -&gt; persistent_BI=0.0e+00
+[Attention Invariance] KV_boundary(80+48 vs 128): separate=1.676e-07 -&gt; unified_KV=0.0e+00; SplitKV(L=1000): fixed_count=2.980e-08 -&gt; fixed_size_256=0.0e+00
+[REINFORCE Zero &amp; TII] grad_bias: uncorr=0.1380, score_center=0.2604, unclipped_IS=0.0e+00; Gaussian(eta=0.6): TII(eta_max=0.6667, rho=0.8800, V80=0.3000) vs Mismatch(eta_max=0.5928, rho=1.0146, V80=9.5813)
+</code></pre>
+</div></section>
+
+<section class="supplementary-section"><h3>常见误区</h3><div class="prose"><ul>
+<li><strong>误区一：认为大模型在 <code>temperature=0</code> 下每次请求结果不同，是因为前向 GPU 内核里使用了非确定性的并发 <code>atomicAdd</code>，或者只要调一次 <code>torch.manual_seed(42)</code> 就能固定输出</strong>。标准 LLM 前向传播几乎不含 <code>atomicAdd</code>，给定完全相同的批张量反复运行 <code>1,000</code> 次结果逐比特一致；随机种子仅控制采样随机数生成器，无法阻止 <code>RMSNorm</code>、<code>cuBLAS Matmul</code>、注意力切分与 <code>NCCL AllReduce</code> 随服务端并发批大小切换浮点归约顺序（缺乏 Batch Invariance）。</li>
+<li><strong>误区二：认为只要把解码 Split-KV 的切分份数固定为常数（如 <code>num_splits = 4</code>），或者在 <code>torch.library</code> 中只替换 <code>aten::mm</code> / <code>aten::addmm</code>，就能保证注意力与编译图满足批大小不变性</strong>。注意力若分开归约历史缓存与新增词元会在非整块边界（如 <code>80 + 48</code>）多裂变出掩码半块，且动态并发下必须固定**每片词元长度（Fixed Split-Size）**而非总份数；同时 <code>torch.compile</code>（Inductor）会将矩阵乘降级为 <code>extern_kernels</code> 的 <code>.out</code> 重载，漏注册 <code>mm.out / addmm.out / bmm.out</code> 会使编译路径静默退回非不变厂商核。</li>
+<li><strong>误区三：认为在异策略或异步 RL 中，重要性采样比率爆炸完全是由策略版本陈旧（Weight Lag）引起的，或者用得分中心化（Score Centering）就能替代重要性采样实现无偏更新</strong>。实验表明标准内核下高达 <code>442.54x</code> 峰中比的极端权重尖峰源自同权重下的<strong>核失配（Kernel Mismatch）</strong>；且得分中心化仅能消除一阶得分均值漂移 $\mathbb{E}_q[A]\mathbb{E}_q[s]$，无法修正协方差分布偏差 $\operatorname{Cov}_q(A, s) - \operatorname{Cov}_p(A, s)$，唯有“TII 核对齐控方差 + 无截断词元级 IS 保无偏”才能兼顾精确均值与有界二阶矩。</li>
+</ul>
+</div></section>
+<section class="supplementary-section"><h3>参考</h3><div class="prose references-prose"><ul>
+<li><a href="https://github.com/Question406/LLM-interview-handbook/blob/ff48b0ccb31c5361ff54cdc5f7b0ca13479e5952/content/handbooks/llm-interview/questions/systems/sys-batch-invariance.md" target="_blank" rel="noopener noreferrer">Question406/LLM-interview-handbook — <code>questions/systems/sys-batch-invariance.md</code> &amp; <code>questions/posttrain/pt-r3-routing-replay.md</code>（Pinned Commit <code>ff48b0cc</code>）</a>（公开面试题线索来源：涵盖 Batch Invariance 定义、<code>atomicAdd</code> 辨析与 MoE R3 路由重放对比；核实日期：2026-12-21）</li>
+<li><a href="https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/" target="_blank" rel="noopener noreferrer">Horace He &amp; Thinking Machines Lab, <em>Defeating Nondeterminism in LLM Inference</em> (Connectionism, Sep 2025, DOI: <code>10.64434/tml.20250910</code>)</a> 与官方算子库 <a href="https://github.com/thinking-machines-lab/batch_invariant_ops/tree/f22b1fbe534b1fe045080f44a970a441caaf3c4f" target="_blank" rel="noopener noreferrer">thinking-machines-lab/batch_invariant_ops（Pinned Commit <code>f22b1fbe</code>）</a></li>
+<li><a href="https://github.com/hijkzzz/REINFORCE-Zero/blob/9fb4913f4b1e4a92a559850d3f08af31a0153e3c/ALGORITHM.md" target="_blank" rel="noopener noreferrer">Hu et al., <em>REINFORCE Zero: Kernel Alignment Unlocks Stable Asynchronous RL with Importance Sampling</em> (NVIDIA &amp; Inferact)</a>（Pinned Commit <code>9fb4913f</code>：包含 TII 分解、Score Centering 协方差偏置恒等式与高斯二阶矩稳定性解析推导）</li>
+<li><a href="https://github.com/vllm-project/vllm/blob/dd32042a1eaee37a59056c49033ba84fb7de9552/vllm/model_executor/determinism/batch_invariant.py" target="_blank" rel="noopener noreferrer">vllm-project/vllm — <code>vllm/model_executor/determinism/batch_invariant.py</code>、<code>csrc/layernorm_kernels.cu</code> &amp; <code>docs/features/batch_invariance.md</code>（Pinned Commit <code>dd32042a</code>）</a></li>
+<li><a href="https://github.com/vllm-project/zero-mismatch-rl/tree/23659c1857ea8d15952d4b1397a8835f42833b6f" target="_blank" rel="noopener noreferrer">vllm-project/zero-mismatch-rl — <code>skill/numerical-contracts.md</code>、<code>appendix-bi-kernels.md</code> &amp; <code>cases/nemotron/r3-return-path.md</code>（Pinned Commit <code>23659c18</code>）</a></li>
+</ul>
+</div></section>
+        </div>
+      </details>
+<section class="followups" id="followups" aria-labelledby="followups-title"><div class="followups-heading"><h2 id="followups-title">追问</h2><p>每个追答均可单独展开。</p></div><article class="followup" aria-labelledby="followup-1">
+          <div class="followup-label">追问 01</div><h3 id="followup-1">如果在异构算力池（例如 Blackwell <code>GB200</code> 训练 + Hopper <code>H200</code> 推理采样）上无法做到跨架构逐比特相等，或者在未开启 <code>VLLM_BATCH_INVARIANT=1</code> 的 MoE 模型上采用 <code>R3</code>（Rollout Routing Replay，重放推理采样专家索引）缓解训推失配，工程上会遇到什么隐藏的性能反噬与语义边界？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：如果在异构算力池（例如 Blackwell GB200 训练 + Hopper H200 推理采样）上无法做到跨架构逐比特相等，或者在未开启 VLLM_BATCH_INVARIANT=1 的 MoE 模型上采用 R3（Rollout Routing Replay，重放推理采样专家索引）缓解训推失配，工程上会遇到什么隐藏的性能反噬与语义边界？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>两类方案各有严格边界：① <strong>跨代 GPU 前向逐比特对齐的代价</strong>：对照 <code>zero-mismatch-rl</code> 在 <code>DeepSeek-V4.1-Flash</code>（552B MoE）上的 <code>GB200 &lt;-&gt; H200</code> 跨架构实验（<code>VLLM_BI_CROSS_ARCH=1</code>），由于必须放弃 Blackwell 专属 <code>tcgen05</code> / FP8 特化硬件指令去迁就双端公共 IEEE 归约契约，虽然能够达成 <code>101/101</code> 算子摘要与全词表 <code>FP32</code> 零差异，但单步解码延迟（TPOT）会付出 <strong><code>+52% ~ +148%</code></strong> 的高昂代价（同架构 <code>GB200</code> 内开启 <code>BI=1</code> 仅损失 <code>2.3% ~ 8.7%</code>）；② <strong><code>R3</code> 路由重放的控制面序列化瓶颈</strong>：在 <code>Nemotron-3.5</code>（52 层 Top-6 MoE）100 步实测中，未开批不变但开启 <code>R3</code> 的 <code>BI=0</code> 组吞吐竟然反过来比无须 <code>R3</code> 的 <code>BI=1</code> 组慢 <code>13%</code>（<code>22,611</code> vs <code>25,931 tok/s</code>）！源码火焰图（<code>cases/nemotron/r3-return-path.md</code>）揭示真凶并非 GPU 内核，而是每词元 <code>52 x 6 = 312 B</code> 的 <code>uint8</code> 专家数组跨过了 <code>VLLM_MSGPACK_ZERO_COPY_THRESHOLD=256</code>，导致 EngineCore 每步为每个请求单独生成零拷贝 ZMQ 帧，前端进程堆积数百万个 <code>memoryview/ndarray</code> 碎片耗光 <code>86%</code> CPU；必须改为**仅在请求完成时一次性打包回传（Finish-Only Packed IPC）**才能消除该瓶颈，且需注意 <code>R3</code> 只能掩盖专家集合翻转而无法消除专家内部 GEMM 的数值核失配。</p>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-2">
+          <div class="followup-label">追问 02</div><h3 id="followup-2">在具备前缀缓存（Prefix Caching）的混合架构模型（如包含 Mamba-2 / Gated DeltaNet 线性注意力层的 <code>Qwen3.5/4</code>、<code>Nemotron-H</code>、<code>Kimi-K3.1</code>）中，开启批大小不变模式（<code>BI=1</code>）为什么极易出现静默算错？该如何验证？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：在具备前缀缓存（Prefix Caching）的混合架构模型（如包含 Mamba-2 / Gated DeltaNet 线性注意力层的 Qwen3.5/4、Nemotron-H、Kimi-K3.1）中，开启批大小不变模式（BI=1）为什么极易出现静默算错？该如何验证？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>纯自注意力层的每个词元 KV 槽位相互独立，前缀命中只需拼接块表；而状态空间与线性注意力层依赖<strong>沿序列传递的循环状态（Recurrent / Conv State）</strong>。<code>zero-mismatch-rl</code> 实战踩坑记录揭示了三处高危静默错误：① <strong>状态声明漏拷</strong>：Mamba-2 在对齐模式下共声明 <code>5</code> 份状态（1 个卷积滑窗 <code>conv_state</code> + 4 个时序块状态），早期缓存器仅拷贝了其中 <code>2</code> 份，导致凡是超过一个缓存块的长提示词命中后全部静默算错（GSM8K 从 <code>432/500</code> 暴跌至 <code>4/500</code>）；② <strong>投机解码拓宽缓存后的尾部对齐错位</strong>：卷积窗口若按 <code>conv_state.size(-1)</code> 尾部对齐写入而内核固定从 <code>[0, kernel_size - 1)</code> 读取，一旦开启 MTP 投机解码拓宽缓存槽就会读错历史帧；③ <strong>预算截断块漏导出检查点</strong>：Chunked Prefill 被单步 Token 预算截断在半块时，也必须强制导出末尾 <code>FP32</code> 边界检查点。验收时绝不能只跑短 Prompt 单测，必须构造<strong>跨块边界长度、多请求邻居混排、Prefix Cache 命中与未命中对照、CUDA Graph 重放与 Eager 对照</strong>的四维矩阵门禁。</p>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-3">
+          <div class="followup-label">追问 03</div><h3 id="followup-3">既然 <code>VLLM_BATCH_INVARIANT=1</code> 会有约 <code>5% ~ 15%</code> 的推理吞吐损耗，线上生产服务与 RL 训练集群应该按什么准则决定开启还是关闭？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：既然 VLLM_BATCH_INVARIANT=1 会有约 5% ~ 15% 的推理吞吐损耗，线上生产服务与 RL 训练集群应该按什么准则决定开启还是关闭？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>应按业务对“数值可复现性 vs 极致单卡成本”的敏感度分级决策：① <strong>必须强制开启（<code>BI=1</code> + TII）的场景</strong>：大规模异步/分离式 RL 后训练（消除核失配尖峰后省去复杂裁剪调参，且异步流水带来的 <code>2.4x</code> 步吞吐收益远超单卡 <code>~8%</code> 核损耗）、金融/医疗合规审计回放、底层推理框架算子级二分排障（Bisect Debugging）以及高精度基准回归评测；② <strong>可保持关闭（<code>BI=0</code>）的场景</strong>：面向公网海量 C 端用户的常规高并发对话 API（<code>temperature &gt; 0</code> 本就引入随机采样，最大化 Token/$ 吞吐与最小化 TTFT 优先级更高）。即便在关闭 <code>BI=0</code> 的集群上，也必须在启动前通过 <code>nsys</code> 核查未误链接批不变慢路径动态库。</p>
+</div></div></details>
+        </article></section>
+    </main>
+    <footer class="page-footer"><span>ENGINEERING-0052 · 单题笔记</span><a href="../questions/engineering-0052-batch-invariance-deterministic-serving-zero-mismatch-rl.md" target="_blank" rel="noopener noreferrer">查看题目原文 ↗</a></footer>
+  </div>
+  <dialog class="media-dialog" id="media-dialog" aria-labelledby="media-title"><div class="media-dialog-header"><h2 id="media-title">图片与流程图</h2><button type="button" class="button" id="close-media">关闭</button></div><div class="media-scroll" id="media-content"></div></dialog>
+  <script type="application/json" id="page-data">{"questionId": "engineering-0052", "language": "zh"}</script>
+  <script>
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const { questionId, language } = JSON.parse($('#page-data').textContent);
+  const embedded = window.parent !== window;
+  if (embedded) document.body.classList.add('embedded-question');
+  function notifyWorkspace(type, extra = {}) {
+    if (!embedded) return;
+    const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+    window.parent.postMessage({ type, questionId, ...extra }, targetOrigin);
+  }
+  const suffix = language === 'zh' ? '' : `:${language}`;
+  const draftKey = `agent-interview:${questionId}${suffix}:answer:v2`;
+  const legacyKey = `agent-interview:${questionId}${suffix}:v1`;
+  const input = $('#my-answer');
+  let draft = { text: '', updatedAt: null };
+  let storageAvailable = true;
+  // Preserve an earlier prototype's draft without reviving its review controls.
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey) || 'null');
+    if (stored && typeof stored.text === 'string') {
+      draft = { text: stored.text, updatedAt: stored.updatedAt ?? null };
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+      if (legacy && typeof legacy.note === 'string') draft.text = legacy.note;
+    }
+  } catch { storageAvailable = false; }
+  input.value = draft.text;
+  function renderDraft() {
+    $('#word-count').textContent = `${Array.from(draft.text).length} 字`;
+    $('#draft-state').textContent = !storageAvailable ? '仅本次页面保留' : draft.text ? '已自动保存' : '尚未记录';
+    $('#draft-hint').textContent = storageAvailable ? '仅保存在当前浏览器，刷新后保留。' : '浏览器暂不支持保存，请自行复制回答以免丢失。';
+  }
+  input.addEventListener('input', () => {
+    draft = { text: input.value, updatedAt: Date.now() };
+    try { localStorage.setItem(draftKey, JSON.stringify(draft)); storageAvailable = true; }
+    catch { storageAvailable = false; }
+    renderDraft();
+    notifyWorkspace('interview:draft-saved');
+  });
+  renderDraft();
+  $('#reference-answer').addEventListener('toggle', event => {
+    $('#answer-toggle-label').textContent = event.target.open ? '收起答案' : '展开答案';
+  });
+  $$('.followup-answer').forEach(details => details.addEventListener('toggle', () => {
+    details.querySelector('[data-followup-label]').textContent = details.open ? '收起追答' : '展开追答';
+  }));
+  const mediaDialog = $('#media-dialog');
+  let mediaTrigger = null;
+  $$('[data-image-preview]').forEach(button => button.addEventListener('click', () => {
+    const source = button.querySelector('img');
+    const image = new Image();
+    image.src = source.src;
+    image.alt = source.alt;
+    $('#media-content').replaceChildren(image);
+    mediaTrigger = button;
+    mediaDialog.showModal();
+    document.body.style.overflow = 'hidden';
+    $('#close-media').focus();
+  }));
+  $('#close-media').addEventListener('click', () => mediaDialog.close());
+  mediaDialog.addEventListener('close', () => {
+    document.body.style.overflow = '';
+    mediaTrigger?.focus();
+  });
+  let printStates = null;
+  window.addEventListener('beforeprint', () => {
+    if (!printStates) printStates = $$('details').map(details => [details, details.open]);
+    $('#print-draft').textContent = input.value.trim() ? input.value : '（尚未作答）';
+    $$('details').forEach(details => { details.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    printStates?.forEach(([details, open]) => { details.open = open; });
+    printStates = null;
+  });
+  $('#print-page').addEventListener('click', () => window.print());
+  if (embedded) document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.download || link.target === '_blank' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    const file = decodeURIComponent(url.pathname.split('/').pop());
+    if (/^(?:agent|llm|rag|engineering|product)-\d{4}-.+\.html$/.test(file)) {
+      event.preventDefault();
+      notifyWorkspace('interview:navigate', { file });
+    } else if (file === 'index.html') {
+      event.preventDefault();
+      notifyWorkspace('interview:home');
+    }
+  });
+  notifyWorkspace('interview:ready');
+})();
+
+  </script>
+
+</body>
+</html>

@@ -1323,6 +1323,17 @@
       "images": 0
     },
     {
+      "id": "engineering-0052",
+      "file": "engineering-0052-batch-invariance-deterministic-serving-zero-mismatch-rl.html",
+      "source": "questions/engineering-0052-batch-invariance-deterministic-serving-zero-mismatch-rl.md",
+      "source_sha256": "bf75873756e7f87f24c56f011269d70a459f22549b786e9b73340590b34eb6b6",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 3,
+      "images": 0
+    },
+    {
       "id": "llm-0001",
       "file": "llm-0001-lora-fine-tuning.html",
       "source": "questions/llm-0001-lora-fine-tuning.md",
