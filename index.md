@@ -2,7 +2,7 @@
 
 > 按**分类 + 序号**排列，点击题目标题即可跳转到对应题解。
 
-**题目总数：234** ｜ 索引来源：[`index.json`](index.json)
+**题目总数：235** ｜ 索引来源：[`index.json`](index.json)
 
 ## 按能力路径浏览
 
@@ -46,7 +46,7 @@
 | 🧠 大模型基础与原理 | 47 | [查看 ↓](#-大模型基础与原理) |
 | 🤖 Agent 架构与编排 | 70 | [查看 ↓](#-agent-架构与编排) |
 | 🔍 检索增强生成 | 52 | [查看 ↓](#-检索增强生成) |
-| ⚙️ 工程化、部署、性能、成本 | 50 | [查看 ↓](#-工程化部署性能成本) |
+| ⚙️ 工程化、部署、性能、成本 | 51 | [查看 ↓](#-工程化部署性能成本) |
 | 📦 AI 产品与落地 | 15 | [查看 ↓](#-ai-产品与落地) |
 
 ---
@@ -249,7 +249,7 @@
 
 ## ⚙️ 工程化、部署、性能、成本
 
-<sub>分类 ID：`engineering` ｜ 共 50 题</sub>
+<sub>分类 ID：`engineering` ｜ 共 51 题</sub>
 
 | # | 题目 | 难度 |
 | :---: | :--- | :---: |
@@ -303,6 +303,7 @@
 | 48 | [高性能 LLM 推理执行引擎（FlashInfer 可组合注意力、双模式 CUDA Graph 调度与免排序拒绝采样）是如何协同消除分页长尾气泡、CPU 发射间隙与大词表排序瓶颈的？](questions/engineering-0049-flashinfer-cudagraph-sorting-free-sampling.md) | 🔴 困难 |
 | 49 | [面向非对称硬件演进的精确注意力内核协同设计（FlashAttention-3 线程束特化异步流水线与 FlashAttention-4 张量内存、软件指数仿真及 2-CTA 反向）是如何突破超越函数、片上存储与寄存器瓶颈的？](questions/engineering-0050-flashattention-3-4-asymmetric-scaling-pipelining.md) | 🔴 困难 |
 | 50 | [大模型与智能体评测统计协议（pass@k vs pass^k 无偏估计、簇级置信区间与风格解耦 Bradley-Terry 榜单）是如何消除估计偏差、伪显著性与长度刷榜瓶颈的？](questions/engineering-0051-eval-passk-passhatk-cluster-ci-style-bt.md) | 🔴 困难 |
+| 51 | [批大小不变性（Batch Invariance）与确定性推理/零失配 RL（固定归约序算子、Fixed Split-Size 注意力与 TII 训练-推理不变性）是如何根治 Temperature=0 输出漂移与重要性采样爆炸的？](questions/engineering-0052-batch-invariance-deterministic-serving-zero-mismatch-rl.md) | 🔴 困难 |
 
 <div align="right"><a href="#-ai-题典--目录">↑ 返回顶部</a></div>
 
