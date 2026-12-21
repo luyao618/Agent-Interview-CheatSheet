@@ -5252,6 +5252,30 @@
       "source": "公开大模型推理与 RL 系统面试题库（Question406/LLM-interview-handbook sys-batch-invariance 专题）扩展改编；Defeating Nondeterminism in LLM Inference（Thinking Machines Lab, DOI:10.64434/tml.20250910）、REINFORCE Zero（NVIDIA & Inferact）及 vllm-project/vllm、zero-mismatch-rl 源码核实（见参考）",
       "updated": "2026-12-21",
       "answers_count": 1
+    },
+    {
+      "id": "llm-0057",
+      "title": "奖励模型过度优化定律与防奖励黑客演进（Goodhart 尺度律、ODIN 长度解耦、WARM 权重平均与生成式奖励模型 GenRM / DeepSeek-GRM）是如何协同突破代理目标坍缩、冗长刷分与推理验证瓶颈的？",
+      "file": "llm-0057-reward-modeling-overoptimization-odin-warm-genrm.md",
+      "language": "zh",
+      "category": "llm",
+      "category_label": "大模型基础与原理",
+      "tags": [
+        "reward-modeling",
+        "reward-hacking",
+        "overoptimization",
+        "odin",
+        "warm",
+        "genrm",
+        "deepseek-grm"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开对齐与后训练面试题库（Question406/LLM-interview-handbook pt-rm / afm-rm-ensemble-warm / pt-reward-ensemble-uncertainty 专题）扩展改编；Gao et al. Overoptimization、ODIN、WARM、GenRM、DeepSeek-GRM 论文及 huggingface/trl、RLHFlow 源码核实（见参考）",
+      "updated": "2026-12-22",
+      "answers_count": 1
     }
   ]
 }
