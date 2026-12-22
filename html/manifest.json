@@ -1862,6 +1862,17 @@
       "images": 0
     },
     {
+      "id": "llm-0058",
+      "file": "llm-0058-pretraining-data-dedup-dclm-doremi-constrained-scaling.html",
+      "source": "questions/llm-0058-pretraining-data-dedup-dclm-doremi-constrained-scaling.md",
+      "source_sha256": "3fb0126d559dfc6a6e297d96c81e5acb49516728fb8d206e3c34ef1b45576b4b",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 3,
+      "images": 0
+    },
+    {
       "id": "product-0001",
       "file": "product-0001-ai-scenario-prioritization.html",
       "source": "questions/product-0001-ai-scenario-prioritization.md",
