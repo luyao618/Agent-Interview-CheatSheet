@@ -5276,6 +5276,28 @@
       "source": "公开对齐与后训练面试题库（Question406/LLM-interview-handbook pt-rm / afm-rm-ensemble-warm / pt-reward-ensemble-uncertainty 专题）扩展改编；Gao et al. Overoptimization、ODIN、WARM、GenRM、DeepSeek-GRM 论文及 huggingface/trl、RLHFlow 源码核实（见参考）",
       "updated": "2026-12-22",
       "answers_count": 1
+    },
+    {
+      "id": "llm-0058",
+      "title": "大规模预训练数据工程演进（FineWeb / DCLM 抽取去重悖论、DoReMi / Data Mixing Laws 域配比优化与受限数据多轮尺度律）是如何协同突破脏语料稀释、最坏域劫持与独特词元枯竭瓶颈的？",
+      "file": "llm-0058-pretraining-data-dedup-dclm-doremi-constrained-scaling.md",
+      "language": "zh",
+      "category": "llm",
+      "category_label": "大模型基础与原理",
+      "tags": [
+        "pretraining-data",
+        "minhash-lsh",
+        "fineweb-dclm",
+        "doremi-mixing-laws",
+        "data-constrained-scaling"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开大模型数据工程与预训练面试题库（Question406/LLM-interview-handbook dt-global-dedup / dt-dclm-wet / dt-doremi-mix / dt-repeat-epoch 专题）扩展改编；FineWeb、DataComp-LM、DoReMi、Data Mixing Laws、RegMix、Scaling Data-Constrained Language Models 论文及 huggingface/datatrove、sangmichaelxie/doremi 源码核实（见参考）",
+      "updated": "2026-12-23",
+      "answers_count": 1
     }
   ]
 }

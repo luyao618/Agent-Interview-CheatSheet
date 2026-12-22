@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="先独立回答，再展开参考答案与追答。大规模预训练数据工程演进（FineWeb / DCLM 抽取去重悖论、DoReMi / Data Mixing Laws 域配比优化与受限数据多轮尺度律）是如何协同突破脏语料稀释、最坏域劫持与独特词元枯竭瓶颈的？">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="source-file" content="questions/llm-0058-pretraining-data-dedup-dclm-doremi-constrained-scaling.md">
+  <meta name="source-sha256" content="3fb0126d559dfc6a6e297d96c81e5acb49516728fb8d206e3c34ef1b45576b4b">
+  <meta name="generator" content="scripts/gen_html.py">
+  <title>大规模预训练数据工程演进（FineWeb / DCLM 抽取去重悖论、DoReMi / Data Mixing Laws 域配比优化与受限数据多轮尺度律）是如何协同突破脏语料稀释、最坏域劫持与独特词元枯竭瓶颈的？ · AI 题典</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgYXJpYS1oaWRkZW49InRydWUiPgogIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjNDU2MmRlIi8+CiAgPHBhdGggZD0iTTIwIDEyYy00LTIuNS04LTMtMTItMXYxOGM0LTIgOC0xLjUgMTIgMSA0LTIuNSA4LTMgMTItMVYxMWMtNC0yLTgtMS41LTEyIDFabTAgMHYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMS41IDE2aDRNMTEuNSAyMGg0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPgogIDxwYXRoIGQ9Ik0yMy41IDE2LjdjMC0yLjggNS0yLjggNS0uMiAwIDEuOC0yLjUgMS45LTIuNSAzLjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI2IiBjeT0iMjMiIHI9Ii45NSIgZmlsbD0iI2ZmZiIvPgo8L3N2Zz4K">
+  <style>
+:root {
+      --bg: #f4f6fb; --paper: #fff; --ink: #202d48; --muted: #606e86;
+      --blue: #4562de; --blue-dark: #3450c6; --wash: #e9eeff; --line: #dfe5ef;
+      --green: #247a70; --green-wash: #edf7f4; --amber: #986324; --amber-wash: #faf2e5;
+      --sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Avenir Next", "Trebuchet MS", var(--sans);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow: 0 8px 28px #202d4805;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.85 var(--sans); -webkit-font-smoothing: antialiased; }
+    button, textarea { font: inherit; }
+    button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: var(--blue); text-underline-offset: 4px; text-decoration-color: #becaf3; }
+    a:hover { text-decoration-color: var(--blue); }
+    a, button, textarea, summary { outline-offset: 5px; }
+    :focus-visible { outline: 3px solid #7790f6; }
+    ::selection { background: #dce4ff; }
+    [hidden] { display: none !important; }
+    svg { flex-shrink: 0; }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .mono { font-family: var(--mono); }
+    .page { max-width: 956px; margin: 0 auto; padding: 0 38px; }
+    .page-header { padding: 29px 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+    .page-id { color: var(--muted); font: 11px var(--mono); letter-spacing: .11em; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 12px; line-height: 1.6; transition: background .15s, border-color .15s; }
+    .button:hover { background: var(--wash); border-color: #c2cef5; }
+    .button.primary { color: white; border-color: var(--blue); background: var(--blue); }
+    .button.primary:hover { background: var(--blue-dark); }
+    button:disabled { cursor: default; opacity: .4; }
+    .question { padding: 34px 0 29px; }
+    .question-label { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+    .question-label::before { content: ""; display: block; width: 5px; height: 13px; background: var(--blue); border-radius: 2px; }
+    h1 { font-size: clamp(29px, 4.2vw, 44px); font-weight: 650; line-height: 1.48; letter-spacing: -1.25px; margin: 16px 0 17px; }
+    h1 em { color: var(--blue); font-family: var(--display); font-style: normal; font-weight: 700; font-size: 1.1em; letter-spacing: -1.5px; }
+    .question-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; }
+    .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #9ba8c0; }
+    .question-instruction { font-size: 13px; color: var(--muted); margin: 21px 0 0; }
+    .draft { padding: 22px 24px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; }
+    .draft-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .draft h2 { font-size: 17px; font-weight: 600; margin: 0; }
+    .draft-state { color: var(--muted); font-size: 10px; text-align: right; }
+    textarea { width: 100%; min-height: 138px; display: block; resize: vertical; background: #fbfcff; border: 1px solid var(--line); border-radius: 8px; padding: 15px 17px; color: var(--ink); font-size: 14px; line-height: 1.95; }
+    textarea::placeholder { color: #78859b; }
+    textarea:focus { border-color: #8c9eec; }
+    .draft-footer { display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: var(--muted); margin-top: 10px; }
+    .draft-footer p { margin: 0; }
+    .print-draft { display: none; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    .reference-answer { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; margin-top: 22px; overflow: clip; }
+    .answer-summary { display: flex; align-items: center; gap: 16px; padding: 23px 24px; }
+    .answer-summary:hover { background: #f9faff; }
+    .answer-badge { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--blue); background: var(--wash); font-size: 16px; font-weight: 500; }
+    .answer-summary h2 { font-size: 18px; font-weight: 600; margin: 0; }
+    .answer-summary-description { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
+    .disclosure-action { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-shrink: 0; color: var(--blue); font-size: 12px; }
+    .chevron { width: 15px; height: 15px; transition: transform .2s; }
+    details[open] > summary .chevron { transform: rotate(180deg); }
+    .answer-body { border-top: 1px solid var(--line); padding: 28px 28px 30px; }
+    .answer-source { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 10px; color: var(--muted); margin: 0 0 18px; }
+    .source-badge { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 9px; }
+    .answer-lead { background: #eff3ff; border-left: 3px solid var(--blue); padding: 20px 23px; border-radius: 0 8px 8px 0; margin: 0 0 28px; }
+    .answer-lead strong { display: block; font-size: 19px; line-height: 1.65; font-weight: 600; margin-bottom: 8px; }
+    .answer-lead p { margin: 0; font-size: 14px; line-height: 1.95; color: #536482; }
+    .answer-section + .answer-section { margin-top: 27px; }
+    .answer-section h3 { font-size: 17px; font-weight: 600; margin: 0 0 13px; }
+    .answer-section p { font-size: 14px; color: var(--muted); line-height: 1.95; margin: 0 0 17px; }
+    .answer-section strong { color: #344867; font-weight: 600; }
+    .answer-list { margin: 0; padding-left: 20px; display: grid; gap: 9px; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .answer-list code { font: .88em var(--mono); background: #eef2fa; color: #526893; padding: 2px 4px; border-radius: 3px; }
+    .answer-boundary { font-size: 12px; line-height: 1.9; color: #61718b; padding: 16px 18px; margin: 21px 0 0; border-radius: 7px; background: var(--bg); }
+    .references { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 17px; }
+    .references h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; }
+    .references a { display: block; font-size: 11px; line-height: 1.85; margin-top: 8px; overflow-wrap: anywhere; }
+    .source-note { color: var(--muted); font-size: 10px; margin: 15px 0 0; }
+    .followups { margin-top: 38px; }
+    .followups-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .followups-heading h2 { font-size: 21px; font-weight: 600; margin: 0; }
+    .followups-heading p { color: var(--muted); font-size: 11px; margin: 0; }
+    .followup { padding: 23px 0; border-bottom: 1px solid var(--line); }
+    .followup-label { font-size: 10px; font-weight: 500; letter-spacing: .04em; color: var(--muted); margin-bottom: 5px; }
+    .followup h3 { font-size: 17px; line-height: 1.75; font-weight: 550; margin: 0 0 10px; }
+    .followup-answer > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.8; color: var(--blue); padding: 3px 0; }
+    .followup-answer > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .followup-response { border-left: 2px solid #b8c6ef; padding: 16px 21px; margin-top: 13px; background: #edf1fa; border-radius: 0 7px 7px 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .response-label { color: var(--blue); font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .followup-response p { margin: 0 0 12px; }
+    .followup-response p:last-child { margin: 0; }
+    .comparison { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; margin: 15px 0; }
+    .comparison th, .comparison td { padding: 9px 11px; border-bottom: 1px solid #d7dfef; vertical-align: top; }
+    .comparison th { color: #4e6286; font-weight: 500; background: #e5ebf7; }
+    .comparison td:first-child { font-family: var(--display); font-weight: 600; color: #4e6286; }
+    .page-footer { padding: 24px 0 37px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--muted); }
+    .page-footer a { color: var(--muted); }
+    .noscript { font-size: 12px; color: var(--muted); padding: 12px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .lab{border:1px solid #dbe2f1;border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:var(--shadow)}.lab-task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fbfcff;border-bottom:1px solid var(--line);padding:16px 21px;font-size:11px}.task-text{display:flex;align-items:center;gap:10px;line-height:1.8}.task-label{flex-shrink:0;border:1px solid var(--line);background:white;border-radius:4px;font-size:9px;padding:1px 6px;color:var(--muted)}.demo-tag{font:9px var(--mono);color:#8994a8;white-space:nowrap}.lab-main{display:grid;grid-template-columns:1.13fr 1fr;min-height:268px}.loop-pane{padding:25px 21px 17px;display:flex;flex-direction:column;justify-content:center;position:relative}.loop-eyebrow{display:flex;align-items:center;gap:5px;font-size:9px;color:#8b96aa;margin-bottom:23px;letter-spacing:.04em}.loop-eyebrow .dot{width:5px;height:5px;background:#5e79e4;border-radius:50%}.nodes{display:flex;align-items:center;justify-content:space-between;gap:0}.node{padding:14px 5px 12px;flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);position:relative;transition:background .18s,border-color .18s,box-shadow .18s}.node:hover{background:#f7f9ff;border-color:#b9c7f2}.node[aria-pressed="true"]{border-color:#788eeb;background:#eff3ff;box-shadow:0 0 0 3px #4562de0b;color:var(--blue)}.node[data-stage="observation"][aria-pressed="true"]{background:var(--amber-wash);border-color:#cbaa76;color:var(--amber);box-shadow:0 0 0 3px #98632409}.node-icon{display:flex;align-items:center;justify-content:center;margin:0 auto 11px;width:29px;height:29px;color:currentColor}.node-icon .icon{width:25px;height:25px;stroke-width:1.45}.node-name{font:600 11px var(--display);display:block}.node-cn{font-size:10px;margin-top:3px;display:block}.node-connector{flex:0 0 24px;color:#b8c4dc;text-align:center;font-size:16px}.loop-back{height:45px;margin:0 12%;position:relative;color:#a2b2d8}.loop-back svg{width:100%;height:100%;display:block;overflow:visible}.loop-back span{position:absolute;top:19px;left:50%;transform:translateX(-50%);padding:0 6px;white-space:nowrap;font-size:8px;color:#8190af;background:white}.loop-exit{display:flex;justify-content:center;align-items:center;gap:8px;font-size:9px;color:#8c97aa;padding-top:7px}.final-pill{padding:3px 8px;border:1px solid var(--line);border-radius:4px;font:9px var(--mono);color:#6f7c92}.loop-pane.is-final .final-pill{background:var(--green-wash);color:var(--green);border-color:#b8d9cf}.trace-pane{background:#f7f9fd;border-left:1px solid var(--line);padding:24px;min-width:0;display:flex;flex-direction:column}.trace-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.trace-kind{font:10px var(--mono);letter-spacing:.08em;color:var(--blue)}.round-label{font-size:9px;color:var(--muted);background:#eaf0fa;padding:2px 7px;border-radius:4px}.trace-pane h3{font-size:16px;margin:0 0 9px;font-weight:600;line-height:1.5}.trace-content{font-size:14px;color:#606e86;line-height:1.9;margin:0;overflow-wrap:anywhere}.trace-code{background:#edf1f8;border-radius:7px;padding:13px;font:11px/1.85 var(--mono);color:#466090;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px}.trace-note{margin-top:auto;padding-top:17px;font-size:10px;color:#63728d;display:flex;align-items:flex-start;gap:6px;line-height:1.8}.trace-note .icon{width:12px;height:12px;margin-top:2px}.lab-controls{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);background:#fff}.scenario-switch{display:flex;background:#f1f4f9;border-radius:6px;padding:3px}.scenario-switch button{font-size:10px;border:0;background:transparent;border-radius:4px;padding:5px 9px;color:#7c879b;white-space:nowrap}.scenario-switch button[aria-pressed="true"]{background:white;color:var(--ink);box-shadow:0 1px 4px #202d4810}.trace-controls{display:flex;align-items:center;gap:8px}.step-count{font:9px var(--mono);color:#7a879e;white-space:nowrap;margin-right:4px}.icon-button{background:transparent;border:1px solid var(--line);border-radius:6px;display:inline-flex;justify-content:center;align-items:center;width:29px;height:29px;color:var(--muted)}.icon-button:hover{background:var(--wash)}.icon-button .icon{width:13px;height:13px}.lab-controls .button{font-size:10px;padding:6px 11px;border-radius:6px}.lab-caption{font-size:11px;line-height:1.9;color:#7c889e;margin:11px 3px 0}.lab-caption b{font-weight:500;color:#536683}
+
+    .lab { box-shadow: none; }
+    .lab-task { font-size: 11px; }
+    .lab-main { grid-template-columns: 1.07fr 1fr; }
+    .loop-pane { padding: 23px 17px 18px; }
+    .node-connector { flex-basis: 19px; }
+    .trace-pane { padding: 22px 21px; }
+    .trace-pane h4 { font-size: 15px; font-weight: 600; line-height: 1.65; margin: 0 0 10px; }
+    .trace-content { font-size: 13px; }
+    .lab-caption { margin-bottom: 0; }
+    @media (max-width: 700px) {
+      .page { padding: 0 22px; }
+      .page-header { padding: 21px 0 17px; }
+      .question { padding-top: 28px; }
+      h1 { font-size: 34px; letter-spacing: -.8px; margin: 15px 0; }
+      .question-instruction { font-size: 12px; margin-top: 19px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 22px 24px; }
+      .node-connector { flex-basis: 24px; }
+      .trace-pane { border-left: 0; border-top: 1px solid var(--line); min-height: 210px; }
+      .trace-content { font-size: 14px; }
+      .demo-tag { display: none; }
+      .lab-controls { padding: 12px; gap: 13px; flex-wrap: wrap; }
+      .scenario-switch button { font-size: 10px; padding: 5px 7px; }
+      .trace-controls { gap: 6px; }
+      .step-count { font-size: 8px; margin-right: 0; }
+      .lab-controls .button { padding: 6px 9px; font-size: 10px; }
+      .followups-heading p { font-size: 10px; }
+    }
+    @media (max-width: 460px) {
+      .page { padding: 0 19px; }
+      .page-id { font-size: 10px; }
+      .page-header .button { padding: 7px 11px; font-size: 11px; }
+      h1 { font-size: 31px; }
+      .question-label { font-size: 11px; }
+      .question-meta { font-size: 10px; }
+      .question { padding-bottom: 24px; }
+      .draft { padding: 18px 17px 13px; }
+      .draft-header { gap: 10px; }
+      .draft h2 { font-size: 16px; }
+      .draft-state { font-size: 9px; }
+      textarea { min-height: 159px; font-size: 16px; padding: 12px 13px; line-height: 1.85; }
+      textarea::placeholder { font-size: 13px; }
+      .draft-footer { font-size: 9px; }
+      .reference-answer { margin-top: 18px; }
+      .answer-summary { padding: 19px 17px; gap: 11px; }
+      .answer-badge { width: 31px; height: 31px; border-radius: 7px; font-size: 14px; }
+      .answer-summary h2 { font-size: 16px; }
+      .answer-summary-description { display: none; }
+      .disclosure-action { font-size: 11px; gap: 4px; }
+      .answer-body { padding: 22px 16px; }
+      .answer-source { font-size: 9px; gap: 7px; }
+      .answer-lead { padding: 16px; }
+      .answer-lead strong { font-size: 17px; }
+      .answer-lead p { font-size: 13px; }
+      .answer-section h3 { font-size: 16px; }
+      .answer-section p, .answer-list { font-size: 13px; }
+      .answer-list { padding-left: 18px; }
+      .answer-boundary { font-size: 11px; padding: 13px; }
+      .lab-task { padding: 12px; font-size: 10px; }
+      .task-text { align-items: flex-start; gap: 6px; }
+      .task-label { font-size: 8px; margin-top: 3px; }
+      .loop-pane { padding: 21px 12px 17px; }
+      .node-connector { flex-basis: 16px; }
+      .node-name { font-size: 10px; }
+      .trace-pane { padding: 19px 17px; }
+      .trace-note { font-size: 9px; }
+      .lab-controls { justify-content: flex-start; padding: 11px; }
+      .trace-controls { width: 100%; justify-content: flex-end; }
+      .trace-controls .step-count { margin-right: auto; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 31px; }
+      .followups-heading { padding-bottom: 13px; gap: 14px; }
+      .followups-heading h2 { font-size: 19px; }
+      .followups-heading p { font-size: 9px; }
+      .followup { padding: 20px 0; }
+      .followup h3 { font-size: 16px; line-height: 1.8; }
+      .followup-response { padding: 14px 15px; font-size: 13px; }
+      .comparison th, .comparison td { padding: 8px 6px; font-size: 11px; }
+      .comparison td:first-child { overflow-wrap: anywhere; }
+      .page-footer { font-size: 9px; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: white; font-size: 11px; }
+      .page { padding: 0; max-width: none; }
+      .page-header { padding: 0 0 12px; }
+      .page-header .button, .question-instruction, textarea, .draft-state, .draft-footer, .disclosure-action, .chevron, .answer-summary-description, .followup-answer > summary, .lab-controls, .trace-pane, .noscript, .page-footer { display: none !important; }
+      .question { padding: 20px 0; }
+      h1 { font-size: 29px; margin: 10px 0; }
+      .draft { padding: 15px 18px; margin-bottom: 18px; break-inside: avoid; }
+      .print-draft { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin: 10px 0 0; }
+      .reference-answer { border: 0; margin-top: 20px; overflow: visible; }
+      .answer-summary { padding: 0 0 14px; }
+      .answer-summary h2 { font-size: 19px; }
+      .answer-body { padding: 19px 0 0; }
+      .answer-lead, .answer-section, .references, .followup { break-inside: avoid; }
+      .answer-lead { padding: 13px 17px; }
+      .answer-section + .answer-section { margin-top: 20px; }
+      .answer-section h3 { font-size: 15px; }
+      .answer-list, .answer-section p { font-size: 12px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 20px 45px; }
+      .node { color: var(--ink) !important; background: white !important; border-color: var(--line) !important; box-shadow: none !important; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 26px; }
+      .followups-heading p { display: none; }
+      .followup { padding: 17px 0; }
+      .followup h3 { font-size: 14px; }
+      .followup-response { font-size: 12px; margin-top: 10px; padding: 12px 16px; }
+    }
+
+/* Markdown content shares the approved single-question layout. */
+.question-context { margin-top: 19px; font-size: 14px; color: var(--muted); line-height: 1.95; }
+.question-context > :first-child { margin-top: 0; }
+.question-context > :last-child { margin-bottom: 0; }
+h1.long-title { font-size: clamp(27px, 3.3vw, 36px); line-height: 1.65; }
+.prose { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.95; color: #53627a; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { color: var(--ink); font-weight: 600; line-height: 1.7; margin: 25px 0 12px; }
+.prose h2, .prose h3 { font-size: 18px; }
+.prose h4, .prose h5, .prose h6 { font-size: 16px; }
+.prose p { margin: 13px 0; }
+.prose strong { color: #344867; font-weight: 600; }
+.prose ul, .prose ol { padding-left: 24px; margin: 13px 0; }
+.prose li + li { margin-top: 5px; }
+.prose li > p { margin: 5px 0; }
+.prose code { font-family: var(--mono); font-size: .88em; background: #eef2fa; padding: 2px 5px; border-radius: 4px; color: #465d85; }
+.prose pre { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 18px; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fd; color: #435572; font: 12px/1.75 var(--mono); tab-size: 4; white-space: pre; overflow-wrap: normal; }
+.prose pre code { background: transparent; padding: 0; color: inherit; border-radius: 0; font: inherit; }
+.prose blockquote { padding: 11px 18px; border-left: 3px solid #aabbed; background: #f1f4fd; margin: 17px 0; border-radius: 0 6px 6px 0; }
+.prose blockquote p { margin: 4px 0; }
+.prose .table-wrap { max-width: 100%; overflow-x: auto; margin: 19px 0; border: 1px solid var(--line); border-radius: 7px; }
+.prose table { border-collapse: collapse; width: 100%; min-width: 430px; font-size: 12px; text-align: left; }
+.prose th, .prose td { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { background: #eff3fb; font-weight: 600; color: #455b7f; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose img { max-width: 100%; height: auto; display: block; margin: 19px auto; }
+.prose .diagram { margin: 21px 0; }
+.prose .diagram img { width: 100%; margin: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.prose details { border: 1px solid var(--line); border-radius: 8px; padding: 13px 17px; margin: 18px 0; }
+.prose details > summary { list-style: disclosure-closed; display: list-item; color: var(--blue); font-size: 12px; }
+.prose details[open] > summary { list-style: disclosure-open; margin-bottom: 15px; }
+.answer-version + .answer-version, .supplementary-section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 23px; }
+.answer-version h3.answer-author { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+.supplementary-section > h3 { font-size: 17px; font-weight: 600; margin: 0 0 14px; }
+.question-supplement { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+.missing-response { font-size: 12px; color: var(--muted); }
+.references-prose { font-size: 12px; }
+@media (max-width: 460px) {
+  .question-context, .prose { font-size: 13px; }
+  h1.long-title { font-size: 27px; }
+  .prose h2, .prose h3 { font-size: 16px; }
+  .prose h4, .prose h5, .prose h6 { font-size: 15px; }
+  .prose pre { padding: 13px; font-size: 11px; }
+  .prose details { padding: 12px; }
+  .prose ul, .prose ol { padding-left: 19px; }
+}
+@media print {
+  h1.long-title { font-size: 25px; }
+  .prose { font-size: 11px; }
+  .prose h2, .prose h3 { font-size: 15px; break-after: avoid; }
+  .prose pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8px; line-height: 1.5; }
+  .prose .table-wrap { overflow: visible; }
+  .prose table { min-width: 0; font-size: 9px; table-layout: fixed; }
+  .prose th, .prose td { padding: 6px 8px; overflow-wrap: anywhere; }
+  .prose pre code { overflow-wrap: anywhere; }
+  .prose img { max-height: 225mm; object-fit: contain; }
+  .prose .diagram { break-inside: avoid; }
+  .prose details { overflow: visible; }
+  .followup { break-inside: auto; }
+  .followup h3 { break-after: avoid; }
+}
+
+
+/* Large source images and diagrams remain readable without expanding the page. */
+.media-trigger { display: block; width: 100%; border: 0; background: transparent; padding: 0; text-align: center; cursor: zoom-in; }
+.media-trigger-label { display: block; font-size: 11px; color: var(--blue); margin: 8px 0 14px; }
+.prose .diagram .media-trigger img { max-height: 530px; object-fit: contain; width: 100%; }
+.media-dialog { width: min(1200px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+.media-dialog::backdrop { background: #25355d70; backdrop-filter: blur(3px); }
+.media-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 15px; border-bottom: 1px solid var(--line); }
+.media-dialog-header h2 { font-size: 14px; font-weight: 500; margin: 0; }
+.media-scroll { max-height: calc(100dvh - 116px); overflow: auto; overscroll-behavior: contain; padding: 20px; background: #fbfcff; }
+.media-scroll img { display: block; max-width: none; width: auto; height: auto; margin: 0 auto; background: white; }
+@media print { .media-dialog, .media-trigger-label { display: none !important; } .media-trigger { cursor: default; } .prose .diagram .media-trigger img { max-height: 210mm; } }
+
+.question-page-location { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.standalone-home { color: var(--muted); font-size: 11px; text-decoration: none; }
+.standalone-home:hover { color: var(--blue); }
+.embedded-question .standalone-home { display: none; }
+@media print { .standalone-home { display: none; } }
+
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-5 2 4 4 0 0 0-1 7 4 4 0 0 0 4 6 3 3 0 0 0 5 1V4a3 3 0 0 0-3 0Zm6 0a3 3 0 0 1 5 2 4 4 0 0 1 1 7 4 4 0 0 1-4 6 3 3 0 0 1-5 1M8 8a3 3 0 0 0 4 3m4-3a3 3 0 0 1-4 3M6 14a3 3 0 0 1 3 3m9-3a3 3 0 0 0-3 3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="m8 4-6 8 6 8m8-16 6 8-6 8M14 3l-4 18"/></symbol>
+    <symbol id="i-observe" viewBox="0 0 24 24"><path d="M3 5h18v13H3zM7 22h10M12 18v4m-5-12 3 3 7-7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></symbol>
+  </defs></svg>
+
+  <div class="page">
+    <header class="page-header">
+      <div class="question-page-location"><a class="standalone-home" href="index.html#home">← 学习主页</a><span class="page-id">LLM-0058</span></div>
+      <button type="button" class="button" id="print-page" title="打印题目、我的回答和全部参考答案"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>打印</button>
+    </header>
+    <main>
+      <section class="question" aria-labelledby="question-title">
+        <div class="question-label">题目</div>
+        <h1 id="question-title" class="long-title">大规模预训练数据工程演进（FineWeb / DCLM 抽取去重悖论、DoReMi / Data Mixing Laws 域配比优化与受限数据多轮尺度律）是如何协同突破脏语料稀释、最坏域劫持与独特词元枯竭瓶颈的？</h1>
+        <div class="question-meta"><span>大模型基础与原理</span><span class="meta-dot" aria-hidden="true"></span><span>困难</span><span class="meta-dot" aria-hidden="true"></span><span>工程师</span></div>
+<div class="question-context prose"><p>在万亿词元（Multi-Trillion-Token）大模型预训练与中训练（Mid-Training / Annealing）流水线中，团队常遇到三类反直觉的“数据工程陷阱”：（a）对横跨十余年的全量 Common Crawl 快照做了一次彻底的全局 MinHash 近重复去重，或者先做去重再跑启发式质量过滤，结果下游 MMLU / Core 分数反而显著低于按单快照独立去重；（b）直接把 280M 代理模型跑 <code>DoReMi</code>（Group DRO）学出的域权重拿去训练百亿主模型，发现高噪声脏网页域权重被一路顶满、代码与推理域被挤压；（c）当高质量独特词元（Unique Tokens）见顶时，不确定该继续扩参数量还是多训几个 Epoch，且未去重的语料让“4 Epoch 安全线”彻底失真。围绕从 <strong>WARC 正文重抽取与分布式 MinHash-LSH 去重边界（<code>FineWeb</code> &amp; <code>DataComp-LM</code>）$\to$ 代理模型域配比优化（<code>DoReMi</code>、<code>Data Mixing Laws</code> 与 <code>RegMix</code>）$\to$ 受限数据双衰减尺度律与退火配比（<code>Data-Constrained Scaling</code> &amp; <code>Annealing</code>）</strong> 的完整技术栈，请回答以下三个递进问题：</p>
+<ol>
+<li><strong>为什么 <code>DataComp-LM</code> 放弃 Common Crawl 预置 <code>WET</code> 纯文本而回退到 <code>WARC</code> 原始 HTML 重抽取？在分布式 <code>MinHash + LSH</code> 近重复去重中，<code>FineWeb</code> 为何发现“跨 96 个快照全局去重”反而不如“单快照独立去重”，且质量过滤必须置于签名聚类之前？</strong> 请推导 MinHash 估计 Jaccard 相似度的无偏性及 $b$ 桶 $r$ 行 LSH 的 S 型碰撞曲线 $P_{\text{cand}}(s) = 1 - (1 - s^r)^b$ 与陡峭拐点 $\tau \approx (1/b)^{1/r}$；结合 <code>huggingface/datatrove</code> 四阶段源码剖析传递性并查集（Transitive Union-Find）的桥接误合并与无质量偏序留根机制，解释全局去重如何逆向抬升早期快照中的一次性垃圾页占比。</li>
+<li><strong>在多源预训练域配比（Domain Mixing）中，<code>DoReMi</code> 的 Group DRO 在线镜像上升（Mirror Ascent）究竟在优化什么目标？为什么未清洗的高熵噪声域会劫持 <code>DoReMi</code>，而 <code>Data Mixing Laws</code> 与 <code>RegMix</code> 如何用离线小模型回归突破这一局限？</strong> 请结合 <code>sangmichaelxie/doremi</code> 源码写出相对参考模型的逐词元超额损失裁剪与域权重指数更新律，分析小模型向大模型迁移的目标错位；对比 Ye et al. 的指数交互混合定律 $L_i(\mathbf{r}) = c_i + k_i \exp(\sum_j t_{ij} r_j)$ 与 <code>RegMix</code> 的 Dirichlet 采样 + Top-$K$ 回归均值方案，说明如何识别域间协同（$t_{ij} &lt; 0$）与域间冲突（$t_{ij} &gt; 0$）。</li>
+<li><strong>当高质量独特词元 $U_D$ 受限时，Muennighoff et al. 的受限数据尺度律（Data-Constrained Scaling Laws）如何修正 Chinchilla 最优算力分配？为什么未去重的近似重复簇会让名义 Epoch 预算失真，以及主预训练末段的退火（Annealing）如何协同补齐推理能力？</strong> 请写出有效数据量 $D'$ 与有效参数量 $N'$ 的指数饱和公式及渐近上界 $U_D(1 + R_D^<em>)$，利用拟合半衰常数 $R_N^</em> \approx 5.31 &lt; R_D^* \approx 15.39$ 严格解释为何受限算力最优点会向“更小模型 + 更多轮次”偏移（以及为何 4 Epoch 经验律绝不可照搬至后训练 SFT/DPO）。</li>
+</ol>
+<p>本题由公开面试题/系统设计整理扩展改编，不是已核实的企业真题；不采信脱离具体条件的性能收益承诺。</p>
+</div>
+        <p class="question-instruction">先试着回答，再展开下方的参考答案。</p>
+      </section>
+      <section class="draft" aria-labelledby="draft-title">
+        <div class="draft-header"><h2 id="draft-title"><label for="my-answer">我的回答</label></h2><span class="draft-state" id="draft-state" role="status" aria-live="polite">尚未记录</span></div>
+        <textarea id="my-answer" aria-describedby="draft-hint" placeholder="写下你的回答，或先口述，再记录要点……" spellcheck="false"></textarea>
+        <div class="draft-footer"><p id="draft-hint">仅保存在当前浏览器，刷新后保留。</p><span id="word-count">0 字</span></div>
+        <p class="print-draft" id="print-draft"></p>
+      </section>
+      <noscript><p class="noscript">参考答案和追答可以直接展开。启用 JavaScript 后可自动保存回答和打印全部答案。</p></noscript>
+      <details class="reference-answer" id="reference-answer">
+        <summary class="answer-summary">
+          <span class="answer-badge" aria-hidden="true">答</span>
+          <div><h2>参考答案</h2><p class="answer-summary-description">先独立思考，再点开对照。</p></div>
+          <span class="disclosure-action"><span id="answer-toggle-label">展开答案</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </summary>
+        <div class="answer-body">
+<section class="answer-version"><p class="answer-source"><span class="source-badge">AI 参考答案</span><span>gemini-4-carbon</span><span>2026-12-23</span></p><div class="prose"><p><em><em>构建高质量万亿级预训练语料的核心，不是追求单一的“最高去重率”或“全自动黑盒配比”，而是打通抽取保真、局部去重拓扑、可解释域交互建模与有效词元预算核算的闭环：（1）在抽取与去重层（<code>DCLM</code> &amp; <code>FineWeb</code> / <code>datatrove</code>），Common Crawl 预置 <code>WET</code> 会破坏代码缩进、数学公式并混入侧栏导航，用 <code>Resiliparse</code> / <code>Trafilatura</code> 从 <code>WARC</code> HTML 重抽取可在固定过滤下直接抬升 Core 指标逾 <code>2.5</code> 个点；<code>FineWeb</code> 采用 5-gram 与 <code>14×8=112</code> 个梅森素数仿射哈希（LSH 拐点 $\tau = (1/14)^{1/8} \approx 0.719$），并证伪了“全局去重必然更优”的直觉——跨 96 个快照按时间迭代全局去重会删掉跨年反复被引用的常青优质教程（旧快照 <code>2013-48</code> 被删达 <code>90%</code>），导致幸存切片被一次性广告与乱码页主导；同时因并查集按集合大小/对序留根而不看文档质量，必须坚持“先质量过滤、后 MinHash 去重”，防止脏桥接页吞并优质簇后在后置过滤中整簇团灭；（2）在多域配比层，<code>DoReMi</code> 利用冻结参考模型计算非负超额损失 $\max(\ell_\theta - \ell_{\text{ref}}, 0)$ 并做对数空间镜像上升，本质优化最坏域遗憾（Minimax Excess Loss），一旦混入不可学习的随机模板噪声域便会持续误判为“欠拟合”而疯狂倾斜权重；<code>Data Mixing Laws</code> 用显式指数交互模型 $L_i(\mathbf{r}) = c_i + k_i \exp(\sum_j t_{ij} r_j)$ 刻画跨源促进与干扰，<code>RegMix</code> 则在 1M 极小代理上按令牌分布缩放的 Dirichlet 先验采样并用 LightGBM 预测全量 <code>Pile-CC</code> 验证损失（取 Top-100 均值鲁棒迁移），以不足 <code>1%</code> 算力避免最坏域劫持；（3）在受限词元与阶段演进层（<code>Datablations</code>），重复词元与过剩参数遵循双指数衰减 $D' = U_D + U_D R_D^<em>(1 - e^{-R_D/R_D^</em>})$，前 4 个 Epoch（$R_D=3$）保留超 <code>93%</code> 的新词元价值，但无穷重复严格受限于渐近天花板 $U_D(1 + R_D^<em>)$；由于过剩参数半衰期 $R_N^</em> \approx 5.31$ 远短于重复数据半衰期 $R_D^</em> \approx 15.39$，数据受限下的最优算力分配必须比无约束 Chinchilla 选更小的模型、训更多轮次，辅以末段线性降学习率的去污退火（Annealing）精准注入高质数学与代码能力。</em>*</p>
+<p>在展开数学推导与源码实现前，建议结合题库内已有相关题目串联完整训练与治理知识网：关于分词器（BPE）多语言词元膨胀、Scaling Laws 基础与涌现评测口径，请参阅 <a href="llm-0007-tokenization-bpe-budget.html">llm-0007</a> 与 <a href="llm-0011-scaling-data-emergence.html">llm-0011</a>；关于序列打包（BFD Packing / <code>cu_seqlens</code>）防止跨文档注意力污染及梯度累积损失归一化，请参阅 <a href="llm-0053-large-vocab-fused-ce-sequence-packing-ga.html">llm-0053</a>；关于强弱模型筛选合成数据、标注质量混合评估、抗泄漏基准去污及全链路数据删除血缘，请参阅 <a href="llm-0020-synthetic-data-difficulty-verification.html">llm-0020</a>、<a href="engineering-0007-annotation-quality-eval.html">engineering-0007</a>、<a href="engineering-0014-agent-benchmark-leakage-resistant-evaluation.html">engineering-0014</a> 与 <a href="engineering-0043-ai-data-deletion-lineage.html">engineering-0043</a>。</p>
+<hr />
+<h3 id="1-网页抽取保真与分布式近重复去重dclm--fineweb-源码级机制与全局去重悖论">1. 网页抽取保真与分布式近重复去重：<code>DCLM</code> / <code>FineWeb</code> 源码级机制与全局去重悖论</h3>
+<h4 id="11-为什么-wet-抽取缺陷不可逆warc-重抽取与分类器级联">1.1 为什么 <code>WET</code> 抽取缺陷不可逆？<code>WARC</code> 重抽取与分类器级联</h4>
+<p>许多早期开源语料（如 C4、RedPajama-v1）直接消费 Common Crawl 预生成的纯文本 <code>WET</code> 文件以节省解析 CPU。<code>DataComp-LM</code>（Li et al., NeurIPS 2024）在 2,000 亿文档（240T 词元）的对照实验中证明：<strong>正文抽取决定了下游数据清洗的不可逆上限</strong>——<code>WET</code> 采用粗糙的通用去标签规则，会抹平代码块的缩进层级、打碎表格与数学符号，并将边栏推荐与页脚版权混入正文；一旦代码或教程的结构在抽取期损毁，下游再强的质量分类器也只能将其当作低质碎文本丢弃。固定 RefinedWeb 启发式规则、仅改用 <code>Resiliparse</code>（较 <code>Trafilatura</code> 快约 <code>8x</code>）或 <code>Trafilatura(favour_precision=True)</code> 从原始 HTML（<code>WARC</code>）重新抽取，7B 模型在 Core 评测集上即稳定提升 <strong><code>+2.5</code> 个百分点以上</strong>。随后再用以指令/科普高质文本（如 <code>OpenHermes-2.5 + ELI5</code>）为正样本训练的轻量 <code>fastText</code> 分类器保留 Top-10%，或如 <code>FineWeb-Edu</code> 用大模型标注蒸馏线性教育分回归头筛选 1.3T 词元，才能在不破坏长尾符号结构的前提下提纯知识密度。</p>
+<h4 id="12-datatrove-四阶段-minhash-lsh-数学原理顺序铁律与全局去重劣化机理">1.2 <code>datatrove</code> 四阶段 MinHash-LSH 数学原理、顺序铁律与“全局去重劣化”机理</h4>
+<p>为在百亿文档上避免 $O(N^2)$ 两两比对，工业界标准采用 <strong>Shingling + 梅森素数仿射 MinHash + LSH 分桶 + 并查集传递聚类</strong>（核实自 <code>huggingface/datatrove</code> 的 <code>src/datatrove/pipeline/dedup/minhash.py</code> 与 <code>examples/fineweb.py</code>）：</p>
+<ul>
+<li><strong>无偏 Jaccard 估计与 S 型碰撞阈值</strong>：将归一化后的文本切为词级 $n$-gram 集合 $A, B$（<code>FineWeb</code> 取 <code>n_grams=5</code>），先用 64-bit <code>SHA-1</code> 映射至整数域，再通过 $K = b \times r$ 组双射线性同余置换 $\pi_k(x) = (a_k x + b_k) \bmod p$（其中 $p = 2^{61}-1$ 为梅森素数，$a_k \in [1, p-1], b_k \in [0, p-1]$）取集合最小值 $h_k(A) = \min_{x \in A}\pi_k(x)$。由均匀随机置换对称性，全集 $A \cup B$ 的最小哈希元素落入交集 $A \cap B$ 的概率精确等于 Jaccard 相似度：
+$$\Pr\big[h_k(A) = h_k(B)\big] = J(A, B) = \frac{|A \cap B|}{|A \cup B|}$$
+将 $K$ 个签名划分为 $b$ 个桶（Buckets/Bands）、每桶 $r$ 个哈希拼接为联合键。只要任意一个桶内 $r$ 个哈希全部相等（碰撞概率 $s^r$，其中 $s = J(A,B)$），文档对即进入重复边集，故进入候选对的总概率遵循经典 <strong>S 型门控曲线</strong>：
+$$P_{\text{cand}}(s) = 1 - \big(1 - s^r\big)^b, \qquad \tau_{\text{inflect}} \approx \left(\frac{1}{b}\right)^{1/r}$$
+对照 <code>FineWeb</code> 配置（$b = 14, r = 8, K = 112$）：拐点阈值位于 $\tau = (1/14)^{1/8} \approx \mathbf{0.7190}$；当低相似文档 $s = 0.30$ 时误召回概率仅为 $0.092%$，而当近重复文档 $s = 0.80$ 时捕获概率高达 $1 - (1 - 0.8^8)^{14} \approx \mathbf{92.35%}$。</li>
+<li><strong>工程铁律一：为什么质量过滤必须在 MinHash 之前执行？</strong> 对照 <code>datatrove</code> 四阶段实现（① <code>MinhashDedupSignature</code> 分桶排序写盘 $\to$ ② <code>MinhashDedupBuckets</code> 优先队列归并相邻相等签名并输出 <code>&lt;f1, d1, f2, d2&gt;</code> 边 $\to$ ③ <code>MinhashDedupCluster</code> 单机并查集传递闭包聚类 $\to$ ④ <code>MinhashDedupFilter</code> 仅保留每簇根节点），这里暗藏两个源码级陷阱：第一，<strong>传递性桥接（Transitive Bridging）</strong>——即使干净文档 $A$ 与 $C$ 互不相似，若某篇夹杂大量通用页脚模板的低质网页 $B$ 恰好在第 1 桶撞上 $A$、在第 9 桶撞上 $C$，并查集就会将 ${A, B, C}$ 合并为同一簇并只留 <strong>1 篇</strong>；第二，<strong>无质量偏序留根</strong>——<code>union(v_a, v_b)</code> 仅按连通分量大小与 <code>.dups</code> 遍历顺序选根，完全不比较文档质量分！若把 <code>Gopher/FineWebQualityFilter</code> 放在去重之后，一旦低质桥接页 $B$ 被选为簇根保留而优质副本 $A, C$ 被去重删光，紧接着的质量过滤又会把 $B$ 删掉，造成<strong>整簇优质语料全军覆没</strong>。先行过滤不仅保住留根质量，还能提前剪断海量模板桥接边。</li>
+<li><strong>工程铁律二：为什么 <code>FineWeb</code> 跨 96 个快照全局去重反而不如单快照独立去重？</strong> <code>FineWeb</code> 最初从最新快照 <code>2023-50</code> 倒序向最老快照 <code>2013-48</code> 做跨快照迭代全局 MinHash（将语料压至 4T 词元），结果训练出的模型远逊于 RefinedWeb。单独解剖 <code>2013-48</code> 快照发现：<strong>被全局去重保留下来的 <code>10%</code> 数据（31B 词元）训练出的模型，性能竟然显著差于被删掉的那 <code>90%</code> 数据（单独内部去重后 171B 词元）！</strong> 根源在于互联网抓取的生存偏差：能够跨越十年在几十个快照中反复存活的网页，恰恰是高权威文档、标准库教程与维基百科等优质内容；而只出现过一次的孤立网页则充斥着短命电商广告、SEO 关键词堆砌与动态时间戳垃圾页。全局去重将优质常青页面的自然频次硬削为 <code>1</code> 份，却将 96 个快照各自独有的一次性长尾垃圾 <code>100%</code> 保留并变相大幅上采样！改为<strong>每个快照内部独立执行 MinHash 去重</strong>（产出 15T 词元，消除单次抓取内上万规模的机器复制簇，同时保留跨时间窗的自然高质权重）后，下游基准全面反超。</li>
+</ul>
+<hr />
+<h3 id="2-多源域配比优化doremi-最坏域博弈陷阱-vs-data-mixing-laws-与-regmix-回归预测">2. 多源域配比优化：<code>DoReMi</code> 最坏域博弈陷阱 vs <code>Data Mixing Laws</code> 与 <code>RegMix</code> 回归预测</h3>
+<p>当清洗完网页、代码、数学、论文与书籍等 $M$ 个异构数据域后，如何确定训练混合权重 $\mathbf{r} = (r_1, \dots, r_M) \in \Delta^{M-1}$（满足 $\sum_{m=1}^M r_m = 1, r_m \ge 0$）？直接按磁盘剩余词元占比混合会让网页淹没高密度推理语料，而人工拍脑袋扫配比在大模型上算力不可承受。工业界演化出三代小代理引导范式：</p>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">配比优化范式与代表工作</th>
+<th style="text-align:left">代理信号与核心数学优化目标</th>
+<th style="text-align:center">小模型搜索开销</th>
+<th style="text-align:left">核心优势与线上失效边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>在线分布鲁棒重加权（<code>DoReMi</code>, Xie et al. 2023）</strong></td>
+<td style="text-align:left">训 1 个参考小模型 $\theta_{\text{ref}}$ + 1 个动态重加权代理 $\theta$，对正超额损失 $\lambda_m = \mathbb{E}[\max(\ell_\theta - \ell_{\text{ref}}, 0)]$ 做对数镜像上升</td>
+<td style="text-align:center"><strong><code>2</code> 次</strong>小模型训练（如 280M）</td>
+<td style="text-align:left">无需预设下游任务即可加速收敛（Pile 上 8B 达同精度快 <code>2.6x</code>）；<strong>极易被高熵脏网页域劫持</strong>，且最坏域目标不等价于目标任务最优</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>显式函数混合定律（<code>Data Mixing Laws</code>, Ye et al. 2024）</strong></td>
+<td style="text-align:left">在若干采样配比上训小模型，拟合跨源指数交互律 $L_i(\mathbf{r}) = c_i + k_i \exp(\sum_{j=1}^M t_{ij} r_j)$，嵌套步数/规模幂律外推</td>
+<td style="text-align:center"><strong><code>~10–30</code> 次</strong>小模型短跑</td>
+<td style="text-align:left">显式揭示跨源促进（$t_{ij}&lt;0$）与冲突（$t_{ij}&gt;0$），可针对任意目标验证集权重 $\sum_i w_i L_i(\mathbf{r})$ 精确求解</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>超微型回归仿真（<code>RegMix</code>, Liu et al. 2024）</strong></td>
+<td style="text-align:left">按可用词元缩放 Dirichlet 采样 512 组配比训 <code>1M</code> 超小模型（1B 词元），用 LightGBM 预测 <code>Pile-CC</code> 验证损失，百万次仿真取 Top-100 均值</td>
+<td style="text-align:center"><strong><code>&lt;1%</code></strong> 主训练 FLOPs（极低成本）</td>
+<td style="text-align:left">绕开显式函数形式假设，利用跨规模秩不变性（Rank Invariance）稳健防极值过拟合；仍依赖验证代理损失与下游任务的单调相关性</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="21-doremi-源码级更新机制与高熵噪声域劫持诊断">2.1 <code>DoReMi</code> 源码级更新机制与“高熵噪声域劫持”诊断</h4>
+<p>对照 <code>sangmichaelxie/doremi</code>（<code>doremi/trainer.py</code> L246-260 &amp; L330-355）源码，<code>DoReMi</code> 分三步运行：先在基线配比 $\mathbf{p}<em>{\text{base}}$ 上训出固定大小的参考模型 $\theta</em>{\text{ref}}$；再初始化同规模代理模型 $\theta_0$ 与域权重 $\boldsymbol{\alpha}<em>0$，在每步梯度累积结束时收集全卡逐词元交叉熵差值并裁剪负值（忽略已学得比参考模型更好的词元）：
+$$s</em>{t, m} = \frac{1}{|B_{t,m}|}\sum_{x \in B_{t,m}} \max!\big(\ell_\theta(x) - \ell_{\text{ref}}(x),; 0\big)$$
+随后在概率单纯形上执行带均匀探索下界 $\epsilon$（默认 $10^{-3}$）的 <strong>指数梯度 / 镜像上升（Entropic Mirror Ascent）</strong> 更新域权重，并以时间平均权重 $\bar{\boldsymbol{\alpha}} = \frac{1}{T}\sum_{t=1}^T \boldsymbol{\alpha}<em>t$ 作为最终大模型重采样配方：
+$$\tilde{\alpha}</em>{t, m} \propto \alpha_{t-1, m} \exp!\big(\eta \cdot s_{t, m}\big), \qquad \alpha_{t, m} = (1 - \epsilon)\frac{\tilde{\alpha}<em>{t, m}}{\sum</em>{j=1}^M \tilde{\alpha}_{t, j}} + \frac{\epsilon}{M}$$
+面试核心追问是：<strong>为什么不能把未经分域净化的语料直接喂给 <code>DoReMi</code>，也不能把代理权重原封不动照搬为最终生产配方？</strong></p>
+<ol>
+<li><strong>不可约噪声与参考失配导致的最坏域死锁</strong>：虽然理论上理想参考模型 $\ell_{\text{ref}}(x)$ 旨在扣除词元固有熵（Aleatoric Entropy），但在工程实践中，若某个脏网页域混有大量半随机爬虫碎片、UUID/哈希串或格式错乱表格，或者分域粒度过粗将高质技术帖与广告页混为一谈，小容量参考模型与动态代理在不同采样分布下对该域的拟合波动会使 $\max(\ell_\theta - \ell_{\text{ref}}, 0)$ 长期维持高位；Group DRO 的极小极大（Minimax）天性会不断将权重抽离早已被快速学懂的干净代码/百科域，倾注到永远降不下来的低质域上。</li>
+<li><strong>最坏域均衡 $\neq$ 核心下游能力最大化</strong>：<code>DoReMi</code> 旨在让所有域都不掉队，而真实旗舰模型往往要求在数学、代码、多语言与工具调用切片上定向拔尖；故工业界（如 AFM 2025 实践）仅在<strong>严格分域清洗后</strong>将 <code>DoReMi</code> 当作主预训练初值，并必须结合下游验证切片二次校准。</li>
+</ol>
+<h4 id="22-data-mixing-laws-指数交互矩阵与-regmix-秩不变回归">2.2 <code>Data Mixing Laws</code> 指数交互矩阵与 <code>RegMix</code> 秩不变回归</h4>
+<p>为摆脱最坏域假设并将目标直接锚定在开发者关心的验证域集合上，Ye et al.（ICLR 2025 / arXiv:2403.16952）发现第 $i$ 个验证域的交叉熵损失随训练配比 $\mathbf{r}$ 呈高度可预测的指数线性组合形式：
+$$L_i(\mathbf{r}) = c_i + k_i \exp!\left(\sum_{j=1}^M t_{ij} r_j\right)$$
+其中 $c_i &gt; 0$ 为仅调整数据配比无法消除的域不可约下界，$k_i &gt; 0$ 为尺度系数，而交互项 $t_{ij}$ 定量刻画了训练域 $j$ 对验证域 $i$ 的跨源迁移效应：<strong>$t_{ij} &lt; 0$ 代表正迁移协同</strong>（如对话数据促进通用网页理解、代码促进形式逻辑），<strong>$t_{ij} &gt; 0$ 代表负迁移干扰</strong>（如过量符号乱码损害散文流畅度）。在给定目标验证权重 $w_i$ 后，最小化显式聚合损失 $\min_{\mathbf{r} \in \Delta^{M-1}} \sum_i w_i L_i(\mathbf{r})$ 即可自动把对目标域全是正 $t_{ij}$ 的噪声源压至 $r_j = 0$，并利用步数与模型规模的嵌套幂律外推到大算力预算。<code>RegMix</code>（Liu et al., ICLR 2025）则进一步将代理模型缩至仅 <strong>1M 参数</strong>，以自然词元占比乘稀疏因子 $[0.1, 5.0]$ 作为 Dirichlet 参数 $\boldsymbol{\alpha}$ 采样 512 组覆盖边界又不超出真实库存上限的配比（防止给库存不足 <code>1%</code> 的小域开出 <code>60%</code> 权重导致严重过采样枯竭），拟合 <code>LightGBM</code> 预测与下游任务相关性最强的宽覆盖 <code>Pile-CC</code> 验证损失（与 HellaSwag 相关系数近 <code>1.0</code>，优于单调性失真的 WikiText），在百万候选仿真后取 <strong>Top-100 配比均值</strong>以消除回归树边界方差。</p>
+<hr />
+<h3 id="3-受限数据双衰减尺度律data-constrained-scaling-laws与末段退火annealing">3. 受限数据双衰减尺度律（Data-Constrained Scaling Laws）与末段退火（Annealing）</h3>
+<h4 id="31-重复词元与过剩参数的非对称半衰期r_n--r_d-如何改写最优算力分配">3.1 重复词元与过剩参数的非对称半衰期：$R_N^* &lt; R_D^*$ 如何改写最优算力分配？</h4>
+<p>标准 Chinchilla 定律 $L(N, D) = A / N^\alpha + B / D^\beta + E$ 默认训练词元 $D$ 全部来自未见过的新数据（1 Epoch），且无论可用独特数据量多寡，增加参数 $N$ 总能按固定幂次降低损失。然而在高质数学、许可书籍与小语种场景中，<strong>真正去重后的独特词元池 $U_D$ 是有硬上限的</strong>。Muennighoff et al.（<em>Scaling Data-Constrained Language Models</em>, NeurIPS 2023）对高达 9B 参数、900B 训练词元的 400 次实验拟合出了<strong>受限数据双衰减尺度律（Eq. 14 &amp; Eq. 17）</strong>：设总训练词元 $D = U_D(1 + R_D)$（即重复次数 $R_D = \text{Epochs} - 1$），对应单轮 Chinchilla 匹配参数上限 $U_N = \min{N_{\text{opt}}(U_D), N}$（在 C4 上 $U_N \approx 0.051 U_D$）及过剩参数倍数 $R_N = \max(N / U_N - 1, 0)$，有效数据量 $D'$ 与有效参数量 $N'$ 均遵循指数饱和衰减：
+$$D' = U_D + U_D R_D^* \Big(1 - e^{-R_D / R_D^<em>}\Big), \qquad N' = U_N + U_N R_N^</em> \Big(1 - e^{-R_N / R_N^*}\Big), \qquad L(U_N, U_D, R_N, R_D) = \frac{A}{(N')^\alpha} + \frac{B}{(D')^\beta} + E$$
+代入论文在 182 组受控运行上拟合出的精确参数（$A=521, B=1488, E=1.87, \alpha=\beta=0.353$，以及关键半衰常数 <em><em>$R_D^</em> = 15.3878$、$R_N^</em> = 5.3097$**），可以直接推导出三条决定百亿训练成败的定量工程准则：</p>
+<ol>
+<li><strong>“4 Epoch 无损区”与硬性有效词元天花板</strong>：当 $R_D \ll R_D^<em>$ 时，一阶泰勒展开给出 $D' \approx U_D(1 + R_D) = D$。具体到 <strong>4 个 Epoch（重复 $R_D = 3$ 次）</strong>，平均每个处理词元依然保留了 $\frac{D'}{4 U_D} = \frac{1 + 15.3878(1 - e^{-3/15.3878})}{4} \approx \mathbf{93.14%}$ 的新数据等效价值，验证损失与等量全新数据几乎无异；但当 $R_D \to \infty$ 时，无论再烧多少 GPU 小时重复遍历，$D'$ 永远无法突破严格渐近上界 $D'_{\max} = U_D(1 + R_D^</em>) \approx \mathbf{16.39,U_D}$！</li>
+<li><strong>为什么隐藏的近似重复簇会让“4 Epoch 预算”暗中崩塌？</strong> 公式中的 $U_D$ 必须是<strong>彻底去除精确与近似重复后的真实独特词元数</strong>。若原始语料标称 <code>400B</code> 词元却未做 MinHash 去重，内部平均转载簇大小达 $c_{\text{dup}} = 5$（真实独特词元仅 $U_{\text{true}} = 80\text{B}$），当你以为安全地训了 <code>4</code> 个名义 Epoch（共 <code>1600B</code> 词元，预期 $D' \approx 1490.3\text{B}$）时，模型实际上已经对同一批真实内容反复咀嚼了 <strong>$20$ 个真实 Epoch（$R_{\text{true}} = 19$）</strong>，真实有效数据量骤跌至 $952.9\text{B}$，不仅算力大幅贬值，还会严重污染近重复基准测试集。</li>
+<li><strong>为什么受限算力下应选“更小模型 + 更多轮次”？</strong> 注意到两个半衰常数的显著非对称性：<strong>$R_N^* (5.31) &lt; R_D^* (15.39)$</strong>——在固定独特词元池 $U_D$ 上盲目堆砌超出 $U_N$ 的过剩参数，其边际收益衰减速度是重复遍历数据的近 <strong><code>2.9</code> 倍</strong>（多出来的参数没有新模式可学，只会加速死记硬背同一批样本）！因此当算力预算 $C \approx 6ND$ 超过单轮 Chinchilla 点时，受限最优轨迹会显著向**压低参数量 $N$、适度增加训练轮次（Epochs）**方向偏折（例如在 $U_D=100\text{B}$、$36\times$ 基础算力下，无约束 Chinchilla 盲目指向 <code>30.60B @ 6.00 Epochs</code>，而受限双衰减最优点收敛于更紧凑的 <code>23.97B @ 7.66 Epochs</code>）。同时切记：<strong>4 Epoch 经验律仅适用于百亿词元级自监督预训练</strong>，后训练 SFT / DPO 样本量小且监督信号极强，重复十余轮会迅速触发灾难性模板背诵与分布坍缩。</li>
+</ol>
+<h4 id="32-主预训练末段退火mid-training--annealing能力注入与低成本数据源探针">3.2 主预训练末段退火（Mid-Training / Annealing）：能力注入与低成本数据源探针</h4>
+<p>即便全程按合理配比训练，早期大步长高学习率阶段仍以广泛吸收通用世界知识为主。以 <code>Llama 3</code>（Dubey et al., 2024）与 <code>AFM</code> 为代表的现代流水线将预训练末尾切出独立的<strong>退火阶段（Annealing，如 Llama 3 405B 最后 <code>40M</code> 词元或中训练最后数千亿词元）</strong>：一方面将学习率线性衰减至 <code>0</code>，另一方面<strong>剧烈切换数据混合分布</strong>（如 Llama 3 退火配比切至 <code>50%</code> 高质通用 + <code>25%</code> 数学推理 + <code>17%</code> 代码 + <code>8%</code> 多语言，对高价值小域局部多轮上采样，但<strong>严禁混入 GSM8K / MATH 等评测集对应的同源训练集刷分</strong>）。工程上，退火还提供了一个极高性价比的<strong>新数据源快速评估探针（Annealing Data Probe）</strong>：无需从零重训几万亿词元，只需从主预训练末段同一 Checkpoint 分叉出短程退火（混入 <code>10%~30%</code> 待测新清洗语料 vs 纯基线退火），即可在低噪声零学习率终点高灵敏度地测出新语料对推理与长上下文切片的真实净增益。</p>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">万亿词元预训练数据工程全栈闭环（Extraction → Per-Snapshot Dedup → Domain Mixing → Constrained Scaling）：
+
+  [Common Crawl 原始 HTML (WARC) + 代码/数学/书籍多源库]
+         │
+         ▼  1. 结构保真抽取与前置质量过滤 (DCLM &amp; FineWeb Stage 0)
+  ┌───────────────────────────────────────────────────────────────────────────┐
+  │ • 弃用破坏缩进与公式的预置 WET，用 Resiliparse / Trafilatura 重抽 HTML   │
+  │ • 质量过滤必须在 MinHash 前执行！剪断通用页脚桥接边，防低质簇根连坐团灭   │
+  └────────────────────────────────────┬──────────────────────────────────────┘
+                                       ▼
+            2. 快照内独立 MinHash-LSH 去重 (datatrove 14×8 Mersenne Pipeline)
+  ┌───────────────────────────────────────────────────────────────────────────┐
+  │ • 5-gram SHA1 → (a·x+b) mod (2^61-1) → b=14, r=8 (拐点 τ≈0.719, P_0.8≈92%)│
+  │ • 按单快照独立去重而非跨 96 快照全局去重，保护跨年常青高质页不被垃圾稀释  │
+  └────────────────────────────────────┬──────────────────────────────────────┘
+                                       ▼
+            3. 代理模型域配比寻优与双衰减算力/退火调度 (Mixing &amp; Scaling Layer)
+  ┌───────────────────────────────────────────────────────────────────────────┐
+  │ • 先洗净高熵脏域防 DoReMi 镜像上升死锁；用 Mixing Laws / RegMix 回归定配比│
+  │ • 核算去重后真 U_D：因 R_N*(5.31) &lt; R_D*(15.39)，受限算力选更小 N + 多轮次│
+  │ • 末段线性降 LR 退火（Annealing）定向抬升去污数学/代码占比并兼作数据探针  │
+  └───────────────────────────────────────────────────────────────────────────┘
+</code></pre>
+<hr />
+<h3 id="4-可运行-python-3-标准库仿真minhash-lsh-门控与全局去重悖论doremi-vs-mixing-laws-及受限数据尺度律验证">4. 可运行 Python 3 标准库仿真：MinHash-LSH 门控与全局去重悖论、<code>DoReMi</code> vs <code>Mixing Laws</code> 及受限数据尺度律验证</h3>
+<p>下面的纯 Python 3 标准库脚本（仅依赖 <code>hashlib</code>、<code>math</code>、<code>random</code>、<code>typing</code>）对上述三大核心定理与源码契约进行端到端数值验证：（1）复现 <code>datatrove</code> / <code>FineWeb</code> 的 <code>14×8</code> 梅森素数仿射 MinHash 无偏估计与 LSH 拐点 $\tau = (1/14)^{1/8} \approx 0.7190$，验证“先去重后过滤”因低质桥接页当选并查集簇根导致整簇归零（<code>0</code> vs <code>2</code> 存活），以及跨 20 个快照全局去重稀释常青高质网页（均质 <code>0.445 -&gt; 0.264</code>）；（2）复现 <code>DoReMi</code> 镜像上升被高熵不可约噪声域劫持（抢走 <code>79.1%</code> 权重、目标验证损失劣化至 <code>2.1654</code>），对比 <code>Data Mixing Laws</code> 指数交互模型将噪声源精确清零并寻得最优配比（验证损失降至 <code>1.3960</code>）；（3）代入 Muennighoff et al. 精确拟合参数（$R_D^* = 15.3878, R_N^* = 5.3097$），验证 4 Epoch 保留 <code>93.1%</code> 词元价值、未去重 <code>5x</code> 簇导致真实有效数据量腰斩（<code>1490.3B -&gt; 952.9B</code>），以及 $36\times$ 受限算力下最优模型规模从无约束 Chinchilla 的 <code>30.60B @ 6.00ep</code> 偏移至 <code>23.97B @ 7.66ep</code>：</p>
+<pre tabindex="0" aria-label="python代码或示意图"><code class="language-python">import hashlib
+import math
+import random
+from typing import Dict, List, Tuple
+
+
+def verify_minhash_lsh_and_fineweb_scope() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Verify datatrove/FineWeb MinHash LSH S-curve, transitive bridge clustering, and global vs per-dump quality.&quot;&quot;&quot;
+    # 1) FineWeb / datatrove MinhashConfig: b=14 buckets, r=8 hashes/bucket (112 total), Mersenne prime 2^61 - 1
+    b_bands, r_rows = 14, 8
+    s_curve = lambda s: 1.0 - (1.0 - s**r_rows) ** b_bands
+    inflection_tau = (1.0 / b_bands) ** (1.0 / r_rows)  # (1/14)^(1/8) = 0.719008...
+    p_at_030 = s_curve(0.30)
+    p_at_075 = s_curve(0.75)
+    p_at_080 = s_curve(0.80)  # datatrove docstring: 1-(1-0.8^8)^14 = 0.923548 (~0.924)
+
+    # Verify MinHash unbiased Jaccard estimator: hash shingles with 64-bit SHA1 first (as in datatrove),
+    # then apply bijective Mersenne affine permutations (a*x + b) mod (2^61 - 1)
+    mersenne_p = (1 &lt;&lt; 61) - 1
+    rng = random.Random(20261223)
+    num_hashes = b_bands * r_rows
+    a_params = [rng.randint(1, mersenne_p - 1) for _ in range(num_hashes)]
+    b_params = [rng.randint(0, mersenne_p - 1) for _ in range(num_hashes)]
+
+    def sha1_u61(idx: int) -&gt; int:
+        return int.from_bytes(hashlib.sha1(f&quot;5gram_{idx}&quot;.encode()).digest()[:8], &quot;little&quot;) &amp; mersenne_p
+
+    set_a = {sha1_u61(i) for i in range(0, 100)}
+    set_b = {sha1_u61(i) for i in range(20, 120)}  # 80 overlap / 120 union -&gt; exact Jaccard = 2/3
+    j_exact = len(set_a &amp; set_b) / len(set_a | set_b)
+    sig_a = [min((a * x + b) % mersenne_p for x in set_a) for a, b in zip(a_params, b_params)]
+    sig_b = [min((a * x + b) % mersenne_p for x in set_b) for a, b in zip(a_params, b_params)]
+    j_est = sum(1 for ha, hb in zip(sig_a, sig_b) if ha == hb) / num_hashes
+
+    # 2) Transitive Union-Find false-merge bridge + why quality filtering MUST precede MinHash (datatrove docstring)
+    # Doc0 (clean tutorial, qual=0.92), Doc1 (noisy boilerplate bridge, qual=0.15) shares bands with Doc0 &amp; Doc2,
+    # Doc2 (clean reference, qual=0.88). If Filter runs AFTER Dedup and Union-Find root is Doc1, entire cluster dies!
+    docs = [(0, 0.92), (1, 0.15), (2, 0.88)]
+    edges_raw = [(1, 0), (1, 2)]
+
+    def uf_keep_roots(doc_ids: List[int], pairs: List[Tuple[int, int]]) -&gt; List[int]:
+        parent = {d: d for d in doc_ids}
+        size = {d: 1 for d in doc_ids}
+
+        def find(x: int) -&gt; int:
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+
+        for u, v in pairs:
+            if u in parent and v in parent:
+                ru, rv = find(u), find(v)
+                if ru != rv:
+                    if size[ru] &lt; size[rv]:
+                        ru, rv = rv, ru
+                    parent[rv] = ru
+                    size[ru] += size[rv]
+        return sorted({find(d) for d in doc_ids})
+
+    kept_dedup_first = [d for d in uf_keep_roots([0, 1, 2], edges_raw) if dict(docs)[d] &gt;= 0.50]
+    clean_ids = [d for d, q in docs if q &gt;= 0.50]
+    kept_filter_first = uf_keep_roots(clean_ids, edges_raw)
+
+    # 3) FineWeb Global vs Per-Snapshot Dedup paradox across K=20 snapshots:
+    # Suppose each snapshot has 30 evergreen high-quality pages (q=0.90, recurring across all 20 dumps)
+    # and 70 ephemeral one-off low-quality ads/spam pages (q=0.25, unique to each dump).
+    k_dumps = 20
+    evergreen_per_dump, ephemeral_per_dump = 30, 70
+    q_high, q_low = 0.90, 0.25
+    per_dump_avg_q = (k_dumps * evergreen_per_dump * q_high + k_dumps * ephemeral_per_dump * q_low) / (
+        k_dumps * (evergreen_per_dump + ephemeral_per_dump)
+    )
+    global_kept_high = evergreen_per_dump * 1
+    global_kept_low = ephemeral_per_dump * k_dumps
+    global_avg_q = (global_kept_high * q_high + global_kept_low * q_low) / (global_kept_high + global_kept_low)
+
+    return {
+        &quot;tau&quot;: inflection_tau,
+        &quot;p_030&quot;: p_at_030,
+        &quot;p_075&quot;: p_at_075,
+        &quot;p_080&quot;: p_at_080,
+        &quot;j_err&quot;: abs(j_est - j_exact),
+        &quot;survivors_dedup_first&quot;: float(len(kept_dedup_first)),
+        &quot;survivors_filter_first&quot;: float(len(kept_filter_first)),
+        &quot;per_dump_avg_q&quot;: per_dump_avg_q,
+        &quot;global_avg_q&quot;: global_avg_q,
+    }
+
+
+def verify_doremi_and_data_mixing_laws() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Verify DoReMi Group-DRO mirror ascent pathology on noisy domain vs Data Mixing Laws optimization.&quot;&quot;&quot;
+    # 1) DoReMi (Xie et al., 2023; doremi/trainer.py L252-260):
+    # Domains: 0=Clean_Code_Math, 1=Curated_Web, 2=High_Entropy_Noisy_Boilerplate
+    # Noisy domain 2 has high unlearnable variation relative to a weak ref -&gt; persistent positive excess loss 0.38!
+    alpha = [1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0]
+    eta, eps = 1.0, 1e-3
+    hist = [[w] for w in alpha]
+    for step in range(1, 31):
+        excess = [
+            max(0.0, 0.55 * math.exp(-0.18 * step)),
+            max(0.0, 0.30 * math.exp(-0.12 * step)),
+            0.38,
+        ]
+        log_w = [math.log(alpha[i]) + eta * excess[i] for i in range(3)]
+        m_log = max(log_w)
+        lse = m_log + math.log(sum(math.exp(v - m_log) for v in log_w))
+        alpha = [(1.0 - eps) * math.exp(log_w[i] - lse) + eps / 3.0 for i in range(3)]
+        for i in range(3):
+            hist[i].append(alpha[i])
+
+    doremi_avg_w = [sum(h) / len(h) for h in hist]
+
+    # 2) Data Mixing Laws (Ye et al., 2024 Eq. 7): L_i(r) = c_i + k_i * exp(sum_j t_ij * r_j)
+    c = [0.80, 1.10, 2.60]
+    k = [1.20, 1.00, 0.90]
+    t_mat = [
+        [-1.80, -0.25, +0.45],  # Code/Math: helped by Code/Math &amp; Web, hurt by Noisy_Boilerplate
+        [-0.35, -1.30, +0.30],  # Curated_Web: helped by Web &amp; Code/Math, hurt by Noisy_Boilerplate
+        [+0.10, -0.10, -0.15],
+    ]
+    val_weights = [0.45, 0.55, 0.0]
+
+    def target_val_loss(r: List[float]) -&gt; float:
+        total = 0.0
+        for i in range(3):
+            if val_weights[i] &gt; 0:
+                lin = sum(t_mat[i][j] * r[j] for j in range(3))
+                total += val_weights[i] * (c[i] + k[i] * math.exp(lin))
+        return total
+
+    loss_uniform = target_val_loss([1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0])
+    loss_doremi_noisy = target_val_loss(doremi_avg_w)
+
+    best_r = [1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0]
+    best_loss = float(&quot;inf&quot;)
+    for i0 in range(101):
+        for i1 in range(101 - i0):
+            r_cand = [i0 / 100.0, i1 / 100.0, (100 - i0 - i1) / 100.0]
+            val_l = target_val_loss(r_cand)
+            if val_l &lt; best_loss:
+                best_loss = val_l
+                best_r = r_cand
+
+    return {
+        &quot;doremi_noisy_weight&quot;: doremi_avg_w[2],
+        &quot;loss_uniform&quot;: loss_uniform,
+        &quot;loss_doremi_noisy&quot;: loss_doremi_noisy,
+        &quot;loss_mixlaw_opt&quot;: best_loss,
+        &quot;opt_r_code&quot;: best_r[0],
+        &quot;opt_r_web&quot;: best_r[1],
+        &quot;opt_r_noisy&quot;: best_r[2],
+    }
+
+
+def verify_data_constrained_scaling_and_dup_inflation() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Verify Muennighoff et al. (2023) Eq. 14/17 effective decay, compute shift, and hidden-dup epoch trap.&quot;&quot;&quot;
+    # Exact learned constants from Muennighoff et al. (NeurIPS 2023, Table 1 &amp; Eq. 17):
+    rd_star, rn_star = 15.3878, 5.3097
+    alpha_c, beta_c = 0.353, 0.353
+    a_coef, b_coef, e_irr = 521.0, 1488.0, 1.87
+
+    def eff_units(u: float, r_rep: float, r_star: float) -&gt; float:
+        if r_rep &lt;= 0.0:
+            return u
+        return u + u * r_star * (1.0 - math.exp(-r_rep / r_star))
+
+    # 1) Value retention at 4 epochs (R_D = 3 repeats) vs 64 epochs (R_D = 63) vs infinite-epoch ceiling
+    u_d_b = 100.0  # in billions (100B unique tokens)
+    d_eff_4ep = eff_units(u_d_b, r_rep=3.0, r_star=rd_star)  # 4 epochs -&gt; D = 400B
+    retention_4ep = d_eff_4ep / (4.0 * u_d_b)  # ~0.931 (&gt;93% of fresh-token value!)
+    d_eff_64ep = eff_units(u_d_b, r_rep=63.0, r_star=rd_star)
+    d_eff_asymp = u_d_b * (1.0 + rd_star)  # strict ceiling: 16.3878 * U_D = 1638.8B
+
+    # 2) Hidden near-duplicate inflation trap:
+    # Raw corpus claims &quot;400B tokens&quot; trained for 4 nominal epochs (D = 1600B), believing D&#x27; = 1490.3B.
+    # If average near-dup cluster size is c_dup = 5 -&gt; true unique U_true = 80B, true epochs = 20 (R_true = 19),
+    # slashing true effective tokens down to 952.9B (a 36% loss of effective data)!
+    d_eff_naive_belief = eff_units(400.0, r_rep=3.0, r_star=rd_star)
+    d_eff_true_with_dups = eff_units(80.0, r_rep=19.0, r_star=rd_star)
+
+    # 3) Compute-optimal allocation shift under fixed U_D = 100B (U_N_cap = 0.051 * U_D = 5.10B) and 36x compute:
+    # Because R_N* (5.31) &lt; R_D* (15.39), excess parameters decay ~2.9x faster than repeated tokens!
+    u_d = 100e9
+    u_n_cap = u_d * 0.051  # 5.10B
+
+    def dc_loss_eq17(n: float, d: float) -&gt; float:
+        un = min(u_n_cap, n)
+        ud = min(u_d, d)
+        rn = max(0.0, (n / un) - 1.0)
+        rd = max(0.0, (d / ud) - 1.0)
+        np = eff_units(un, rn, rn_star)
+        dp = eff_units(ud, rd, rd_star)
+        return a_coef / (np**alpha_c) + b_coef / (dp**beta_c) + e_irr
+
+    mult = 36.0
+    nd_tot = (u_n_cap * u_d) * mult
+    n_chin = u_n_cap * math.sqrt(mult)  # 30.60B @ 6.00 epochs
+    d_chin = u_d * math.sqrt(mult)
+    loss_chin = dc_loss_eq17(n_chin, d_chin)
+
+    best_n, best_loss = n_chin, loss_chin
+    for i in range(10, 400):
+        nc = u_n_cap * (i / 20.0)
+        dc = nd_tot / nc
+        lv = dc_loss_eq17(nc, dc)
+        if lv &lt; best_loss:
+            best_loss = lv
+            best_n = nc
+
+    return {
+        &quot;retention_4ep&quot;: retention_4ep,
+        &quot;d_eff_4ep&quot;: d_eff_4ep,
+        &quot;d_eff_64ep&quot;: d_eff_64ep,
+        &quot;d_eff_asymp&quot;: d_eff_asymp,
+        &quot;d_eff_naive&quot;: d_eff_naive_belief,
+        &quot;d_eff_true_dups&quot;: d_eff_true_with_dups,
+        &quot;n_chinchilla_b&quot;: n_chin / 1e9,
+        &quot;best_n_dc_b&quot;: best_n / 1e9,
+        &quot;epochs_dc&quot;: (nd_tot / best_n) / u_d,
+        &quot;loss_chin&quot;: loss_chin,
+        &quot;best_loss_dc&quot;: best_loss,
+    }
+
+
+if __name__ == &quot;__main__&quot;:
+    mh = verify_minhash_lsh_and_fineweb_scope()
+    assert abs(mh[&quot;tau&quot;] - 0.719008) &lt; 1e-5 and mh[&quot;p_030&quot;] &lt; 0.002 and abs(mh[&quot;p_080&quot;] - 0.923548) &lt; 1e-5
+    assert mh[&quot;j_err&quot;] &lt; 0.05
+    assert mh[&quot;survivors_dedup_first&quot;] == 0.0 and mh[&quot;survivors_filter_first&quot;] == 2.0
+    assert mh[&quot;per_dump_avg_q&quot;] &gt; mh[&quot;global_avg_q&quot;] + 0.14, &quot;Global dedup across crawls dilutes evergreen high-quality share!&quot;
+
+    dm = verify_doremi_and_data_mixing_laws()
+    assert dm[&quot;doremi_noisy_weight&quot;] &gt; 0.75, &quot;Unfiltered high-entropy noisy domain hijacks DoReMi Group-DRO weights!&quot;
+    assert dm[&quot;loss_doremi_noisy&quot;] &gt; dm[&quot;loss_uniform&quot;] &gt; dm[&quot;loss_mixlaw_opt&quot;]
+    assert dm[&quot;opt_r_noisy&quot;] == 0.0 and dm[&quot;opt_r_code&quot;] &gt; 0.50
+
+    dc = verify_data_constrained_scaling_and_dup_inflation()
+    assert dc[&quot;retention_4ep&quot;] &gt; 0.93 and dc[&quot;d_eff_64ep&quot;] &lt; dc[&quot;d_eff_asymp&quot;]
+    assert dc[&quot;d_eff_true_dups&quot;] &lt; 0.65 * dc[&quot;d_eff_naive&quot;], &quot;Undeduplicated 5x clusters slash true effective tokens by &gt;35%!&quot;
+    assert dc[&quot;best_n_dc_b&quot;] &lt; dc[&quot;n_chinchilla_b&quot;] and dc[&quot;best_loss_dc&quot;] &lt; dc[&quot;loss_chin&quot;]
+
+    print(
+        f&quot;[MinHash &amp; FineWeb] tau=(1/14)^(1/8)={mh[&#x27;tau&#x27;]:.4f}, P(s=0.30)={mh[&#x27;p_030&#x27;]:.4f}, P(s=0.80)={mh[&#x27;p_080&#x27;]:.4f}; &quot;
+        f&quot;Bridge_Survivors(dedup_first={int(mh[&#x27;survivors_dedup_first&#x27;])} vs filter_first={int(mh[&#x27;survivors_filter_first&#x27;])}); &quot;
+        f&quot;AvgQuality(per_dump={mh[&#x27;per_dump_avg_q&#x27;]:.3f} vs global_dedup={mh[&#x27;global_avg_q&#x27;]:.3f})&quot;
+    )
+    print(
+        f&quot;[DoReMi vs MixingLaws] NoisyDomain_DRO_weight={dm[&#x27;doremi_noisy_weight&#x27;]:.3f}; &quot;
+        f&quot;TargetValLoss: DoReMi_noisy={dm[&#x27;loss_doremi_noisy&#x27;]:.4f} &gt; Uniform={dm[&#x27;loss_uniform&#x27;]:.4f} &gt; &quot;
+        f&quot;MixLaw_Opt={dm[&#x27;loss_mixlaw_opt&#x27;]:.4f} (opt_r=[{dm[&#x27;opt_r_code&#x27;]:.2f}, {dm[&#x27;opt_r_web&#x27;]:.2f}, {dm[&#x27;opt_r_noisy&#x27;]:.2f}])&quot;
+    )
+    print(
+        f&quot;[Data-Constrained Scaling] 4ep_retention={dc[&#x27;retention_4ep&#x27;]:.3f} (D&#x27;_64ep={dc[&#x27;d_eff_64ep&#x27;]:.1f}B &lt; asymp={dc[&#x27;d_eff_asymp&#x27;]:.1f}B); &quot;
+        f&quot;DupTrap_D&#x27;(nominal_4ep={dc[&#x27;d_eff_naive&#x27;]:.1f}B vs true_20ep={dc[&#x27;d_eff_true_dups&#x27;]:.1f}B); &quot;
+        f&quot;OptModel(Chinchilla={dc[&#x27;n_chinchilla_b&#x27;]:.2f}B@6.00ep -&gt; DC_Opt={dc[&#x27;best_n_dc_b&#x27;]:.2f}B@{dc[&#x27;epochs_dc&#x27;]:.2f}ep)&quot;
+    )
+</code></pre>
+<p>运行输出：</p>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">[MinHash &amp; FineWeb] tau=(1/14)^(1/8)=0.7190, P(s=0.30)=0.0009, P(s=0.80)=0.9235; Bridge_Survivors(dedup_first=0 vs filter_first=2); AvgQuality(per_dump=0.445 vs global_dedup=0.264)
+[DoReMi vs MixingLaws] NoisyDomain_DRO_weight=0.791; TargetValLoss: DoReMi_noisy=2.1654 &gt; Uniform=1.6325 &gt; MixLaw_Opt=1.3960 (opt_r=[0.61, 0.39, 0.00])
+[Data-Constrained Scaling] 4ep_retention=0.931 (D&#x27;_64ep=1613.1B &lt; asymp=1638.8B); DupTrap_D&#x27;(nominal_4ep=1490.3B vs true_20ep=952.9B); OptModel(Chinchilla=30.60B@6.00ep -&gt; DC_Opt=23.97B@7.66ep)
+</code></pre>
+</div></section>
+
+<section class="supplementary-section"><h3>常见误区</h3><div class="prose"><ul>
+<li><strong>误区一：认为预训练语料去重越彻底越好（跨全量历史快照做一次全局 MinHash 必然优于单快照去重），或者认为去重和质量过滤谁先谁后结果一样</strong>。<code>FineWeb</code> 实证表明跨 96 个快照全局去重会把跨年存活的常青优质教程削成单份，反而让旧快照中一次性出现的低质广告页占比飙升；而 <code>datatrove</code> 并查集聚类不按质量选根，若将质量过滤放在 MinHash 之后，低质模板桥接页一旦当选簇根又被后置过滤器剔除，会连带误杀整簇优质文档。</li>
+<li><strong>误区二：认为无需先清洗脏数据，直接跑一遍 <code>DoReMi</code>（Group DRO）就能自动把垃圾网页权重降为 <code>0</code> 并直接拿去训大模型</strong>。<code>DoReMi</code> 最大化的是相对参考模型的正超额损失 $\max(\ell_\theta - \ell_{\text{ref}}, 0)$；未过滤的随机爬虫噪声或混杂垃圾域因损失迟迟无法收敛，反而会被 Group DRO 当作“最难学懂的弱势域”持续追投权重（最坏域劫持），因此必须先做分域清洗，或改用面向目标验证集优化的 <code>Data Mixing Laws</code> / <code>RegMix</code>。</li>
+<li><strong>误区三：认为“重复训练 4 个 Epoch 无损”是一条与去重状态和训练阶段无关的普适常数，或者在独特数据不足时仍按标准 Chinchilla 比例同步放大模型参数量</strong>。Muennighoff et al. 的 4 Epoch 近似无损结论严格建立在<strong>彻底去重后的真实独特词元 $U_D$</strong> 与<strong>自监督预训练阶段</strong>之上——未去重的 <code>5x</code> 转载簇会把名义 4 Epoch 暗中放大为真实 20 Epoch，后训练 SFT/DPO 重复数轮就会严重过拟合；且因过剩参数半衰期（$R_N^* \approx 5.31$）远短于数据重复半衰期（$R_D^* \approx 15.39$），独特词元受限时应选更小模型训更多轮次，而非堆大空转参数。</li>
+</ul>
+</div></section>
+<section class="supplementary-section"><h3>参考</h3><div class="prose references-prose"><ul>
+<li><a href="https://github.com/Question406/LLM-interview-handbook/blob/ff48b0ccb31c5361ff54cdc5f7b0ca13479e5952/content/handbooks/data-team-interview/questions/labs/dt-global-dedup.md" target="_blank" rel="noopener noreferrer">Question406/LLM-interview-handbook — <code>dt-global-dedup.md</code>、<code>dt-dclm-wet.md</code>、<code>dt-doremi-mix.md</code> &amp; <code>dt-repeat-epoch.md</code>（Pinned Commit <code>ff48b0cc</code>）</a>（公开数据工程面试题线索来源：涵盖 FineWeb 快照去重边界、DCLM WARC 抽取、DoReMi 迁移局限与受限词元多轮训练；核实日期：2026-12-23）</li>
+<li><a href="https://arxiv.org/abs/2406.17557" target="_blank" rel="noopener noreferrer">Penedo et al., <em>The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale</em> (NeurIPS 2024 Datasets &amp; Benchmarks, arXiv:2406.17557v2)</a> 与官方流水线源码 <a href="https://github.com/huggingface/datatrove/blob/441859a817523971db38ced2612b08f80b194d76/src/datatrove/pipeline/dedup/minhash.py" target="_blank" rel="noopener noreferrer">huggingface/datatrove — <code>examples/fineweb.py</code> &amp; <code>src/datatrove/pipeline/dedup/minhash.py</code>（Pinned Commit <code>441859a8</code>）</a></li>
+<li><a href="https://arxiv.org/abs/2406.11794" target="_blank" rel="noopener noreferrer">Li et al., <em>DataComp-LM: In Search of the Next Generation of Training Sets for Language Models</em> (NeurIPS 2024, arXiv:2406.11794v4)</a> 与官方代码库 <a href="https://github.com/mlfoundations/dclm/tree/361714bdd60bb9b7f4b2d8354cebbf0dec0c329e" target="_blank" rel="noopener noreferrer">mlfoundations/dclm（Pinned Commit <code>361714bd</code>）</a></li>
+<li><a href="https://arxiv.org/abs/2305.10429" target="_blank" rel="noopener noreferrer">Xie et al., <em>DoReMi: Optimizing Data Mixtures Speeds Up Language Model Pretraining</em> (NeurIPS 2023, arXiv:2305.10429v4)</a> 与源码 <a href="https://github.com/sangmichaelxie/doremi/blob/7cde52d1848737aa967ecbdb9e643cf334de160d/doremi/trainer.py" target="_blank" rel="noopener noreferrer">sangmichaelxie/doremi — <code>doremi/trainer.py</code>（Pinned Commit <code>7cde52d1</code>）</a></li>
+<li><a href="https://arxiv.org/abs/2403.16952" target="_blank" rel="noopener noreferrer">Ye et al., <em>Data Mixing Laws: Optimizing Data Mixtures by Predicting Language Modeling Performance</em> (ICLR 2025, arXiv:2403.16952v2)</a>、<a href="https://arxiv.org/abs/2407.01492" target="_blank" rel="noopener noreferrer">Liu et al., <em>RegMix: Data Mixture as Regression for Language Model Pre-training</em> (ICLR 2025, arXiv:2407.01492v2)</a>（源码 <a href="https://github.com/sail-sg/regmix/tree/dd9d1c3b2d7c1756b1a90f0ad7603068e9856cc6" target="_blank" rel="noopener noreferrer">sail-sg/regmix <code>dd9d1c3b</code></a>）以及 <a href="https://arxiv.org/abs/2305.16264" target="_blank" rel="noopener noreferrer">Muennighoff et al., <em>Scaling Data-Constrained Language Models</em> (NeurIPS 2023, arXiv:2305.16264v5)</a></li>
+</ul>
+</div></section>
+        </div>
+      </details>
+<section class="followups" id="followups" aria-labelledby="followups-title"><div class="followups-heading"><h2 id="followups-title">追问</h2><p>每个追答均可单独展开。</p></div><article class="followup" aria-labelledby="followup-1">
+          <div class="followup-label">追问 01</div><h3 id="followup-1">词面级 <code>MinHash</code> 近重复去重与向量级语义去重（<code>SemDeDup</code>, Abbas et al. 2023）在万亿级流水线中该如何分工，为什么绝对不能直接用单一全局余弦阈值一刀切删样本？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：词面级 MinHash 近重复去重与向量级语义去重（SemDeDup, Abbas et al. 2023）在万亿级流水线中该如何分工，为什么绝对不能直接用单一全局余弦阈值一刀切删样本？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>两者必须按**“词面先砍克隆、语义后筛同质信号、按簇价值分层留存”<strong>的顺序级联：① 先跑便宜且边界确定的词级 5-gram <code>MinHash + LSH</code>（或后缀数组精确子串去重）清除转载克隆与机器模板，避免海量近似文本挤爆下游向量聚类桶；② <code>SemDeDup</code> 利用预训练编码器提取文档嵌入并做 $k$-means 聚类，仅在同簇内部移除余弦相似度高于阈值 $\epsilon$ 的冗余点。工程上若用全局单一阈值（如 <code>cos &gt; 0.90</code> 直接删）会触发严重</strong>过度删除（Over-deduplication）**——例如同一道竞赛数学题的三种不同证明路径（代数法、几何法、归纳法）题面高度相似、句向量极近，一刀切会系统性抹杀推理多样性！因此必须按数据域与可验证性分层校准“删除率 vs 分层留出集收益”拐点，在高价值数学/代码簇内结合程序 AST 或推理步骤签名保留多条异构代表，并对被删样本做人工抽检监控误杀率。</p>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-2">
+          <div class="followup-label">追问 02</div><h3 id="followup-2">当语料源从离线快照变为每日持续抓取的流式网页（没有天然固定的 96 个归档快照边界）时，该如何设计增量去重索引而不重蹈“全局去重劣化”覆辙？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：当语料源从离线快照变为每日持续抓取的流式网页（没有天然固定的 96 个归档快照边界）时，该如何设计增量去重索引而不重蹈“全局去重劣化”覆辙？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>流式生产的最佳实践是**“滑动时间窗内近重复去重 + 跨窗高频模板/污染指纹定点精准拦截”**：① 按固定摄入时间窗（如每 <code>2~4</code> 周或固定百亿词元批次）切分逻辑分片，在单窗内独立运行 <code>datatrove</code> 四阶段 MinHash-LSH（将 <code>window_id</code> 纳入分桶隔离命名空间），既消除短期突发转载洪峰，又允许跨季度持续活跃的高权威参考文档保留合理的自然出现频次；② 跨时间窗仅维护两张全局持久索引（可通过 <code>MinhashDedupBuckets(index_folder=...)</code> 或行级精确哈希实现）：一张是高频网页导航/免责声明等行级样板戏黑名单（Sentence/Boilerplate Dedup），另一张是全量评测基准的 13-gram / 8-gram <strong>去污指纹库（Decontamination Index）</strong>，确保测试题零泄漏的同时不伤害长周期高质知识分布。</p>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-3">
+          <div class="followup-label">追问 03</div><h3 id="followup-3">用 1M~280M 小代理模型优化出的域混合配比（如 <code>DoReMi</code>、<code>Data Mixing Laws</code> 或 <code>RegMix</code>）迁移到 70B+ 旗舰模型时，在什么条件下会打破“秩不变性（Rank Invariance）”而失效？该如何防御？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：用 1M~280M 小代理模型优化出的域混合配比（如 DoReMi、Data Mixing Laws 或 RegMix）迁移到 70B+ 旗舰模型时，在什么条件下会打破“秩不变性（Rank Invariance）”而失效？该如何防御？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>小模型代理依赖的核心假设是“配比 $\mathbf{r}$ 在小规模验证损失上的优劣排序在大规模上保持单调一致”，但该假设在两类场景下会局部破裂：① <strong>容量门控型高阶推理数据</strong>（如超长链形式化数学证明、跨文件大型仓库提交记录）在 1M~100M 极小模型上因模型容量不足完全学不动、损失降幅微弱，代理回归会低估其在大模型涌现区间的边际价值；② <strong>目标错位</strong>，即预训练交叉熵损失与后训练指令遵循、工具调用成功率并非严格线性对应。防御手段是采用**“嵌套尺度外推 + 退火探针复核 + 留一源消融”**：先用 <code>Data Mixing Laws</code> 嵌套步数与多档模型规模（如 <code>100M -&gt; 400M -&gt; 1B</code>）检验交互系数 $t_{ij}$ 是否随规模漂移，对高阶代码/推理域设定保底配额下限；在注入百亿主模型长跑前，先在已有大模型 Checkpoint 上跑短程退火探针（Annealing Probe）并检查各域独立去污留出集，确认主域涨分未引发通用/多语言切片负迁移后再锁定配比。</p>
+</div></div></details>
+        </article></section>
+    </main>
+    <footer class="page-footer"><span>LLM-0058 · 单题笔记</span><a href="../questions/llm-0058-pretraining-data-dedup-dclm-doremi-constrained-scaling.md" target="_blank" rel="noopener noreferrer">查看题目原文 ↗</a></footer>
+  </div>
+  <dialog class="media-dialog" id="media-dialog" aria-labelledby="media-title"><div class="media-dialog-header"><h2 id="media-title">图片与流程图</h2><button type="button" class="button" id="close-media">关闭</button></div><div class="media-scroll" id="media-content"></div></dialog>
+  <script type="application/json" id="page-data">{"questionId": "llm-0058", "language": "zh"}</script>
+  <script>
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const { questionId, language } = JSON.parse($('#page-data').textContent);
+  const embedded = window.parent !== window;
+  if (embedded) document.body.classList.add('embedded-question');
+  function notifyWorkspace(type, extra = {}) {
+    if (!embedded) return;
+    const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+    window.parent.postMessage({ type, questionId, ...extra }, targetOrigin);
+  }
+  const suffix = language === 'zh' ? '' : `:${language}`;
+  const draftKey = `agent-interview:${questionId}${suffix}:answer:v2`;
+  const legacyKey = `agent-interview:${questionId}${suffix}:v1`;
+  const input = $('#my-answer');
+  let draft = { text: '', updatedAt: null };
+  let storageAvailable = true;
+  // Preserve an earlier prototype's draft without reviving its review controls.
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey) || 'null');
+    if (stored && typeof stored.text === 'string') {
+      draft = { text: stored.text, updatedAt: stored.updatedAt ?? null };
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+      if (legacy && typeof legacy.note === 'string') draft.text = legacy.note;
+    }
+  } catch { storageAvailable = false; }
+  input.value = draft.text;
+  function renderDraft() {
+    $('#word-count').textContent = `${Array.from(draft.text).length} 字`;
+    $('#draft-state').textContent = !storageAvailable ? '仅本次页面保留' : draft.text ? '已自动保存' : '尚未记录';
+    $('#draft-hint').textContent = storageAvailable ? '仅保存在当前浏览器，刷新后保留。' : '浏览器暂不支持保存，请自行复制回答以免丢失。';
+  }
+  input.addEventListener('input', () => {
+    draft = { text: input.value, updatedAt: Date.now() };
+    try { localStorage.setItem(draftKey, JSON.stringify(draft)); storageAvailable = true; }
+    catch { storageAvailable = false; }
+    renderDraft();
+    notifyWorkspace('interview:draft-saved');
+  });
+  renderDraft();
+  $('#reference-answer').addEventListener('toggle', event => {
+    $('#answer-toggle-label').textContent = event.target.open ? '收起答案' : '展开答案';
+  });
+  $$('.followup-answer').forEach(details => details.addEventListener('toggle', () => {
+    details.querySelector('[data-followup-label]').textContent = details.open ? '收起追答' : '展开追答';
+  }));
+  const mediaDialog = $('#media-dialog');
+  let mediaTrigger = null;
+  $$('[data-image-preview]').forEach(button => button.addEventListener('click', () => {
+    const source = button.querySelector('img');
+    const image = new Image();
+    image.src = source.src;
+    image.alt = source.alt;
+    $('#media-content').replaceChildren(image);
+    mediaTrigger = button;
+    mediaDialog.showModal();
+    document.body.style.overflow = 'hidden';
+    $('#close-media').focus();
+  }));
+  $('#close-media').addEventListener('click', () => mediaDialog.close());
+  mediaDialog.addEventListener('close', () => {
+    document.body.style.overflow = '';
+    mediaTrigger?.focus();
+  });
+  let printStates = null;
+  window.addEventListener('beforeprint', () => {
+    if (!printStates) printStates = $$('details').map(details => [details, details.open]);
+    $('#print-draft').textContent = input.value.trim() ? input.value : '（尚未作答）';
+    $$('details').forEach(details => { details.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    printStates?.forEach(([details, open]) => { details.open = open; });
+    printStates = null;
+  });
+  $('#print-page').addEventListener('click', () => window.print());
+  if (embedded) document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.download || link.target === '_blank' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    const file = decodeURIComponent(url.pathname.split('/').pop());
+    if (/^(?:agent|llm|rag|engineering|product)-\d{4}-.+\.html$/.test(file)) {
+      event.preventDefault();
+      notifyWorkspace('interview:navigate', { file });
+    } else if (file === 'index.html') {
+      event.preventDefault();
+      notifyWorkspace('interview:home');
+    }
+  });
+  notifyWorkspace('interview:ready');
+})();
+
+  </script>
+
+</body>
+</html>
