@@ -5298,6 +5298,29 @@
       "source": "公开大模型数据工程与预训练面试题库（Question406/LLM-interview-handbook dt-global-dedup / dt-dclm-wet / dt-doremi-mix / dt-repeat-epoch 专题）扩展改编；FineWeb、DataComp-LM、DoReMi、Data Mixing Laws、RegMix、Scaling Data-Constrained Language Models 论文及 huggingface/datatrove、sangmichaelxie/doremi 源码核实（见参考）",
       "updated": "2026-12-23",
       "answers_count": 1
+    },
+    {
+      "id": "engineering-0053",
+      "title": "跨实例分层 KV Cache 存储与非前缀融合引擎（LMCache 分块卸载流水线、CacheGen 锚点差分算术编码与 CacheBlend 稀疏跨块重算）是如何协同突破分页小 I/O 带宽塌缩、网络传输盈亏倒挂与 RAG 非前缀失效瓶颈的？",
+      "category": "engineering",
+      "category_label": "工程化、部署、性能、成本",
+      "tags": [
+        "lmcache",
+        "kv-cache-offloading",
+        "cachegen",
+        "cacheblend",
+        "rag-serving",
+        "prefix-caching"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开 LLM 推理系统面试指南（Aflah03/StudyNotes NVIDIA Dynamo & LMCache Interview Prep Guide 与 MSF998/fde-resources LLM Inference Techniques）扩展改编；LMCache（arXiv:2510.09665）、CacheGen（ACM SIGCOMM 2024 arXiv:2310.07240）、CacheBlend（ACM EuroSys 2025 Best Paper arXiv:2405.16444）及官方源码核实（见参考）",
+      "file": "engineering-0053-lmcache-cachegen-cacheblend-kv-storage.md",
+      "language": "zh",
+      "updated": "2026-12-24",
+      "answers_count": 1
     }
   ]
 }
