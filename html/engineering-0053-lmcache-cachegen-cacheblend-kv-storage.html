@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="先独立回答，再展开参考答案与追答。跨实例分层 KV Cache 存储与非前缀融合引擎（LMCache 分块卸载流水线、CacheGen 锚点差分算术编码与 CacheBlend 稀疏跨块重算）是如何协同突破分页小 I/O 带宽塌缩、网络传输盈亏倒挂与 RAG 非前缀失效瓶颈的？">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="source-file" content="questions/engineering-0053-lmcache-cachegen-cacheblend-kv-storage.md">
+  <meta name="source-sha256" content="0246a57297c3bc3cb8b31a0d1748342618b7a8d63ce5547a3d51eb5cb897b41a">
+  <meta name="generator" content="scripts/gen_html.py">
+  <title>跨实例分层 KV Cache 存储与非前缀融合引擎（LMCache 分块卸载流水线、CacheGen 锚点差分算术编码与 CacheBlend 稀疏跨块重算）是如何协同突破分页小 I/O 带宽塌缩、网络传输盈亏倒挂与 RAG 非前缀失效瓶颈的？ · AI 题典</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgYXJpYS1oaWRkZW49InRydWUiPgogIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjNDU2MmRlIi8+CiAgPHBhdGggZD0iTTIwIDEyYy00LTIuNS04LTMtMTItMXYxOGM0LTIgOC0xLjUgMTIgMSA0LTIuNSA4LTMgMTItMVYxMWMtNC0yLTgtMS41LTEyIDFabTAgMHYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMS41IDE2aDRNMTEuNSAyMGg0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPgogIDxwYXRoIGQ9Ik0yMy41IDE2LjdjMC0yLjggNS0yLjggNS0uMiAwIDEuOC0yLjUgMS45LTIuNSAzLjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI2IiBjeT0iMjMiIHI9Ii45NSIgZmlsbD0iI2ZmZiIvPgo8L3N2Zz4K">
+  <style>
+:root {
+      --bg: #f4f6fb; --paper: #fff; --ink: #202d48; --muted: #606e86;
+      --blue: #4562de; --blue-dark: #3450c6; --wash: #e9eeff; --line: #dfe5ef;
+      --green: #247a70; --green-wash: #edf7f4; --amber: #986324; --amber-wash: #faf2e5;
+      --sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Avenir Next", "Trebuchet MS", var(--sans);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow: 0 8px 28px #202d4805;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.85 var(--sans); -webkit-font-smoothing: antialiased; }
+    button, textarea { font: inherit; }
+    button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: var(--blue); text-underline-offset: 4px; text-decoration-color: #becaf3; }
+    a:hover { text-decoration-color: var(--blue); }
+    a, button, textarea, summary { outline-offset: 5px; }
+    :focus-visible { outline: 3px solid #7790f6; }
+    ::selection { background: #dce4ff; }
+    [hidden] { display: none !important; }
+    svg { flex-shrink: 0; }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .mono { font-family: var(--mono); }
+    .page { max-width: 956px; margin: 0 auto; padding: 0 38px; }
+    .page-header { padding: 29px 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+    .page-id { color: var(--muted); font: 11px var(--mono); letter-spacing: .11em; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 12px; line-height: 1.6; transition: background .15s, border-color .15s; }
+    .button:hover { background: var(--wash); border-color: #c2cef5; }
+    .button.primary { color: white; border-color: var(--blue); background: var(--blue); }
+    .button.primary:hover { background: var(--blue-dark); }
+    button:disabled { cursor: default; opacity: .4; }
+    .question { padding: 34px 0 29px; }
+    .question-label { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+    .question-label::before { content: ""; display: block; width: 5px; height: 13px; background: var(--blue); border-radius: 2px; }
+    h1 { font-size: clamp(29px, 4.2vw, 44px); font-weight: 650; line-height: 1.48; letter-spacing: -1.25px; margin: 16px 0 17px; }
+    h1 em { color: var(--blue); font-family: var(--display); font-style: normal; font-weight: 700; font-size: 1.1em; letter-spacing: -1.5px; }
+    .question-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; }
+    .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #9ba8c0; }
+    .question-instruction { font-size: 13px; color: var(--muted); margin: 21px 0 0; }
+    .draft { padding: 22px 24px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; }
+    .draft-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .draft h2 { font-size: 17px; font-weight: 600; margin: 0; }
+    .draft-state { color: var(--muted); font-size: 10px; text-align: right; }
+    textarea { width: 100%; min-height: 138px; display: block; resize: vertical; background: #fbfcff; border: 1px solid var(--line); border-radius: 8px; padding: 15px 17px; color: var(--ink); font-size: 14px; line-height: 1.95; }
+    textarea::placeholder { color: #78859b; }
+    textarea:focus { border-color: #8c9eec; }
+    .draft-footer { display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: var(--muted); margin-top: 10px; }
+    .draft-footer p { margin: 0; }
+    .print-draft { display: none; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    .reference-answer { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; margin-top: 22px; overflow: clip; }
+    .answer-summary { display: flex; align-items: center; gap: 16px; padding: 23px 24px; }
+    .answer-summary:hover { background: #f9faff; }
+    .answer-badge { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--blue); background: var(--wash); font-size: 16px; font-weight: 500; }
+    .answer-summary h2 { font-size: 18px; font-weight: 600; margin: 0; }
+    .answer-summary-description { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
+    .disclosure-action { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-shrink: 0; color: var(--blue); font-size: 12px; }
+    .chevron { width: 15px; height: 15px; transition: transform .2s; }
+    details[open] > summary .chevron { transform: rotate(180deg); }
+    .answer-body { border-top: 1px solid var(--line); padding: 28px 28px 30px; }
+    .answer-source { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 10px; color: var(--muted); margin: 0 0 18px; }
+    .source-badge { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 9px; }
+    .answer-lead { background: #eff3ff; border-left: 3px solid var(--blue); padding: 20px 23px; border-radius: 0 8px 8px 0; margin: 0 0 28px; }
+    .answer-lead strong { display: block; font-size: 19px; line-height: 1.65; font-weight: 600; margin-bottom: 8px; }
+    .answer-lead p { margin: 0; font-size: 14px; line-height: 1.95; color: #536482; }
+    .answer-section + .answer-section { margin-top: 27px; }
+    .answer-section h3 { font-size: 17px; font-weight: 600; margin: 0 0 13px; }
+    .answer-section p { font-size: 14px; color: var(--muted); line-height: 1.95; margin: 0 0 17px; }
+    .answer-section strong { color: #344867; font-weight: 600; }
+    .answer-list { margin: 0; padding-left: 20px; display: grid; gap: 9px; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .answer-list code { font: .88em var(--mono); background: #eef2fa; color: #526893; padding: 2px 4px; border-radius: 3px; }
+    .answer-boundary { font-size: 12px; line-height: 1.9; color: #61718b; padding: 16px 18px; margin: 21px 0 0; border-radius: 7px; background: var(--bg); }
+    .references { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 17px; }
+    .references h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; }
+    .references a { display: block; font-size: 11px; line-height: 1.85; margin-top: 8px; overflow-wrap: anywhere; }
+    .source-note { color: var(--muted); font-size: 10px; margin: 15px 0 0; }
+    .followups { margin-top: 38px; }
+    .followups-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .followups-heading h2 { font-size: 21px; font-weight: 600; margin: 0; }
+    .followups-heading p { color: var(--muted); font-size: 11px; margin: 0; }
+    .followup { padding: 23px 0; border-bottom: 1px solid var(--line); }
+    .followup-label { font-size: 10px; font-weight: 500; letter-spacing: .04em; color: var(--muted); margin-bottom: 5px; }
+    .followup h3 { font-size: 17px; line-height: 1.75; font-weight: 550; margin: 0 0 10px; }
+    .followup-answer > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.8; color: var(--blue); padding: 3px 0; }
+    .followup-answer > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .followup-response { border-left: 2px solid #b8c6ef; padding: 16px 21px; margin-top: 13px; background: #edf1fa; border-radius: 0 7px 7px 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .response-label { color: var(--blue); font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .followup-response p { margin: 0 0 12px; }
+    .followup-response p:last-child { margin: 0; }
+    .comparison { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; margin: 15px 0; }
+    .comparison th, .comparison td { padding: 9px 11px; border-bottom: 1px solid #d7dfef; vertical-align: top; }
+    .comparison th { color: #4e6286; font-weight: 500; background: #e5ebf7; }
+    .comparison td:first-child { font-family: var(--display); font-weight: 600; color: #4e6286; }
+    .page-footer { padding: 24px 0 37px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--muted); }
+    .page-footer a { color: var(--muted); }
+    .noscript { font-size: 12px; color: var(--muted); padding: 12px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .lab{border:1px solid #dbe2f1;border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:var(--shadow)}.lab-task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fbfcff;border-bottom:1px solid var(--line);padding:16px 21px;font-size:11px}.task-text{display:flex;align-items:center;gap:10px;line-height:1.8}.task-label{flex-shrink:0;border:1px solid var(--line);background:white;border-radius:4px;font-size:9px;padding:1px 6px;color:var(--muted)}.demo-tag{font:9px var(--mono);color:#8994a8;white-space:nowrap}.lab-main{display:grid;grid-template-columns:1.13fr 1fr;min-height:268px}.loop-pane{padding:25px 21px 17px;display:flex;flex-direction:column;justify-content:center;position:relative}.loop-eyebrow{display:flex;align-items:center;gap:5px;font-size:9px;color:#8b96aa;margin-bottom:23px;letter-spacing:.04em}.loop-eyebrow .dot{width:5px;height:5px;background:#5e79e4;border-radius:50%}.nodes{display:flex;align-items:center;justify-content:space-between;gap:0}.node{padding:14px 5px 12px;flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);position:relative;transition:background .18s,border-color .18s,box-shadow .18s}.node:hover{background:#f7f9ff;border-color:#b9c7f2}.node[aria-pressed="true"]{border-color:#788eeb;background:#eff3ff;box-shadow:0 0 0 3px #4562de0b;color:var(--blue)}.node[data-stage="observation"][aria-pressed="true"]{background:var(--amber-wash);border-color:#cbaa76;color:var(--amber);box-shadow:0 0 0 3px #98632409}.node-icon{display:flex;align-items:center;justify-content:center;margin:0 auto 11px;width:29px;height:29px;color:currentColor}.node-icon .icon{width:25px;height:25px;stroke-width:1.45}.node-name{font:600 11px var(--display);display:block}.node-cn{font-size:10px;margin-top:3px;display:block}.node-connector{flex:0 0 24px;color:#b8c4dc;text-align:center;font-size:16px}.loop-back{height:45px;margin:0 12%;position:relative;color:#a2b2d8}.loop-back svg{width:100%;height:100%;display:block;overflow:visible}.loop-back span{position:absolute;top:19px;left:50%;transform:translateX(-50%);padding:0 6px;white-space:nowrap;font-size:8px;color:#8190af;background:white}.loop-exit{display:flex;justify-content:center;align-items:center;gap:8px;font-size:9px;color:#8c97aa;padding-top:7px}.final-pill{padding:3px 8px;border:1px solid var(--line);border-radius:4px;font:9px var(--mono);color:#6f7c92}.loop-pane.is-final .final-pill{background:var(--green-wash);color:var(--green);border-color:#b8d9cf}.trace-pane{background:#f7f9fd;border-left:1px solid var(--line);padding:24px;min-width:0;display:flex;flex-direction:column}.trace-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.trace-kind{font:10px var(--mono);letter-spacing:.08em;color:var(--blue)}.round-label{font-size:9px;color:var(--muted);background:#eaf0fa;padding:2px 7px;border-radius:4px}.trace-pane h3{font-size:16px;margin:0 0 9px;font-weight:600;line-height:1.5}.trace-content{font-size:14px;color:#606e86;line-height:1.9;margin:0;overflow-wrap:anywhere}.trace-code{background:#edf1f8;border-radius:7px;padding:13px;font:11px/1.85 var(--mono);color:#466090;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px}.trace-note{margin-top:auto;padding-top:17px;font-size:10px;color:#63728d;display:flex;align-items:flex-start;gap:6px;line-height:1.8}.trace-note .icon{width:12px;height:12px;margin-top:2px}.lab-controls{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);background:#fff}.scenario-switch{display:flex;background:#f1f4f9;border-radius:6px;padding:3px}.scenario-switch button{font-size:10px;border:0;background:transparent;border-radius:4px;padding:5px 9px;color:#7c879b;white-space:nowrap}.scenario-switch button[aria-pressed="true"]{background:white;color:var(--ink);box-shadow:0 1px 4px #202d4810}.trace-controls{display:flex;align-items:center;gap:8px}.step-count{font:9px var(--mono);color:#7a879e;white-space:nowrap;margin-right:4px}.icon-button{background:transparent;border:1px solid var(--line);border-radius:6px;display:inline-flex;justify-content:center;align-items:center;width:29px;height:29px;color:var(--muted)}.icon-button:hover{background:var(--wash)}.icon-button .icon{width:13px;height:13px}.lab-controls .button{font-size:10px;padding:6px 11px;border-radius:6px}.lab-caption{font-size:11px;line-height:1.9;color:#7c889e;margin:11px 3px 0}.lab-caption b{font-weight:500;color:#536683}
+
+    .lab { box-shadow: none; }
+    .lab-task { font-size: 11px; }
+    .lab-main { grid-template-columns: 1.07fr 1fr; }
+    .loop-pane { padding: 23px 17px 18px; }
+    .node-connector { flex-basis: 19px; }
+    .trace-pane { padding: 22px 21px; }
+    .trace-pane h4 { font-size: 15px; font-weight: 600; line-height: 1.65; margin: 0 0 10px; }
+    .trace-content { font-size: 13px; }
+    .lab-caption { margin-bottom: 0; }
+    @media (max-width: 700px) {
+      .page { padding: 0 22px; }
+      .page-header { padding: 21px 0 17px; }
+      .question { padding-top: 28px; }
+      h1 { font-size: 34px; letter-spacing: -.8px; margin: 15px 0; }
+      .question-instruction { font-size: 12px; margin-top: 19px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 22px 24px; }
+      .node-connector { flex-basis: 24px; }
+      .trace-pane { border-left: 0; border-top: 1px solid var(--line); min-height: 210px; }
+      .trace-content { font-size: 14px; }
+      .demo-tag { display: none; }
+      .lab-controls { padding: 12px; gap: 13px; flex-wrap: wrap; }
+      .scenario-switch button { font-size: 10px; padding: 5px 7px; }
+      .trace-controls { gap: 6px; }
+      .step-count { font-size: 8px; margin-right: 0; }
+      .lab-controls .button { padding: 6px 9px; font-size: 10px; }
+      .followups-heading p { font-size: 10px; }
+    }
+    @media (max-width: 460px) {
+      .page { padding: 0 19px; }
+      .page-id { font-size: 10px; }
+      .page-header .button { padding: 7px 11px; font-size: 11px; }
+      h1 { font-size: 31px; }
+      .question-label { font-size: 11px; }
+      .question-meta { font-size: 10px; }
+      .question { padding-bottom: 24px; }
+      .draft { padding: 18px 17px 13px; }
+      .draft-header { gap: 10px; }
+      .draft h2 { font-size: 16px; }
+      .draft-state { font-size: 9px; }
+      textarea { min-height: 159px; font-size: 16px; padding: 12px 13px; line-height: 1.85; }
+      textarea::placeholder { font-size: 13px; }
+      .draft-footer { font-size: 9px; }
+      .reference-answer { margin-top: 18px; }
+      .answer-summary { padding: 19px 17px; gap: 11px; }
+      .answer-badge { width: 31px; height: 31px; border-radius: 7px; font-size: 14px; }
+      .answer-summary h2 { font-size: 16px; }
+      .answer-summary-description { display: none; }
+      .disclosure-action { font-size: 11px; gap: 4px; }
+      .answer-body { padding: 22px 16px; }
+      .answer-source { font-size: 9px; gap: 7px; }
+      .answer-lead { padding: 16px; }
+      .answer-lead strong { font-size: 17px; }
+      .answer-lead p { font-size: 13px; }
+      .answer-section h3 { font-size: 16px; }
+      .answer-section p, .answer-list { font-size: 13px; }
+      .answer-list { padding-left: 18px; }
+      .answer-boundary { font-size: 11px; padding: 13px; }
+      .lab-task { padding: 12px; font-size: 10px; }
+      .task-text { align-items: flex-start; gap: 6px; }
+      .task-label { font-size: 8px; margin-top: 3px; }
+      .loop-pane { padding: 21px 12px 17px; }
+      .node-connector { flex-basis: 16px; }
+      .node-name { font-size: 10px; }
+      .trace-pane { padding: 19px 17px; }
+      .trace-note { font-size: 9px; }
+      .lab-controls { justify-content: flex-start; padding: 11px; }
+      .trace-controls { width: 100%; justify-content: flex-end; }
+      .trace-controls .step-count { margin-right: auto; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 31px; }
+      .followups-heading { padding-bottom: 13px; gap: 14px; }
+      .followups-heading h2 { font-size: 19px; }
+      .followups-heading p { font-size: 9px; }
+      .followup { padding: 20px 0; }
+      .followup h3 { font-size: 16px; line-height: 1.8; }
+      .followup-response { padding: 14px 15px; font-size: 13px; }
+      .comparison th, .comparison td { padding: 8px 6px; font-size: 11px; }
+      .comparison td:first-child { overflow-wrap: anywhere; }
+      .page-footer { font-size: 9px; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: white; font-size: 11px; }
+      .page { padding: 0; max-width: none; }
+      .page-header { padding: 0 0 12px; }
+      .page-header .button, .question-instruction, textarea, .draft-state, .draft-footer, .disclosure-action, .chevron, .answer-summary-description, .followup-answer > summary, .lab-controls, .trace-pane, .noscript, .page-footer { display: none !important; }
+      .question { padding: 20px 0; }
+      h1 { font-size: 29px; margin: 10px 0; }
+      .draft { padding: 15px 18px; margin-bottom: 18px; break-inside: avoid; }
+      .print-draft { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin: 10px 0 0; }
+      .reference-answer { border: 0; margin-top: 20px; overflow: visible; }
+      .answer-summary { padding: 0 0 14px; }
+      .answer-summary h2 { font-size: 19px; }
+      .answer-body { padding: 19px 0 0; }
+      .answer-lead, .answer-section, .references, .followup { break-inside: avoid; }
+      .answer-lead { padding: 13px 17px; }
+      .answer-section + .answer-section { margin-top: 20px; }
+      .answer-section h3 { font-size: 15px; }
+      .answer-list, .answer-section p { font-size: 12px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 20px 45px; }
+      .node { color: var(--ink) !important; background: white !important; border-color: var(--line) !important; box-shadow: none !important; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 26px; }
+      .followups-heading p { display: none; }
+      .followup { padding: 17px 0; }
+      .followup h3 { font-size: 14px; }
+      .followup-response { font-size: 12px; margin-top: 10px; padding: 12px 16px; }
+    }
+
+/* Markdown content shares the approved single-question layout. */
+.question-context { margin-top: 19px; font-size: 14px; color: var(--muted); line-height: 1.95; }
+.question-context > :first-child { margin-top: 0; }
+.question-context > :last-child { margin-bottom: 0; }
+h1.long-title { font-size: clamp(27px, 3.3vw, 36px); line-height: 1.65; }
+.prose { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.95; color: #53627a; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { color: var(--ink); font-weight: 600; line-height: 1.7; margin: 25px 0 12px; }
+.prose h2, .prose h3 { font-size: 18px; }
+.prose h4, .prose h5, .prose h6 { font-size: 16px; }
+.prose p { margin: 13px 0; }
+.prose strong { color: #344867; font-weight: 600; }
+.prose ul, .prose ol { padding-left: 24px; margin: 13px 0; }
+.prose li + li { margin-top: 5px; }
+.prose li > p { margin: 5px 0; }
+.prose code { font-family: var(--mono); font-size: .88em; background: #eef2fa; padding: 2px 5px; border-radius: 4px; color: #465d85; }
+.prose pre { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 18px; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fd; color: #435572; font: 12px/1.75 var(--mono); tab-size: 4; white-space: pre; overflow-wrap: normal; }
+.prose pre code { background: transparent; padding: 0; color: inherit; border-radius: 0; font: inherit; }
+.prose blockquote { padding: 11px 18px; border-left: 3px solid #aabbed; background: #f1f4fd; margin: 17px 0; border-radius: 0 6px 6px 0; }
+.prose blockquote p { margin: 4px 0; }
+.prose .table-wrap { max-width: 100%; overflow-x: auto; margin: 19px 0; border: 1px solid var(--line); border-radius: 7px; }
+.prose table { border-collapse: collapse; width: 100%; min-width: 430px; font-size: 12px; text-align: left; }
+.prose th, .prose td { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { background: #eff3fb; font-weight: 600; color: #455b7f; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose img { max-width: 100%; height: auto; display: block; margin: 19px auto; }
+.prose .diagram { margin: 21px 0; }
+.prose .diagram img { width: 100%; margin: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.prose details { border: 1px solid var(--line); border-radius: 8px; padding: 13px 17px; margin: 18px 0; }
+.prose details > summary { list-style: disclosure-closed; display: list-item; color: var(--blue); font-size: 12px; }
+.prose details[open] > summary { list-style: disclosure-open; margin-bottom: 15px; }
+.answer-version + .answer-version, .supplementary-section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 23px; }
+.answer-version h3.answer-author { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+.supplementary-section > h3 { font-size: 17px; font-weight: 600; margin: 0 0 14px; }
+.question-supplement { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+.missing-response { font-size: 12px; color: var(--muted); }
+.references-prose { font-size: 12px; }
+@media (max-width: 460px) {
+  .question-context, .prose { font-size: 13px; }
+  h1.long-title { font-size: 27px; }
+  .prose h2, .prose h3 { font-size: 16px; }
+  .prose h4, .prose h5, .prose h6 { font-size: 15px; }
+  .prose pre { padding: 13px; font-size: 11px; }
+  .prose details { padding: 12px; }
+  .prose ul, .prose ol { padding-left: 19px; }
+}
+@media print {
+  h1.long-title { font-size: 25px; }
+  .prose { font-size: 11px; }
+  .prose h2, .prose h3 { font-size: 15px; break-after: avoid; }
+  .prose pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8px; line-height: 1.5; }
+  .prose .table-wrap { overflow: visible; }
+  .prose table { min-width: 0; font-size: 9px; table-layout: fixed; }
+  .prose th, .prose td { padding: 6px 8px; overflow-wrap: anywhere; }
+  .prose pre code { overflow-wrap: anywhere; }
+  .prose img { max-height: 225mm; object-fit: contain; }
+  .prose .diagram { break-inside: avoid; }
+  .prose details { overflow: visible; }
+  .followup { break-inside: auto; }
+  .followup h3 { break-after: avoid; }
+}
+
+
+/* Large source images and diagrams remain readable without expanding the page. */
+.media-trigger { display: block; width: 100%; border: 0; background: transparent; padding: 0; text-align: center; cursor: zoom-in; }
+.media-trigger-label { display: block; font-size: 11px; color: var(--blue); margin: 8px 0 14px; }
+.prose .diagram .media-trigger img { max-height: 530px; object-fit: contain; width: 100%; }
+.media-dialog { width: min(1200px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+.media-dialog::backdrop { background: #25355d70; backdrop-filter: blur(3px); }
+.media-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 15px; border-bottom: 1px solid var(--line); }
+.media-dialog-header h2 { font-size: 14px; font-weight: 500; margin: 0; }
+.media-scroll { max-height: calc(100dvh - 116px); overflow: auto; overscroll-behavior: contain; padding: 20px; background: #fbfcff; }
+.media-scroll img { display: block; max-width: none; width: auto; height: auto; margin: 0 auto; background: white; }
+@media print { .media-dialog, .media-trigger-label { display: none !important; } .media-trigger { cursor: default; } .prose .diagram .media-trigger img { max-height: 210mm; } }
+
+.question-page-location { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.standalone-home { color: var(--muted); font-size: 11px; text-decoration: none; }
+.standalone-home:hover { color: var(--blue); }
+.embedded-question .standalone-home { display: none; }
+@media print { .standalone-home { display: none; } }
+
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-5 2 4 4 0 0 0-1 7 4 4 0 0 0 4 6 3 3 0 0 0 5 1V4a3 3 0 0 0-3 0Zm6 0a3 3 0 0 1 5 2 4 4 0 0 1 1 7 4 4 0 0 1-4 6 3 3 0 0 1-5 1M8 8a3 3 0 0 0 4 3m4-3a3 3 0 0 1-4 3M6 14a3 3 0 0 1 3 3m9-3a3 3 0 0 0-3 3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="m8 4-6 8 6 8m8-16 6 8-6 8M14 3l-4 18"/></symbol>
+    <symbol id="i-observe" viewBox="0 0 24 24"><path d="M3 5h18v13H3zM7 22h10M12 18v4m-5-12 3 3 7-7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></symbol>
+  </defs></svg>
+
+  <div class="page">
+    <header class="page-header">
+      <div class="question-page-location"><a class="standalone-home" href="index.html#home">← 学习主页</a><span class="page-id">ENGINEERING-0053</span></div>
+      <button type="button" class="button" id="print-page" title="打印题目、我的回答和全部参考答案"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>打印</button>
+    </header>
+    <main>
+      <section class="question" aria-labelledby="question-title">
+        <div class="question-label">题目</div>
+        <h1 id="question-title" class="long-title">跨实例分层 KV Cache 存储与非前缀融合引擎（LMCache 分块卸载流水线、CacheGen 锚点差分算术编码与 CacheBlend 稀疏跨块重算）是如何协同突破分页小 I/O 带宽塌缩、网络传输盈亏倒挂与 RAG 非前缀失效瓶颈的？</h1>
+        <div class="question-meta"><span>工程化、部署、性能、成本</span><span class="meta-dot" aria-hidden="true"></span><span>困难</span><span class="meta-dot" aria-hidden="true"></span><span>工程师</span></div>
+<div class="question-context prose"><p>在多轮长会话 Agent、企业级多跳 RAG 与多实例弹性推理集群中，引擎内置的单机 GPU 前缀缓存（如 vLLM Automatic Prefix Caching 与 SGLang RadixAttention）同时遭遇三大生产级瓶颈：一是单卡 HBM 容量有限（单条 100k 上下文在 GQA-8B 下即占 $\sim 13.1\text{ GB}$），高频淘汰与跨节点轮询导致缓存命中率断崖下跌，而直接按 <code>PagedAttention</code> 物理页（每层 16 tokens 仅 $\sim 64\text{ KB}$）向主机内存、NVMe 或远端节点卸载又会引发严重的<strong>零碎小 I/O 带宽塌缩与同流推理停顿</strong>；二是当从慢速存储或跨机低带宽链路拉取数 GB 原始 KV 张量时，网络传输耗时甚至超过 GPU 原地重新 Prefill，造成<strong>缓存卸载净收益为负（盈亏倒挂）</strong>；三是在检索增强生成（RAG）中，Top-$K$ 检索文档块的拼接顺序随查询动态变化，除第 1 个块外其余块均非严格前缀，直接拼接独立预计算的块 KV 会因丢失跨块交叉注意力（Cross-Attention）引发幻觉，全量重算又彻底丧失复用收益。围绕从 <strong>跨实例分层 KV 缓存层（LMCache）$\to$ 面向网络流式加载的紧凑比特流编码（CacheGen）$\to$ 非前缀位置重旋转与选择性跨块融合（CacheBlend）</strong> 的系统演进，请深入回答以下三个递进问题：</p>
+<ol>
+<li><strong>为什么直接基于 <code>PagedAttention</code> 物理页做跨层存储/网络卸载会损失绝大部分 PCIe 与 RDMA 带宽？<code>LMCache</code> 是如何通过跨层连续分块聚合（Chunking）、逐层双流流水线（Layer-wise Pipelining）、三指针动态空闲页卸载与标准化 <code>KVConnector</code> 解耦解决该瓶颈的？</strong> 请给出 GQA 模型单 Token KV 字节公式并核算 <code>Llama-3.1-8B</code> 下 16-token 单层页与 256-token 跨层块的消息粒度差异，拆解 vLLM 调度器侧（<code>get_num_new_matched_tokens</code> 返回 <code>None</code> 异步让路）与执行器侧（<code>start_load_kv</code> / <code>wait_load_kv</code>）的协作契约，并推导在什么工作负载条件下开启 KV Offloading 反而会恶化首字延迟（TTFT）。</li>
+<li><strong>当存储层或跨机网络带宽受限甚至剧烈波动时，<code>CacheGen</code>（SIGCOMM 2024）是如何利用 KV 张量的三大统计局部性将其压缩为可流式自适应传输的紧凑比特流，从而扭转“拉取慢于重算”的盈亏平衡点的？</strong> 请阐述词元级局部性（锚点差分编码 Anchor-based Delta 为何优于逐词元链式差分）、层级损失敏感度非对称性（浅层 vs 深层分箱粒度）以及按 <code>(layer, channel)</code> 建模概率分布做算术编码（Arithmetic Coding）的信息论依据，并对照 <code>LMCache</code> 源码 <code>csrc/cuda/cal_cdf.cu</code> 解释 <code>uint16</code> 归一化累积分布函数（CDF）如何保证严格单调非零区间宽度。</li>
+<li><strong>在多文档块乱序组合的 RAG 场景中，为什么即使修正了 RoPE 相对位置（如 <code>PromptCache</code>），直接复用独立预计算的块 KV（Full KV Reuse）仍会导致多跳推理崩溃？EuroSys 2025 Best Paper <code>CacheBlend</code> 是如何通过原位仅 K 重旋转（Fused K-only Re-RoPE）与高偏差词元（HKVD）逐层渐进过滤重算逼近全量重算精度的？</strong> 请结合 <code>LMCache</code> Blend 引擎源码（<code>pos_kernels.cu</code>、<code>rope.py</code> 与 <code>blend_kernels.cu</code>）给出从旧位置 $p_{\text{old}}$ 到新位置 $p_{\text{new}}$ 的两步正逆旋转公式及对 <code>MLA</code>（<code>[content | rope]</code> 单平面布局）的旋转窗口保护机制，说明如何在<strong>不运行全量 Prefill</strong> 的前提下利用层间 Spearman 秩相关性筛选约 $15%$ 的 HKVD 词元并与存储加载流水线完全重叠，以及缓存键必须包含哪些隔离维度以防跨租户/跨 Adapter 投毒。</li>
+</ol>
+<p>本题由公开面试题/系统设计整理扩展改编，不是已核实的企业真题；不采信脱离具体条件的性能收益承诺。</p>
+</div>
+        <p class="question-instruction">先试着回答，再展开下方的参考答案。</p>
+      </section>
+      <section class="draft" aria-labelledby="draft-title">
+        <div class="draft-header"><h2 id="draft-title"><label for="my-answer">我的回答</label></h2><span class="draft-state" id="draft-state" role="status" aria-live="polite">尚未记录</span></div>
+        <textarea id="my-answer" aria-describedby="draft-hint" placeholder="写下你的回答，或先口述，再记录要点……" spellcheck="false"></textarea>
+        <div class="draft-footer"><p id="draft-hint">仅保存在当前浏览器，刷新后保留。</p><span id="word-count">0 字</span></div>
+        <p class="print-draft" id="print-draft"></p>
+      </section>
+      <noscript><p class="noscript">参考答案和追答可以直接展开。启用 JavaScript 后可自动保存回答和打印全部答案。</p></noscript>
+      <details class="reference-answer" id="reference-answer">
+        <summary class="answer-summary">
+          <span class="answer-badge" aria-hidden="true">答</span>
+          <div><h2>参考答案</h2><p class="answer-summary-description">先独立思考，再点开对照。</p></div>
+          <span class="disclosure-action"><span id="answer-toggle-label">展开答案</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </summary>
+        <div class="answer-body">
+<section class="answer-version"><p class="answer-source"><span class="source-badge">AI 参考答案</span><span>gemini-4-carbon</span><span>2026-12-24</span></p><div class="prose"><p><strong>现代企业级推理基础设施将 KV Cache 从“单卡瞬态显存附属品”提升为“跨实例分层共享存储与非前缀融合一等公民”的核心工程脉络，是由传输调度层、流式编码层与注意力修补层构成的三级协同架构：（1）在跨层搬运与引擎解耦层（<code>LMCache</code>），针对 <code>PagedAttention</code> 单层 16-token 页仅 $\sim 65.5\text{ KB}$ 导致 PCIe/RDMA 带宽利用率不足 $15%$ 的顽疾，通过自定义聚合核函数将全模型层 $256$ 个连续词元打包为数十 MB 级连续传输块（如 <code>Llama-3.1-8B</code> 下达 <code>33.55 MB</code>），配合固定单层缓冲区的双 CUDA 流逐层加载-计算重叠、引用计数零拷贝多级广播、三指针（<code>start/current/end</code>）空闲页动态卸载以及 <code>Scheduler</code>（支持返回 <code>None</code> 挂起慢请求实现队列级异步预取）与 <code>ModelRunner</code> 分离的标准化连接器接口，消除小 I/O 税与同流阻塞；（2）在低带宽紧凑编码层（<code>CacheGen</code>），利用同层同通道相邻词元 KV 差值方差降低 $2.4\sim 2.9\times$ 的局部性，以 10 词元为一组围绕高精度（8-bit）锚点词元并行计算组内残差，按“浅层细粒度、深层粗粒度”三段分层量化后，在每个 <code>(layer, channel)</code> 独立统计 <code>uint16</code> 严格单调 CDF 执行 GPU 算术编码（较全局分布再省最高 $53%$ 码率，总体较原始 FP16/BF16 压缩 $3.5\sim 4.3\times$），并以 <code>1.5K</code> 词元块为单位随实时吞吐在多档码率与传纯文本重算之间动态切换以守住 TTFT SLO；（3）在 RAG 非前缀知识融合层（<code>CacheBlend</code>），揭示独立预计算块 KV 的致命缺陷在于缺失跨块交叉注意力，先在双缓冲流水线中对偏移块执行原位仅 K 正逆复合旋转（且对 <code>MLA</code> 严格限定仅旋转尾部 <code>rot_width</code> 窗口而不污染前部潜在内容维），再依托层间高偏差词元（HKVD）的强秩相关性，从首层检查层起逐层渐进筛选约 $15%$ 跨块交互最剧烈的词元重算 QKV 并拼接其余 $85%$ 缓存 KV，在设定理想重算率 $r = \max(r^*, T_{\text{load}}/T_{\text{prefill}})$ 下将重算开销完全掩盖于 SSD/CPU 加载延迟之内。</strong></p>
+<p>在展开公式推导与源码核验前，建议结合题库内已有相关题目串联完整推理缓存体系：关于单请求 KV Cache 显存账本与 Prefill/Decode 算术强度分野，请参阅 <a href="llm-0018-kv-cache-prefill-decode.html">llm-0018</a>；关于单机分块预填充与精确前缀缓存（vLLM APC vs SGLang RadixAttention），请参阅 <a href="llm-0047-chunked-prefill-prefix-caching-radix-attention.html">llm-0047</a>；关于多头潜在注意力（MLA）解耦 RoPE 与矩阵吸收几何原理，请参阅 <a href="llm-0034-mla-multi-head-latent-attention-rope-absorption.html">llm-0034</a>；关于卡内极低比特量化（KIVI / KVQuant）与稀疏驱逐（StreamingLLM / H2O / SnapKV），请参阅 <a href="llm-0038-kv-cache-quantization-kivi-kvquant.html">llm-0038</a> 与 <a href="llm-0039-kv-cache-eviction-streamingllm-h2o-snapkv-pyramidkv.html">llm-0039</a>；关于可组合分页内核 FlashInfer、Agent 工具上下文缓存布局以及输出层语义缓存失效治理，请参阅 <a href="engineering-0049-flashinfer-cudagraph-sorting-free-sampling.html">engineering-0049</a>、<a href="agent-0047-tool-context-layout-for-prompt-cache.html">agent-0047</a> 与 <a href="rag-0042-semantic-cache-invalidation.html">rag-0042</a>。</p>
+<hr />
+<h3 id="1-lmcache-分层存储架构跨层分块聚合逐层流水线与卸载盈亏边界">1. LMCache 分层存储架构：跨层分块聚合、逐层流水线与卸载盈亏边界</h3>
+<h4 id="11-分页显存下的小-io-带宽塌缩与-kv-字节精确账本">1.1 分页显存下的小 I/O 带宽塌缩与 KV 字节精确账本</h4>
+<p>在分组查询注意力（GQA）架构下，设模型共 $L$ 层，每层含 $N_{\text{kv}}$ 个键值头、头维度为 $D_{\text{head}}$，每个浮点元素占 $b$ 字节（BF16/FP16 取 $b=2$，FP8 取 $b=1$），同时存储 K 与 V 两个平面，则长度为 $S$ 的序列占用的原始 KV 字节数为：
+$$\text{KV}<em>{\text{bytes}}(S) = 2 \cdot L \cdot S \cdot N</em>{\text{kv}} \cdot D_{\text{head}} \cdot b$$
+以主流生产基座 <code>Llama-3.1-8B-Instruct</code>（$L=32, N_q=32, N_{\text{kv}}=8, D_{\text{head}}=128, b=2$）为例：单层单词元占 $2 \times 8 \times 128 \times 2 = 4,096\text{ B}$（$4\text{ KiB}$），全层单词元占 $32 \times 4\text{ KiB} = 131,072\text{ B}$（$128\text{ KiB}$）。对于一条 $S = 16,000$ 词元的长上下文请求，其 KV 体积高达 $2.097\text{ GB}$（若计入 $256$ 个生成词元则为 $2.131\text{ GB}$）。</p>
+<p>当 vLLM 或 SGLang 采用 <code>PagedAttention</code> 管理显存时，默认每页仅容纳 $P = 16$ 个词元，且各层物理页在 HBM 中非连续散落。这意味着<strong>单次单层物理页 I/O 粒度仅为 $16 \times 4,096\text{ B} = 65.5\text{ KB}$（十进制 $65.536\text{ KB}$ / 二进制 $64\text{ KiB}$）</strong>！Cheng et al.（<em>LMCache</em>, <code>arXiv:2510.09665</code> §3.1.1 Table 1）实测表明：在 PCIe 5.0 或 $8 \times 400\text{ Gbps}$ RDMA 网络上，传输粒度必须达到 <strong>$1\sim 2\text{ MB}$</strong> 才能跑到 PCIe 理论带宽的 $75%\sim 80%$，必须达到 <strong>$\ge 16\text{ MB}$</strong> 才能喂饱高速网卡（$49\text{ GB/s}$）；若直接按几十 KB 的离散页发起数万次散碎拷贝与内核发射，有效吞吐会暴跌至不足峰值带宽的 $15%$（朴素 <code>torch.save/load</code> 甚至低于 $1\text{ GB/s}$）。</p>
+<h4 id="12-跨层大块缓冲计算-io-重叠三指针动态卸载与盈亏判据">1.2 跨层大块缓冲、计算-I/O 重叠、三指针动态卸载与盈亏判据</h4>
+<p>对照 <code>LMCache</code> 论文（§5–§6）与官方仓库 <code>LMCache/LMCache</code>，其核心系统机制由四部分协同组成：</p>
+<ol>
+<li><strong>跨层可配置分块聚合（Chunking，默认 <code>chunk_size = 256</code> tokens）与延迟解码写回</strong>：
+LMCache 将哈希寻址、跨级搬运与淘汰的原子单位从单层物理页提升为跨全层的 $C = 256$ 词元块——在 <code>Llama-3.1-8B</code> 上，单个块体积恰好放大至 $256 \times 131,072\text{ B} = \mathbf{33.55\text{ MB}}$，一举越过 PCIe DMA 与 RDMA 网卡的 $16\text{ MB}$ 带宽饱和阈值（同时解耦了引擎侧精细的 $16$-token 页复用与网络侧的大块顺序传输）。写入时通过定制融合 CUDA 算子将散落的页收集到连续流式 GPU 缓冲区后单次 DMA 刷入锁页主机内存（Pinned CPU DRAM）/ NVMe / 远端存储（Mooncake、InfiniStore、Valkey 等）；自回归 Decode 阶段绝不每生成一个词元就触发微小写操作，而是攒满一整块 $256$ 词元后再批量延迟落盘（Delayed Decode Storing）。</li>
+<li><strong>固定单层缓冲的逐层双流流水线（Layer-wise Pipelining）与三指针动态卸载</strong>：
+<ul>
+<li><strong>逐层双流重叠</strong>：为避免搬运阻塞推理或预分配整条序列的临时显存，LMCache 为数据搬运分配独立 <code>copy_stream</code>，仅在 HBM 中申请<strong>单层 KV 大小</strong>的滚动缓冲区——当 <code>compute_stream</code> 正在执行第 $\ell$ 层注意力前向时，<code>copy_stream</code> 并发从下级存储拉取第 $\ell+1$ 层块并拆解散射回分页表，使 $L$ 层总耗时从串行的 $\sum_\ell (T_{\text{load},\ell} + T_{\text{comp},\ell})$ 压缩至首尾开销加 $\sum_\ell \max(T_{\text{load},\ell}, T_{\text{comp},\ell})$；</li>
+<li><strong>引用计数零拷贝与三指针动态空闲页复制（§5.3 Figure 7）</strong>：向本地磁盘与远端对象存储并发多路落盘时，共享同一份主机内存缓冲并维护类似 OS 进程控制块的引用计数（归零即释放）；针对 vLLM 空闲页池（Free-Page Pool）尚未被覆写的历史 KV，不盲目全量复制到 CPU，而是维护 <code>start</code>（空闲区起点）、<code>current</code>（已完成 CPU 备份边界）与 <code>end</code>（计划备份终点）三个游标按窗口按需备份——仅当突发新请求申请的空闲页越过 <code>current</code> 指针时才短暂等待，在内存重复率与分配停顿之间取得可控平衡。</li>
+</ul>
+</li>
+<li><strong>vLLM 调度器-执行器分离契约与卸载负收益边界（When Offloading Hurts）</strong>：
+通过原生 <code>KVConnector</code> 接口，调度器侧调用 <code>get_num_new_matched_tokens(query)</code> 查询外部命中词元数——若命中块尚处于远端慢速盘加载途中，LMCache 可直接返回 <strong><code>None</code></strong>，指示 vLLM 将该请求放回等待队列先调度其余就绪请求，从而用其他请求的 GPU 计算零成本掩盖当前请求的慢速预取 I/O！但面试中必须清醒指出<strong>卸载并非银弹</strong>：记全量词元级命中率为 $h_{\text{tok}} \in [0, 1]$（注意必须统计<strong>词元命中率</strong>而非请求命中率），单请求元数据查表开销为 $T_{\text{meta}}$，单位词元重算耗时为 $t_{\text{prefill}}$、从目标存储层拉取耗时为 $t_{\text{load}}(B_{\text{link}})$，则仅当满足以下双判据时卸载才有正收益：
+$$t_{\text{load}}(B_{\text{link}}) &lt; t_{\text{prefill}} \quad \text{且} \quad h_{\text{tok}} \cdot S \cdot \big(t_{\text{prefill}} - t_{\text{load}}(B_{\text{link}})\big) &gt; T_{\text{meta}}$$
+在<strong>短提示词</strong>（Prefill 极快）、<strong>高基数低复用流量</strong>（如 <code>NDE=500</code> 无重复提示时词元命中率跌至 $1%$，白付查表与写盘税，且 P/D 分离下 NIXL 传输量暴涨近 $5\times$）或<strong>未压缩慢速远端介质</strong>（$t_{\text{load}} &gt; t_{\text{prefill}}$）三大场景下，盲目开启卸载反而会拖慢 TTFT。</li>
+</ol>
+<hr />
+<h3 id="2-cachegen锚点并行差分层级非对称量化与-layer-channel-算术编码">2. CacheGen：锚点并行差分、层级非对称量化与 <code>(layer, channel)</code> 算术编码</h3>
+<h4 id="21-三大统计洞察为什么通用压缩器gzipzstd与均匀量化压不动慢链路">2.1 三大统计洞察：为什么通用压缩器（gzip/zstd）与均匀量化压不动慢链路？</h4>
+<p>当跨机共享存储链路带宽受限（如数十 Gbps 以太网或云端共享盘）时，直接拉取 <code>2.1 GB</code> 原始浮点 KV 耗时数百毫秒，轻易触发 $t_{\text{load}} &gt; t_{\text{prefill}}$ 倒挂。Liu et al.（<em>CacheGen</em>, ACM SIGCOMM 2024, <code>arXiv:2310.07240</code> §5.1）通过大规模长文本实证揭示了 KV 张量独有的三维结构规律：</p>
+<ol>
+<li><strong>词元级强局部性（Token-wise Locality）与组内锚点差分（Anchor-based Delta）</strong>：
+在同一层 $\ell$ 与同一特征通道 $c$ 内，自注意力聚合使相邻词元的 K/V 数值高度自相关，相邻词元差值的方差比原始值低 <strong>$2.4\sim 2.9\times$</strong>，急剧向 $0$ 附近集中。但若仿照链式预测计算 $X[t] - X[t-1]$，解压时将陷入 $O(S)$ 串行前缀和依赖，且第 $1$ 步的量化误差会沿整条长序列无限累积！为此，CacheGen 将每 <strong>$G = 10$ 个连续词元</strong>划为一个独立词元组（Token Group），选组内首个词元 $t_0$ 作为高精度<strong>锚点词元（Anchor Token，保留 8-bit 量化）</strong>，其余 $9$ 个词元统一相对同一锚点并行计算残差：
+$$\Delta_{\ell, t, c} = \text{KV}<em>{\ell, t, c} - \text{KV}</em>{\ell, t_0, c}, \qquad t \in {t_0 + 1, \dots, t_0 + G - 1}$$
+这一设计既锁死了量化误差绝不跨词元传播，又允许 GPU 全部线程对组内所有词元执行<strong>单步完全并行</strong>的编码与解码。</li>
+<li><strong>层级损失敏感度非对称性（Layer-wise Sensitivity）</strong>：
+对浅层（前 $1/3$ 层）KV 施加舍入误差会导致错误沿后续所有自注意力层逐级放大，造成回答准确率断崖下跌；而深层（后 $1/3$ 层）已提炼出高阶抽象语义，对量化噪声极具韧性。因此 CacheGen 将全部 $L$ 层均分为早、中、晚三段层组（Layer Groups），对残差张量施以**递减比特宽度（递增量化分箱步长）**的向量级非均匀分配（例如早层高比特细粒度分箱、晚层低比特粗粒度分箱）。</li>
+<li><strong>通道-层级分布聚集性与 <code>cal_cdf.cu</code> 严格单调算术编码</strong>：
+不同注意力头通道各司其职（语法、指代、实体），按 <code>(layer, channel)</code> 分组统计符号分布的信息增益远高于按词元位置分组，相比单一全局概率表可将比特流体积<strong>再压缩最高 $53%$</strong>（总体较原始 FP16 缩减 <strong>$3.5\sim 4.3\times$</strong>）。在 <code>LMCache</code> 官方 CUDA 实现 <code>csrc/cuda/cal_cdf.cu</code>（第 13–52 行）中，核函数按 <code>grid(nchannels / block_size, nlayers)</code> 为每个 <code>(layer_id, channel_id)</code> 独立统计量化符号直方图并构造供 <code>ac_enc.cu</code> / <code>ac_dec.cu</code> 使用的 16 位无符号整数累积分布函数（CDF）：
+$$\text{CDF}<em>{\text{norm}}[i] = \left\lfloor \frac{(65535 - B</em>{\max}) \cdot \text{CDF}<em>{\text{raw}}[i]}{N</em>{\text{tokens}}} \right\rfloor + i, \qquad i \in {0, 1, \dots, B_{\max}}$$
+<strong>源码级防除零精妙设计</strong>：为什么要先从 <code>0xFFFF</code>（$65535$）中预扣除最大分箱数 $B_{\max}$（<code>MAX_BINS_SUPPORTED = 64</code>），最后再加上线性偏移 $+ i$？因为在整数算术编码器中，若某个量化分箱在当前块内出现频次为 $0$，纯比例缩放会导致 $\text{CDF}[i+1] == \text{CDF}[i]$（区间宽度塌缩为 $0$，一旦分布复用于新上下文遇到该符号就会触发编码死循环或越界崩溃）；预留 $B_{\max}$ 余量并叠加 $+ i$ 后，既严格保证所有分箱区间宽度 $\text{CDF}<em>{\text{norm}}[i+1] - \text{CDF}</em>{\text{norm}}[i] \ge 1$，又确保终点值恒不超过 <code>uint16</code> 上限 <code>0xFFFF</code>！</li>
+<li><strong>面向带宽抖动的 <code>1.5K</code> 分块流式码率自适应（Streaming Adaptation）</strong>：
+离线或首次写入时按约 <code>1.5K</code> 词元切片（由于大于 10 词元锚点组，块间完全独立可拼），实测上一块的网络吞吐预测剩余时间，在“高精码流 / 低精码流 / 直接传几 KB 原始文本交由接收端 GPU 原地 Prefill”多档配置间逐块动态切换，确保网络突发拥塞时仍严守 TTFT SLO。</li>
+</ol>
+<hr />
+<h3 id="3-cacheblend非前缀位置重旋转fused-k-only-re-rope与稀疏跨块注意力融合">3. CacheBlend：非前缀位置重旋转（Fused K-only Re-RoPE）与稀疏跨块注意力融合</h3>
+<h4 id="31-为什么修正了位置编码的纯模块化拼接full-kv-reuse仍会在多跳-rag-中崩溃">3.1 为什么修正了位置编码的“纯模块化拼接（Full KV Reuse）”仍会在多跳 RAG 中崩溃？</h4>
+<p>在典型企业 RAG 提示词 <code>[SysPrompt, Chunk_A, Chunk_B, ..., UserQuery]</code> 中，每次检索召回的 Top-$K$ 段落集合及排序千变万化，精确前缀缓存最多命中 <code>SysPrompt</code> 与排在首位的 <code>Chunk_A</code>，后续所有段落全部沦为 Cache Miss。早期模块化方案（如 <code>PromptCache</code>）尝试离线独立预计算每个文档块的 KV 并修正位置编码后直接拼接（Full KV Reuse），但 Yao et al.（<em>CacheBlend</em>, ACM EuroSys 2025 Best Paper, <code>arXiv:2405.16444</code> §3.3）证明这在多文档关联推理中会引发严重幻觉：</p>
+<ul>
+<li><strong>根本病灶——缺失跨块交叉注意力（Missing Cross-Attention）</strong>：当独立预计算排在第 2 位的 <code>Chunk_B</code>（如“C 罗世界杯进球统计”）时，它根本看不见排在第 1 位的 <code>Chunk_A</code>（如“梅西世界杯进球统计”），注意力矩阵左下角的<strong>跨块交互子块恒为零</strong>！这种早期层的表征缺失会逐层传递，直接扭曲末尾用户问题词元对全上下文的前向注意力分布 $A_\ell^{\text{full}}$，导致跨文档比较、指代消解与多跳推理全面失效。</li>
+</ul>
+<h4 id="32-原位仅-k-复合旋转mla-尾部窗口保护与双流奇偶槽流水线源码核验">3.2 原位仅 K 复合旋转、<code>MLA</code> 尾部窗口保护与双流奇偶槽流水线（源码核验）</h4>
+<p>要在任意新偏移量 $p_{\text{new}}$ 处安全复用原本在旧位置 $p_{\text{old}}$ 生成的块 KV，并低开销修补跨块注意力，<code>CacheBlend</code> 与 <code>LMCache</code> Blend 模块（<code>lmcache/v1/multiprocess/modules/blend/</code> 及 <code>csrc/cuda/</code>）构建了精密的三步执行管线：</p>
+<ol>
+<li><strong>原位仅 K 融合正逆旋转（Fused K-only Re-RoPE，<code>csrc/cuda/pos_kernels.cu</code> 第 69–73 行）与 <code>MLA</code> 几何防呆（<code>rope.py</code> 第 192–206 行）</strong>：
+<ul>
+<li><strong>为什么只旋转 Key 平面而绝不触碰 Value 平面？</strong> 旋转位置编码（RoPE）仅作用于 Query 与 Key 的内积路径，Value 张量完全不含位置旋转（若对融合打包布局 <code>fused_packed [num_kv_heads, 2*head_size]</code> 漏判格式，误把后半段 Value 一起旋转会瞬间毁掉输出，故 <code>rope.py</code> 强制令 <code>head_stride = 2 * head_size</code> 且 <code>rot_dim &lt;= head_size</code> 原位仅改写前半段 K）。</li>
+<li><strong>两步无精度损失正逆旋转</strong>：对每个二维旋转对 $(x, y)$（NeoX 风格取 $x = k_d, y = k_{d + D_{\text{rot}}/2}$），无需存未旋转的裸 Key，直接用旧位置正余弦 $(c_{\text{old}}, s_{\text{old}})$ 逆旋转剥离旧角度，再用新位置 $(c_{\text{new}}, s_{\text{new}})$ 正向旋转（数学上等价于旋转角差 $\Delta p \cdot \theta_d = (p_{\text{new}} - p_{\text{old}})\theta_d$，且与标量 FP8 量化缩放因子天然可交换）：
+$$\begin{cases} x_{\text{rev}} = x \cos(p_{\text{old}}\theta_d) + y \sin(p_{\text{old}}\theta_d) \ y_{\text{rev}} = y \cos(p_{\text{old}}\theta_d) - x \sin(p_{\text{old}}\theta_d) \end{cases} \implies \begin{cases} x' = x_{\text{rev}} \cos(p_{\text{new}}\theta_d) - y_{\text{rev}} \sin(p_{\text{new}}\theta_d) \ y' = y_{\text{rev}} \cos(p_{\text{new}}\theta_d) + x_{\text{rev}} \sin(p_{\text{new}}\theta_d) \end{cases}$$</li>
+<li><strong><code>MLA</code> 单平面尾部窗口保护</strong>：对于 DeepSeek <code>MLA</code> 架构，缓存行是单平面（<code>kv_size = 1</code>）拼接向量 <code>[content_latent (512) | k_rope (64)]</code>；<code>rope.py</code> 强制校验 <code>rot_offset + rot_width == hidden_dim</code>，并在 <code>blend_kernels.cu</code> 第 108 行将基址偏移 <code>rope_base_offset</code> 精准推至尾部 RoPE 窗口起点，严防误旋转前部 $512$ 维压缩潜在内容向量！同时通过 <code>FusedRopePack</code> 将同构块打包进单次多指针核函数发射，把上千次碎发射合并为每波约 $4$ 次。</li>
+</ul>
+</li>
+<li><strong>高偏差词元（HKVD）逐层渐进过滤重算（Selective KV Recompute，约 $15%$ 预算）</strong>：
+<ul>
+<li><strong>稀疏性洞察与层间强秩相关</strong>：实测表明，由于跨块注意力高度稀疏，每层仅有 <strong>$10%\sim 15%$</strong> 的词元与前序文档块存在强烈跨块交互，其预计算 KV 与真实全量 KV 偏差 $\Delta_{\text{kv}}(\text{KV}<em>\ell, \text{KV}</em>\ell^{\text{full}})[j]$ 显著偏高（称为 <strong>HKVD 词元</strong>）；更重要的是，相邻层词元的 KV 偏差具有极高的 Spearman 秩相关性——第 $\ell$ 层的 HKVD 词元大概率也是第 $\ell+1$ 层的 HKVD 词元！</li>
+<li><strong>免全量真值的渐进筛选（Gradual Filtering）</strong>：无需计算昂贵的 $\text{KV}^{\text{full}}$，仅在第 $1$ 层（Check Layer）执行常规全词元计算，比对缓存预计算值选出偏差最高的前 $r_1%$（略高于目标均值 $r^* \approx 15%$）词元传给第 $2$ 层；在第 $\ell \ge 2$ 层，<strong>仅将输入隐状态掩码裁剪至被选中的 $r_\ell%$ 个 HKVD 词元计算新的 $Q_\ell, K_\ell, V_\ell$</strong>，然后将其新的 $K_\ell, V_\ell$ 覆写合并进其余 $(100 - r_\ell)%$ 词元已重旋转的缓存 $K_\ell^{\text{pre}}, V_\ell^{\text{pre}}$ 中做部分注意力，使单层浮点算力开销严格正比于 $r_\ell%$（当前层用毕即丢弃临时旧缓存，零额外常驻显存）。</li>
+</ul>
+</li>
+<li><strong>加载控制器（Loading Controller）理想重算率与安全隔离键</strong>：
+<ul>
+<li><strong>零额外延迟掩盖</strong>：由于第 $\ell$ 层的选择性重算仅依赖第 $\ell-1$ 层的 HKVD 决策与刚加载到位的第 $\ell$ 层预计算 KV（<code>blend_kernels.cu</code> 采用奇偶双槽 <code>parity = step_idx % 2</code> 配合 <code>copy_done[2]</code> / <code>compute_done[2]</code> 事件让步骤 $w$ 的 H2D 搬运与步骤 $w-1$ 的重旋转/散射完全并行），控制器按存储带宽动态设定重算率：
+$$r_{\text{ideal}} = \max!\left(r^<em>, ; \frac{T_{\text{load}}(\text{LLM}, S, \text{device})}{T_{\text{prefill}}(\text{LLM}, S)}\right), \qquad (r^</em> \approx 15%)$$
+例如 <code>Llama-7B</code> 4K 上下文从 NVMe 加载单层耗时 $16\text{ ms}$，而重算 $15%$ 词元仅需 $3\text{ ms}$，重算延迟被磁盘 I/O <strong>100% 吞没</strong>（甚至可免费上浮 $r$ 进一步提纯质量）；反之在给定 $r^* = 15%$ 质量底线下，可自动挑选满足 $T_{\text{load}} \le T_{\text{recompute}}(15%)$ 的最廉价存储介质。</li>
+<li><strong>多租户与模型身份强隔离</strong>：正如 <code>LMCache</code> <code>PromptStore</code> 以 <code>(model_name, world_size, cache_salt)</code> 隔离命名空间，生产环境中所有精确前缀或非前缀块指纹哈希<strong>必须将模型权重版本、LoRA Adapter ID、量化精度与租户安全盐 <code>cache_salt</code> 纳入哈希输入</strong>——漏掉任一维度都会引发跨 Adapter 表征错乱或跨租户侧信道/数据投毒泄露。</li>
+</ul>
+</li>
+</ol>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">缓存与复用范式</th>
+<th style="text-align:left">位置与顺序约束</th>
+<th style="text-align:left">跨块注意力保真度</th>
+<th style="text-align:left">核心计算与 I/O 开销</th>
+<th style="text-align:left">典型适用场景与局限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>单机精确前缀缓存</strong> (<code>vLLM APC</code> / <code>RadixAttention</code>)</td>
+<td style="text-align:left">严格从位置 $0$ 连续匹配，改一字或换序即失效</td>
+<td style="text-align:left"><strong>100% 精确等价</strong></td>
+<td style="text-align:left">命中部分 0 计算、0 跨机传输；占宝贵 HBM</td>
+<td style="text-align:left">固定 System Prompt、工具定义头、同机多轮对话</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>跨实例分层前缀卸载</strong> (<code>LMCache</code> + <code>CacheGen</code>)</td>
+<td style="text-align:left">仍要求前缀连续匹配，但支持跨实例/跨节点共享</td>
+<td style="text-align:left">原始卸载 100% 等价；<code>CacheGen</code> 有界微损</td>
+<td style="text-align:left"><code>256</code>-tok 聚合 DMA + 锚点差分算术编码（省 $3.5\text{–}4.3\times$ 带宽）</td>
+<td style="text-align:left">集群级长文档反复问答、多轮会话跨实例漂移恢复</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>朴素模块化全复用</strong> (<code>PromptCache</code> / Full KV Reuse)</td>
+<td style="text-align:left">允许文档块非前缀复用（需预留缓冲或改位置）</td>
+<td style="text-align:left"><strong>完全丢失跨块注意力</strong>（多跳推理严重退化）</td>
+<td style="text-align:left">几乎 0 重算，仅搬运拼接开销</td>
+<td style="text-align:left">块间彼此孤立的固定格式模板填充，不适合多跳 RAG</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>非前缀选择性融合</strong> (<code>CacheBlend</code> on <code>LMCache</code>)</td>
+<td style="text-align:left"><strong>任意位置、任意顺序组合复用全部命中文档块</strong></td>
+<td style="text-align:left"><strong>修补 ~15% HKVD 关键词元，逼近全量 Prefill</strong></td>
+<td style="text-align:left">原位 K 重旋转 + $\sim 15%$ 渐进重算（与加载流水线重叠）</td>
+<td style="text-align:left">多文档动态检索排序 RAG、Agent 碎片化知识库拼装</td>
+</tr>
+</tbody>
+</table></div>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">LMCache + CacheGen + CacheBlend 端到端分层检索与融合执行流水线：
+
+  [RAG / Agent 请求]  [SysPrompt] + [Chunk_D (乱序命中)] + [Chunk_A (乱序命中)] + [UserQuery]
+         │
+         ├── 1. 统一查找 (CB_UNIFIED_LOOKUP, 命名空间含 model + adapter + cache_salt):
+         │      ├─ Prefix Leg ──► 连续前缀块链匹配 [SysPrompt] -&gt; vLLM num_computed_tokens
+         │      └─ Sparse Leg ──► 块指纹匹配非前缀段 [(old_st, cur_st, hash)] -&gt; 慢链路触发 CacheGen 解码
+         │
+         ├── 2. 奇偶双槽 H2D 搬运 + 原位重旋转散射 (blend_kernels.cu &amp; pos_kernels.cu):
+         │      ├─ Copy Stream (槽 w%2) ───► 256-tok 大块 DMA 拷入临时槽 (重复块走 D2D 免二次 H2D)
+         │      └─ Compute Stream ────────► Fused K-only Re-RoPE (old_pos -&gt; new_pos; MLA 仅旋尾部窗口) -&gt; 按词元散射入页表
+         │
+         └── 3. 逐层渐进 HKVD 融合 (Fusor, r = max(15%, T_load / T_prefill)):
+                └─ 第 1 层识别高偏差词元 ──► 第 ℓ 层加载第 ℓ+1 层 KV 同时仅重算 ~15% HKVD 词元的 QKV 修补跨块注意力
+</code></pre>
+<hr />
+<h3 id="4-可运行-python-3-标准库仿真lmcache-分块流水线账本cachegen-锚点熵编码与-cacheblend-跨块融合">4. 可运行 Python 3 标准库仿真：LMCache 分块流水线账本、CacheGen 锚点熵编码与 CacheBlend 跨块融合</h3>
+<p>下面的零依赖 Python 3 标准库脚本对三大核心机制进行了端到端数值验证与断言自检：（1）核算 <code>Llama-3.1-8B</code> 16K 上下文下 <code>65.5 KB</code> 单层物理页与 <code>33.55 MB</code> 跨层大块的传输差距、双流逐层流水线耗时掩盖、三指针空闲页停顿边界以及 <code>32 Gbps</code> 慢链路下 <code>CacheGen</code> 扭转重算盈亏平衡点的精确阈值；（2）复现 <code>CacheGen</code> 的 10 词元锚点并行差分、早中晚三段非对称分箱与严格对齐 <code>csrc/cuda/cal_cdf.cu</code> 的 <code>0xFFFF - max_bins</code> 线性补偿单调 <code>uint16</code> CDF 构造，验证方差削减与通道级熵编码收益；（3）实现严格对齐 <code>pos_kernels.cu</code> / <code>rope.py</code> 的原位仅 K 正逆复合旋转与 <code>MLA</code> 单平面尾部窗口保护，并在两层多块因果注意力模型上验证 <code>CacheBlend</code> 基于首层偏差筛选 HKVD 关键词元可将朴素拼接的前向注意力误差大幅压降近一个数量级：</p>
+<pre tabindex="0" aria-label="python代码或示意图"><code class="language-python">import math
+import random
+from typing import Dict, List, Tuple
+
+
+def verify_lmcache_chunking_pipeline_and_breakeven() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Verify LMCache 256-token chunk batching vs 16-token pages, layer-wise pipelining, and offload break-even.&quot;&quot;&quot;
+    # Llama-3.1-8B-Instruct architecture: L=32, N_kv=8 (GQA), D_head=128, BF16 (2 bytes), K+V (2)
+    n_layers, n_kv, d_head, b_elem = 32, 8, 128, 2
+    per_layer_tok_bytes = 2 * n_kv * d_head * b_elem  # 4096 B/tok/layer
+    per_tok_bytes = n_layers * per_layer_tok_bytes    # 131072 B/tok (128 KiB/tok)
+
+    page_tokens = 16
+    chunk_tokens = 256
+    seq_tokens = 16000
+
+    # Per-layer vLLM page (16 tokens * 4096 B = 65536 B = 65.5 KB, matching LMCache Sec 3.1.1 ~62.5 KB)
+    page_io_bytes = page_tokens * per_layer_tok_bytes
+    # LMCache 256-token cross-layer chunk (256 * 131072 B = 33,554,432 B = 33.55 MB &gt;= 16 MB saturation threshold)
+    chunk_io_bytes = chunk_tokens * per_tok_bytes
+
+    # Effective fabric throughput model (matching Table 1 in LMCache arXiv:2510.09665: small KB IOs underutilize NIC/PCIe)
+    bw_page_gbps = 6.5    # fragmented 65.5 KB page scatter-reads (GB/s)
+    bw_chunk_gbps = 48.0  # contiguous &gt;=16 MB chunk DMA transfers (GB/s)
+
+    total_kv_gb = seq_tokens * per_tok_bytes / 1e9  # 2.097 GB decimal
+    t_page_ms = (total_kv_gb / bw_page_gbps) * 1000.0
+    t_chunk_ms = (total_kv_gb / bw_chunk_gbps) * 1000.0
+
+    # Layer-wise pipelining across L=32 layers: serial load + compute vs overlapped double-stream pipeline
+    prefill_total_ms = 240.0  # full 16k prefill compute baseline
+    recomp_ratio = 0.15       # 15% selective recompute in CacheBlend
+    c_layer_ms = (prefill_total_ms * recomp_ratio) / n_layers  # 1.125 ms/layer
+    l_layer_ms = t_chunk_ms / n_layers                         # ~1.365 ms/layer
+    t_serial_pipe_ms = n_layers * (l_layer_ms + c_layer_ms)
+    t_overlapped_pipe_ms = l_layer_ms + (n_layers - 1) * max(l_layer_ms, c_layer_ms) + c_layer_ms
+
+    # Dynamic 3-pointer free-page offloading stall check (LMCache Sec 5.3 Figure 7):
+    # start_ptr=0, end_ptr=window; current_ptr=duped_pages; allocation of req_pages stalls iff start + req_pages &gt; current_ptr
+    stall_small_win = max(0, 3 - 1)  # window=1 page duplicated, query needs 3 -&gt; stalls for 2 pages
+    stall_large_win = max(0, 3 - 3)  # window=3 pages duplicated, query needs 3 -&gt; 0 stall
+
+    # Workload break-even over slow remote link (4.0 GB/s = 32 Gbps):
+    bw_slow_gbps = 4.0
+    lookup_overhead_ms = 3.0
+    load_raw_slow_ms = (total_kv_gb / bw_slow_gbps) * 1000.0  # ~524.3 ms &gt; 240 ms prefill -&gt; raw offload hurts!
+    cachegen_ratio = 3.8
+    load_cachegen_slow_ms = (total_kv_gb / cachegen_ratio / bw_slow_gbps) * 1000.0  # ~138.0 ms &lt; 240 ms -&gt; wins!
+    # Minimum token hit rate h_min when lookup overhead is paid on all requests and hit tokens load at t_load_per_tok:
+    h_min_fast = lookup_overhead_ms / (prefill_total_ms - t_chunk_ms)
+
+    return {
+        &quot;page_kb&quot;: page_io_bytes / 1e3,
+        &quot;chunk_mb&quot;: chunk_io_bytes / 1e6,
+        &quot;t_page_ms&quot;: t_page_ms,
+        &quot;t_chunk_ms&quot;: t_chunk_ms,
+        &quot;t_serial_pipe_ms&quot;: t_serial_pipe_ms,
+        &quot;t_overlapped_pipe_ms&quot;: t_overlapped_pipe_ms,
+        &quot;stall_small_win&quot;: float(stall_small_win),
+        &quot;stall_large_win&quot;: float(stall_large_win),
+        &quot;load_raw_slow_ms&quot;: load_raw_slow_ms,
+        &quot;load_cachegen_slow_ms&quot;: load_cachegen_slow_ms,
+        &quot;prefill_total_ms&quot;: prefill_total_ms,
+        &quot;h_min_fast&quot;: h_min_fast,
+    }
+
+
+def verify_cachegen_anchor_delta_and_cdf() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Verify CacheGen anchor-based delta variance reduction, (layer, channel) entropy coding, and uint16 monotonic CDF.&quot;&quot;&quot;
+    rng = random.Random(20261224)
+    n_layers, n_tokens, n_channels = 6, 120, 16
+    group_size = 10  # CacheGen 10-token anchor group (SIGCOMM 2024 Sec 5.2)
+
+    # Synthesize realistic KV tensor: distinct per-(layer, channel) baseline + smooth token-wise autocorrelation
+    kv: List[List[List[float]]] = []
+    for l_idx in range(n_layers):
+        layer_scale = 1.6 - 0.15 * l_idx
+        ch_means = [rng.uniform(-4.5, 4.5) * layer_scale for _ in range(n_channels)]
+        layer_mat: List[List[float]] = []
+        prev = list(ch_means)
+        for t_idx in range(n_tokens):
+            row = [
+                0.85 * prev[c] + 0.15 * ch_means[c] + rng.gauss(0.0, 0.22 * layer_scale)
+                for c in range(n_channels)
+            ]
+            layer_mat.append(row)
+            prev = row
+        kv.append(layer_mat)
+
+    raw_vals: List[float] = []
+    delta_vals: List[float] = []
+    for l_idx in range(n_layers):
+        for g_start in range(0, n_tokens, group_size):
+            anchor = kv[l_idx][g_start]
+            raw_vals.extend(anchor)
+            for t_idx in range(g_start + 1, g_start + group_size):
+                raw_vals.extend(kv[l_idx][t_idx])
+                for c_idx in range(n_channels):
+                    delta_vals.append(kv[l_idx][t_idx][c_idx] - anchor[c_idx])
+
+    def variance(xs: List[float]) -&gt; float:
+        m = sum(xs) / len(xs)
+        return sum((x - m) ** 2 for x in xs) / len(xs)
+
+    var_raw = variance(raw_vals)
+    var_delta = variance(delta_vals)
+    var_ratio = var_raw / var_delta
+
+    # Layer-wise sensitivity quantization: early layers 32 bins (5-bit), mid 16 bins (4-bit), deep 8 bins (3-bit)
+    layer_bins = [32, 32, 16, 16, 8, 8]
+    max_bins = 32
+
+    def quantize_sym(val: float, bins: int, clip: float = 2.0) -&gt; int:
+        half = bins // 2
+        q = int(round((val / clip) * (half - 1))) + half
+        return max(0, min(bins - 1, q))
+
+    q_syms = [
+        [[quantize_sym(kv[l][t][c] - kv[l][(t // group_size) * group_size][c], layer_bins[l]) for c in range(n_channels)]
+         for t in range(n_tokens)]
+        for l in range(n_layers)
+    ]
+    raw_q_syms = [
+        [[quantize_sym(kv[l][t][c], 32, clip=6.0) for c in range(n_channels)] for t in range(n_tokens)]
+        for l in range(n_layers)
+    ]
+
+    def shannon_bits(counts: Dict[int, int], total: int) -&gt; float:
+        ent = 0.0
+        for cnt in counts.values():
+            if cnt &gt; 0:
+                p = cnt / total
+                ent -= p * math.log2(p)
+        return ent * total
+
+    # Compare global histogram on raw symbols vs per-(layer, channel) histogram on anchor-delta symbols
+    global_counts: Dict[int, int] = {}
+    for l in range(n_layers):
+        for t in range(n_tokens):
+            for c in range(n_channels):
+                s = raw_q_syms[l][t][c]
+                global_counts[s] = global_counts.get(s, 0) + 1
+    total_elems = n_layers * n_tokens * n_channels
+    bits_global_raw = shannon_bits(global_counts, total_elems)
+
+    bits_lc_delta = 0.0
+    strict_monotonic_ok = True
+    max_uint16_span = 0xFFFF - max_bins  # Exact formula from LMCache csrc/cuda/cal_cdf.cu line 16
+    for l in range(n_layers):
+        for c in range(n_channels):
+            lc_counts: Dict[int, int] = {}
+            for t in range(n_tokens):
+                s = q_syms[l][t][c]
+                lc_counts[s] = lc_counts.get(s, 0) + 1
+            bits_lc_delta += shannon_bits(lc_counts, n_tokens)
+
+            # Verify csrc/cuda/cal_cdf.cu monotonic non-zero-width CDF construction:
+            cum = 0
+            cdf = [0]
+            for b in range(max_bins):
+                cum += lc_counts.get(b, 0)
+                cdf.append(cum)
+            norm_cdf = [(max_uint16_span * v) // n_tokens + idx for idx, v in enumerate(cdf)]
+            for idx in range(max_bins):
+                if not (norm_cdf[idx + 1] - norm_cdf[idx] &gt;= 1 and norm_cdf[-1] &lt;= 0xFFFF):
+                    strict_monotonic_ok = False
+
+    bf16_bits = total_elems * 16.0
+    comp_ratio = bf16_bits / bits_lc_delta
+    bit_saving_vs_global = 1.0 - (bits_lc_delta / bits_global_raw)
+
+    return {
+        &quot;var_ratio&quot;: var_ratio,
+        &quot;comp_ratio&quot;: comp_ratio,
+        &quot;bit_saving_vs_global&quot;: bit_saving_vs_global,
+        &quot;strict_monotonic_ok&quot;: 1.0 if strict_monotonic_ok else 0.0,
+    }
+
+
+def verify_cacheblend_rerope_and_hkvd_fusion() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Verify fused K-only NeoX re-RoPE + MLA tail-window protection (pos_kernels.cu / rope.py) and HKVD selective recompute.&quot;&quot;&quot;
+    rng = random.Random(7)
+    d_head = 8  # even NeoX head_size
+    half = d_head // 2
+    thetas = [10000.0 ** (-2.0 * i / d_head) for i in range(half)]
+
+    def apply_neox_rope(vec: List[float], pos: int) -&gt; List[float]:
+        out = [0.0] * d_head
+        for i, th in enumerate(thetas):
+            c, s = math.cos(pos * th), math.sin(pos * th)
+            x, y = vec[i], vec[i + half]
+            out[i] = x * c - y * s
+            out[i + half] = y * c + x * s
+        return out
+
+    def fused_rerope_neox(arr: List[float], old_pos: int, new_pos: int) -&gt; List[float]:
+        # Exact two-step reverse + forward rotation from LMCache csrc/cuda/pos_kernels.cu lines 69-73
+        out = list(arr)
+        for i, th in enumerate(thetas):
+            old_c, old_s = math.cos(old_pos * th), math.sin(old_pos * th)
+            new_c, new_s = math.cos(new_pos * th), math.sin(new_pos * th)
+            x, y = out[i], out[i + half]
+            x_rev = x * old_c + y * old_s
+            y_rev = y * old_c - x * old_s
+            out[i] = x_rev * new_c - y_rev * new_s
+            out[i + half] = y_rev * new_c + x_rev * new_s
+        return out
+
+    raw_k = [rng.gauss(0.0, 1.0) for _ in range(d_head)]
+    k_cached_at_12 = apply_neox_rope(raw_k, pos=12)
+    k_target_at_268 = apply_neox_rope(raw_k, pos=268)
+    k_reroped = fused_rerope_neox(k_cached_at_12, old_pos=12, new_pos=268)
+    rerope_max_err = max(abs(a - b) for a, b in zip(k_reroped, k_target_at_268))
+
+    # MLA single-plane [content (16 dims) | rope (8 dims)] geometry guard (rope.py lines 192-206):
+    # Only trailing window [rot_offset=16, rot_width=8] is rotated; latent content [0:16] must remain bit-exact!
+    mla_content = [rng.uniform(-1.0, 1.0) for _ in range(16)]
+    mla_row = mla_content + list(k_cached_at_12)
+    mla_updated = mla_row[:16] + fused_rerope_neox(mla_row[16:], old_pos=12, new_pos=268)
+    mla_content_drift = max(abs(a - b) for a, b in zip(mla_updated[:16], mla_content))
+
+    # Multi-chunk RAG 2-layer causal attention simulation (2 chunks x 10 tokens = 20 tokens; 3 cross-chunk bridge tokens in chunk 2)
+    n_tok, dim = 20, 8
+    bridge_tokens = {11, 14, 18}  # sparse tokens in Chunk 2 that strongly attend to Chunk 1 entities
+
+    def mat_vec(mat: List[List[float]], v: List[float]) -&gt; List[float]:
+        return [sum(row[j] * v[j] for j in range(len(v))) for row in mat]
+
+    def rand_mat(scale: float = 0.45) -&gt; List[List[float]]:
+        return [[rng.gauss(0.0, scale) for _ in range(dim)] for _ in range(dim)]
+
+    wq0, wk0, wv0 = rand_mat(), rand_mat(), rand_mat()
+    wq1, wk1, wv1 = rand_mat(), rand_mat(), rand_mat()
+
+    x0: List[List[float]] = [[rng.gauss(0.0, 0.20) for _ in range(dim)] for _ in range(n_tok)]
+    # Orthogonal subspaces: a_dir triggers strong attention from Chunk-2 bridges (11, 14, 18) onto Chunk-1 entity (tok 3),
+    # while tok 3 carries c_dir -&gt; V0 maps c_dir to b_dir ONLY on tokens that attended to tok 3! Query (tok 19) seeks b_dir in Layer 1!
+    a_dir = [1.4, 1.4, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    c_dir = [0.0, 0.0, 0.0, 0.0, 1.8, 1.8, 0.0, 0.0]
+    b_dir = [0.0, 0.0, 1.6, 1.6, 0.0, 0.0, 0.0, 0.0]
+    wq0 = [[1.5 if r == c and r &lt; 2 else 0.0 for c in range(dim)] for r in range(dim)]
+    wk0 = [[1.5 if r == c and r &lt; 2 else 0.0 for c in range(dim)] for r in range(dim)]
+    wv0 = [[0.0 for _ in range(dim)] for _ in range(dim)]
+    wv0[2][4], wv0[3][5] = 1.6, 1.6  # maps c_dir (dims 4,5) -&gt; b_dir (dims 2,3)!
+    wq1 = [[1.4 if r == c and 2 &lt;= r &lt; 4 else 0.0 for c in range(dim)] for r in range(dim)]
+    wk1 = [[1.4 if r == c and 2 &lt;= r &lt; 4 else 0.0 for c in range(dim)] for r in range(dim)]
+    x0[3] = [a + c for a, c in zip(a_dir, c_dir)]
+    for bt in bridge_tokens:
+        x0[bt] = list(a_dir)  # bridges have a_dir ONLY -&gt; get b_dir solely via cross-attention to tok 3!
+    x0[n_tok - 1] = list(b_dir)
+
+    def attn_layer(
+        h_in: List[List[float]],
+        wq: List[List[float]],
+        wk: List[List[float]],
+        wv: List[List[float]],
+        chunk_isolated: bool = False,
+        selected: set | None = None,
+        cached_k: List[List[float]] | None = None,
+        cached_v: List[List[float]] | None = None,
+        cached_out: List[List[float]] | None = None,
+    ) -&gt; Tuple[List[List[float]], List[List[float]], List[List[float]], List[List[float]]]:
+        ks: List[List[float]] = []
+        vs: List[List[float]] = []
+        for j in range(n_tok):
+            if selected is None or j in selected:
+                ks.append(mat_vec(wk, h_in[j]))
+                vs.append(mat_vec(wv, h_in[j]))
+            else:
+                assert cached_k is not None and cached_v is not None
+                ks.append(list(cached_k[j]))
+                vs.append(list(cached_v[j]))
+
+        outs: List[List[float]] = []
+        attn_mat: List[List[float]] = []
+        inv_sqrt = 1.0 / math.sqrt(dim)
+        for j in range(n_tok):
+            # Chunks are [0..9], [10..18], and final query [19..19] (query always sees all preceding KV!)
+            start_col = 10 if (chunk_isolated and 10 &lt;= j &lt; 19) else 0
+            if selected is not None and j not in selected:
+                assert cached_out is not None
+                outs.append(list(cached_out[j]))
+                attn_mat.append([0.0] * n_tok)
+                continue
+            qj = mat_vec(wq, h_in[j])
+            scores = [
+                sum(qj[d] * ks[m][d] for d in range(dim)) * inv_sqrt if start_col &lt;= m &lt;= j else -1e9
+                for m in range(n_tok)
+            ]
+            mx = max(scores[: j + 1])
+            exps = [math.exp(scores[m] - mx) if start_col &lt;= m &lt;= j else 0.0 for m in range(n_tok)]
+            denom = sum(exps)
+            probs = [e / denom for e in exps]
+            attn_mat.append(probs)
+            out_j = [
+                h_in[j][d] + sum(probs[m] * vs[m][d] for m in range(j + 1))
+                for d in range(dim)
+            ]
+            outs.append(out_j)
+        return ks, vs, outs, attn_mat
+
+    # 1) Ground-truth Full KV Recompute (full causal cross-chunk attention)
+    k0_full, v0_full, h1_full, _ = attn_layer(x0, wq0, wk0, wv0, chunk_isolated=False)
+    k1_full, v1_full, _, attn1_full = attn_layer(h1_full, wq1, wk1, wv1, chunk_isolated=False)
+
+    # 2) Naive Full KV Reuse (chunks precomputed independently -&gt; Chunk 2 misses cross-attention to Chunk 1)
+    k0_pre, v0_pre, h1_pre, _ = attn_layer(x0, wq0, wk0, wv0, chunk_isolated=True)
+    k1_pre, v1_pre, _, attn1_pre = attn_layer(h1_pre, wq1, wk1, wv1, chunk_isolated=True)
+
+    # 3) CacheBlend: Layer 0 full check picks top r=20% (4 of 20 tokens, including query tail token 19) HKVD tokens
+    # Measure token-wise Layer-1 KV deviation induced by Layer-0 cross-attention vs isolated precompute:
+    dev0 = [
+        math.sqrt(sum((h1_full[j][d] - h1_pre[j][d]) ** 2 for d in range(dim)))
+        for j in range(n_tok)
+    ]
+    k_hkvd = 4  # 20% of 20 tokens (3 HKVD context tokens + final query token)
+    hkvd_selected = set(sorted(range(n_tok - 1), key=lambda j: dev0[j], reverse=True)[: k_hkvd - 1]) | {n_tok - 1}
+    rand_selected = {10, 12, 15, n_tok - 1}  # random same-budget baseline (misses bridge tokens 11, 14, 18)
+
+    # Selected tokens receive updated Layer-0 hidden state h1_full[j]; unselected tokens keep cached h1_pre[j] &amp; (k1_pre[j], v1_pre[j])
+    h_in_hkvd = [h1_full[j] if j in hkvd_selected else h1_pre[j] for j in range(n_tok)]
+    h_in_rand = [h1_full[j] if j in rand_selected else h1_pre[j] for j in range(n_tok)]
+
+    _, _, _, attn1_blend = attn_layer(
+        h_in_hkvd, wq1, wk1, wv1, selected=hkvd_selected,
+        cached_k=k1_pre, cached_v=v1_pre, cached_out=h1_pre
+    )
+    _, _, _, attn1_rand = attn_layer(
+        h_in_rand, wq1, wk1, wv1, selected=rand_selected,
+        cached_k=k1_pre, cached_v=v1_pre, cached_out=h1_pre
+    )
+
+    # Forward attention deviation on final query token (j = 19), which directly governs next-token decoding:
+    q_idx = n_tok - 1
+    err_full_reuse = math.sqrt(sum((attn1_pre[q_idx][m] - attn1_full[q_idx][m]) ** 2 for m in range(n_tok)))
+    err_rand_recomp = math.sqrt(sum((attn1_rand[q_idx][m] - attn1_full[q_idx][m]) ** 2 for m in range(n_tok)))
+    err_hkvd_blend = math.sqrt(sum((attn1_blend[q_idx][m] - attn1_full[q_idx][m]) ** 2 for m in range(n_tok)))
+
+    return {
+        &quot;rerope_max_err&quot;: rerope_max_err,
+        &quot;mla_content_drift&quot;: mla_content_drift,
+        &quot;err_full_reuse&quot;: err_full_reuse,
+        &quot;err_rand_recomp&quot;: err_rand_recomp,
+        &quot;err_hkvd_blend&quot;: err_hkvd_blend,
+    }
+
+
+if __name__ == &quot;__main__&quot;:
+    lm = verify_lmcache_chunking_pipeline_and_breakeven()
+    assert lm[&quot;page_kb&quot;] &lt; 70.0 and lm[&quot;chunk_mb&quot;] &gt; 30.0, &quot;256-tok chunk must batch KB pages into &gt;16MB transfers!&quot;
+    assert lm[&quot;t_chunk_ms&quot;] &lt; lm[&quot;t_page_ms&quot;] / 5.0
+    assert lm[&quot;t_overlapped_pipe_ms&quot;] &lt; lm[&quot;t_serial_pipe_ms&quot;] * 0.65, &quot;Layer-wise pipelining must hide selective recompute!&quot;
+    assert lm[&quot;stall_small_win&quot;] == 2.0 and lm[&quot;stall_large_win&quot;] == 0.0
+    assert lm[&quot;load_raw_slow_ms&quot;] &gt; lm[&quot;prefill_total_ms&quot;] &gt; lm[&quot;load_cachegen_slow_ms&quot;], &quot;CacheGen flips slow-tier break-even!&quot;
+
+    cg = verify_cachegen_anchor_delta_and_cdf()
+    assert cg[&quot;var_ratio&quot;] &gt; 2.4, &quot;Anchor-based token delta must cut KV variance by &gt;2.4x!&quot;
+    assert cg[&quot;comp_ratio&quot;] &gt; 3.5 and cg[&quot;bit_saving_vs_global&quot;] &gt; 0.30
+    assert cg[&quot;strict_monotonic_ok&quot;] == 1.0, &quot;uint16 normalized CDF must maintain strict &gt;=1 bin step!&quot;
+
+    cb = verify_cacheblend_rerope_and_hkvd_fusion()
+    assert cb[&quot;rerope_max_err&quot;] &lt; 1e-12 and cb[&quot;mla_content_drift&quot;] == 0.0, &quot;Fused K-only re-RoPE &amp; MLA window must be exact!&quot;
+    assert cb[&quot;err_hkvd_blend&quot;] &lt; cb[&quot;err_rand_recomp&quot;] &lt; cb[&quot;err_full_reuse&quot;]
+    assert cb[&quot;err_hkvd_blend&quot;] &lt; cb[&quot;err_full_reuse&quot;] * 0.15, &quot;HKVD selective recompute must slash forward attention error!&quot;
+
+    print(
+        f&quot;[LMCache Transport] 16k_Llama8B: page={lm[&#x27;page_kb&#x27;]:.1f}KB ({lm[&#x27;t_page_ms&#x27;]:.1f}ms) -&gt; &quot;
+        f&quot;chunk256={lm[&#x27;chunk_mb&#x27;]:.2f}MB ({lm[&#x27;t_chunk_ms&#x27;]:.1f}ms); &quot;
+        f&quot;layer_pipe={lm[&#x27;t_overlapped_pipe_ms&#x27;]:.1f}ms vs serial={lm[&#x27;t_serial_pipe_ms&#x27;]:.1f}ms; &quot;
+        f&quot;slow_32Gbps: raw={lm[&#x27;load_raw_slow_ms&#x27;]:.1f}ms &gt; prefill={lm[&#x27;prefill_total_ms&#x27;]:.0f}ms &gt; CacheGen={lm[&#x27;load_cachegen_slow_ms&#x27;]:.1f}ms&quot;
+    )
+    print(
+        f&quot;[CacheGen Codec] anchor_delta_var_reduction={cg[&#x27;var_ratio&#x27;]:.2f}x, &quot;
+        f&quot;BF16_to_AC_ratio={cg[&#x27;comp_ratio&#x27;]:.2f}x (lc_cdf_saving={cg[&#x27;bit_saving_vs_global&#x27;]:.1%}), &quot;
+        f&quot;uint16_cdf_monotonic={bool(cg[&#x27;strict_monotonic_ok&#x27;])}&quot;
+    )
+    print(
+        f&quot;[CacheBlend Fusion] fused_reRoPE_err={cb[&#x27;rerope_max_err&#x27;]:.1e}, MLA_latent_drift={cb[&#x27;mla_content_drift&#x27;]:.1f}; &quot;
+        f&quot;fwd_attn_L2_err: naive_reuse={cb[&#x27;err_full_reuse&#x27;]:.4f} -&gt; rand_20%={cb[&#x27;err_rand_recomp&#x27;]:.4f} -&gt; HKVD_20%={cb[&#x27;err_hkvd_blend&#x27;]:.4f}&quot;
+    )
+</code></pre>
+<p>运行输出：</p>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">[LMCache Transport] 16k_Llama8B: page=65.5KB (322.6ms) -&gt; chunk256=33.55MB (43.7ms); layer_pipe=44.8ms vs serial=79.7ms; slow_32Gbps: raw=524.3ms &gt; prefill=240ms &gt; CacheGen=138.0ms
+[CacheGen Codec] anchor_delta_var_reduction=39.50x, BF16_to_AC_ratio=6.10x (lc_cdf_saving=46.3%), uint16_cdf_monotonic=True
+[CacheBlend Fusion] fused_reRoPE_err=1.1e-16, MLA_latent_drift=0.0; fwd_attn_L2_err: naive_reuse=0.0513 -&gt; rand_20%=0.0488 -&gt; HKVD_20%=0.0064
+</code></pre>
+</div></section>
+
+<section class="supplementary-section"><h3>常见误区</h3><div class="prose"><ul>
+<li><strong>误区一：认为既然 vLLM 已经有了 <code>PagedAttention</code> 和内置前缀缓存（APC），跨节点共享只需把 16-token 物理页直接通过网络发出去即可</strong>。单层 16-token 页仅约 <code>64 KB</code>，散碎随机传输会让 PCIe 与 400Gbps RDMA 带宽利用率跌破 $15%$，且在计算同一 CUDA 流上发射上千次微拷贝会严重阻塞 GPU；必须像 <code>LMCache</code> 一样将跨层页聚合成数十 MB 级连续块（如 <code>256</code> tokens），并用双流逐层流水线掩盖搬运开销。</li>
+<li><strong>误区二：认为只要把独立文档块的 KV 离线算好，拼接时修正一下 RoPE 位置编码（同时把 K 和 V 都旋转一遍），就能无损加速多文档 RAG</strong>。首先，RoPE 仅存在于 Query 与 Key 上，<strong>误旋转 Value 平面会直接破坏特征语义</strong>（对 <code>MLA</code> 误旋转前部潜在内容维同理）；其次，即便正确执行了仅 K 正逆重旋转，独立预计算的后续文档块仍然<strong>彻底缺失对前序文档块的交叉注意力</strong>，在跨文档对比与多跳问答中会严重胡言乱语，必须配合 <code>CacheBlend</code> 对约 $15%$ 高偏差词元做跨块选择性重算。</li>
+<li><strong>误区三：认为开启外部 KV Cache 卸载在任何线上流量下都能稳定降低首字延迟（TTFT），且可以用“请求命中率”衡量收益</strong>。请求只要命中开头短短几十个系统提示词就会把“请求命中率”刷到 $100%$，掩盖正文的巨额未命中；真实健康度必须看**词元命中率（Token Hit Rate）**与实际搬运字节数——在低复用高基数流量、短提示词或未开启 <code>CacheGen</code> 压缩的慢速远端存储下，$T_{\text{load}} + T_{\text{meta}} &gt; T_{\text{prefill}}$ 会导致卸载不仅毫无收益反而显著劣化尾延迟。</li>
+</ul>
+</div></section>
+<section class="supplementary-section"><h3>参考</h3><div class="prose references-prose"><ul>
+<li><a href="https://github.com/Aflah03/StudyNotes/blob/33782010552cbf4dd48f8ff93f9bf3d417b7095c/NVIDIA_Dynamo_Interview_Prep_Guide.md" target="_blank" rel="noopener noreferrer">Aflah03/StudyNotes — <code>NVIDIA_Dynamo_Interview_Prep_Guide.md</code> §2B.3–§2B.4（Pinned Commit <code>33782010</code>）</a> 与 <a href="https://github.com/MSF998/fde-resources/blob/a8af22e21c7464fc4d58ed1266dbe7ca5c379102/ai-engineering/inference/llm-inference-techniques.md" target="_blank" rel="noopener noreferrer">MSF998/fde-resources — <code>ai-engineering/inference/llm-inference-techniques.md</code> §7（Pinned Commit <code>a8af22e2</code>）</a>（公开面试题线索来源：涵盖 LMCache 256-tok 分块缓冲、KV 字节公式、卸载负收益边界、CacheGen 码流与 CacheBlend 15% 选择性重算；核实日期：2026-12-24）</li>
+<li><a href="https://arxiv.org/abs/2310.07240" target="_blank" rel="noopener noreferrer">Yuhan Liu et al., <em>CacheGen: KV Cache Compression and Streaming for Fast Large Language Model Serving</em> (ACM SIGCOMM 2024, arXiv:2310.07240)</a></li>
+<li><a href="https://arxiv.org/abs/2405.16444" target="_blank" rel="noopener noreferrer">Jiayi Yao et al., <em>CacheBlend: Fast Large Language Model Serving for RAG with Cached Knowledge Fusion</em> (ACM EuroSys 2025 Best Paper, arXiv:2405.16444)</a></li>
+<li><a href="https://arxiv.org/abs/2510.09665" target="_blank" rel="noopener noreferrer">Yihua Cheng et al., <em>LMCache: An Efficient KV Cache Layer for Enterprise-Scale LLM Inference</em> (arXiv:2510.09665)</a></li>
+<li><a href="https://github.com/LMCache/LMCache/tree/d51e0ea6fc44f8c7da44a2e4bdca6db514e07496" target="_blank" rel="noopener noreferrer">LMCache/LMCache 官方源码：<code>docs/design/v1/multiprocess/modules/blend.md</code>、<code>lmcache/v1/multiprocess/modules/blend/rope.py</code>、<code>csrc/cuda/pos_kernels.cu</code>、<code>csrc/cuda/blend_kernels.cu</code> 与 <code>csrc/cuda/cal_cdf.cu</code>（Pinned Commit <code>d51e0ea6</code>）</a></li>
+</ul>
+</div></section>
+        </div>
+      </details>
+<section class="followups" id="followups" aria-labelledby="followups-title"><div class="followups-heading"><h2 id="followups-title">追问</h2><p>每个追答均可单独展开。</p></div><article class="followup" aria-labelledby="followup-1">
+          <div class="followup-label">追问 01</div><h3 id="followup-1">在生产推理栈（如 NVIDIA Dynamo / vLLM）中，<code>KVBM</code>（KV Block Manager）与 <code>LMCache</code> 都做 GPU 到 CPU/SSD 的 KV 卸载，二者职责有何本质区别？在 Prefill/Decode（P/D）分离架构下如何通过 <code>MultiConnector</code> 组合部署？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：在生产推理栈（如 NVIDIA Dynamo / vLLM）中，KVBM（KV Block Manager）与 LMCache 都做 GPU 到 CPU/SSD 的 KV 卸载，二者职责有何本质区别？在 Prefill/Decode（P/D）分离架构下如何通过 MultiConnector 组合部署？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>二者解决的是正交维度的痛点，且在同一引擎实例的单连接器槽位上互为替代而非无脑堆叠：① <strong>触发时机与目标分野</strong>：<code>KVBM</code> 是<strong>被动容量溢出保护层（Reactive Capacity Overflow）</strong>，当长输出或高并发导致 HBM 逼近水位线时，在关键生成路径之外异步批量将已注册的完整不可变块（Registered Immutable Blocks，尾部未满半块绝不外溢）换出至主机 G2 或磁盘 G3 层以防止 OOM 重算；而 <code>LMCache</code> 是<strong>主动跨请求/跨实例知识复用层（Proactive Cross-Instance Reuse）</strong>，通过词元块内容哈希让实例 A 预填充过的上下文直接服务实例 B 的后续查询。② <strong>P/D 分离下的 <code>MultiConnector</code> 精密分工</strong>：在分离式部署中，<strong>Prefill 节点</strong>挂载 <code>MultiConnector{LMCacheConnectorV1, NixlConnector}</code>（均设为 <code>kv_role=&quot;kv_both&quot;</code>），既通过 LMCache 跨请求查表复用与落盘，又将组装好的连续缓冲交由单边零拷贝 RDMA（<code>NIXL</code>）推送至下游；而 <strong>Decode 节点</strong>仅挂载单一 <code>NixlConnector</code> 纯粹接收 Prefill 传来的就绪 KV，避免在内存带宽受限的解码节点上引入多余的主机卸载干扰。</p>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-2">
+          <div class="followup-label">追问 02</div><h3 id="followup-2">分词器边界非单调性（Tokenizer Boundary Non-Determinism）与混合循环注意力架构（如 Mamba-Attention / 滑动窗口模型）会给 <code>LMCache</code> 与 <code>CacheBlend</code> 带来什么静默失效陷阱？源码是如何防御的？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：分词器边界非单调性（Tokenizer Boundary Non-Determinism）与混合循环注意力架构（如 Mamba-Attention / 滑动窗口模型）会给 LMCache 与 CacheBlend 带来什么静默失效陷阱？源码是如何防御的？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>这是生产落地极易踩坑的两大边界：① <strong>BPE 分词拼接裂变</strong>：在 BPE/Tiktoken 分词器中，$\text{tokenize}(A + B) \neq \text{tokenize}(A) \oplus \text{tokenize}(B)$（例如块末尾空格与下一块首词合并成一个全新 Token ID），若离线按独立文档字符串分词入库、在线却对整段拼接提示词重新分词，块哈希会因首尾一两个词元错位而大面积静默 Miss！因此 <code>CacheBlend</code> 强制要求对文档块执行确定性预分词（Pre-tokenization）或在分隔符处锚定分词边界。② <strong>循环状态（Recurrent State）与滑动窗口不可乱序跳跃</strong>：对照 <code>LMCache</code> Blend 设计规范（<code>blend.md</code> <code>read_set.py</code>），模型注册的状态组被严格划分为 <code>attention</code>、<code>recurrent</code>（如线性注意力 / SSM 隐状态）与 <code>aux</code> 三类——线性循环状态严格依赖从位置 $0$ 开始无断点的完整历史序列，根本不存在逐词元独立重旋转性质！因此源码铁律规定：<code>recurrent</code> 组<strong>仅允许出现在连续前缀腿（Prefix Leg）且关闭越洞保留（<code>SEGMENTED_PREFIX</code>）</strong>，在非前缀稀疏腿（<code>SPARSE</code>）中一律禁止读取（<code>never</code>），一旦计划构建不满足全有或全无（All-or-Nothing）不变量则立即安全降级回全量重算。</p>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-3">
+          <div class="followup-label">追问 03</div><h3 id="followup-3">除了 <code>CacheBlend</code> 在注意力层重算 ~15% 词元外，如果系统希望完全不改模型前向算子、纯靠引擎原生前缀缓存加速多文档 RAG，<code>LMCache</code> 的可选重排规划器（<code>CB_REORDER_PLAN</code>）是如何工作的，它的语义边界在哪里？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：除了 CacheBlend 在注意力层重算 ~15% 词元外，如果系统希望完全不改模型前向算子、纯靠引擎原生前缀缓存加速多文档 RAG，LMCache 的可选重排规划器（CB_REORDER_PLAN）是如何工作的，它的语义边界在哪里？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>对照 <code>lmcache/v1/multiprocess/modules/blend/reorder.py</code>，当开启 <code>--enable-blend-reorder</code> 时，服务端维护按 <code>(model_name, world_size, cache_salt)</code> 隔离的 <code>PromptStore</code>，为新到达的提示词 $P$ 检索指纹命中数最高的 <code>top_k = 4</code> 条历史缓存提示词 $H$：规划器锁死开头的 <code>keep_prefix</code>（系统提示词）与最末尾至少 <code>LMIN = 16</code> 个词元（<strong>确保用户问题永远留在最后不被挪动</strong>），在中间检索文档区利用 16-token 滑动哈希窗口将 $P$ 中与 $H$ 开头一致的文档片段（允许最多 <code>GLUE = 3</code> 个分隔词元胶水）前置重排，从而把原本散落在中间的非前缀命中直接转化为零重算开销的<strong>连续精确前缀命中</strong>（仅当重排后整块命中数严格优于基线且在 <code>budget_ms</code> 预算内完成时才返回）。<strong>核心边界</strong>：该策略仅适用于文档集合满足<strong>置换近似不变性</strong>（如平铺的独立参考段落）；若多段材料存在严格时序、代码上下文依赖或固定编号引用，盲目调换段落顺序会改变回答语义，此时必须关闭输入重排、回退至保持原序的 <code>CacheBlend</code> 选择性重算。</p>
+</div></div></details>
+        </article></section>
+    </main>
+    <footer class="page-footer"><span>ENGINEERING-0053 · 单题笔记</span><a href="../questions/engineering-0053-lmcache-cachegen-cacheblend-kv-storage.md" target="_blank" rel="noopener noreferrer">查看题目原文 ↗</a></footer>
+  </div>
+  <dialog class="media-dialog" id="media-dialog" aria-labelledby="media-title"><div class="media-dialog-header"><h2 id="media-title">图片与流程图</h2><button type="button" class="button" id="close-media">关闭</button></div><div class="media-scroll" id="media-content"></div></dialog>
+  <script type="application/json" id="page-data">{"questionId": "engineering-0053", "language": "zh"}</script>
+  <script>
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const { questionId, language } = JSON.parse($('#page-data').textContent);
+  const embedded = window.parent !== window;
+  if (embedded) document.body.classList.add('embedded-question');
+  function notifyWorkspace(type, extra = {}) {
+    if (!embedded) return;
+    const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+    window.parent.postMessage({ type, questionId, ...extra }, targetOrigin);
+  }
+  const suffix = language === 'zh' ? '' : `:${language}`;
+  const draftKey = `agent-interview:${questionId}${suffix}:answer:v2`;
+  const legacyKey = `agent-interview:${questionId}${suffix}:v1`;
+  const input = $('#my-answer');
+  let draft = { text: '', updatedAt: null };
+  let storageAvailable = true;
+  // Preserve an earlier prototype's draft without reviving its review controls.
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey) || 'null');
+    if (stored && typeof stored.text === 'string') {
+      draft = { text: stored.text, updatedAt: stored.updatedAt ?? null };
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+      if (legacy && typeof legacy.note === 'string') draft.text = legacy.note;
+    }
+  } catch { storageAvailable = false; }
+  input.value = draft.text;
+  function renderDraft() {
+    $('#word-count').textContent = `${Array.from(draft.text).length} 字`;
+    $('#draft-state').textContent = !storageAvailable ? '仅本次页面保留' : draft.text ? '已自动保存' : '尚未记录';
+    $('#draft-hint').textContent = storageAvailable ? '仅保存在当前浏览器，刷新后保留。' : '浏览器暂不支持保存，请自行复制回答以免丢失。';
+  }
+  input.addEventListener('input', () => {
+    draft = { text: input.value, updatedAt: Date.now() };
+    try { localStorage.setItem(draftKey, JSON.stringify(draft)); storageAvailable = true; }
+    catch { storageAvailable = false; }
+    renderDraft();
+    notifyWorkspace('interview:draft-saved');
+  });
+  renderDraft();
+  $('#reference-answer').addEventListener('toggle', event => {
+    $('#answer-toggle-label').textContent = event.target.open ? '收起答案' : '展开答案';
+  });
+  $$('.followup-answer').forEach(details => details.addEventListener('toggle', () => {
+    details.querySelector('[data-followup-label]').textContent = details.open ? '收起追答' : '展开追答';
+  }));
+  const mediaDialog = $('#media-dialog');
+  let mediaTrigger = null;
+  $$('[data-image-preview]').forEach(button => button.addEventListener('click', () => {
+    const source = button.querySelector('img');
+    const image = new Image();
+    image.src = source.src;
+    image.alt = source.alt;
+    $('#media-content').replaceChildren(image);
+    mediaTrigger = button;
+    mediaDialog.showModal();
+    document.body.style.overflow = 'hidden';
+    $('#close-media').focus();
+  }));
+  $('#close-media').addEventListener('click', () => mediaDialog.close());
+  mediaDialog.addEventListener('close', () => {
+    document.body.style.overflow = '';
+    mediaTrigger?.focus();
+  });
+  let printStates = null;
+  window.addEventListener('beforeprint', () => {
+    if (!printStates) printStates = $$('details').map(details => [details, details.open]);
+    $('#print-draft').textContent = input.value.trim() ? input.value : '（尚未作答）';
+    $$('details').forEach(details => { details.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    printStates?.forEach(([details, open]) => { details.open = open; });
+    printStates = null;
+  });
+  $('#print-page').addEventListener('click', () => window.print());
+  if (embedded) document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.download || link.target === '_blank' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    const file = decodeURIComponent(url.pathname.split('/').pop());
+    if (/^(?:agent|llm|rag|engineering|product)-\d{4}-.+\.html$/.test(file)) {
+      event.preventDefault();
+      notifyWorkspace('interview:navigate', { file });
+    } else if (file === 'index.html') {
+      event.preventDefault();
+      notifyWorkspace('interview:home');
+    }
+  });
+  notifyWorkspace('interview:ready');
+})();
+
+  </script>
+
+</body>
+</html>
