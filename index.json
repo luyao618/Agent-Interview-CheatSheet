@@ -5321,6 +5321,29 @@
       "language": "zh",
       "updated": "2026-12-24",
       "answers_count": 1
+    },
+    {
+      "id": "agent-0075",
+      "title": "多智能体协作尺度律、失效分类学与自动化轨迹根因归因（Agent Scaling Laws、MAST 14 类失效、Who&When 感受野对偶与 AgentRx 契约化诊断）是如何打破“堆砌 Agent 即提效”迷思并定位首个不可恢复关键故障步的？",
+      "category": "agent",
+      "category_label": "Agent 架构与编排",
+      "tags": [
+        "multi-agent",
+        "agent-scaling-laws",
+        "mast",
+        "failure-attribution",
+        "who-and-when",
+        "agentrx"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开 AI 工程与智能体面试指南（MSF998/fde-resources 06-several-agents 专题与 wanshuiyin/ARIS-in-AI-Offer multi_agent_long_horizon_tutorial）扩展改编；Towards a Science of Scaling Agent Systems（arXiv:2512.08296）、MAST（NeurIPS 2025 D&B, arXiv:2503.13657）、Who&When（ICML 2025, arXiv:2505.00212）、AgentRx（arXiv:2602.02475）及官方源码核实（见参考）",
+      "file": "agent-0075-multi-agent-scaling-mast-agentrx-attribution.md",
+      "language": "zh",
+      "updated": "2026-12-25",
+      "answers_count": 1
     }
   ]
 }

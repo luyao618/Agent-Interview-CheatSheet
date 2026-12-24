@@ -773,6 +773,17 @@
       "images": 0
     },
     {
+      "id": "agent-0075",
+      "file": "agent-0075-multi-agent-scaling-mast-agentrx-attribution.html",
+      "source": "questions/agent-0075-multi-agent-scaling-mast-agentrx-attribution.md",
+      "source_sha256": "b12659fe2a83eb779c318f1e141c1efdf9e7526f2eba07e2c83f26fea7a6b2e8",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 3,
+      "images": 0
+    },
+    {
       "id": "engineering-0001",
       "file": "engineering-0001-redis-distributed-lock-failover.html",
       "source": "questions/engineering-0001-redis-distributed-lock-failover.md",
