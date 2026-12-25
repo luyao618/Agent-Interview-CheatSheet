@@ -1895,6 +1895,17 @@
       "images": 0
     },
     {
+      "id": "llm-0059",
+      "file": "llm-0059-latent-reasoning-coconut-looped-mor.html",
+      "source": "questions/llm-0059-latent-reasoning-coconut-looped-mor.md",
+      "source_sha256": "6825259018f86e998c22e54d7a1df85b413296ebd7793a14b0ee20e8b9435341",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 3,
+      "images": 0
+    },
+    {
       "id": "product-0001",
       "file": "product-0001-ai-scenario-prioritization.html",
       "source": "questions/product-0001-ai-scenario-prioritization.md",
