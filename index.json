@@ -5344,6 +5344,29 @@
       "language": "zh",
       "updated": "2026-12-25",
       "answers_count": 1
+    },
+    {
+      "id": "llm-0059",
+      "title": "隐空间连续思维链与循环深度推理模型（Coconut 连续思维叠加、Huginn / Ouro 循环语言模型与 Mixture-of-Recursions 动态递归路由）是如何突破词元空间冗余、参数-深度强绑定与逐圈 KV 膨胀瓶颈的？",
+      "file": "llm-0059-latent-reasoning-coconut-looped-mor.md",
+      "language": "zh",
+      "category": "llm",
+      "category_label": "大模型基础与原理",
+      "tags": [
+        "latent-reasoning",
+        "coconut",
+        "looped-transformer",
+        "recurrent-depth",
+        "mixture-of-recursions",
+        "adaptive-compute"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开大模型推理架构复习题库（tianyi-zhang-02/cooking-agi Looped Transformer 与自适应深度专题）扩展改编；Coconut（arXiv:2412.06769）、Huginn（arXiv:2502.05171）、Mixture-of-Recursions（NeurIPS 2025 arXiv:2507.10524）、Ouro（arXiv:2510.25741）及官方源码核实（见参考）",
+      "updated": "2026-12-26",
+      "answers_count": 1
     }
   ]
 }

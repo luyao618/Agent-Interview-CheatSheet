@@ -2,7 +2,7 @@
 
 > 按**分类 + 序号**排列，点击题目标题即可跳转到对应题解。
 
-**题目总数：239** ｜ 索引来源：[`index.json`](index.json)
+**题目总数：240** ｜ 索引来源：[`index.json`](index.json)
 
 ## 按能力路径浏览
 
@@ -43,7 +43,7 @@
 
 | 分类 | 数量 | 快速跳转 |
 | :--- | :---: | :--- |
-| 🧠 大模型基础与原理 | 49 | [查看 ↓](#-大模型基础与原理) |
+| 🧠 大模型基础与原理 | 50 | [查看 ↓](#-大模型基础与原理) |
 | 🤖 Agent 架构与编排 | 71 | [查看 ↓](#-agent-架构与编排) |
 | 🔍 检索增强生成 | 52 | [查看 ↓](#-检索增强生成) |
 | ⚙️ 工程化、部署、性能、成本 | 52 | [查看 ↓](#-工程化部署性能成本) |
@@ -53,7 +53,7 @@
 
 ## 🧠 大模型基础与原理
 
-<sub>分类 ID：`llm` ｜ 共 49 题</sub>
+<sub>分类 ID：`llm` ｜ 共 50 题</sub>
 
 | # | 题目 | 难度 |
 | :---: | :--- | :---: |
@@ -106,6 +106,7 @@
 | 47 | [大模型强化学习策略优化演进（GSPO、CISPO、SAPO、DPPO 与 KL 正则梯度等价性）是如何消除词元级比率崩塌、反射分叉词元截断与泰勒梯度偏置的？](questions/llm-0056-rl-policy-optimization-gspo-cispo-sapo-kl.md) | 🔴 困难 |
 | 48 | [奖励模型过度优化定律与防奖励黑客演进（Goodhart 尺度律、ODIN 长度解耦、WARM 权重平均与生成式奖励模型 GenRM / DeepSeek-GRM）是如何协同突破代理目标坍缩、冗长刷分与推理验证瓶颈的？](questions/llm-0057-reward-modeling-overoptimization-odin-warm-genrm.md) | 🔴 困难 |
 | 49 | [大规模预训练数据工程演进（FineWeb / DCLM 抽取去重悖论、DoReMi / Data Mixing Laws 域配比优化与受限数据多轮尺度律）是如何协同突破脏语料稀释、最坏域劫持与独特词元枯竭瓶颈的？](questions/llm-0058-pretraining-data-dedup-dclm-doremi-constrained-scaling.md) | 🔴 困难 |
+| 50 | [隐空间连续思维链与循环深度推理模型（Coconut 连续思维叠加、Huginn / Ouro 循环语言模型与 Mixture-of-Recursions 动态递归路由）是如何突破词元空间冗余、参数-深度强绑定与逐圈 KV 膨胀瓶颈的？](questions/llm-0059-latent-reasoning-coconut-looped-mor.md) | 🔴 困难 |
 
 <div align="right"><a href="#-ai-题典--目录">↑ 返回顶部</a></div>
 
