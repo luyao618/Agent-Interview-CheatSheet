@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="先独立回答，再展开参考答案与追答。多轮工具与环境交互 Agentic RL 算法演进（GiGPO 锚点状态双层归因、RAGEN / RAGEN-2 模板坍缩与信噪比过滤及 ToolRL 细粒度奖励整形）是如何协同突破轨迹级信用稀释、高熵伪多样性坍缩与工具过思考瓶颈的？">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="source-file" content="questions/agent-0076-agentic-rl-gigpo-ragen-collapse-toolrl.md">
+  <meta name="source-sha256" content="165b3bf742f471dd4f951eb9a589a80727641511bacecfdaf039d004808c9f76">
+  <meta name="generator" content="scripts/gen_html.py">
+  <title>多轮工具与环境交互 Agentic RL 算法演进（GiGPO 锚点状态双层归因、RAGEN / RAGEN-2 模板坍缩与信噪比过滤及 ToolRL 细粒度奖励整形）是如何协同突破轨迹级信用稀释、高熵伪多样性坍缩与工具过思考瓶颈的？ · AI 题典</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgYXJpYS1oaWRkZW49InRydWUiPgogIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjNDU2MmRlIi8+CiAgPHBhdGggZD0iTTIwIDEyYy00LTIuNS04LTMtMTItMXYxOGM0LTIgOC0xLjUgMTIgMSA0LTIuNSA4LTMgMTItMVYxMWMtNC0yLTgtMS41LTEyIDFabTAgMHYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMS41IDE2aDRNMTEuNSAyMGg0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPgogIDxwYXRoIGQ9Ik0yMy41IDE2LjdjMC0yLjggNS0yLjggNS0uMiAwIDEuOC0yLjUgMS45LTIuNSAzLjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI2IiBjeT0iMjMiIHI9Ii45NSIgZmlsbD0iI2ZmZiIvPgo8L3N2Zz4K">
+  <style>
+:root {
+      --bg: #f4f6fb; --paper: #fff; --ink: #202d48; --muted: #606e86;
+      --blue: #4562de; --blue-dark: #3450c6; --wash: #e9eeff; --line: #dfe5ef;
+      --green: #247a70; --green-wash: #edf7f4; --amber: #986324; --amber-wash: #faf2e5;
+      --sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Avenir Next", "Trebuchet MS", var(--sans);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow: 0 8px 28px #202d4805;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.85 var(--sans); -webkit-font-smoothing: antialiased; }
+    button, textarea { font: inherit; }
+    button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: var(--blue); text-underline-offset: 4px; text-decoration-color: #becaf3; }
+    a:hover { text-decoration-color: var(--blue); }
+    a, button, textarea, summary { outline-offset: 5px; }
+    :focus-visible { outline: 3px solid #7790f6; }
+    ::selection { background: #dce4ff; }
+    [hidden] { display: none !important; }
+    svg { flex-shrink: 0; }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .mono { font-family: var(--mono); }
+    .page { max-width: 956px; margin: 0 auto; padding: 0 38px; }
+    .page-header { padding: 29px 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+    .page-id { color: var(--muted); font: 11px var(--mono); letter-spacing: .11em; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 12px; line-height: 1.6; transition: background .15s, border-color .15s; }
+    .button:hover { background: var(--wash); border-color: #c2cef5; }
+    .button.primary { color: white; border-color: var(--blue); background: var(--blue); }
+    .button.primary:hover { background: var(--blue-dark); }
+    button:disabled { cursor: default; opacity: .4; }
+    .question { padding: 34px 0 29px; }
+    .question-label { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+    .question-label::before { content: ""; display: block; width: 5px; height: 13px; background: var(--blue); border-radius: 2px; }
+    h1 { font-size: clamp(29px, 4.2vw, 44px); font-weight: 650; line-height: 1.48; letter-spacing: -1.25px; margin: 16px 0 17px; }
+    h1 em { color: var(--blue); font-family: var(--display); font-style: normal; font-weight: 700; font-size: 1.1em; letter-spacing: -1.5px; }
+    .question-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; }
+    .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #9ba8c0; }
+    .question-instruction { font-size: 13px; color: var(--muted); margin: 21px 0 0; }
+    .draft { padding: 22px 24px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; }
+    .draft-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .draft h2 { font-size: 17px; font-weight: 600; margin: 0; }
+    .draft-state { color: var(--muted); font-size: 10px; text-align: right; }
+    textarea { width: 100%; min-height: 138px; display: block; resize: vertical; background: #fbfcff; border: 1px solid var(--line); border-radius: 8px; padding: 15px 17px; color: var(--ink); font-size: 14px; line-height: 1.95; }
+    textarea::placeholder { color: #78859b; }
+    textarea:focus { border-color: #8c9eec; }
+    .draft-footer { display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: var(--muted); margin-top: 10px; }
+    .draft-footer p { margin: 0; }
+    .print-draft { display: none; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    .reference-answer { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; margin-top: 22px; overflow: clip; }
+    .answer-summary { display: flex; align-items: center; gap: 16px; padding: 23px 24px; }
+    .answer-summary:hover { background: #f9faff; }
+    .answer-badge { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--blue); background: var(--wash); font-size: 16px; font-weight: 500; }
+    .answer-summary h2 { font-size: 18px; font-weight: 600; margin: 0; }
+    .answer-summary-description { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
+    .disclosure-action { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-shrink: 0; color: var(--blue); font-size: 12px; }
+    .chevron { width: 15px; height: 15px; transition: transform .2s; }
+    details[open] > summary .chevron { transform: rotate(180deg); }
+    .answer-body { border-top: 1px solid var(--line); padding: 28px 28px 30px; }
+    .answer-source { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 10px; color: var(--muted); margin: 0 0 18px; }
+    .source-badge { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 9px; }
+    .answer-lead { background: #eff3ff; border-left: 3px solid var(--blue); padding: 20px 23px; border-radius: 0 8px 8px 0; margin: 0 0 28px; }
+    .answer-lead strong { display: block; font-size: 19px; line-height: 1.65; font-weight: 600; margin-bottom: 8px; }
+    .answer-lead p { margin: 0; font-size: 14px; line-height: 1.95; color: #536482; }
+    .answer-section + .answer-section { margin-top: 27px; }
+    .answer-section h3 { font-size: 17px; font-weight: 600; margin: 0 0 13px; }
+    .answer-section p { font-size: 14px; color: var(--muted); line-height: 1.95; margin: 0 0 17px; }
+    .answer-section strong { color: #344867; font-weight: 600; }
+    .answer-list { margin: 0; padding-left: 20px; display: grid; gap: 9px; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .answer-list code { font: .88em var(--mono); background: #eef2fa; color: #526893; padding: 2px 4px; border-radius: 3px; }
+    .answer-boundary { font-size: 12px; line-height: 1.9; color: #61718b; padding: 16px 18px; margin: 21px 0 0; border-radius: 7px; background: var(--bg); }
+    .references { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 17px; }
+    .references h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; }
+    .references a { display: block; font-size: 11px; line-height: 1.85; margin-top: 8px; overflow-wrap: anywhere; }
+    .source-note { color: var(--muted); font-size: 10px; margin: 15px 0 0; }
+    .followups { margin-top: 38px; }
+    .followups-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .followups-heading h2 { font-size: 21px; font-weight: 600; margin: 0; }
+    .followups-heading p { color: var(--muted); font-size: 11px; margin: 0; }
+    .followup { padding: 23px 0; border-bottom: 1px solid var(--line); }
+    .followup-label { font-size: 10px; font-weight: 500; letter-spacing: .04em; color: var(--muted); margin-bottom: 5px; }
+    .followup h3 { font-size: 17px; line-height: 1.75; font-weight: 550; margin: 0 0 10px; }
+    .followup-answer > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.8; color: var(--blue); padding: 3px 0; }
+    .followup-answer > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .followup-response { border-left: 2px solid #b8c6ef; padding: 16px 21px; margin-top: 13px; background: #edf1fa; border-radius: 0 7px 7px 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .response-label { color: var(--blue); font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .followup-response p { margin: 0 0 12px; }
+    .followup-response p:last-child { margin: 0; }
+    .comparison { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; margin: 15px 0; }
+    .comparison th, .comparison td { padding: 9px 11px; border-bottom: 1px solid #d7dfef; vertical-align: top; }
+    .comparison th { color: #4e6286; font-weight: 500; background: #e5ebf7; }
+    .comparison td:first-child { font-family: var(--display); font-weight: 600; color: #4e6286; }
+    .page-footer { padding: 24px 0 37px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--muted); }
+    .page-footer a { color: var(--muted); }
+    .noscript { font-size: 12px; color: var(--muted); padding: 12px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .lab{border:1px solid #dbe2f1;border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:var(--shadow)}.lab-task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fbfcff;border-bottom:1px solid var(--line);padding:16px 21px;font-size:11px}.task-text{display:flex;align-items:center;gap:10px;line-height:1.8}.task-label{flex-shrink:0;border:1px solid var(--line);background:white;border-radius:4px;font-size:9px;padding:1px 6px;color:var(--muted)}.demo-tag{font:9px var(--mono);color:#8994a8;white-space:nowrap}.lab-main{display:grid;grid-template-columns:1.13fr 1fr;min-height:268px}.loop-pane{padding:25px 21px 17px;display:flex;flex-direction:column;justify-content:center;position:relative}.loop-eyebrow{display:flex;align-items:center;gap:5px;font-size:9px;color:#8b96aa;margin-bottom:23px;letter-spacing:.04em}.loop-eyebrow .dot{width:5px;height:5px;background:#5e79e4;border-radius:50%}.nodes{display:flex;align-items:center;justify-content:space-between;gap:0}.node{padding:14px 5px 12px;flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);position:relative;transition:background .18s,border-color .18s,box-shadow .18s}.node:hover{background:#f7f9ff;border-color:#b9c7f2}.node[aria-pressed="true"]{border-color:#788eeb;background:#eff3ff;box-shadow:0 0 0 3px #4562de0b;color:var(--blue)}.node[data-stage="observation"][aria-pressed="true"]{background:var(--amber-wash);border-color:#cbaa76;color:var(--amber);box-shadow:0 0 0 3px #98632409}.node-icon{display:flex;align-items:center;justify-content:center;margin:0 auto 11px;width:29px;height:29px;color:currentColor}.node-icon .icon{width:25px;height:25px;stroke-width:1.45}.node-name{font:600 11px var(--display);display:block}.node-cn{font-size:10px;margin-top:3px;display:block}.node-connector{flex:0 0 24px;color:#b8c4dc;text-align:center;font-size:16px}.loop-back{height:45px;margin:0 12%;position:relative;color:#a2b2d8}.loop-back svg{width:100%;height:100%;display:block;overflow:visible}.loop-back span{position:absolute;top:19px;left:50%;transform:translateX(-50%);padding:0 6px;white-space:nowrap;font-size:8px;color:#8190af;background:white}.loop-exit{display:flex;justify-content:center;align-items:center;gap:8px;font-size:9px;color:#8c97aa;padding-top:7px}.final-pill{padding:3px 8px;border:1px solid var(--line);border-radius:4px;font:9px var(--mono);color:#6f7c92}.loop-pane.is-final .final-pill{background:var(--green-wash);color:var(--green);border-color:#b8d9cf}.trace-pane{background:#f7f9fd;border-left:1px solid var(--line);padding:24px;min-width:0;display:flex;flex-direction:column}.trace-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.trace-kind{font:10px var(--mono);letter-spacing:.08em;color:var(--blue)}.round-label{font-size:9px;color:var(--muted);background:#eaf0fa;padding:2px 7px;border-radius:4px}.trace-pane h3{font-size:16px;margin:0 0 9px;font-weight:600;line-height:1.5}.trace-content{font-size:14px;color:#606e86;line-height:1.9;margin:0;overflow-wrap:anywhere}.trace-code{background:#edf1f8;border-radius:7px;padding:13px;font:11px/1.85 var(--mono);color:#466090;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px}.trace-note{margin-top:auto;padding-top:17px;font-size:10px;color:#63728d;display:flex;align-items:flex-start;gap:6px;line-height:1.8}.trace-note .icon{width:12px;height:12px;margin-top:2px}.lab-controls{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);background:#fff}.scenario-switch{display:flex;background:#f1f4f9;border-radius:6px;padding:3px}.scenario-switch button{font-size:10px;border:0;background:transparent;border-radius:4px;padding:5px 9px;color:#7c879b;white-space:nowrap}.scenario-switch button[aria-pressed="true"]{background:white;color:var(--ink);box-shadow:0 1px 4px #202d4810}.trace-controls{display:flex;align-items:center;gap:8px}.step-count{font:9px var(--mono);color:#7a879e;white-space:nowrap;margin-right:4px}.icon-button{background:transparent;border:1px solid var(--line);border-radius:6px;display:inline-flex;justify-content:center;align-items:center;width:29px;height:29px;color:var(--muted)}.icon-button:hover{background:var(--wash)}.icon-button .icon{width:13px;height:13px}.lab-controls .button{font-size:10px;padding:6px 11px;border-radius:6px}.lab-caption{font-size:11px;line-height:1.9;color:#7c889e;margin:11px 3px 0}.lab-caption b{font-weight:500;color:#536683}
+
+    .lab { box-shadow: none; }
+    .lab-task { font-size: 11px; }
+    .lab-main { grid-template-columns: 1.07fr 1fr; }
+    .loop-pane { padding: 23px 17px 18px; }
+    .node-connector { flex-basis: 19px; }
+    .trace-pane { padding: 22px 21px; }
+    .trace-pane h4 { font-size: 15px; font-weight: 600; line-height: 1.65; margin: 0 0 10px; }
+    .trace-content { font-size: 13px; }
+    .lab-caption { margin-bottom: 0; }
+    @media (max-width: 700px) {
+      .page { padding: 0 22px; }
+      .page-header { padding: 21px 0 17px; }
+      .question { padding-top: 28px; }
+      h1 { font-size: 34px; letter-spacing: -.8px; margin: 15px 0; }
+      .question-instruction { font-size: 12px; margin-top: 19px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 22px 24px; }
+      .node-connector { flex-basis: 24px; }
+      .trace-pane { border-left: 0; border-top: 1px solid var(--line); min-height: 210px; }
+      .trace-content { font-size: 14px; }
+      .demo-tag { display: none; }
+      .lab-controls { padding: 12px; gap: 13px; flex-wrap: wrap; }
+      .scenario-switch button { font-size: 10px; padding: 5px 7px; }
+      .trace-controls { gap: 6px; }
+      .step-count { font-size: 8px; margin-right: 0; }
+      .lab-controls .button { padding: 6px 9px; font-size: 10px; }
+      .followups-heading p { font-size: 10px; }
+    }
+    @media (max-width: 460px) {
+      .page { padding: 0 19px; }
+      .page-id { font-size: 10px; }
+      .page-header .button { padding: 7px 11px; font-size: 11px; }
+      h1 { font-size: 31px; }
+      .question-label { font-size: 11px; }
+      .question-meta { font-size: 10px; }
+      .question { padding-bottom: 24px; }
+      .draft { padding: 18px 17px 13px; }
+      .draft-header { gap: 10px; }
+      .draft h2 { font-size: 16px; }
+      .draft-state { font-size: 9px; }
+      textarea { min-height: 159px; font-size: 16px; padding: 12px 13px; line-height: 1.85; }
+      textarea::placeholder { font-size: 13px; }
+      .draft-footer { font-size: 9px; }
+      .reference-answer { margin-top: 18px; }
+      .answer-summary { padding: 19px 17px; gap: 11px; }
+      .answer-badge { width: 31px; height: 31px; border-radius: 7px; font-size: 14px; }
+      .answer-summary h2 { font-size: 16px; }
+      .answer-summary-description { display: none; }
+      .disclosure-action { font-size: 11px; gap: 4px; }
+      .answer-body { padding: 22px 16px; }
+      .answer-source { font-size: 9px; gap: 7px; }
+      .answer-lead { padding: 16px; }
+      .answer-lead strong { font-size: 17px; }
+      .answer-lead p { font-size: 13px; }
+      .answer-section h3 { font-size: 16px; }
+      .answer-section p, .answer-list { font-size: 13px; }
+      .answer-list { padding-left: 18px; }
+      .answer-boundary { font-size: 11px; padding: 13px; }
+      .lab-task { padding: 12px; font-size: 10px; }
+      .task-text { align-items: flex-start; gap: 6px; }
+      .task-label { font-size: 8px; margin-top: 3px; }
+      .loop-pane { padding: 21px 12px 17px; }
+      .node-connector { flex-basis: 16px; }
+      .node-name { font-size: 10px; }
+      .trace-pane { padding: 19px 17px; }
+      .trace-note { font-size: 9px; }
+      .lab-controls { justify-content: flex-start; padding: 11px; }
+      .trace-controls { width: 100%; justify-content: flex-end; }
+      .trace-controls .step-count { margin-right: auto; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 31px; }
+      .followups-heading { padding-bottom: 13px; gap: 14px; }
+      .followups-heading h2 { font-size: 19px; }
+      .followups-heading p { font-size: 9px; }
+      .followup { padding: 20px 0; }
+      .followup h3 { font-size: 16px; line-height: 1.8; }
+      .followup-response { padding: 14px 15px; font-size: 13px; }
+      .comparison th, .comparison td { padding: 8px 6px; font-size: 11px; }
+      .comparison td:first-child { overflow-wrap: anywhere; }
+      .page-footer { font-size: 9px; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: white; font-size: 11px; }
+      .page { padding: 0; max-width: none; }
+      .page-header { padding: 0 0 12px; }
+      .page-header .button, .question-instruction, textarea, .draft-state, .draft-footer, .disclosure-action, .chevron, .answer-summary-description, .followup-answer > summary, .lab-controls, .trace-pane, .noscript, .page-footer { display: none !important; }
+      .question { padding: 20px 0; }
+      h1 { font-size: 29px; margin: 10px 0; }
+      .draft { padding: 15px 18px; margin-bottom: 18px; break-inside: avoid; }
+      .print-draft { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin: 10px 0 0; }
+      .reference-answer { border: 0; margin-top: 20px; overflow: visible; }
+      .answer-summary { padding: 0 0 14px; }
+      .answer-summary h2 { font-size: 19px; }
+      .answer-body { padding: 19px 0 0; }
+      .answer-lead, .answer-section, .references, .followup { break-inside: avoid; }
+      .answer-lead { padding: 13px 17px; }
+      .answer-section + .answer-section { margin-top: 20px; }
+      .answer-section h3 { font-size: 15px; }
+      .answer-list, .answer-section p { font-size: 12px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 20px 45px; }
+      .node { color: var(--ink) !important; background: white !important; border-color: var(--line) !important; box-shadow: none !important; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 26px; }
+      .followups-heading p { display: none; }
+      .followup { padding: 17px 0; }
+      .followup h3 { font-size: 14px; }
+      .followup-response { font-size: 12px; margin-top: 10px; padding: 12px 16px; }
+    }
+
+/* Markdown content shares the approved single-question layout. */
+.question-context { margin-top: 19px; font-size: 14px; color: var(--muted); line-height: 1.95; }
+.question-context > :first-child { margin-top: 0; }
+.question-context > :last-child { margin-bottom: 0; }
+h1.long-title { font-size: clamp(27px, 3.3vw, 36px); line-height: 1.65; }
+.prose { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.95; color: #53627a; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { color: var(--ink); font-weight: 600; line-height: 1.7; margin: 25px 0 12px; }
+.prose h2, .prose h3 { font-size: 18px; }
+.prose h4, .prose h5, .prose h6 { font-size: 16px; }
+.prose p { margin: 13px 0; }
+.prose strong { color: #344867; font-weight: 600; }
+.prose ul, .prose ol { padding-left: 24px; margin: 13px 0; }
+.prose li + li { margin-top: 5px; }
+.prose li > p { margin: 5px 0; }
+.prose code { font-family: var(--mono); font-size: .88em; background: #eef2fa; padding: 2px 5px; border-radius: 4px; color: #465d85; }
+.prose pre { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 18px; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fd; color: #435572; font: 12px/1.75 var(--mono); tab-size: 4; white-space: pre; overflow-wrap: normal; }
+.prose pre code { background: transparent; padding: 0; color: inherit; border-radius: 0; font: inherit; }
+.prose blockquote { padding: 11px 18px; border-left: 3px solid #aabbed; background: #f1f4fd; margin: 17px 0; border-radius: 0 6px 6px 0; }
+.prose blockquote p { margin: 4px 0; }
+.prose .table-wrap { max-width: 100%; overflow-x: auto; margin: 19px 0; border: 1px solid var(--line); border-radius: 7px; }
+.prose table { border-collapse: collapse; width: 100%; min-width: 430px; font-size: 12px; text-align: left; }
+.prose th, .prose td { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { background: #eff3fb; font-weight: 600; color: #455b7f; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose img { max-width: 100%; height: auto; display: block; margin: 19px auto; }
+.prose .diagram { margin: 21px 0; }
+.prose .diagram img { width: 100%; margin: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.prose details { border: 1px solid var(--line); border-radius: 8px; padding: 13px 17px; margin: 18px 0; }
+.prose details > summary { list-style: disclosure-closed; display: list-item; color: var(--blue); font-size: 12px; }
+.prose details[open] > summary { list-style: disclosure-open; margin-bottom: 15px; }
+.answer-version + .answer-version, .supplementary-section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 23px; }
+.answer-version h3.answer-author { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+.supplementary-section > h3 { font-size: 17px; font-weight: 600; margin: 0 0 14px; }
+.question-supplement { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+.missing-response { font-size: 12px; color: var(--muted); }
+.references-prose { font-size: 12px; }
+@media (max-width: 460px) {
+  .question-context, .prose { font-size: 13px; }
+  h1.long-title { font-size: 27px; }
+  .prose h2, .prose h3 { font-size: 16px; }
+  .prose h4, .prose h5, .prose h6 { font-size: 15px; }
+  .prose pre { padding: 13px; font-size: 11px; }
+  .prose details { padding: 12px; }
+  .prose ul, .prose ol { padding-left: 19px; }
+}
+@media print {
+  h1.long-title { font-size: 25px; }
+  .prose { font-size: 11px; }
+  .prose h2, .prose h3 { font-size: 15px; break-after: avoid; }
+  .prose pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8px; line-height: 1.5; }
+  .prose .table-wrap { overflow: visible; }
+  .prose table { min-width: 0; font-size: 9px; table-layout: fixed; }
+  .prose th, .prose td { padding: 6px 8px; overflow-wrap: anywhere; }
+  .prose pre code { overflow-wrap: anywhere; }
+  .prose img { max-height: 225mm; object-fit: contain; }
+  .prose .diagram { break-inside: avoid; }
+  .prose details { overflow: visible; }
+  .followup { break-inside: auto; }
+  .followup h3 { break-after: avoid; }
+}
+
+
+/* Large source images and diagrams remain readable without expanding the page. */
+.media-trigger { display: block; width: 100%; border: 0; background: transparent; padding: 0; text-align: center; cursor: zoom-in; }
+.media-trigger-label { display: block; font-size: 11px; color: var(--blue); margin: 8px 0 14px; }
+.prose .diagram .media-trigger img { max-height: 530px; object-fit: contain; width: 100%; }
+.media-dialog { width: min(1200px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+.media-dialog::backdrop { background: #25355d70; backdrop-filter: blur(3px); }
+.media-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 15px; border-bottom: 1px solid var(--line); }
+.media-dialog-header h2 { font-size: 14px; font-weight: 500; margin: 0; }
+.media-scroll { max-height: calc(100dvh - 116px); overflow: auto; overscroll-behavior: contain; padding: 20px; background: #fbfcff; }
+.media-scroll img { display: block; max-width: none; width: auto; height: auto; margin: 0 auto; background: white; }
+@media print { .media-dialog, .media-trigger-label { display: none !important; } .media-trigger { cursor: default; } .prose .diagram .media-trigger img { max-height: 210mm; } }
+
+.question-page-location { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.standalone-home { color: var(--muted); font-size: 11px; text-decoration: none; }
+.standalone-home:hover { color: var(--blue); }
+.embedded-question .standalone-home { display: none; }
+@media print { .standalone-home { display: none; } }
+
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-5 2 4 4 0 0 0-1 7 4 4 0 0 0 4 6 3 3 0 0 0 5 1V4a3 3 0 0 0-3 0Zm6 0a3 3 0 0 1 5 2 4 4 0 0 1 1 7 4 4 0 0 1-4 6 3 3 0 0 1-5 1M8 8a3 3 0 0 0 4 3m4-3a3 3 0 0 1-4 3M6 14a3 3 0 0 1 3 3m9-3a3 3 0 0 0-3 3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="m8 4-6 8 6 8m8-16 6 8-6 8M14 3l-4 18"/></symbol>
+    <symbol id="i-observe" viewBox="0 0 24 24"><path d="M3 5h18v13H3zM7 22h10M12 18v4m-5-12 3 3 7-7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></symbol>
+  </defs></svg>
+
+  <div class="page">
+    <header class="page-header">
+      <div class="question-page-location"><a class="standalone-home" href="index.html#home">← 学习主页</a><span class="page-id">AGENT-0076</span></div>
+      <button type="button" class="button" id="print-page" title="打印题目、我的回答和全部参考答案"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>打印</button>
+    </header>
+    <main>
+      <section class="question" aria-labelledby="question-title">
+        <div class="question-label">题目</div>
+        <h1 id="question-title" class="long-title">多轮工具与环境交互 Agentic RL 算法演进（GiGPO 锚点状态双层归因、RAGEN / RAGEN-2 模板坍缩与信噪比过滤及 ToolRL 细粒度奖励整形）是如何协同突破轨迹级信用稀释、高熵伪多样性坍缩与工具过思考瓶颈的？</h1>
+        <div class="question-meta"><span>Agent 架构与编排</span><span class="meta-dot" aria-hidden="true"></span><span>困难</span><span class="meta-dot" aria-hidden="true"></span><span>工程师</span></div>
+<div class="question-context prose"><p>将单轮数学/代码推理强化学习（如 DeepSeek-R1 的 GRPO + 规则奖励）直接迁移到长达数十步环境交互与多参数 API 调用的<strong>多轮智能体强化学习（Agentic RL）<strong>时，算法层面往往遭遇三大深水区瓶颈：一是</strong>轨迹级信用稀释（Credit Dilution）</strong>——无 Critic 的 GRPO 将终局稀疏标量优势一刀切广播给整条轨迹的所有动作，既无法在不额外树采样（Per-State Rollout）的前提下区分成功轨迹里的绕路废动作与失败轨迹里的局部好动作，又容易因标准差归一化在低方差组放大噪声；二是<strong>隐蔽的推理退化（Echo Trap 与 Template Collapse）</strong>——多轮闭环采样常在训练中后期突发奖励方差断崖与梯度尖峰，甚至在<strong>条件熵 $H(Z \mid X)$ 看似稳定高位</strong>时退化为“跨输入千篇一律、对环境状态视而不见”的模板套话；三是<strong>工具调用稀疏死锁与过思考（Overthinking）</strong>——多工具多参数 JSON 调用若用二值精确匹配极易因零梯度卡死，而照搬单轮推理鼓励拉长 <code>&lt;think&gt;</code> 的长度奖励反而导致无关工具误调率飙升。围绕 <strong>双层组内策略优化（GiGPO）$\to$ 回声陷阱/模板坍缩诊断与信噪比自适应过滤（RAGEN / StarPO-S &amp; RAGEN-2）$\to$ 结构化工具奖励分解与动态尺度（ToolRL）</strong> 的演进脉络，请深入回答以下三个递进问题：</p>
+<ol>
+<li><strong>为什么单靠轨迹级 GRPO 或带 Critic 的 PPO 难以兼顾长程 Agent 的显存效率与步级信用分配？NeurIPS 2025 的 <code>GiGPO</code>（Group-in-Group Policy Optimization）是如何在零额外 LLM Rollout 与零 Critic 显存开销下实现“宏-微双层组相对优势”的？</strong> 请结合 <code>langfengQ/verl-agent</code> 源码推导回合级优势 $A^E(\boldsymbol{\tau}_i)$、基于跨轨迹重访**锚点状态（Anchor State）**事后哈希/相似度聚类的步级优势 $A^S(\boldsymbol{a}<em>t^{(i)})$（含折扣回报 $R_t^{(i)} = \sum</em>{k=t}^T \gamma^{k-t} r_k^{(i)}$）与联合目标 $A(\boldsymbol{a}_t^{(i)}) = A^E(\boldsymbol{\tau}_i) + \omega A^S(\boldsymbol{a}<em>t^{(i)})$，证明无标准差归一化模式（$F</em>{\text{norm}}=1$）与留一法无偏基线 <code>RLOO</code> 的精确代数比例恒等式，并说明单样本孤立簇退化与训练全周期步级簇大小分布的演化规律。</li>
+<li><strong>多轮闭环 Agentic RL 为何频繁陷入 <code>RAGEN</code> 揭示的“回声陷阱（Echo Trap）”，以及为什么传统监控指标“输出熵（Entropy）”抓不住 <code>RAGEN-2</code> 定义的“模板坍缩（Template Collapse）”？<code>StarPO-S</code> 与 <code>RAGEN-2</code> 是如何从互信息诊断与梯度信噪比（SNR）视角根治这一顽疾的？</strong> 请利用香农分解 $H(Z) = I(X; Z) + H(Z \mid X)$ 剖析四类推理状态象限，写出无需外部评判模型的批内交叉打分互信息代理（<code>Retrieval-Acc</code> 与 <code>MI-Est / MI-ZScore-EMA</code>），推导总梯度三元分解 $g_{\text{total}} = g_{\text{signal}} + g_{\text{task-noise}} + g_{\text{reg}}$ 下组内奖励方差 $\widehat{\mathrm{Var}}(R \mid X)$ 对任务信号上界与 GRPO 梯度方差下界 $\propto \mathrm{RV}(x)^{-1}$ 的双重支配机制，并对照 <code>mll-lab-nu/RAGEN</code> 源码解析 <strong>Top-$p$ 线性核奖励方差过滤（SNR-Adaptive Filtering）</strong> 与去 KL 非对称裁剪（Clip-Higher）的协同逻辑。</li>
+<li><strong>在通用工具选择与多参数调用训练（<code>ToolRL</code>）中，奖励函数设计面临哪些不同于数学问答的结构性挑战？为什么实证表明“追加思考长度奖励”和“重度 SFT 预热”反而可能损害工具泛化与无关工具拒识？</strong> 请对照 <code>qiancheng0/ToolRL</code> 源码拆解格式合规奖励 $\mathcal{R}<em>{\text{format}}$ 与三层细粒度正确性奖励 $\mathcal{R}</em>{\text{correct}} \in [-3, 3]$（工具名多重集 Jaccard、最优二分匹配下的参数键名匹配与参数值精确核验），对比粗粒度/等权缩放/两阶段硬切换与**平滑线性动态尺度调度（Dynamic Fine-grained Scaling）**的训练动力学差异，并解释冷启动 GRPO 相比重度 SFT 初始化在未见工具集上的泛化优势。</li>
+</ol>
+<p>本题由公开面试题/系统设计整理扩展改编，不是已核实的企业真题；不采信脱离具体条件的性能收益承诺。</p>
+</div>
+        <p class="question-instruction">先试着回答，再展开下方的参考答案。</p>
+      </section>
+      <section class="draft" aria-labelledby="draft-title">
+        <div class="draft-header"><h2 id="draft-title"><label for="my-answer">我的回答</label></h2><span class="draft-state" id="draft-state" role="status" aria-live="polite">尚未记录</span></div>
+        <textarea id="my-answer" aria-describedby="draft-hint" placeholder="写下你的回答，或先口述，再记录要点……" spellcheck="false"></textarea>
+        <div class="draft-footer"><p id="draft-hint">仅保存在当前浏览器，刷新后保留。</p><span id="word-count">0 字</span></div>
+        <p class="print-draft" id="print-draft"></p>
+      </section>
+      <noscript><p class="noscript">参考答案和追答可以直接展开。启用 JavaScript 后可自动保存回答和打印全部答案。</p></noscript>
+      <details class="reference-answer" id="reference-answer">
+        <summary class="answer-summary">
+          <span class="answer-badge" aria-hidden="true">答</span>
+          <div><h2>参考答案</h2><p class="answer-summary-description">先独立思考，再点开对照。</p></div>
+          <span class="disclosure-action"><span id="answer-toggle-label">展开答案</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </summary>
+        <div class="answer-body">
+<section class="answer-version"><p class="answer-source"><span class="source-badge">AI 参考答案</span><span>gemini-4-carbon</span><span>2026-12-27</span></p><div class="prose"><p><strong>现代多轮工具与环境交互 Agentic RL 突破“信用分配粗糙、高熵伪多样性坍缩与奖励稀疏/过思考”三大瓶颈的核心范式，是在屏蔽环境观察词元损失（<code>action_mask / response_mask</code>）的基础上，构建“跨轨迹锚点状态事后微观分组 + 互信息监控与奖励方差信噪比过滤 + 解耦式细粒度工具奖励平滑调度”的三位一体算法体系：（1）在零 Critic 步级信用分配层（<code>GiGPO</code>），利用同初始状态采样的 $N$ 条多轮轨迹在探索试错中高频重访相同页面/房间的天然冗余，离线通过哈希表或文本相似度（<code>SequenceMatcher</code>）将跨轨迹、跨时间步的相同环境观察聚合成锚点状态组 $G^S(\tilde{\boldsymbol{s}})$，对组内动作的未来折扣回报 $R_t^{(i)}$ 做局部均值中心化得到微观优势 $A^S$，与整条轨迹的宏观优势 $A^E$ 叠加为 $A^E + \omega A^S$（耗时开销 $&lt;0.002%$），从而精准惩罚成功轨迹中的绕路动作并褒奖失败轨迹中的局部良策，且令 $F_{\text{norm}}=1$ 在消除低方差除零放大的同时严格等价于 $\frac{N-1}{N}\cdot A^{\text{RLOO}}$；（2）在多轮坍缩诊断与稳定化层（<code>RAGEN / StarPO-S</code> 与 <code>RAGEN-2</code>），揭示输出熵仅度量单输入内条件多样性 $H(Z \mid X)$ 而对跨输入同质化套话（$I(X; Z) \to 0$ 的“模板坍缩”）完全失明，提出复用训练批次做 $P \times P$ 交叉教师强制打分的无外部模型互信息代理（坍缩时 <code>Retrieval-Acc</code> 跌至随机水平 $1/P$），并从梯度分解证明当组内奖励方差 $\widehat{\mathrm{Var}}(R \mid X) \approx 0$ 时任务信号消失而输入无关的正则项 $g_{\text{reg}}$ 独占更新抹平跨题差异（且标准差归一化令梯度噪声方差下界按 $\mathrm{RV}(x)^{-1}$ 爆炸），进而以核采样风格的 <strong>Top-$p$ 奖励方差自适应过滤</strong> 剔除低信噪比提示组，配合移除参考 KL 与非对称上界裁剪（$\varepsilon_{\text{high}}=0.28 &gt; \varepsilon_{\text{low}}=0.20$）阻断回声陷阱；（3）在通用工具学习奖励层（<code>ToolRL</code>），摒弃全有或全无的二值匹配，按“工具名多重集交并比 + 同名工具最优一对一参数键匹配 + 参数值精确命中”构造归一化至 $[-3, 3]$ 的稠密结构化奖励，辅以从关注格式平滑过渡至侧重正确性的连续动态尺度调度，同时砍掉诱发小模型胡乱揣测无关工具的 <code>&lt;think&gt;</code> 长度奖励，使冷启动 GRPO 摆脱离线 SFT 的表面轨迹死记硬背。</strong></p>
+<p>在展开数学推导与源码核验前，建议结合题库内相关题目串联完整 Agentic RL 知识图谱：关于多轮 Agent 信用分配的基础工程前提（环境返回 <code>loss_mask=0</code> 与确定性沙箱回放），请参阅 <a href="llm-0004-agent-rl-credit-assignment.html">llm-0004</a>；关于分布式 RL 后训练系统架构（<code>veRL</code> 3D-HybridEngine 显存状态机、训推不一致三策略校正及 <code>Token-in / Token-out</code> 防重分词错位），请参阅 <a href="engineering-0046-rl-post-training-infra-hybridflow-mismatch-async.html">engineering-0046</a>；关于多轮搜索增强 <code>&lt;information&gt;</code> 词元掩码与噪声模拟课程，请参阅 <a href="rag-0052-crag-search-r1-zerosearch-agentic-rag.html">rag-0052</a>；关于序列级比率稳定性改进（GSPO / CISPO / SAPO）与 KL 正则梯度等价性，请参阅 <a href="llm-0056-rl-policy-optimization-gspo-cispo-sapo-kl.html">llm-0056</a>；关于基础 Function Calling 协议与多智能体轨迹失效归因，请参阅 <a href="agent-0004-function-calling-design.html">agent-0004</a> 与 <a href="agent-0075-multi-agent-scaling-mast-agentrx-attribution.html">agent-0075</a>。</p>
+<hr />
+<h3 id="1-gigponeurips-2025锚点状态事后聚类与零额外开销双层信用分配">1. GiGPO（NeurIPS 2025）：锚点状态事后聚类与零额外开销双层信用分配</h3>
+<h4 id="11-为什么单轮-grpo-与传统-actor-critic-在-50-步长程环境中双双受阻">1.1 为什么单轮 GRPO 与传统 Actor-Critic 在 50 步长程环境中双双受阻？</h4>
+<p>在 <code>ALFWorld</code>（最长可达 $50$ 步、超 $20\text{k}$ 词元）或 <code>WebShop</code> 等交互环境中，策略 $\pi_\theta(\boldsymbol{a}_t \mid \boldsymbol{s}_t, x)$ 每轮输出一段包含思考与动作的词元序列（计算损失时已通过 <code>response_mask</code> 屏蔽环境观察词元）：</p>
+<ul>
+<li><strong>Actor-Critic（PPO）的价值拟合瓶颈</strong>：终局稀疏奖励下，中间状态真值 $V^\pi(\boldsymbol{s}_t) \approx \gamma^{T-t} P(\text{success} \mid \boldsymbol{s}_t)$ 强依赖跨越数十轮环境随机转移的长程成败预测，方差极高（注意：当 $\gamma \approx 1$ 时 bootstrapped 回归目标并不趋近于 $0$，真正让 Critic 难学的是高方差与长程非平稳漂移，而非目标数值小），且额外维护同尺寸 Value 模型令显存与计算成本翻倍；</li>
+<li><strong>轨迹级组方法（GRPO / RLOO）的微观盲区</strong>：对同一任务与相同初始状态 $\boldsymbol{s}_1^{(1)} = \dots = \boldsymbol{s}_1^{(N)}$ 采样 $N$ 条轨迹后，整条轨迹共享单一标量优势 $A^E(\boldsymbol{\tau}_i)$。若轨迹 $\boldsymbol{\tau}_1$ 前两步误点广告页再退回首页并最终买对商品（$R=1$），其早期错误绕路动作会与关键正确动作拿到完全相同的正梯度激励；若从每个中间状态单独分叉重跑 $K$ 条蒙特卡洛树搜索（如 VinePPO 思路），LLM 采样成本又会膨胀 $O(T \cdot K)$ 倍。</li>
+</ul>
+<h4 id="12-宏-微嵌套优势公式f_norm1-无偏性与源码实现核实自-langfengqverl-agent">1.2 宏-微嵌套优势公式、<code>F_norm=1</code> 无偏性与源码实现（核实自 <code>langfengQ/verl-agent</code>）</h4>
+<p>Feng et al.（<em>Group-in-Group Policy Optimization</em>, NeurIPS 2025 <code>arXiv:2505.10978</code>；核实自 <code>gigpo/core_gigpo.py</code>，Commit <code>20bd331b</code>）洞察到：同一初始状态出发的 $N$ 条轨迹在交互中会因试错、回退或主干必经节点而<strong>大量重复访问相同的环境状态</strong>（ALFWorld 全训练周期中超过 <strong>65%</strong> 的状态跨轨迹或跨步重现，孤立状态仅占 $&lt;35%$）。<code>GiGPO</code> 利用这一天然结构执行纯离线两级分组：</p>
+<ol>
+<li><strong>宏观回合级相对优势（Episode Relative Advantage）</strong>：记轨迹总回报 $R(\boldsymbol{\tau}<em>i) = \sum</em>{t=1}^T r_t^{(i)}$，构造回合组 $G^E = {(\boldsymbol{\tau}<em>i, R(\boldsymbol{\tau}<em>i))}</em>{i=1}^N$：
+$$A^E(\boldsymbol{\tau}<em>i) = \frac{R(\boldsymbol{\tau}<em>i) - \operatorname{mean}!\big({R(\boldsymbol{\tau}<em>j)}</em>{j=1}^N\big)}{F</em>{\text{norm}}!\big({R(\boldsymbol{\tau}<em>j)}</em>{j=1}^N\big)}$$
+其中归一化因子支持两种模式：<code>mode=&quot;mean_std_norm&quot;</code> 取 $F</em>{\text{norm}} = \operatorname{std} + \epsilon$；而 **<code>mode=&quot;mean_norm&quot;</code>（<code>remove_std=True</code>，即 $F</em>{\text{norm}} = 1$）** 专门消除极易/极难低方差组被极小标准差除爆的难度偏置（Difficulty Bias），且与无偏留一法估计器 <code>RLOO</code> 严格成常数比例（论文 Appendix B）：
+$$\frac{N}{N-1} A^E_{F_{\text{norm}}=1}(\boldsymbol{\tau}_i) = \frac{N}{N-1} R(\boldsymbol{\tau}<em>i) - \frac{1}{N-1}\sum</em>{j=1}^N R(\boldsymbol{\tau}_j) = R(\boldsymbol{\tau}<em>i) - \frac{1}{N-1}\sum</em>{j \neq i} R(\boldsymbol{\tau}_j) \equiv A^{\text{RLOO}}(\boldsymbol{\tau}_i)$$
+常数因子 $\frac{N-1}{N}$ 可直接被学习率吸收，不改变策略梯度方向。</li>
+<li><strong>锚点状态聚类（Anchor State Grouping）与微观步级相对优势（Step Relative Advantage）</strong>：
+<ul>
+<li><strong>回溯折扣回报</strong>：对每条轨迹逆序递推步级未来折扣回报（<code>compute_step_discounted_returns</code>）：
+$$R_t^{(i)} = \sum_{k=t}^T \gamma^{k-t} r_k^{(i)}, \qquad \gamma \in (0, 1]$$</li>
+<li><strong>双模式状态聚类（<code>build_step_group</code>）</strong>：在同一个任务组 <code>index</code> 内部，提取所有出现的环境观察集合 $\mathcal{U}$ 作为隐式锚点 $\tilde{\boldsymbol{s}} \in \mathcal{U}$。默认精确模式下用 <code>to_hashable(obs)</code> 哈希表在 $O(1)$ 时间内聚合完全一致的观察；面对含动态时间戳或轻微文本噪声的网页/搜索环境，开启 <code>enable_similarity=True</code>（维护代表元列表，当 <code>difflib.SequenceMatcher(None, obs, rep).ratio() &gt;= similarity_thresh</code> 如 $0.90\sim 0.95$ 时归入同一簇），构建步级组 $G^S(\tilde{\boldsymbol{s}}) = {(\boldsymbol{a}_t^{(i)}, R_t^{(i)}) \mid \boldsymbol{s}<em>t^{(i)} \approx \tilde{\boldsymbol{s}}}$ 并计算组内相对优势：
+$$A^S(\boldsymbol{a}<em>t^{(i)}) = \frac{R_t^{(i)} - \operatorname{mean}</em>{G^S(\tilde{\boldsymbol{s}})}(R)}{F</em>{\text{norm}}!\big(G^S(\tilde{\boldsymbol{s}})\big)}$$</li>
+<li><strong>单样本孤立簇安全退化与训练演化规律</strong>：若某独特状态仅被访问过 1 次（$|G^S(\tilde{\boldsymbol{s}})| = 1$），源码第 367–380 行令均值等于自身且 <code>std=1.0</code>，从而 <strong>$A^S(\boldsymbol{a}_t^{(i)}) \equiv 0$</strong>，平滑退化为纯回合级优势 $A^E$ 而绝不产生 <code>NaN</code>！训练早期（如第 10 轮）因无效动作死循环，$|G^S| \ge 10$ 的大簇占比超 $20%$，精准提供惩罚死循环的负微观优势；至收敛期（第 140 轮，$N=8$），簇大小高度收敛至 $6\sim 8$，标志着 8 条轨迹习得一致的最优路径。</li>
+</ul>
+</li>
+<li><strong>双层优势融合与计算账本</strong>：将两级信号按权重 $\omega \ge 0$（默认无需精调直接取 $\omega = 1.0$）线性叠加后乘 <code>response_mask</code> 送入 PPO 裁剪目标：
+$$A(\boldsymbol{a}_t^{(i)}) = A^E(\boldsymbol{\tau}_i) + \omega \cdot A^S(\boldsymbol{a}_t^{(i)})$$
+在上方示例中，成功轨迹 $\boldsymbol{\tau}<em>1$ 里先误点第 2 项再退回重选的动作因折扣因子 $\gamma &lt; 1$ 导致 $R_1^{(1)} &lt; R</em>{\text{direct}}$，在同一搜索结果页锚点组内获得 $A^S &lt; 0$，当场抵消宏观跟风奖励！实测每轮总训练耗时 $362.83\text{ s}$ 中，哈希分组仅需 $0.01\text{ s}$、步级算术仅需 $0.53\text{ s}$（额外耗时 <strong>$&lt;0.002%$</strong>，零额外显存），在 Qwen2.5-7B 上将 ALFWorld 成功率从 GRPO 的 $77.6%$ 推升至 <strong>$90.8%$</strong>，WebShop 从 $66.1%$ 推升至 <strong>$75.2%$</strong>。</li>
+</ol>
+<hr />
+<h3 id="2-ragen--starpo-s-与-ragen-2回声陷阱模板坍缩互信息诊断与信噪比自适应过滤">2. RAGEN / StarPO-S 与 RAGEN-2：回声陷阱、模板坍缩互信息诊断与信噪比自适应过滤</h3>
+<h4 id="21-从回声陷阱echo-trap到高熵盲区下的模板坍缩template-collapse">2.1 从“回声陷阱（Echo Trap）”到高熵盲区下的“模板坍缩（Template Collapse）”</h4>
+<p>Wang et al. 在 <strong>RAGEN</strong>（<code>arXiv:2504.20073</code>）与 <strong>RAGEN-2</strong>（<code>arXiv:2604.06268</code>）中系统剖析了多轮闭环 Agent RL 特有的两代退化机理：</p>
+<ul>
+<li><strong>回声陷阱与早期预警信号（RAGEN v1）</strong>：直接把单轮 PPO/GRPO 搬到多轮随机交互环境时，策略往往前期快速提分，随后将偶然撞对奖励的浅层推理捷径在多轮上下文里反复自我强化，退化为无视环境符号差异的死板复读（如双臂老虎机后期不管输入如何均输出近乎逐字相同的 <code>&quot;My initial intention is to pick arm Dragon...&quot;</code>）。监控动力学表明，<strong>组内奖励标准差（Reward Std）断崖式下跌</strong>往往比平均奖励崩溃早发生 $30\sim 50$ 步（最佳前瞻预警指标），而一旦出现**梯度范数尖峰（Gradient Norm Spikes）**则标志着参数已陷入不可逆崩塌。为此 <strong><code>StarPO-S</code></strong> 引入三项稳定化改造：① 仅保留奖励标准差最高的前 $p%$（默认高噪声环境取 $25%\sim 50%$）高不确定性提示实例；② <strong>移除参考模型 KL 惩罚</strong>以允许策略摆脱预训练先验探索新动作空间；③ <strong>非对称上界裁剪（Clip-Higher，$\varepsilon_{\text{high}}=0.28 &gt; \varepsilon_{\text{low}}=0.20$）</strong> 放宽正优势高回报轨迹的概率爬升空间。</li>
+<li><strong>为什么“输出熵稳定”依然会静默崩塌？（RAGEN-2 信息论分解）</strong>：工程团队普遍用词元条件熵监测训练健康度。但依据香农恒等式，推理链 $Z$ 的边缘多样性 $H(Z)$ 严格分解为<strong>跨输入区分度（互信息）<strong>与</strong>单输入内多样性（条件熵）<strong>之和：
+$$H(Z) = I(X; Z) + H(Z \mid X)$$
+常规输出熵只度量 $H(Z \mid X)$！在熵正则或随机采样作用下，模型完全可以在维持高 $H(Z \mid X)$（同一道题每次换不同连接词和句式花样）的同时，令 <strong>$I(X; Z) \to 0$</strong>（对截然不同的环境状态 $X_1, X_2$ 套用同一套万能废话模板）——这正是对现有熵指标完全隐形的</strong>模板坍缩（Template Collapse）</strong>，与健康推理（高 $H(Z \mid X)$、高 $I(X;Z)$）、压缩推理（低 $H(Z \mid X)$、高 $I(X;Z)$）、低熵死锁（双低）共同构成四象限状态图。</li>
+</ul>
+<h4 id="22-批内交叉打分互信息代理与梯度信噪比snr过滤机制核实自-mll-lab-nuragen">2.2 批内交叉打分互信息代理与梯度信噪比（SNR）过滤机制（核实自 <code>mll-lab-nu/RAGEN</code>）</h4>
+<ol>
+<li><strong>零外部模型互信息代理（In-Batch Cross-Scoring MI Proxy）</strong>：真实高维序列 $I(X; Z)$ 无解析解，RAGEN-2 直接复用当前批次内 $P$ 个提示与每提示 $G$ 条推理轨迹，计算 $P \times P$ 交叉教师强制对数似然矩阵 $\mathbf{L}<em>{i,k,j} = \log p</em>\theta(Z_{i,k} \mid X_j)$，提取词元归一化源匹配似然与均匀混合边缘似然：
+$$\mathrm{matched}<em>{i,k} = \frac{\mathbf{L}</em>{i,k,i}}{|Z_{i,k}|}, \qquad \mathrm{marginal}<em>{i,k} = \frac{1}{|Z</em>{i,k}|}\log\left(\frac{1}{P}\sum_{j=1}^P \exp(\mathbf{L}<em>{i,k,j})\right)$$
+由此导出离散检索准确率 <code>Retrieval-Acc</code> $= \frac{1}{PG}\sum</em>{i,k}\mathbb{I}[i = \arg\max_j \mathbf{L}<em>{i,k,j}]$（发生模板坍缩时推理链与输入解耦，准确率退化至随机猜测水平 <strong>$1/P$</strong>，如 $P=64$ 时仅 $1.56%$）与连续互信息估计 $\widehat{I}(X; Z) = \frac{1}{PG}\sum</em>{i,k}(\mathrm{matched}<em>{i,k} - \mathrm{marginal}</em>{i,k})$（坍缩时趋于 $0$，配合批标准差归一化与 $\alpha=0.9$ 指数滑动平均构成 <code>MI-ZScore-EMA</code>；注意三者严格满足 $-\overline{\mathrm{marginal}} = \widehat{I}(X;Z) + (-\overline{\mathrm{matched}})$）。跨任务实测 <code>MI-ZScore</code> 与最终性能呈显著正相关（Spearman $+0.39$），而条件熵反而呈负相关（$-0.11\sim -0.14$）。</li>
+<li><strong>三噪声梯度分解与低方差正则劫持定理</strong>：将总参数更新梯度分解为 $g_{\text{total}}(x) = g_{\text{signal}}(x) + g_{\text{task-noise}}(x) + g_{\text{reg}}$。由柯西-施瓦茨不等式，任务梯度模长受组内奖励样本方差 $\widehat{\mathrm{Var}}(R \mid X=x) = \frac{1}{G-1}\sum_{g=1}^G (R_g - \bar{R})^2$ 严格上界控制：
+$$|g_{\text{task}}(x)| = \left|\frac{1}{G}\sum_{g=1}^G (R_g - \bar{R})\nabla_\theta \log \pi_\theta(\tau_g \mid x)\right| \le \sqrt{\widehat{\mathrm{Var}}(R \mid X=x)} \cdot C$$
+当某提示过易（全对）或过难（全错）导致 $\mathrm{RV}(x) = \widehat{\mathrm{Var}}(R \mid X=x) \approx 0$ 时：① 在不除标准差的估计器下 $g_{\text{task}}(x) \approx 0$，但<strong>总梯度范数并不归零</strong>（$|g_{\text{total}}| \approx |g_{\text{reg}}|$），输入无关的 KL/熵正则项 $g_{\text{reg}}$ 对所有轨迹施加完全一致的各向同性收缩，系统性抹除跨输入表征差异；② 在除以 $\sqrt{\mathrm{RV}(x)}$ 的 GRPO 归一化下（Appendix N Proposition N.1），梯度估计均方误差下界按 <strong>$\mathbb{E}[|\hat{g}<em>{\text{GRPO}} - g</em>{\text{GRPO}}|^2 \mid X=x] \ge \frac{1}{K}\frac{\sigma^2(x)}{\mathrm{RV}(x)}\mathbb{E}[|s|^2 \mid X=x] \propto \mathrm{RV}(x)^{-1}$</strong> 反比放大环境与采样噪声！</li>
+<li><strong>Top-$p$ 线性核奖励方差过滤（<code>ragen/trainer/rollout_filter.py</code>，Commit <code>9d021fc7</code>）</strong>：核对官方实现 <code>_select_top_groups</code>（第 68–135 行），推荐配置 <code>strategy=&quot;top_p&quot;, top_p_prob_mode=&quot;linear&quot;, value=0.9, include_zero=False, selection_eps=0.01</code> 的精确执行流为：① 剔除 $|\text{RV}<em>i| \le 10^{-10}$ 的零方差死组；② 将剩余组按 $\text{RV}</em>{\sigma(1)} \ge \text{RV}<em>{\sigma(2)} \ge \dots$ 降序排列；③ 计算累积方差阈值 $\tau = \rho \sum_i \text{RV}<em>i - \epsilon</em>{\text{sel}}$，从头部累加直至首次满足 $\sum</em>{j=1}^{k^<em>} \text{RV}_{\sigma(j)} \ge \tau$，仅保留这 $k^</em>$ 个高信噪比提示组执行梯度更新（若整批无法达到阈值则标记 <code>empty_after_filter</code> 跳过该步，连续 <code>empty_stop_steps=5</code> 步为空则触发早停保护）。</li>
+</ol>
+<hr />
+<h3 id="3-toolrl多参数工具调用细粒度奖励分解动态尺度与过思考陷阱">3. ToolRL：多参数工具调用细粒度奖励分解、动态尺度与“过思考”陷阱</h3>
+<h4 id="31-结构化二分匹配正确性奖励与平滑动态尺度核实自-qiancheng0toolrl">3.1 结构化二分匹配正确性奖励与平滑动态尺度（核实自 <code>qiancheng0/ToolRL</code>）</h4>
+<p>在通用工具调用（如 BFCL v3 多函数并行调用）中，单步输出既要遵循 <code>&lt;think&gt;...&lt;/think&gt;\n&lt;tool_call&gt;...&lt;/tool_call&gt;</code> 协议，又要预测多个工具名及嵌套键值对。Qian et al.（<em>ToolRL: Reward is All Tool Learning Needs</em>, <code>arXiv:2504.13958</code>；核实自 <code>verl/utils/reward_score/rlla.py</code>，Commit <code>8cee13ec</code>）设计了与格式解耦的组合奖励 $\mathcal{R}<em>{\text{final}} = \mathcal{R}</em>{\text{format}} + \mathcal{R}_{\text{correct}}$：</p>
+<ol>
+<li><strong>三层细粒度正确性分解（$\mathcal{R}_{\text{correct}} \in [-3, 3]$）</strong>：设真实工具调用列表为 $G = {G_1, \dots, G_n}$，模型预测列表为 $P = {P_1, \dots, P_m}$。为克服二值全匹配（<code>Coarse</code>：$\mathbb{I}[G=P]$）在复杂 Schema 下几乎拿不到正信号的稀疏死锁，源码按三个层级渐进给分：
+<ul>
+<li><strong>工具名多重集匹配</strong>：用考虑重复调用频次的 <code>Counter</code> 广义交并比（Multiset Jaccard）计算 $r_{\text{name}} = \frac{\sum_k \min(c_G(k), c_P(k))}{|G| + |P| - \sum_k \min(c_G(k), c_P(k))} \in [0, 1]$；</li>
+<li><strong>同名工具无放回匹配下的参数键与参数值打分</strong>：遍历每个真实调用 $G_j$，在尚未配对的同名预测调用（<code>used_pd_indices</code> 去重防一对多刷分）中寻找使“参数键名交并比 $r_{\text{param}} = \frac{|\text{keys}(G_j)\cap\text{keys}(P_i)|}{|\text{keys}(G_j)\cup\text{keys}(P_i)|} \in [0,1]$ + 参数值精确命中数 $r_{\text{value}} = \sum_{k \in \text{keys}(G_j)} \mathbb{I}[G_j[k] = P_i[k]] \in [0, |\text{keys}(G_j)|]$”最大的最佳配对，累加至总匹配分 $R_{\text{match}} \in [0, S_{\max}]$，其中理论满分分母为：
+$$S_{\max} = 1 + |G| + \sum_{G_j \in G} |\text{keys}(G_j)|$$</li>
+<li><strong>仿射尺度映射</strong>：线性缩放至对称区间 $\mathcal{R}<em>{\text{correct}} = 6 \cdot \frac{R</em>{\text{match}}}{S_{\max}} - 3 \in [-3, 3]$，与格式奖励 $\mathcal{R}_{\text{format}} \in [0, 1]$ 叠加。保持正确性跨度显著大于格式跨度（$6$ vs $1$），防止模型躺平在“格式全对但乱填工具”的局部极值（实测若改为 <code>Equal Max</code> $[-1, 1]$，Qwen2.5-1.5B 在 BFCL 上的无关工具拒识率从 $56.44%$ 暴跌至 $16.44%$！）。</li>
+</ul>
+</li>
+<li><strong>两阶段硬切换失效 vs 连续动态尺度调度（Dynamic Fine-grained Scaling）</strong>：训练初期模型亟需先掌握合法 JSON/标签语法，后期再聚焦语义参数精度。但消融实验表明，在第 $s=30$ 步突变权重的两阶段硬切换（<code>Two-stage</code>）会因优势分布跳变破坏优化轨迹反而掉点；而随归一化训练进度 $p = S_{\text{curr}} / S_{\text{total}} \in [0, 1]$ 线性插值的连续动态尺度：
+$$\text{Scale}<em>{\text{format}}(p) = [-2 + p,; 2 - p], \qquad \text{Scale}</em>{\text{correct}}(p) = [-2 - p,; 2 + p]$$
+让正确性与格式奖励跨度比从起点的 $4:4$（$1.0\times$）平滑过渡至终点的 $6:2$（$3.0\times$），在 Qwen2.5-3B 与 Llama-3.2-3B 上双双刷新最高分。</li>
+</ol>
+<h4 id="32-两大反直觉实证定律为什么长度奖励有害且冷启动-grpo-优于重度-sft">3.2 两大反直觉实证定律：为什么“长度奖励有害”且“冷启动 GRPO 优于重度 SFT”？</h4>
+<ul>
+<li><strong>工具调用中的“过思考（Overthinking）”陷阱</strong>：不同于奥数竞赛题需要数千词元推演公式，工具路由的核心在于精准识别意图边界与拒绝不相关 API。ToolRL §5.1 实测加入鼓励拉长 <code>&lt;think&gt;</code> 的长度奖励 $\mathcal{R}<em>{\text{length}} = \min(L</em>{\text{think}} / L_{\text{target}}, 1)$（无论固定 $512$ 还是动态增长）后，Qwen2.5-1.5B 的总体准确率从 $46.20%$ 暴跌至 $33.23%$，其中<strong>无关工具拒识率（Irrelevance Detection）更是从 $56.44%$ 崩盘至 $4.52%$</strong>——被强迫凑字数的模型会在 <code>&lt;think&gt;</code> 里强行脑补牵强的调用理由，把本该直接回复用户的闲聊硬凑成错误工具调用！</li>
+<li><strong>重度离线 SFT 预热的记忆僵化</strong>：在 <code>Qwen2.5-7B-Instruct</code> 等已具备基础指令遵循能力的底座上，先用 4000 条离线蒸馏深思考轨迹做 SFT（<code>SFT4k</code>）反而使 BFCL 准确率从原始底座的 $62.48%$ 跌至 $47.07%$，且 <code>SFT400 + GRPO</code>（$54.10%$）依然明显落后于<strong>不经 SFT 直接冷启动的 <code>GRPO Cold Start</code>（$64.66%$，API-Bank $72.0%$）</strong>。原因在于离线 SFT 迫使模型逐词模仿教师轨迹中的表面过渡词（如机械复读 <code>&quot;but wait&quot;</code>）并死记特定工具名，锁死了探索熵；而配合去 KL 约束与 <code>Hammer (Masked)</code> 随机掩码工具名训练的冷启动 GRPO，迫使模型真正阅读函数文档描述做在线试错泛化（注：仅当基座极弱、完全无法探索出任何合法 <code>&lt;tool_call&gt;</code> 语法导致奖励全零时，才需极少量格式级冷启动微调）。</li>
+</ul>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">维度</th>
+<th style="text-align:left"><code>GiGPO</code> (NeurIPS 2025)</th>
+<th style="text-align:left"><code>RAGEN / StarPO-S</code> &amp; <code>RAGEN-2</code></th>
+<th style="text-align:left"><code>ToolRL</code> (UIUC 2025)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>核心攻克痛点</strong></td>
+<td style="text-align:left">长程多步轨迹共享单一标量优势导致<strong>步级信用稀释</strong></td>
+<td style="text-align:left">多轮闭环反馈下的<strong>回声陷阱</strong>与高条件熵掩盖的<strong>模板坍缩</strong></td>
+<td style="text-align:left">多工具多参数二值奖励<strong>稀疏死锁</strong>、奖励黑客与<strong>过思考误调</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>关键数学机制</strong></td>
+<td style="text-align:left">锚点状态组微观优势 $A^S$ + 回合宏观优势 $A^E$；$F_{\text{norm}}=1 \propto \text{RLOO}$</td>
+<td style="text-align:left">$H(Z)=I(X;Z)+H(Z\mid X)$ 交叉打分代理；Top-$p$ 线性奖励方差过滤</td>
+<td style="text-align:left">工具名多重集 Jaccard + 同名参数键/值最优匹配 $\in [-3,3]$ + 平滑尺度</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>额外计算/显存开销</strong></td>
+<td style="text-align:left"><strong>零 Critic 显存、零额外 LLM 采样</strong>，哈希分组耗时 $&lt;0.002%$</td>
+<td style="text-align:left">复用训练 Rollout 批内打分无外部模型；过滤直接削减无效更新步</td>
+<td style="text-align:left">纯规则结构化解析，零神经网络 RM 开销且免疫神经 RM 分布外欺骗</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>关键工程反直觉结论</strong></td>
+<td style="text-align:left">单样本孤立状态簇自动退化 $A^S=0$，无需强求每步必重访</td>
+<td style="text-align:left"><strong>条件熵高 $\neq$ 推理健康</strong>；低 $\text{RV}$ 组任务梯度归零却被正则项抹平输入差异</td>
+<td style="text-align:left"><strong>加思考长度奖励重创拒识率</strong>；具备基础格式能力的底座上冷启动 GRPO 优于重度 SFT</td>
+</tr>
+</tbody>
+</table></div>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">多轮 Agentic RL 训练全链路协同架构（ToolRL 细粒度打分 + RAGEN-2 信噪比过滤 + GiGPO 宏微双层归因）：
+
+  Prompt x_i (初始化 N 个相同环境 s_1) ──► 多轮交互采样 τ_1..τ_N (环境返回强制置 response_mask = 0)
+       │
+       ├──► [1. 奖励评估层: ToolRL] ──────► 拆解 R_format + R_correct(工具名 Jaccard + 参数键/值匹配) + 动态尺度(p)
+       │                                    (严禁盲目追加 L_think 长度奖励以防无关工具误调!)
+       ▼
+  [2. 坍缩诊断与过滤层: RAGEN-2] ─────────► 在线监控批内交叉似然互信息 I_hat(X; Z) 与 Retrieval-Acc (防高熵模板坍缩)
+       │                                    计算每提示组奖励方差 RV(x_i) ──► Top-p 线性核过滤剔除 RV≈0 低信噪比组
+       ▼
+  [3. 双层信用分配层: GiGPO] ─────────────► 宏观组 G^E: A^E(τ_i) = R(τ_i) - mean(R)   [F_norm=1 等价 (N-1)/N RLOO]
+                                            微观组 G^S(s~): 跨轨迹哈希/相似度聚合重访锚点状态 ──► A^S(a_t) = R_t - mean_{G^S}
+                                            联合优势 A(a_t) = (A^E + ω·A^S) ⊙ response_mask ──► Clip-Higher 更新策略 π_θ
+</code></pre>
+<hr />
+<h3 id="4-可运行-python-3-标准库仿真gigpo-双层归因模板坍缩互信息盲区与-toolrl-奖励分解">4. 可运行 Python 3 标准库仿真：GiGPO 双层归因、模板坍缩互信息盲区与 ToolRL 奖励分解</h3>
+<p>下面的自包含标准库脚本忠实复现了 <code>GiGPO</code> 锚点状态分组与 <code>RLOO</code> 代数等价性、<code>RAGEN-2</code> 熵盲区互信息诊断与 Top-$p$ 线性核过滤，以及 <code>ToolRL</code> 多重集与参数级细粒度正确性奖励计算：</p>
+<pre tabindex="0" aria-label="python代码或示意图"><code class="language-python">import math
+from collections import Counter, defaultdict
+from difflib import SequenceMatcher
+from typing import Dict, List, Tuple
+
+
+def verify_gigpo_hierarchical_credit() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Verify GiGPO anchor-state grouping, step discounted returns, and F_norm=1 RLOO proportionality.&quot;&quot;&quot;
+    gamma = 0.8
+    # Same initial task x, N = 4 trajectories encountering recurring anchor state &quot;S_search&quot;:
+    # tau_0 (winning w/ costly 3-step detour): S_search-&gt;click_ad -&gt; S_ad-&gt;back -&gt; S_search-&gt;noop -&gt; S_search-&gt;click_target (r=1)
+    # tau_1 (failed dead-end): S_search-&gt;click_next_page -&gt; S_page2-&gt;give_up (r=0)
+    # tau_2 (direct optimal win): S_search-&gt;click_target (r=1)
+    # tau_3 (direct optimal win): S_search-&gt;click_target (r=1)
+    trajectories: List[List[Tuple[str, str, float]]] = [
+        [
+            (&quot;S_search&quot;, &quot;click_ad&quot;, 0.0),
+            (&quot;S_ad&quot;, &quot;go_back&quot;, 0.0),
+            (&quot;S_search&quot;, &quot;noop&quot;, 0.0),
+            (&quot;S_search&quot;, &quot;click_target&quot;, 1.0),
+        ],
+        [(&quot;S_search&quot;, &quot;click_next_page&quot;, 0.0), (&quot;S_page2&quot;, &quot;give_up&quot;, 0.0)],
+        [(&quot;S_search&quot;, &quot;click_target&quot;, 1.0)],
+        [(&quot;S_search&quot;, &quot;click_target&quot;, 1.0)],
+    ]
+
+    # 1) Episode-level total returns R(tau_i) = sum_t r_t^(i) and mean-norm advantage (F_norm = 1, mode=&quot;mean_norm&quot;)
+    ep_returns = [sum(r for _, _, r in traj) for traj in trajectories]  # [1.0, 0.0, 1.0, 1.0]
+    ep_mean = sum(ep_returns) / len(ep_returns)                         # 0.75
+    ep_adv = [r - ep_mean for r in ep_returns]                          # [+0.25, -0.75, +0.25, +0.25]
+
+    # Verify Appendix B exact algebraic identity: (N / (N - 1)) * A^E_{F_norm=1}(tau_i) == A^RLOO(tau_i)
+    n_traj = len(ep_returns)
+    rloo_adv = [
+        ep_returns[i] - sum(ep_returns[j] for j in range(n_traj) if j != i) / (n_traj - 1)
+        for i in range(n_traj)
+    ]
+    max_rloo_diff = max(abs((n_traj / (n_traj - 1)) * ep_adv[i] - rloo_adv[i]) for i in range(n_traj))
+
+    # 2) Backward discounted step returns R_t^(i) = sum_{k=t}^T gamma^(k-t) r_k^(i) (core_gigpo.py Eq. 5)
+    step_records: List[Tuple[int, int, str, str, float]] = []
+    for i, traj in enumerate(trajectories):
+        running = 0.0
+        disc_returns = [0.0] * len(traj)
+        for t in reversed(range(len(traj))):
+            running = traj[t][2] + gamma * running
+            disc_returns[t] = running
+        for t, (obs, act, _) in enumerate(traj):
+            step_records.append((i, t, obs, act, disc_returns[t]))
+
+    # 3) Retroactive Anchor State Grouping (exact hashable match + SequenceMatcher similarity mode)
+    clusters: Dict[str, List[int]] = defaultdict(list)
+    for idx, (_, _, obs, _, _) in enumerate(step_records):
+        clusters[obs].append(idx)
+
+    step_adv = [0.0] * len(step_records)
+    for obs, idxs in clusters.items():
+        if len(idxs) == 1:
+            step_adv[idxs[0]] = 0.0  # Singleton cluster -&gt; step advantage strictly 0.0
+        else:
+            c_mean = sum(step_records[k][4] for k in idxs) / len(idxs)
+            for k in idxs:
+                step_adv[k] = step_records[k][4] - c_mean
+
+    omega = 1.0
+    joint_adv = [ep_adv[step_records[k][0]] + omega * step_adv[k] for k in range(len(step_records))]
+
+    # tau_0 step 0 (&quot;click_ad&quot;) has R_0^(0) = 0.8^3 = 0.512 &lt; anchor mean (0.512+0.8+1.0+0.0+1.0+1.0)/6 = 0.7187 -&gt; A^S = -0.2067!
+    # Notice: Vanilla GRPO blindly rewards &quot;click_ad&quot; (+0.25), whereas GiGPO slashes its credit to +0.0433 (and A^S &lt; 0),
+    # while boosting the true optimal action &quot;click_target&quot; (step 3) to +0.5313!
+    sim_ratio = SequenceMatcher(None, &quot;Room: kitchen [sink, fridge] #t=1&quot;, &quot;Room: kitchen [sink, fridge] #t=2&quot;).ratio()
+
+    return {
+        &quot;max_rloo_diff&quot;: max_rloo_diff,
+        &quot;anchor_group_size&quot;: float(len(clusters[&quot;S_search&quot;])),
+        &quot;singleton_step_adv&quot;: step_adv[1],
+        &quot;grpo_detour&quot;: ep_adv[0],
+        &quot;step_adv_detour&quot;: step_adv[0],
+        &quot;gigpo_detour&quot;: joint_adv[0],
+        &quot;gigpo_optimal&quot;: joint_adv[3],
+        &quot;sim_ratio&quot;: sim_ratio,
+    }
+
+
+def verify_ragen2_template_collapse_and_snr_filter() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Verify RAGEN-2 H(Z)=I(X;Z)+H(Z|X) blind spot of entropy and Top-p linear RV filtering.&quot;&quot;&quot;
+    p_cnt, g_cnt = 4, 2
+    seq_len = 10
+
+    def compute_mi_and_entropy(is_collapsed: bool) -&gt; Tuple[float, float, float, float]:
+        matched_list: List[float] = []
+        marginal_list: List[float] = []
+        hits = 0.0
+        for i in range(p_cnt):
+            for k in range(g_cnt):
+                seq_logps = []
+                for j in range(p_cnt):
+                    if is_collapsed:
+                        # Diverse across k (-0.70 vs -1.00 -&gt; H(Z|X)=0.85 stays high!), identical across prompts j!
+                        tok_lp = -0.70 if k == 0 else -1.00
+                    else:
+                        tok_lp = (-0.70 if k == 0 else -1.00) if j == i else -2.80
+                    seq_logps.append(tok_lp * seq_len)
+                matched = seq_logps[i] / seq_len
+                max_lp = max(seq_logps)
+                marginal = (max_lp + math.log(sum(math.exp(lp - max_lp) for lp in seq_logps) / p_cnt)) / seq_len
+                matched_list.append(matched)
+                marginal_list.append(marginal)
+                best_val = max(seq_logps)
+                tied = [j for j, v in enumerate(seq_logps) if abs(v - best_val) &lt; 1e-12]
+                hits += (1.0 / len(tied)) if i in tied else 0.0
+
+        h_cond = -sum(matched_list) / (p_cnt * g_cnt)
+        h_marg = -sum(marginal_list) / (p_cnt * g_cnt)
+        mi_est = sum(m - g for m, g in zip(matched_list, marginal_list)) / (p_cnt * g_cnt)
+        ret_acc = hits / (p_cnt * g_cnt)
+        return h_cond, h_marg, mi_est, ret_acc
+
+    hc_healthy, hm_healthy, mi_healthy, acc_healthy = compute_mi_and_entropy(False)
+    hc_collapse, hm_collapse, mi_collapse, acc_collapse = compute_mi_and_entropy(True)
+
+    # RAGEN-2 Top-p Linear SNR-Aware Filtering (rollout_filter.py lines 74-130):
+    rv_scores = [0.0, 0.28, 0.02, 0.0, 0.50, 0.04]
+    top_p, eps = 0.90, 0.01
+    non_zero = sorted([(idx, s) for idx, s in enumerate(rv_scores) if abs(s) &gt; 1e-10], key=lambda x: x[1], reverse=True)
+    threshold = top_p * sum(s for _, s in non_zero) - eps  # 0.9 * 0.84 - 0.01 = 0.746
+    cum = 0.0
+    kept_groups: List[int] = []
+    for idx, s in non_zero:
+        if cum &gt;= threshold or s &lt;= 0.0:
+            break
+        cum += s
+        kept_groups.append(idx)
+
+    return {
+        &quot;hc_healthy&quot;: hc_healthy,
+        &quot;hc_collapse&quot;: hc_collapse,
+        &quot;identity_err&quot;: abs(hm_healthy - (mi_healthy + hc_healthy)),
+        &quot;mi_healthy&quot;: mi_healthy,
+        &quot;mi_collapse&quot;: mi_collapse,
+        &quot;acc_healthy&quot;: acc_healthy,
+        &quot;acc_collapse&quot;: acc_collapse,
+        &quot;kept_count&quot;: float(len(kept_groups)),
+        &quot;kept_rv_share&quot;: cum / sum(rv_scores),
+    }
+
+
+def verify_toolrl_finegrained_reward() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Verify ToolRL multiset Jaccard &amp; greedy bipartite parameter matching reward (rlla.py lines 21-199).&quot;&quot;&quot;
+    def multiset_jaccard(list1: List[str], list2: List[str]) -&gt; float:
+        if list1 == list2:
+            return 1.0
+        if not list1 or not list2:
+            return 0.0
+        c1, c2 = Counter(list1), Counter(list2)
+        inter = sum(min(c1[k], c2[k]) for k in c1.keys() &amp; c2.keys())
+        union = len(list1) + len(list2) - inter
+        return inter / union if union &gt; 0 else 0.0
+
+    def toolrl_correctness(gt_tools: List[Dict], pd_tools: List[Dict], r_max: float = 3.0, r_min: float = -3.0) -&gt; float:
+        if gt_tools == pd_tools:
+            return r_max
+        score = multiset_jaccard([t[&quot;name&quot;] for t in gt_tools], [t[&quot;name&quot;] for t in pd_tools])
+        s_max = 1.0
+        used_pd = set()
+        for gt in gt_tools:
+            gt_params = gt[&quot;parameters&quot;]
+            s_max += 1.0 + len(gt_params)
+            best_s, best_idx = 0.0, -1
+            for i, pd in enumerate(pd_tools):
+                if i in used_pd or pd[&quot;name&quot;] != gt[&quot;name&quot;]:
+                    continue
+                pd_params = pd[&quot;parameters&quot;]
+                p_key_score = multiset_jaccard(list(gt_params.keys()), list(pd_params.keys()))
+                p_val_score = sum(1.0 for k, v in gt_params.items() if k in pd_params and pd_params[k] == v)
+                tot = p_key_score + p_val_score
+                if tot &gt; best_s:
+                    best_s, best_idx = tot, i
+            if best_idx != -1:
+                used_pd.add(best_idx)
+                score += best_s
+        return (r_max - r_min) * (score / s_max) + r_min
+
+    gt = [
+        {&quot;name&quot;: &quot;search_flights&quot;, &quot;parameters&quot;: {&quot;origin&quot;: &quot;SJC&quot;, &quot;dest&quot;: &quot;NRT&quot;, &quot;date&quot;: &quot;2026-10-01&quot;}},
+        {&quot;name&quot;: &quot;book_hotel&quot;, &quot;parameters&quot;: {&quot;city&quot;: &quot;Tokyo&quot;, &quot;nights&quot;: 4}},
+    ]
+    pd_partial = [
+        {&quot;name&quot;: &quot;search_flights&quot;, &quot;parameters&quot;: {&quot;origin&quot;: &quot;SJC&quot;, &quot;dest&quot;: &quot;NRT&quot;, &quot;date&quot;: &quot;2026-10-02&quot;}},
+        {&quot;name&quot;: &quot;book_hotel&quot;, &quot;parameters&quot;: {&quot;city&quot;: &quot;Tokyo&quot;, &quot;nights&quot;: 4, &quot;breakfast&quot;: True}},
+    ]
+    pd_wrong = [{&quot;name&quot;: &quot;get_weather&quot;, &quot;parameters&quot;: {&quot;loc&quot;: &quot;SJC&quot;}}]
+
+    r_exact = toolrl_correctness(gt, gt)
+    r_partial = toolrl_correctness(gt, pd_partial)
+    r_wrong = toolrl_correctness(gt, pd_wrong)
+    coarse_partial = 3.0 if gt == pd_partial else -3.0
+
+    # Dynamic fine-grained reward scaling (ToolRL Section 5.2, progress p in [0, 1]):
+    # At p=0: format=[-2, 2], correct=[-2, 2]; at p=1: format=[-1, 1], correct=[-3, 3]
+    p0_fmt_span, p0_cor_span = 2.0 - (-2.0), 2.0 - (-2.0)
+    p1_fmt_span, p1_cor_span = (2.0 - 1.0) - (-2.0 + 1.0), (2.0 + 1.0) - (-2.0 - 1.0)
+
+    return {
+        &quot;r_exact&quot;: r_exact,
+        &quot;r_partial&quot;: r_partial,
+        &quot;r_wrong&quot;: r_wrong,
+        &quot;coarse_partial&quot;: coarse_partial,
+        &quot;p0_ratio&quot;: p0_cor_span / p0_fmt_span,
+        &quot;p1_ratio&quot;: p1_cor_span / p1_fmt_span,
+    }
+
+
+if __name__ == &quot;__main__&quot;:
+    g = verify_gigpo_hierarchical_credit()
+    assert g[&quot;max_rloo_diff&quot;] &lt; 1e-12, &quot;F_norm=1 mean-norm must equal (N-1)/N * RLOO!&quot;
+    assert g[&quot;anchor_group_size&quot;] == 6.0 and g[&quot;singleton_step_adv&quot;] == 0.0
+    assert g[&quot;step_adv_detour&quot;] &lt; 0.0 and g[&quot;gigpo_detour&quot;] &lt; g[&quot;grpo_detour&quot;] &lt; g[&quot;gigpo_optimal&quot;]
+    assert g[&quot;sim_ratio&quot;] &gt; 0.95
+
+    r = verify_ragen2_template_collapse_and_snr_filter()
+    assert abs(r[&quot;hc_healthy&quot;] - r[&quot;hc_collapse&quot;]) &lt; 1e-12 and r[&quot;identity_err&quot;] &lt; 1e-12
+    assert r[&quot;mi_healthy&quot;] &gt; 0.13 and abs(r[&quot;mi_collapse&quot;]) &lt; 1e-12
+    assert r[&quot;acc_healthy&quot;] == 1.0 and abs(r[&quot;acc_collapse&quot;] - 0.25) &lt; 1e-12
+    assert r[&quot;kept_count&quot;] == 2.0 and r[&quot;kept_rv_share&quot;] &gt; 0.90
+
+    t = verify_toolrl_finegrained_reward()
+    assert t[&quot;r_exact&quot;] == 3.0 and t[&quot;r_partial&quot;] == 2.0 and t[&quot;r_wrong&quot;] == -3.0
+    assert t[&quot;coarse_partial&quot;] == -3.0 and t[&quot;p0_ratio&quot;] == 1.0 and t[&quot;p1_ratio&quot;] == 3.0
+
+    print(
+        f&quot;[GiGPO Credit] anchor_size={int(g[&#x27;anchor_group_size&#x27;])}, RLOO_err={g[&#x27;max_rloo_diff&#x27;]:.1e}; &quot;
+        f&quot;detour_step_adv={g[&#x27;step_adv_detour&#x27;]:.4f}, joint_adv(detour/GRPO/optimal)={g[&#x27;gigpo_detour&#x27;]:.4f}/{g[&#x27;grpo_detour&#x27;]:.4f}/{g[&#x27;gigpo_optimal&#x27;]:.4f}&quot;
+    )
+    print(
+        f&quot;[RAGEN-2 Collapse &amp; SNR] H(Z|X)_healthy/collapse={r[&#x27;hc_healthy&#x27;]:.2f}/{r[&#x27;hc_collapse&#x27;]:.2f}, &quot;
+        f&quot;MI(healthy-&gt;collapse)={r[&#x27;mi_healthy&#x27;]:.4f}-&gt;{r[&#x27;mi_collapse&#x27;]:.4f}, RetAcc={r[&#x27;acc_healthy&#x27;]:.2f}-&gt;{r[&#x27;acc_collapse&#x27;]:.2f}; &quot;
+        f&quot;TopP_kept={int(r[&#x27;kept_count&#x27;])}/6 ({r[&#x27;kept_rv_share&#x27;]*100:.1f}% RV)&quot;
+    )
+    print(
+        f&quot;[ToolRL Reward] R_correct(wrong/coarse_partial/fine_partial/exact)={t[&#x27;r_wrong&#x27;]:.1f}/{t[&#x27;coarse_partial&#x27;]:.1f}/{t[&#x27;r_partial&#x27;]:.1f}/{t[&#x27;r_exact&#x27;]:.1f}; &quot;
+        f&quot;dynamic_cor_to_fmt_span_ratio(p=0-&gt;1)={t[&#x27;p0_ratio&#x27;]:.1f}x-&gt;{t[&#x27;p1_ratio&#x27;]:.1f}x&quot;
+    )
+</code></pre>
+<p>运行输出：</p>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">[GiGPO Credit] anchor_size=6, RLOO_err=5.6e-17; detour_step_adv=-0.2067, joint_adv(detour/GRPO/optimal)=0.0433/0.2500/0.5313
+[RAGEN-2 Collapse &amp; SNR] H(Z|X)_healthy/collapse=0.85/0.85, MI(healthy-&gt;collapse)=0.1386-&gt;0.0000, RetAcc=1.00-&gt;0.25; TopP_kept=2/6 (92.9% RV)
+[ToolRL Reward] R_correct(wrong/coarse_partial/fine_partial/exact)=-3.0/-3.0/2.0/3.0; dynamic_cor_to_fmt_span_ratio(p=0-&gt;1)=1.0x-&gt;3.0x
+</code></pre>
+</div></section>
+
+<section class="supplementary-section"><h3>常见误区</h3><div class="prose"><ul>
+<li><strong>误区一：“只要监控训练日志里的输出熵（Output Entropy）没有掉到零，就能确认 Agentic RL 没有发生模式坍缩。”</strong> —— 恰恰漏掉了最隐蔽的<strong>模板坍缩（Template Collapse）</strong>！输出熵只反映固定输入下的条件熵 $H(Z \mid X)$；模型完全可以一边随机变换句式过渡词维持高 $H(Z \mid X)$，一边对所有不同任务输出同质化套话令互信息 $I(X; Z) \to 0$。必须结合跨输入区分度指标（如 <code>Retrieval-Acc</code> 或 <code>MI-ZScore-EMA</code>）与组内奖励标准差联合监控。</li>
+<li><strong>误区二：“在 Agentic RL 的 PPO/GRPO 损失里，只要最后把损失乘上 <code>action_mask</code>，重要性比率 $\rho_t$ 里掩不掩码、归一化除 <code>batch_size</code> 还是除 <code>mask.sum()</code> 都无所谓。”</strong> —— 数学上将 <code>action_mask</code> 放在指数内外虽对策略梯度零点等价，但工程上若不在 <code>Inside-ratio</code> 阶段屏蔽环境观察词元，外部工具返回文本上剧烈跳变的对数概率比会污染裁剪率（Clip Fraction）与最大比率监控告警；更严重的是，若损失分母误除以含长篇检索/网页观察的总序列长度而非有效动作词元数 <code>mask.sum()</code>，长环境观察样本的真实动作梯度会被稀释数十倍（详见 <a href="engineering-0046-rl-post-training-infra-hybridflow-mismatch-async.html">engineering-0046</a> 与 <a href="rag-0052-crag-search-r1-zerosearch-agentic-rag.html">rag-0052</a>）。</li>
+<li><strong>误区三：“训练工具调用 Agent 时，应该像训练数学推理模型一样给 <code>&lt;think&gt;</code> 加长度奖励鼓励深思考，并且先用越多离线 SFT 数据预热越好。”</strong> —— 违背了工具路由的任务本质！<code>ToolRL</code> 消融证实，强行奖励长思考会诱发严重的<strong>过思考（Overthinking）</strong>，使小模型在无需调用工具的场景强行编造理由乱调 API（无关工具拒识率从 $56.4%$ 跌至 $4.5%$）；同时对已具备基础格式能力的指令模型做大规模离线轨迹 SFT 容易导致表面句式死记硬背，泛化表现反而不如配合细粒度结构化奖励的冷启动 GRPO。</li>
+</ul>
+</div></section>
+<section class="supplementary-section"><h3>参考</h3><div class="prose references-prose"><ul>
+<li>公开面试题来源：<code>wanshuiyin/ARIS-in-AI-Offer</code> — <em>Agentic RL 面试全攻略（§2–§10 25 道高频面试题）</em>（GitHub 公开仓库，Commit <code>7a920d0a49d43b12c02888d0493f873fe0e4a177</code>）：<a href="https://github.com/wanshuiyin/ARIS-in-AI-Offer/blob/7a920d0a49d43b12c02888d0493f873fe0e4a177/docs/tutorials/agentic_rl_tutorial.md" target="_blank" rel="noopener noreferrer">https://github.com/wanshuiyin/ARIS-in-AI-Offer/blob/7a920d0a49d43b12c02888d0493f873fe0e4a177/docs/tutorials/agentic_rl_tutorial.md</a></li>
+<li>Feng et al., <em>Group-in-Group Policy Optimization for LLM Agent Training (GiGPO)</em>, NeurIPS 2025（arXiv:2505.10978）：<a href="https://arxiv.org/abs/2505.10978" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2505.10978</a></li>
+<li><code>verl-agent</code> / <code>GiGPO</code> 官方源码实现（<code>gigpo/core_gigpo.py</code>，Commit <code>20bd331bdbc9026a5668e11362178e10ab7400c8</code>）：<a href="https://github.com/langfengQ/verl-agent/blob/20bd331bdbc9026a5668e11362178e10ab7400c8/gigpo/core_gigpo.py" target="_blank" rel="noopener noreferrer">https://github.com/langfengQ/verl-agent/blob/20bd331bdbc9026a5668e11362178e10ab7400c8/gigpo/core_gigpo.py</a></li>
+<li>Wang et al., <em>RAGEN: Understanding Self-Evolution in LLM Agents via Multi-Turn Reinforcement Learning</em>, 2025（arXiv:2504.20073）：<a href="https://arxiv.org/abs/2504.20073" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2504.20073</a></li>
+<li>Wang et al., <em>RAGEN-2: Reasoning Collapse in Agentic RL</em>, 2026（arXiv:2604.06268）：<a href="https://arxiv.org/abs/2604.06268" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2604.06268</a></li>
+<li><code>RAGEN</code> 官方源码实现（<code>ragen/trainer/rollout_filter.py</code>，Commit <code>9d021fc782a4a9e8e047f13c1cd706b32f16d8f2</code>）：<a href="https://github.com/mll-lab-nu/RAGEN/blob/9d021fc782a4a9e8e047f13c1cd706b32f16d8f2/ragen/trainer/rollout_filter.py" target="_blank" rel="noopener noreferrer">https://github.com/mll-lab-nu/RAGEN/blob/9d021fc782a4a9e8e047f13c1cd706b32f16d8f2/ragen/trainer/rollout_filter.py</a></li>
+<li>Qian et al., <em>ToolRL: Reward is All Tool Learning Needs</em>, 2025（arXiv:2504.13958）：<a href="https://arxiv.org/abs/2504.13958" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2504.13958</a></li>
+<li><code>ToolRL</code> 官方源码实现（<code>verl/utils/reward_score/rlla.py</code>，Commit <code>8cee13ec0ca72f0461da372a93a6fd8140dbb840</code>）：<a href="https://github.com/qiancheng0/ToolRL/blob/8cee13ec0ca72f0461da372a93a6fd8140dbb840/verl/utils/reward_score/rlla.py" target="_blank" rel="noopener noreferrer">https://github.com/qiancheng0/ToolRL/blob/8cee13ec0ca72f0461da372a93a6fd8140dbb840/verl/utils/reward_score/rlla.py</a></li>
+<li>核验说明：以上公式、源码逻辑、超参数及实验趋势均已于 2026-12-27 对照原论文与官方开源仓库指定 Commit 逐项核实。</li>
+</ul>
+</div></section>
+        </div>
+      </details>
+<section class="followups" id="followups" aria-labelledby="followups-title"><div class="followups-heading"><h2 id="followups-title">追问</h2><p>每个追答均可单独展开。</p></div><article class="followup" aria-labelledby="followup-1">
+          <div class="followup-label">追问 01</div><h3 id="followup-1">在真实网页浏览、GUI 操控或开放式代码仓库中，每次交互都会产生包含动态时间戳、随机广告 DOM 或连续像素微扰的环境观察，导致精确哈希匹配几乎全部落入 $|G^S(\tilde{\boldsymbol{s}})| = 1$ 的孤立簇，<code>GiGPO</code> 该如何扩展锚点状态分组机制？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：在真实网页浏览、GUI 操控或开放式代码仓库中，每次交互都会产生包含动态时间戳、随机广告 DOM 或连续像素微扰的环境观察，导致精确哈希匹配几乎全部落入 $|G^S(\tilde{\boldsymbol{s}})| = 1$ 的孤立簇，GiGPO 该如何扩展锚点状态分组机制？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>当状态空间高度连续或夹杂无关噪声（如会话 ID、动态推荐栏）时，字节级精确相等确实会失效。工程上有三层渐进式解法：① <strong>规范化去噪与轻量序列相似度聚类</strong>——先在环境适配器层剥离时间戳、随机 UUID 等非语义易变字段，再启用 <code>verl-agent</code> 原生支持的 <code>enable_similarity=True</code>（如基于 <code>SequenceMatcher</code> 或 MinHash，在 Search-R1 搜索环境实测阈值取 <code>0.90</code> 显著优于纯 GRPO）；② <strong>结构化摘要或语义嵌入近似聚类</strong>——对 HTML DOM 树提取可交互元素骨架（Accessibility Tree 签名），或对多模态视觉观察提取轻量冻结编码器余弦相似度做贪心球聚类；③ <strong>优雅退化保底性质</strong>——即便在极端开放环境中部分步骤无法合并而成为单元素簇（$|G^S|=1$），由于 $A^S \equiv 0$，该步会自动无损回退到回合级优势 $A^E$，最坏情况也绝不会劣于标准 GRPO，且无需改动任何训练管线。</p>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-2">
+          <div class="followup-label">追问 02</div><h3 id="followup-2">在 <code>RAGEN</code>、<code>StarPO-S</code> 与 <code>ToolRL</code> 中，作者均报告“移除参考模型 KL 散度惩罚（$\beta = 0$）”能够加速多轮探索并提升基准得分；但在生产级通用底座上彻底关掉 KL 会带来什么隐患，工程上如何平衡？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：在 RAGEN、StarPO-S 与 ToolRL 中，作者均报告“移除参考模型 KL 散度惩罚（$\beta = 0$）”能够加速多轮探索并提升基准得分；但在生产级通用底座上彻底关掉 KL 会带来什么隐患，工程上如何平衡？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>在符号迷宫（如 Sokoban、FrozenLake）或严格定制标签格式（如 <code>&lt;tool_call&gt;</code> JSON）的专项强化学习中，预训练/指令底座的初始分布往往偏离目标动作空间较远，强加 <code>KL</code> 惩罚会把策略死死拉回原有的自然语言闲聊习惯，不仅阻碍探索出紧凑动作语法，还会在低奖励方差提示上充当 <code>RAGEN-2</code> 揭示的输入无关收缩力 $g_{\text{reg}}$ 诱发模板坍缩。然而，如果训练目标是需要保留通用对话、安全护栏与文风自然度的<strong>生产级多面手 Agent</strong>，彻底令 $\beta=0$ 长期训练极易引发<strong>语言漂移（Language Drift，如中英混杂乱码）、格式黑客与通用能力灾难性遗忘</strong>。生产实践通常采取<strong>组合拳折中</strong>：① 保留极小系数（如 $\beta \in [0.001, 0.01]$）的逐词元非负 <code>Schulman K3</code> 估计器（仅在 <code>response_mask == 1</code> 的动作词元上计算，严禁覆盖环境观察词元），并优先启用 <code>SNR-Adaptive Filtering</code> 剔除 $\text{RV} \approx 0$ 的无信号批次，从源头切断正则项独占更新；② 采用 <code>Clip-Higher</code>（如 $\varepsilon_{\text{low}}=0.20, \varepsilon_{\text{high}}=0.28$）与定期重置参考锚点（Reference Reset）替代完全无约束裸跑。</p>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-3">
+          <div class="followup-label">追问 03</div><h3 id="followup-3">计算 <code>RAGEN-2</code> 的批内互信息代理需要评估 $P \times P$ 对 <code>(提示, 推理链)</code> 的交叉对数似然，如果直接在线每步全量前向岂不是让计算复杂度暴增 $P$ 倍？实际训练监控该如何控制开销？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：计算 RAGEN-2 的批内互信息代理需要评估 $P \times P$ 对 (提示, 推理链) 的交叉对数似然，如果直接在线每步全量前向岂不是让计算复杂度暴增 $P$ 倍？实际训练监控该如何控制开销？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>完全不需要每步跑全量 $O(P^2 G)$ 前向！核对 <code>RAGEN-2</code> 论文 §2.3 与官方实现，在线诊断采取了三项极低开销设计：① <strong>低频探针调度（Periodic Diagnostic Subsampling）</strong>——互信息代理仅用于训练健康度监控与早停告警（真正参与每步梯度过滤的是零额外前向开销的<strong>组内奖励方差 $\widehat{\mathrm{Var}}(R \mid X)$</strong>！），因此每隔数十个训练步才触发一次诊断，且每次仅从当前批次子采样固定小规模窗口（如 $P'=16$ 或 $32$ 个提示、每提示 $G'=2$ 条轨迹）；② <strong>首轮截断近似（First-Turn Variant）</strong>——Table 1 对比了全轨迹均匀采样与仅取智能体**第 1 轮推理（First-turn only）**两类变体，发现首轮互信息已能高度敏锐地捕捉输入无关模板化趋势，序列长度缩短数倍；③ <strong>共享前缀 KV 批处理</strong>——同一 $X_j$ 对多条 $Z_{i,k}$ 打分时可充分复用 $X_j$ 的 Prompt Prefix KV Cache 并纯 <code>torch.no_grad()</code> 前向执行，总监控开销压制在训练总时长的 $1%\sim 2%$ 以内。</p>
+</div></div></details>
+        </article></section>
+    </main>
+    <footer class="page-footer"><span>AGENT-0076 · 单题笔记</span><a href="../questions/agent-0076-agentic-rl-gigpo-ragen-collapse-toolrl.md" target="_blank" rel="noopener noreferrer">查看题目原文 ↗</a></footer>
+  </div>
+  <dialog class="media-dialog" id="media-dialog" aria-labelledby="media-title"><div class="media-dialog-header"><h2 id="media-title">图片与流程图</h2><button type="button" class="button" id="close-media">关闭</button></div><div class="media-scroll" id="media-content"></div></dialog>
+  <script type="application/json" id="page-data">{"questionId": "agent-0076", "language": "zh"}</script>
+  <script>
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const { questionId, language } = JSON.parse($('#page-data').textContent);
+  const embedded = window.parent !== window;
+  if (embedded) document.body.classList.add('embedded-question');
+  function notifyWorkspace(type, extra = {}) {
+    if (!embedded) return;
+    const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+    window.parent.postMessage({ type, questionId, ...extra }, targetOrigin);
+  }
+  const suffix = language === 'zh' ? '' : `:${language}`;
+  const draftKey = `agent-interview:${questionId}${suffix}:answer:v2`;
+  const legacyKey = `agent-interview:${questionId}${suffix}:v1`;
+  const input = $('#my-answer');
+  let draft = { text: '', updatedAt: null };
+  let storageAvailable = true;
+  // Preserve an earlier prototype's draft without reviving its review controls.
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey) || 'null');
+    if (stored && typeof stored.text === 'string') {
+      draft = { text: stored.text, updatedAt: stored.updatedAt ?? null };
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+      if (legacy && typeof legacy.note === 'string') draft.text = legacy.note;
+    }
+  } catch { storageAvailable = false; }
+  input.value = draft.text;
+  function renderDraft() {
+    $('#word-count').textContent = `${Array.from(draft.text).length} 字`;
+    $('#draft-state').textContent = !storageAvailable ? '仅本次页面保留' : draft.text ? '已自动保存' : '尚未记录';
+    $('#draft-hint').textContent = storageAvailable ? '仅保存在当前浏览器，刷新后保留。' : '浏览器暂不支持保存，请自行复制回答以免丢失。';
+  }
+  input.addEventListener('input', () => {
+    draft = { text: input.value, updatedAt: Date.now() };
+    try { localStorage.setItem(draftKey, JSON.stringify(draft)); storageAvailable = true; }
+    catch { storageAvailable = false; }
+    renderDraft();
+    notifyWorkspace('interview:draft-saved');
+  });
+  renderDraft();
+  $('#reference-answer').addEventListener('toggle', event => {
+    $('#answer-toggle-label').textContent = event.target.open ? '收起答案' : '展开答案';
+  });
+  $$('.followup-answer').forEach(details => details.addEventListener('toggle', () => {
+    details.querySelector('[data-followup-label]').textContent = details.open ? '收起追答' : '展开追答';
+  }));
+  const mediaDialog = $('#media-dialog');
+  let mediaTrigger = null;
+  $$('[data-image-preview]').forEach(button => button.addEventListener('click', () => {
+    const source = button.querySelector('img');
+    const image = new Image();
+    image.src = source.src;
+    image.alt = source.alt;
+    $('#media-content').replaceChildren(image);
+    mediaTrigger = button;
+    mediaDialog.showModal();
+    document.body.style.overflow = 'hidden';
+    $('#close-media').focus();
+  }));
+  $('#close-media').addEventListener('click', () => mediaDialog.close());
+  mediaDialog.addEventListener('close', () => {
+    document.body.style.overflow = '';
+    mediaTrigger?.focus();
+  });
+  let printStates = null;
+  window.addEventListener('beforeprint', () => {
+    if (!printStates) printStates = $$('details').map(details => [details, details.open]);
+    $('#print-draft').textContent = input.value.trim() ? input.value : '（尚未作答）';
+    $$('details').forEach(details => { details.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    printStates?.forEach(([details, open]) => { details.open = open; });
+    printStates = null;
+  });
+  $('#print-page').addEventListener('click', () => window.print());
+  if (embedded) document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.download || link.target === '_blank' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    const file = decodeURIComponent(url.pathname.split('/').pop());
+    if (/^(?:agent|llm|rag|engineering|product)-\d{4}-.+\.html$/.test(file)) {
+      event.preventDefault();
+      notifyWorkspace('interview:navigate', { file });
+    } else if (file === 'index.html') {
+      event.preventDefault();
+      notifyWorkspace('interview:home');
+    }
+  });
+  notifyWorkspace('interview:ready');
+})();
+
+  </script>
+
+</body>
+</html>
