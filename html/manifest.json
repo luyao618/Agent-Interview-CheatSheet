@@ -784,6 +784,17 @@
       "images": 0
     },
     {
+      "id": "agent-0076",
+      "file": "agent-0076-agentic-rl-gigpo-ragen-collapse-toolrl.html",
+      "source": "questions/agent-0076-agentic-rl-gigpo-ragen-collapse-toolrl.md",
+      "source_sha256": "165b3bf742f471dd4f951eb9a589a80727641511bacecfdaf039d004808c9f76",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 3,
+      "images": 0
+    },
+    {
       "id": "engineering-0001",
       "file": "engineering-0001-redis-distributed-lock-failover.html",
       "source": "questions/engineering-0001-redis-distributed-lock-failover.md",

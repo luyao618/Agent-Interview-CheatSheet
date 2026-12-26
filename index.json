@@ -5367,6 +5367,29 @@
       "source": "公开大模型推理架构复习题库（tianyi-zhang-02/cooking-agi Looped Transformer 与自适应深度专题）扩展改编；Coconut（arXiv:2412.06769）、Huginn（arXiv:2502.05171）、Mixture-of-Recursions（NeurIPS 2025 arXiv:2507.10524）、Ouro（arXiv:2510.25741）及官方源码核实（见参考）",
       "updated": "2026-12-26",
       "answers_count": 1
+    },
+    {
+      "id": "agent-0076",
+      "title": "多轮工具与环境交互 Agentic RL 算法演进（GiGPO 锚点状态双层归因、RAGEN / RAGEN-2 模板坍缩与信噪比过滤及 ToolRL 细粒度奖励整形）是如何协同突破轨迹级信用稀释、高熵伪多样性坍缩与工具过思考瓶颈的？",
+      "file": "agent-0076-agentic-rl-gigpo-ragen-collapse-toolrl.md",
+      "language": "zh",
+      "category": "agent",
+      "category_label": "Agent 架构与编排",
+      "tags": [
+        "agentic-rl",
+        "gigpo",
+        "ragen",
+        "template-collapse",
+        "toolrl",
+        "credit-assignment"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开 AI 算法面试题库（wanshuiyin/ARIS-in-AI-Offer Agentic RL 25 道高频题专题）扩展改编；GiGPO（NeurIPS 2025 arXiv:2505.10978）、RAGEN / StarPO-S（arXiv:2504.20073）、RAGEN-2（arXiv:2604.06268）、ToolRL（arXiv:2504.13958）及官方源码核实（见参考）",
+      "updated": "2026-12-27",
+      "answers_count": 1
     }
   ]
 }

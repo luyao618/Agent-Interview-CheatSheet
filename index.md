@@ -2,7 +2,7 @@
 
 > 按**分类 + 序号**排列，点击题目标题即可跳转到对应题解。
 
-**题目总数：240** ｜ 索引来源：[`index.json`](index.json)
+**题目总数：241** ｜ 索引来源：[`index.json`](index.json)
 
 ## 按能力路径浏览
 
@@ -44,7 +44,7 @@
 | 分类 | 数量 | 快速跳转 |
 | :--- | :---: | :--- |
 | 🧠 大模型基础与原理 | 50 | [查看 ↓](#-大模型基础与原理) |
-| 🤖 Agent 架构与编排 | 71 | [查看 ↓](#-agent-架构与编排) |
+| 🤖 Agent 架构与编排 | 72 | [查看 ↓](#-agent-架构与编排) |
 | 🔍 检索增强生成 | 52 | [查看 ↓](#-检索增强生成) |
 | ⚙️ 工程化、部署、性能、成本 | 52 | [查看 ↓](#-工程化部署性能成本) |
 | 📦 AI 产品与落地 | 15 | [查看 ↓](#-ai-产品与落地) |
@@ -112,7 +112,7 @@
 
 ## 🤖 Agent 架构与编排
 
-<sub>分类 ID：`agent` ｜ 共 71 题</sub>
+<sub>分类 ID：`agent` ｜ 共 72 题</sub>
 
 | # | 题目 | 难度 |
 | :---: | :--- | :---: |
@@ -187,6 +187,7 @@
 | 69 | [代码智能体架构演进（SWE-agent ACI 防错接口、Aider RepoMap 个性化 PageRank 与 Agentless 分层定位验证管线）是如何协同突破百万行仓库迷航、编辑级联崩塌与多步漂移瓶颈的？](questions/agent-0073-coding-agent-aci-repomap-agentless.md) | 🔴 困难 |
 | 70 | [Agent 间接提示注入防御演进（Spotlighting 连续来源标记、Instruction Hierarchy / Meta-SecAlign 权重级层级对齐与 CaMeL 能力控制数据流沙箱）是如何协同突破“指令-数据混淆”、防御微调捷径坍缩与 Dual-LLM 数据流劫持瓶颈的？](questions/agent-0074-indirect-prompt-injection-spotlighting-secalign-camel.md) | 🔴 困难 |
 | 71 | [多智能体协作尺度律、失效分类学与自动化轨迹根因归因（Agent Scaling Laws、MAST 14 类失效、Who&When 感受野对偶与 AgentRx 契约化诊断）是如何打破“堆砌 Agent 即提效”迷思并定位首个不可恢复关键故障步的？](questions/agent-0075-multi-agent-scaling-mast-agentrx-attribution.md) | 🔴 困难 |
+| 72 | [多轮工具与环境交互 Agentic RL 算法演进（GiGPO 锚点状态双层归因、RAGEN / RAGEN-2 模板坍缩与信噪比过滤及 ToolRL 细粒度奖励整形）是如何协同突破轨迹级信用稀释、高熵伪多样性坍缩与工具过思考瓶颈的？](questions/agent-0076-agentic-rl-gigpo-ragen-collapse-toolrl.md) | 🔴 困难 |
 
 <div align="right"><a href="#-ai-题典--目录">↑ 返回顶部</a></div>
 
