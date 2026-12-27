@@ -2652,6 +2652,17 @@
       "missing_followup_answers": 0,
       "code_blocks": 3,
       "images": 0
+    },
+    {
+      "id": "rag-0056",
+      "file": "rag-0056-llm2vec-nv-embed-gritlm-cde-embedding.html",
+      "source": "questions/rag-0056-llm2vec-nv-embed-gritlm-cde-embedding.md",
+      "source_sha256": "e80eaae9c8ed40593dfaeb0b0d50a62494b370068896aa71639818c0872d0d71",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 3,
+      "images": 0
     }
   ]
 }

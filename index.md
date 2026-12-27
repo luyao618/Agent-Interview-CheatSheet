@@ -2,7 +2,7 @@
 
 > 按**分类 + 序号**排列，点击题目标题即可跳转到对应题解。
 
-**题目总数：241** ｜ 索引来源：[`index.json`](index.json)
+**题目总数：242** ｜ 索引来源：[`index.json`](index.json)
 
 ## 按能力路径浏览
 
@@ -45,7 +45,7 @@
 | :--- | :---: | :--- |
 | 🧠 大模型基础与原理 | 50 | [查看 ↓](#-大模型基础与原理) |
 | 🤖 Agent 架构与编排 | 72 | [查看 ↓](#-agent-架构与编排) |
-| 🔍 检索增强生成 | 52 | [查看 ↓](#-检索增强生成) |
+| 🔍 检索增强生成 | 53 | [查看 ↓](#-检索增强生成) |
 | ⚙️ 工程化、部署、性能、成本 | 52 | [查看 ↓](#-工程化部署性能成本) |
 | 📦 AI 产品与落地 | 15 | [查看 ↓](#-ai-产品与落地) |
 
@@ -193,7 +193,7 @@
 
 ## 🔍 检索增强生成
 
-<sub>分类 ID：`rag` ｜ 共 52 题</sub>
+<sub>分类 ID：`rag` ｜ 共 53 题</sub>
 
 | # | 题目 | 难度 |
 | :---: | :--- | :---: |
@@ -249,6 +249,7 @@
 | 50 | [轻量与神经启发图谱检索（LightRAG、HippoRAG 1/2 与 DRIFT Search）是如何通过双层键值索引、海马体个性化 PageRank 与局全局混合树突破重型 GraphRAG 瓶颈的？](questions/rag-0053-lightrag-hipporag-ppr-drift-graph-rag.md) | 🔴 困难 |
 | 51 | [正样本感知难负例挖掘（NV-Retriever 与 Qwen3-Embedding）与大模型重排序架构（Pointwise Yes/No 校准、RankGPT 滑窗与 FIRST 单词元解码）是如何协同突破假负例污染与精排延迟瓶颈的？](questions/rag-0054-hard-negative-mining-llm-rerankers-first.md) | 🔴 困难 |
 | 52 | [十亿级向量索引进阶演进（DiskANN / Vamana SSD 图索引、谓词无关过滤搜索 ACORN 与 RaBitQ 无偏旋转量化）是如何协同突破内存墙、负相关断连与无界压缩瓶颈的？](questions/rag-0055-diskann-acorn-rabitq-vector-index.md) | 🔴 困难 |
+| 53 | [大模型双向表征改造与语料感知嵌入架构（LLM2Vec、NV-Embed、GritLM 与 CDE）是如何突破单向因果盲区、池化稀释、训存瓶颈与领域 IDF 漂移的？](questions/rag-0056-llm2vec-nv-embed-gritlm-cde-embedding.md) | 🔴 困难 |
 
 <div align="right"><a href="#-ai-题典--目录">↑ 返回顶部</a></div>
 
