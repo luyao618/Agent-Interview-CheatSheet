@@ -5413,6 +5413,29 @@
       "source": "公开 RAG 与文本嵌入面试题库（AjAyrAo43/MEDICAL-RAG-CHATBOT §4.7/§21.3 LLM2Vec & NV-Embed 专题与 girijesh-ai/ai-interview-codex embedding-models-comprehensive-guide）扩展改编；LLM2Vec（COLM 2024 arXiv:2404.05961）、NV-Embed（ICLR 2025 arXiv:2405.17428）、GritLM（ICLR 2025 arXiv:2402.09906）、CDE（ICLR 2025 arXiv:2410.02525）及官方源码核实（见参考）",
       "updated": "2026-12-28",
       "answers_count": 1
+    },
+    {
+      "id": "engineering-0054",
+      "title": "大规模多租户 LoRA 并发服务系统（Punica SGMV/BGMV、S-LoRA 统一分页与全分片 TP、dLoRA 动态合并切换与 CaraServe CPU 辅助冷启动）是如何协同突破合批失效、异构秩显存碎片、张量并行通信与冷启动尾延迟瓶颈的？",
+      "file": "engineering-0054-multi-lora-serving-punica-slora-dlora-caraserve.md",
+      "language": "zh",
+      "category": "engineering",
+      "category_label": "工程化、部署、性能、成本",
+      "tags": [
+        "multi-lora-serving",
+        "punica",
+        "s-lora",
+        "dlora",
+        "caraserve",
+        "sgmv"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开 LLM 推理系统面试指南（prakashkagitha/llm-stack-book §7.14 Multi-Tenant LoRA & Adapter Serving at Scale 与 ombharatiya/ai-system-design-guide §16.17 Multi-Tenant Fine-Tuning Platform）扩展改编；Punica（MLSys 2024 arXiv:2310.18547）、S-LoRA（MLSys 2024 arXiv:2311.03285）、dLoRA（USENIX OSDI 2024）与 CaraServe（arXiv:2401.11240）及官方源码核实（见参考）",
+      "updated": "2026-12-29",
+      "answers_count": 1
     }
   ]
 }
