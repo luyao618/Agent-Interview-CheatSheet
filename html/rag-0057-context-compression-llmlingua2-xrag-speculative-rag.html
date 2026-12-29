@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="先独立回答，再展开参考答案与追答。RAG 上下文压缩与投机草拟验证架构（LongLLMLingua 对比困惑度、LLMLingua-2 双向词元分类、xRAG 单 Token 模态融合与 Speculative RAG 并行草拟校验）是如何协同突破长提示词预填充延迟、中间迷失与多源证据推理瓶颈的？">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="source-file" content="questions/rag-0057-context-compression-llmlingua2-xrag-speculative-rag.md">
+  <meta name="source-sha256" content="ccdbbe1a3dc1d7bc54b6beb780af8a3f3b51381ec00222cb9d0d6eab6849f745">
+  <meta name="generator" content="scripts/gen_html.py">
+  <title>RAG 上下文压缩与投机草拟验证架构（LongLLMLingua 对比困惑度、LLMLingua-2 双向词元分类、xRAG 单 Token 模态融合与 Speculative RAG 并行草拟校验）是如何协同突破长提示词预填充延迟、中间迷失与多源证据推理瓶颈的？ · AI 题典</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgYXJpYS1oaWRkZW49InRydWUiPgogIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjNDU2MmRlIi8+CiAgPHBhdGggZD0iTTIwIDEyYy00LTIuNS04LTMtMTItMXYxOGM0LTIgOC0xLjUgMTIgMSA0LTIuNSA4LTMgMTItMVYxMWMtNC0yLTgtMS41LTEyIDFabTAgMHYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMS41IDE2aDRNMTEuNSAyMGg0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPgogIDxwYXRoIGQ9Ik0yMy41IDE2LjdjMC0yLjggNS0yLjggNS0uMiAwIDEuOC0yLjUgMS45LTIuNSAzLjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI2IiBjeT0iMjMiIHI9Ii45NSIgZmlsbD0iI2ZmZiIvPgo8L3N2Zz4K">
+  <style>
+:root {
+      --bg: #f4f6fb; --paper: #fff; --ink: #202d48; --muted: #606e86;
+      --blue: #4562de; --blue-dark: #3450c6; --wash: #e9eeff; --line: #dfe5ef;
+      --green: #247a70; --green-wash: #edf7f4; --amber: #986324; --amber-wash: #faf2e5;
+      --sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Avenir Next", "Trebuchet MS", var(--sans);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow: 0 8px 28px #202d4805;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.85 var(--sans); -webkit-font-smoothing: antialiased; }
+    button, textarea { font: inherit; }
+    button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: var(--blue); text-underline-offset: 4px; text-decoration-color: #becaf3; }
+    a:hover { text-decoration-color: var(--blue); }
+    a, button, textarea, summary { outline-offset: 5px; }
+    :focus-visible { outline: 3px solid #7790f6; }
+    ::selection { background: #dce4ff; }
+    [hidden] { display: none !important; }
+    svg { flex-shrink: 0; }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .mono { font-family: var(--mono); }
+    .page { max-width: 956px; margin: 0 auto; padding: 0 38px; }
+    .page-header { padding: 29px 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+    .page-id { color: var(--muted); font: 11px var(--mono); letter-spacing: .11em; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 12px; line-height: 1.6; transition: background .15s, border-color .15s; }
+    .button:hover { background: var(--wash); border-color: #c2cef5; }
+    .button.primary { color: white; border-color: var(--blue); background: var(--blue); }
+    .button.primary:hover { background: var(--blue-dark); }
+    button:disabled { cursor: default; opacity: .4; }
+    .question { padding: 34px 0 29px; }
+    .question-label { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+    .question-label::before { content: ""; display: block; width: 5px; height: 13px; background: var(--blue); border-radius: 2px; }
+    h1 { font-size: clamp(29px, 4.2vw, 44px); font-weight: 650; line-height: 1.48; letter-spacing: -1.25px; margin: 16px 0 17px; }
+    h1 em { color: var(--blue); font-family: var(--display); font-style: normal; font-weight: 700; font-size: 1.1em; letter-spacing: -1.5px; }
+    .question-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; }
+    .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #9ba8c0; }
+    .question-instruction { font-size: 13px; color: var(--muted); margin: 21px 0 0; }
+    .draft { padding: 22px 24px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; }
+    .draft-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .draft h2 { font-size: 17px; font-weight: 600; margin: 0; }
+    .draft-state { color: var(--muted); font-size: 10px; text-align: right; }
+    textarea { width: 100%; min-height: 138px; display: block; resize: vertical; background: #fbfcff; border: 1px solid var(--line); border-radius: 8px; padding: 15px 17px; color: var(--ink); font-size: 14px; line-height: 1.95; }
+    textarea::placeholder { color: #78859b; }
+    textarea:focus { border-color: #8c9eec; }
+    .draft-footer { display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: var(--muted); margin-top: 10px; }
+    .draft-footer p { margin: 0; }
+    .print-draft { display: none; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    .reference-answer { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; margin-top: 22px; overflow: clip; }
+    .answer-summary { display: flex; align-items: center; gap: 16px; padding: 23px 24px; }
+    .answer-summary:hover { background: #f9faff; }
+    .answer-badge { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--blue); background: var(--wash); font-size: 16px; font-weight: 500; }
+    .answer-summary h2 { font-size: 18px; font-weight: 600; margin: 0; }
+    .answer-summary-description { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
+    .disclosure-action { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-shrink: 0; color: var(--blue); font-size: 12px; }
+    .chevron { width: 15px; height: 15px; transition: transform .2s; }
+    details[open] > summary .chevron { transform: rotate(180deg); }
+    .answer-body { border-top: 1px solid var(--line); padding: 28px 28px 30px; }
+    .answer-source { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 10px; color: var(--muted); margin: 0 0 18px; }
+    .source-badge { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 9px; }
+    .answer-lead { background: #eff3ff; border-left: 3px solid var(--blue); padding: 20px 23px; border-radius: 0 8px 8px 0; margin: 0 0 28px; }
+    .answer-lead strong { display: block; font-size: 19px; line-height: 1.65; font-weight: 600; margin-bottom: 8px; }
+    .answer-lead p { margin: 0; font-size: 14px; line-height: 1.95; color: #536482; }
+    .answer-section + .answer-section { margin-top: 27px; }
+    .answer-section h3 { font-size: 17px; font-weight: 600; margin: 0 0 13px; }
+    .answer-section p { font-size: 14px; color: var(--muted); line-height: 1.95; margin: 0 0 17px; }
+    .answer-section strong { color: #344867; font-weight: 600; }
+    .answer-list { margin: 0; padding-left: 20px; display: grid; gap: 9px; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .answer-list code { font: .88em var(--mono); background: #eef2fa; color: #526893; padding: 2px 4px; border-radius: 3px; }
+    .answer-boundary { font-size: 12px; line-height: 1.9; color: #61718b; padding: 16px 18px; margin: 21px 0 0; border-radius: 7px; background: var(--bg); }
+    .references { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 17px; }
+    .references h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; }
+    .references a { display: block; font-size: 11px; line-height: 1.85; margin-top: 8px; overflow-wrap: anywhere; }
+    .source-note { color: var(--muted); font-size: 10px; margin: 15px 0 0; }
+    .followups { margin-top: 38px; }
+    .followups-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .followups-heading h2 { font-size: 21px; font-weight: 600; margin: 0; }
+    .followups-heading p { color: var(--muted); font-size: 11px; margin: 0; }
+    .followup { padding: 23px 0; border-bottom: 1px solid var(--line); }
+    .followup-label { font-size: 10px; font-weight: 500; letter-spacing: .04em; color: var(--muted); margin-bottom: 5px; }
+    .followup h3 { font-size: 17px; line-height: 1.75; font-weight: 550; margin: 0 0 10px; }
+    .followup-answer > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.8; color: var(--blue); padding: 3px 0; }
+    .followup-answer > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .followup-response { border-left: 2px solid #b8c6ef; padding: 16px 21px; margin-top: 13px; background: #edf1fa; border-radius: 0 7px 7px 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .response-label { color: var(--blue); font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .followup-response p { margin: 0 0 12px; }
+    .followup-response p:last-child { margin: 0; }
+    .comparison { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; margin: 15px 0; }
+    .comparison th, .comparison td { padding: 9px 11px; border-bottom: 1px solid #d7dfef; vertical-align: top; }
+    .comparison th { color: #4e6286; font-weight: 500; background: #e5ebf7; }
+    .comparison td:first-child { font-family: var(--display); font-weight: 600; color: #4e6286; }
+    .page-footer { padding: 24px 0 37px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--muted); }
+    .page-footer a { color: var(--muted); }
+    .noscript { font-size: 12px; color: var(--muted); padding: 12px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .lab{border:1px solid #dbe2f1;border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:var(--shadow)}.lab-task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fbfcff;border-bottom:1px solid var(--line);padding:16px 21px;font-size:11px}.task-text{display:flex;align-items:center;gap:10px;line-height:1.8}.task-label{flex-shrink:0;border:1px solid var(--line);background:white;border-radius:4px;font-size:9px;padding:1px 6px;color:var(--muted)}.demo-tag{font:9px var(--mono);color:#8994a8;white-space:nowrap}.lab-main{display:grid;grid-template-columns:1.13fr 1fr;min-height:268px}.loop-pane{padding:25px 21px 17px;display:flex;flex-direction:column;justify-content:center;position:relative}.loop-eyebrow{display:flex;align-items:center;gap:5px;font-size:9px;color:#8b96aa;margin-bottom:23px;letter-spacing:.04em}.loop-eyebrow .dot{width:5px;height:5px;background:#5e79e4;border-radius:50%}.nodes{display:flex;align-items:center;justify-content:space-between;gap:0}.node{padding:14px 5px 12px;flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);position:relative;transition:background .18s,border-color .18s,box-shadow .18s}.node:hover{background:#f7f9ff;border-color:#b9c7f2}.node[aria-pressed="true"]{border-color:#788eeb;background:#eff3ff;box-shadow:0 0 0 3px #4562de0b;color:var(--blue)}.node[data-stage="observation"][aria-pressed="true"]{background:var(--amber-wash);border-color:#cbaa76;color:var(--amber);box-shadow:0 0 0 3px #98632409}.node-icon{display:flex;align-items:center;justify-content:center;margin:0 auto 11px;width:29px;height:29px;color:currentColor}.node-icon .icon{width:25px;height:25px;stroke-width:1.45}.node-name{font:600 11px var(--display);display:block}.node-cn{font-size:10px;margin-top:3px;display:block}.node-connector{flex:0 0 24px;color:#b8c4dc;text-align:center;font-size:16px}.loop-back{height:45px;margin:0 12%;position:relative;color:#a2b2d8}.loop-back svg{width:100%;height:100%;display:block;overflow:visible}.loop-back span{position:absolute;top:19px;left:50%;transform:translateX(-50%);padding:0 6px;white-space:nowrap;font-size:8px;color:#8190af;background:white}.loop-exit{display:flex;justify-content:center;align-items:center;gap:8px;font-size:9px;color:#8c97aa;padding-top:7px}.final-pill{padding:3px 8px;border:1px solid var(--line);border-radius:4px;font:9px var(--mono);color:#6f7c92}.loop-pane.is-final .final-pill{background:var(--green-wash);color:var(--green);border-color:#b8d9cf}.trace-pane{background:#f7f9fd;border-left:1px solid var(--line);padding:24px;min-width:0;display:flex;flex-direction:column}.trace-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.trace-kind{font:10px var(--mono);letter-spacing:.08em;color:var(--blue)}.round-label{font-size:9px;color:var(--muted);background:#eaf0fa;padding:2px 7px;border-radius:4px}.trace-pane h3{font-size:16px;margin:0 0 9px;font-weight:600;line-height:1.5}.trace-content{font-size:14px;color:#606e86;line-height:1.9;margin:0;overflow-wrap:anywhere}.trace-code{background:#edf1f8;border-radius:7px;padding:13px;font:11px/1.85 var(--mono);color:#466090;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px}.trace-note{margin-top:auto;padding-top:17px;font-size:10px;color:#63728d;display:flex;align-items:flex-start;gap:6px;line-height:1.8}.trace-note .icon{width:12px;height:12px;margin-top:2px}.lab-controls{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);background:#fff}.scenario-switch{display:flex;background:#f1f4f9;border-radius:6px;padding:3px}.scenario-switch button{font-size:10px;border:0;background:transparent;border-radius:4px;padding:5px 9px;color:#7c879b;white-space:nowrap}.scenario-switch button[aria-pressed="true"]{background:white;color:var(--ink);box-shadow:0 1px 4px #202d4810}.trace-controls{display:flex;align-items:center;gap:8px}.step-count{font:9px var(--mono);color:#7a879e;white-space:nowrap;margin-right:4px}.icon-button{background:transparent;border:1px solid var(--line);border-radius:6px;display:inline-flex;justify-content:center;align-items:center;width:29px;height:29px;color:var(--muted)}.icon-button:hover{background:var(--wash)}.icon-button .icon{width:13px;height:13px}.lab-controls .button{font-size:10px;padding:6px 11px;border-radius:6px}.lab-caption{font-size:11px;line-height:1.9;color:#7c889e;margin:11px 3px 0}.lab-caption b{font-weight:500;color:#536683}
+
+    .lab { box-shadow: none; }
+    .lab-task { font-size: 11px; }
+    .lab-main { grid-template-columns: 1.07fr 1fr; }
+    .loop-pane { padding: 23px 17px 18px; }
+    .node-connector { flex-basis: 19px; }
+    .trace-pane { padding: 22px 21px; }
+    .trace-pane h4 { font-size: 15px; font-weight: 600; line-height: 1.65; margin: 0 0 10px; }
+    .trace-content { font-size: 13px; }
+    .lab-caption { margin-bottom: 0; }
+    @media (max-width: 700px) {
+      .page { padding: 0 22px; }
+      .page-header { padding: 21px 0 17px; }
+      .question { padding-top: 28px; }
+      h1 { font-size: 34px; letter-spacing: -.8px; margin: 15px 0; }
+      .question-instruction { font-size: 12px; margin-top: 19px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 22px 24px; }
+      .node-connector { flex-basis: 24px; }
+      .trace-pane { border-left: 0; border-top: 1px solid var(--line); min-height: 210px; }
+      .trace-content { font-size: 14px; }
+      .demo-tag { display: none; }
+      .lab-controls { padding: 12px; gap: 13px; flex-wrap: wrap; }
+      .scenario-switch button { font-size: 10px; padding: 5px 7px; }
+      .trace-controls { gap: 6px; }
+      .step-count { font-size: 8px; margin-right: 0; }
+      .lab-controls .button { padding: 6px 9px; font-size: 10px; }
+      .followups-heading p { font-size: 10px; }
+    }
+    @media (max-width: 460px) {
+      .page { padding: 0 19px; }
+      .page-id { font-size: 10px; }
+      .page-header .button { padding: 7px 11px; font-size: 11px; }
+      h1 { font-size: 31px; }
+      .question-label { font-size: 11px; }
+      .question-meta { font-size: 10px; }
+      .question { padding-bottom: 24px; }
+      .draft { padding: 18px 17px 13px; }
+      .draft-header { gap: 10px; }
+      .draft h2 { font-size: 16px; }
+      .draft-state { font-size: 9px; }
+      textarea { min-height: 159px; font-size: 16px; padding: 12px 13px; line-height: 1.85; }
+      textarea::placeholder { font-size: 13px; }
+      .draft-footer { font-size: 9px; }
+      .reference-answer { margin-top: 18px; }
+      .answer-summary { padding: 19px 17px; gap: 11px; }
+      .answer-badge { width: 31px; height: 31px; border-radius: 7px; font-size: 14px; }
+      .answer-summary h2 { font-size: 16px; }
+      .answer-summary-description { display: none; }
+      .disclosure-action { font-size: 11px; gap: 4px; }
+      .answer-body { padding: 22px 16px; }
+      .answer-source { font-size: 9px; gap: 7px; }
+      .answer-lead { padding: 16px; }
+      .answer-lead strong { font-size: 17px; }
+      .answer-lead p { font-size: 13px; }
+      .answer-section h3 { font-size: 16px; }
+      .answer-section p, .answer-list { font-size: 13px; }
+      .answer-list { padding-left: 18px; }
+      .answer-boundary { font-size: 11px; padding: 13px; }
+      .lab-task { padding: 12px; font-size: 10px; }
+      .task-text { align-items: flex-start; gap: 6px; }
+      .task-label { font-size: 8px; margin-top: 3px; }
+      .loop-pane { padding: 21px 12px 17px; }
+      .node-connector { flex-basis: 16px; }
+      .node-name { font-size: 10px; }
+      .trace-pane { padding: 19px 17px; }
+      .trace-note { font-size: 9px; }
+      .lab-controls { justify-content: flex-start; padding: 11px; }
+      .trace-controls { width: 100%; justify-content: flex-end; }
+      .trace-controls .step-count { margin-right: auto; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 31px; }
+      .followups-heading { padding-bottom: 13px; gap: 14px; }
+      .followups-heading h2 { font-size: 19px; }
+      .followups-heading p { font-size: 9px; }
+      .followup { padding: 20px 0; }
+      .followup h3 { font-size: 16px; line-height: 1.8; }
+      .followup-response { padding: 14px 15px; font-size: 13px; }
+      .comparison th, .comparison td { padding: 8px 6px; font-size: 11px; }
+      .comparison td:first-child { overflow-wrap: anywhere; }
+      .page-footer { font-size: 9px; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: white; font-size: 11px; }
+      .page { padding: 0; max-width: none; }
+      .page-header { padding: 0 0 12px; }
+      .page-header .button, .question-instruction, textarea, .draft-state, .draft-footer, .disclosure-action, .chevron, .answer-summary-description, .followup-answer > summary, .lab-controls, .trace-pane, .noscript, .page-footer { display: none !important; }
+      .question { padding: 20px 0; }
+      h1 { font-size: 29px; margin: 10px 0; }
+      .draft { padding: 15px 18px; margin-bottom: 18px; break-inside: avoid; }
+      .print-draft { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin: 10px 0 0; }
+      .reference-answer { border: 0; margin-top: 20px; overflow: visible; }
+      .answer-summary { padding: 0 0 14px; }
+      .answer-summary h2 { font-size: 19px; }
+      .answer-body { padding: 19px 0 0; }
+      .answer-lead, .answer-section, .references, .followup { break-inside: avoid; }
+      .answer-lead { padding: 13px 17px; }
+      .answer-section + .answer-section { margin-top: 20px; }
+      .answer-section h3 { font-size: 15px; }
+      .answer-list, .answer-section p { font-size: 12px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 20px 45px; }
+      .node { color: var(--ink) !important; background: white !important; border-color: var(--line) !important; box-shadow: none !important; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 26px; }
+      .followups-heading p { display: none; }
+      .followup { padding: 17px 0; }
+      .followup h3 { font-size: 14px; }
+      .followup-response { font-size: 12px; margin-top: 10px; padding: 12px 16px; }
+    }
+
+/* Markdown content shares the approved single-question layout. */
+.question-context { margin-top: 19px; font-size: 14px; color: var(--muted); line-height: 1.95; }
+.question-context > :first-child { margin-top: 0; }
+.question-context > :last-child { margin-bottom: 0; }
+h1.long-title { font-size: clamp(27px, 3.3vw, 36px); line-height: 1.65; }
+.prose { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.95; color: #53627a; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { color: var(--ink); font-weight: 600; line-height: 1.7; margin: 25px 0 12px; }
+.prose h2, .prose h3 { font-size: 18px; }
+.prose h4, .prose h5, .prose h6 { font-size: 16px; }
+.prose p { margin: 13px 0; }
+.prose strong { color: #344867; font-weight: 600; }
+.prose ul, .prose ol { padding-left: 24px; margin: 13px 0; }
+.prose li + li { margin-top: 5px; }
+.prose li > p { margin: 5px 0; }
+.prose code { font-family: var(--mono); font-size: .88em; background: #eef2fa; padding: 2px 5px; border-radius: 4px; color: #465d85; }
+.prose pre { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 18px; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fd; color: #435572; font: 12px/1.75 var(--mono); tab-size: 4; white-space: pre; overflow-wrap: normal; }
+.prose pre code { background: transparent; padding: 0; color: inherit; border-radius: 0; font: inherit; }
+.prose blockquote { padding: 11px 18px; border-left: 3px solid #aabbed; background: #f1f4fd; margin: 17px 0; border-radius: 0 6px 6px 0; }
+.prose blockquote p { margin: 4px 0; }
+.prose .table-wrap { max-width: 100%; overflow-x: auto; margin: 19px 0; border: 1px solid var(--line); border-radius: 7px; }
+.prose table { border-collapse: collapse; width: 100%; min-width: 430px; font-size: 12px; text-align: left; }
+.prose th, .prose td { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { background: #eff3fb; font-weight: 600; color: #455b7f; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose img { max-width: 100%; height: auto; display: block; margin: 19px auto; }
+.prose .diagram { margin: 21px 0; }
+.prose .diagram img { width: 100%; margin: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.prose details { border: 1px solid var(--line); border-radius: 8px; padding: 13px 17px; margin: 18px 0; }
+.prose details > summary { list-style: disclosure-closed; display: list-item; color: var(--blue); font-size: 12px; }
+.prose details[open] > summary { list-style: disclosure-open; margin-bottom: 15px; }
+.answer-version + .answer-version, .supplementary-section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 23px; }
+.answer-version h3.answer-author { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+.supplementary-section > h3 { font-size: 17px; font-weight: 600; margin: 0 0 14px; }
+.question-supplement { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+.missing-response { font-size: 12px; color: var(--muted); }
+.references-prose { font-size: 12px; }
+@media (max-width: 460px) {
+  .question-context, .prose { font-size: 13px; }
+  h1.long-title { font-size: 27px; }
+  .prose h2, .prose h3 { font-size: 16px; }
+  .prose h4, .prose h5, .prose h6 { font-size: 15px; }
+  .prose pre { padding: 13px; font-size: 11px; }
+  .prose details { padding: 12px; }
+  .prose ul, .prose ol { padding-left: 19px; }
+}
+@media print {
+  h1.long-title { font-size: 25px; }
+  .prose { font-size: 11px; }
+  .prose h2, .prose h3 { font-size: 15px; break-after: avoid; }
+  .prose pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8px; line-height: 1.5; }
+  .prose .table-wrap { overflow: visible; }
+  .prose table { min-width: 0; font-size: 9px; table-layout: fixed; }
+  .prose th, .prose td { padding: 6px 8px; overflow-wrap: anywhere; }
+  .prose pre code { overflow-wrap: anywhere; }
+  .prose img { max-height: 225mm; object-fit: contain; }
+  .prose .diagram { break-inside: avoid; }
+  .prose details { overflow: visible; }
+  .followup { break-inside: auto; }
+  .followup h3 { break-after: avoid; }
+}
+
+
+/* Large source images and diagrams remain readable without expanding the page. */
+.media-trigger { display: block; width: 100%; border: 0; background: transparent; padding: 0; text-align: center; cursor: zoom-in; }
+.media-trigger-label { display: block; font-size: 11px; color: var(--blue); margin: 8px 0 14px; }
+.prose .diagram .media-trigger img { max-height: 530px; object-fit: contain; width: 100%; }
+.media-dialog { width: min(1200px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+.media-dialog::backdrop { background: #25355d70; backdrop-filter: blur(3px); }
+.media-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 15px; border-bottom: 1px solid var(--line); }
+.media-dialog-header h2 { font-size: 14px; font-weight: 500; margin: 0; }
+.media-scroll { max-height: calc(100dvh - 116px); overflow: auto; overscroll-behavior: contain; padding: 20px; background: #fbfcff; }
+.media-scroll img { display: block; max-width: none; width: auto; height: auto; margin: 0 auto; background: white; }
+@media print { .media-dialog, .media-trigger-label { display: none !important; } .media-trigger { cursor: default; } .prose .diagram .media-trigger img { max-height: 210mm; } }
+
+.question-page-location { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.standalone-home { color: var(--muted); font-size: 11px; text-decoration: none; }
+.standalone-home:hover { color: var(--blue); }
+.embedded-question .standalone-home { display: none; }
+@media print { .standalone-home { display: none; } }
+
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-5 2 4 4 0 0 0-1 7 4 4 0 0 0 4 6 3 3 0 0 0 5 1V4a3 3 0 0 0-3 0Zm6 0a3 3 0 0 1 5 2 4 4 0 0 1 1 7 4 4 0 0 1-4 6 3 3 0 0 1-5 1M8 8a3 3 0 0 0 4 3m4-3a3 3 0 0 1-4 3M6 14a3 3 0 0 1 3 3m9-3a3 3 0 0 0-3 3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="m8 4-6 8 6 8m8-16 6 8-6 8M14 3l-4 18"/></symbol>
+    <symbol id="i-observe" viewBox="0 0 24 24"><path d="M3 5h18v13H3zM7 22h10M12 18v4m-5-12 3 3 7-7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></symbol>
+  </defs></svg>
+
+  <div class="page">
+    <header class="page-header">
+      <div class="question-page-location"><a class="standalone-home" href="index.html#home">← 学习主页</a><span class="page-id">RAG-0057</span></div>
+      <button type="button" class="button" id="print-page" title="打印题目、我的回答和全部参考答案"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>打印</button>
+    </header>
+    <main>
+      <section class="question" aria-labelledby="question-title">
+        <div class="question-label">题目</div>
+        <h1 id="question-title" class="long-title"><em>RAG</em> 上下文压缩与投机草拟验证架构（LongLLMLingua 对比困惑度、LLMLingua-2 双向词元分类、xRAG 单 Token 模态融合与 Speculative RAG 并行草拟校验）是如何协同突破长提示词预填充延迟、中间迷失与多源证据推理瓶颈的？</h1>
+        <div class="question-meta"><span>检索增强生成</span><span class="meta-dot" aria-hidden="true"></span><span>困难</span><span class="meta-dot" aria-hidden="true"></span><span>工程师</span></div>
+<div class="question-context prose"><p>在生产级检索增强生成（RAG）系统中，为了覆盖多跳推理或消解查询歧义，往往需要召回 Top-$10\sim 20$ 个文档切片（累计 $3,000\sim 15,000$ 个词元）。若将原始切片全量拼接喂入大型生成模型，不仅触发高昂的 $O(L^2)$ 注意力预填充（Prefill）首字延迟与 API 账单，还会因无关噪声稀释与位置偏置（Lost-in-the-Middle）拖垮回答准确率；反之，若用天真的生成式摘要或无条件困惑度硬删词元，又极易破坏专有实体完整性、引入摘要幻觉或击穿前缀 KV Cache。围绕从 <strong>词面级硬提示词压缩（LongLLMLingua &amp; LLMLingua-2）$\to$ 嵌入级单词元软模态融合（xRAG）$\to$ 答案级多视角并行草拟与单次预填充验证（Speculative RAG）</strong> 的演进脉络，请深入回答以下三个递进问题：</p>
+<ol>
+<li><strong>在硬提示词压缩（Hard Prompt Compression）路线中，为什么早期基于单向因果小模型无条件困惑度（Perplexity）的剪枝在长上下文 RAG 中极易误删关键答案词元？<code>LongLLMLingua</code> 的问题感知对比困惑度（Contrastive Perplexity）与子序列恢复（Subsequence Recovery），以及 <code>LLMLingua-2</code> 的数据蒸馏双向编码器词元分类是如何解决这一难题的？</strong> 请从贝叶斯定理推导对比困惑度与条件点互信息（cPMI）的数学等价性，结合 <code>microsoft/LLMLingua</code> 源码解析动态预算分配与子词恢复算法，并说明 <code>LLMLingua-2</code> 如何通过块级蒸馏与**变异率（Variation Rate）/ 对齐间隙（Alignment Gap）**双指标质控实现 $3\times\sim 6\times$ 压缩提速且保障抽取忠实度。</li>
+<li><strong>当追求极致预填充压缩率（如将数百词元的文档压成单个 Token）时，为什么传统软提示（Gist / ICAE / AutoCompressor）在百万级向量库中面临灾难性的激活存储爆炸？NeurIPS 2024 的 <code>xRAG</code> 是如何直接复用离线检索向量实现“单 Token 零额外索引开销”模态融合的？</strong> 请结合 <code>Hannibal046/xRAG</code> 源码拆解 <code>XMistralForCausalLM</code> 的 <code>&lt;xRAG&gt;</code> 占位符嵌入替换与 <code>mlp2x_gelu</code> 投影器架构，剖析**复述预训练（Paraphrase Pretraining）+ 上下文感知指令微调（NLL + Top-$K$ 自蒸馏 KL）**两阶段范式，并结合 <strong>Resilience Rate（抗噪韧性率）与 Boost Rate（知识增益率）</strong> 解释其与多跳推理能力之间的核心权衡。</li>
+<li><strong>面对高歧义或多视角证据查询，ICLR 2025 的 <code>Speculative RAG</code> 是如何将“投机解码”思想从词元级迁移到答案级，在不微调通用大模型的前提下同时实现准确率提升与端到端延迟砍半的？在生产落地中，上述三类架构与 Prefix Caching（前缀缓存）存在怎样的工程交互与选型边界？</strong> 请拆解 <code>Speculative RAG</code> 的指令感知多视角 K-Means 聚类采样与专精小模型并行草拟（Draft + Rationale），推导通用大模型验证器如何在**单次前向 Prefill（零自回归解码）**中联合算出自洽分 $\rho_{\text{SC}}$ 与自省分 $\rho_{\text{SR}}$，并给出与标准投机解码的词表约束差异及生产盈亏平衡判据。</li>
+</ol>
+<p>本题由公开面试题/系统设计整理扩展改编，不是已核实的企业真题；不采信脱离具体条件的性能收益承诺。</p>
+</div>
+        <p class="question-instruction">先试着回答，再展开下方的参考答案。</p>
+      </section>
+      <section class="draft" aria-labelledby="draft-title">
+        <div class="draft-header"><h2 id="draft-title"><label for="my-answer">我的回答</label></h2><span class="draft-state" id="draft-state" role="status" aria-live="polite">尚未记录</span></div>
+        <textarea id="my-answer" aria-describedby="draft-hint" placeholder="写下你的回答，或先口述，再记录要点……" spellcheck="false"></textarea>
+        <div class="draft-footer"><p id="draft-hint">仅保存在当前浏览器，刷新后保留。</p><span id="word-count">0 字</span></div>
+        <p class="print-draft" id="print-draft"></p>
+      </section>
+      <noscript><p class="noscript">参考答案和追答可以直接展开。启用 JavaScript 后可自动保存回答和打印全部答案。</p></noscript>
+      <details class="reference-answer" id="reference-answer">
+        <summary class="answer-summary">
+          <span class="answer-badge" aria-hidden="true">答</span>
+          <div><h2>参考答案</h2><p class="answer-summary-description">先独立思考，再点开对照。</p></div>
+          <span class="disclosure-action"><span id="answer-toggle-label">展开答案</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </summary>
+        <div class="answer-body">
+<section class="answer-version"><p class="answer-source"><span class="source-badge">AI 参考答案</span><span>gemini-4-carbon</span><span>2026-12-30</span></p><div class="prose"><p><strong>现代 RAG 系统突破“长检索上下文高昂 Prefill 成本、噪声干扰与中间位置失焦”的核心演进，是沿着词面级精选（Hard Token Pruning）$\to$ 表征级投影（Modality-Bridge Soft Fusion）$\to$ 推理级分治草拟（Draft-then-Verify）三条正交技术轴协同推进：（1）在词面硬压缩层（<code>LongLLMLingua</code> &amp; <code>LLMLingua-2</code>），<code>LongLLMLingua</code> 在粗粒度用受限后缀问题条件困惑度 $r_k$ 筛选并重排文档以规避中间迷失，在细粒度用对比困惑度 $s_i = \mathcal{L}(x_i\mid x_{&lt;i}) - \mathcal{L}(x_i\mid x^{\text{que}}, x_{&lt;i}) = \log \frac{p(x_i\mid x^{\text{que}}, x_{&lt;i})}{p(x_i\mid x_{&lt;i})}$（等价于条件点互信息 cPMI 且正比于后验 $p(x^{\text{que}}\mid x_i, x_{&lt;i})$）精准锁定问题相关词元，配合跨度上限 <code>max_gap=10</code> 的子序列恢复修复被截断的专有名词；针对任务相关重算与因果单向盲区，<code>LLMLingua-2</code> 将 GPT-4 定长分块（$\le 512$ 词元）抽取蒸馏数据经变异率（VR 剔除前 $5%$）与对齐间隙（$\text{AG}=\text{HR}-\text{MR}$ 剔除前 $10%$）清洗后，训练轻量双向编码器（<code>XLM-RoBERTa</code>）执行单次前向二分类保留打分，较因果迭代压缩提速 $3\times\sim 6\times$ 且完全兼容黑盒闭源 API；（2）在极端软融合层（<code>xRAG</code>），摒弃每词元消耗 $\sim 1\text{ MB}$ 层激活缓存的传统软提示，直接将向量库现成的离线文档嵌入 $\mathbf{E} \in \mathbb{R}^{d_{\text{ret}}}$ 视作“检索模态特征”，冻结检索器与基座 LLM，仅训练占参数量 $0.07%\sim 0.46%$ 的两层 <code>mlp2x_gelu</code> 模态桥接器把 $175+$ 词元的文档压入</strong>单个 <code>&lt;xRAG&gt;</code> 嵌入槽位**（总计算量削减 $3.53\times$），并通过无标签复述预训练与带温度缩放的 Top-$K$ 自蒸馏 KL 损失显著拉高面对误导文档的抗噪韧性率（Resilience Rate 从标准 RAG 的 $75.2%$ 升至 $82%\sim 85%$）；（3）在并行推理分治层（<code>Speculative RAG</code>），先对召回文档做问题感知 K-Means 聚类并跨簇无放回抽样组装 $m$ 个无冗余多视角子集，交由微调后的 $7\text{B}$ 专精小模型并行生成短候选答案与证据链 $(\alpha_j, \beta_j)$，再由免微调通用大模型在单条拼接序列 <code>[Q, α_j, β_j, R, &quot;Yes&quot;]</code> 的<strong>单次 Prefill 前向</strong>中同步提取自洽概率 $\rho_{\text{SC}}$ 与自省概率 $\rho_{\text{SR}}$ 完成择优（PubHealth 延迟降低 $50.83%$、准确率提升 $12.97%$），且因跨模型边界传递纯文本而彻底解除了投机解码的同词表硬约束。**</p>
+<p>在展开数学推导与源码实现前，建议结合题库内已有相关题目串联完整知识链路：关于 Top-$K$ 召回过大引发的噪声退化、长上下文模型与 RAG 的边界以及端到端延迟拆解，请参阅 <a href="rag-0011-topk-too-large-impact.html">rag-0011</a>、<a href="rag-0016-long-context-vs-rag.html">rag-0016</a> 与 <a href="rag-0029-reduce-rag-latency.html">rag-0029</a>；关于入库期上下文增强分块（Late Chunking / Contextual Retrieval）与纠错式 Agentic RAG（CRAG / Search-R1），请参阅 <a href="rag-0050-late-chunking-contextual-retrieval-span-pooling.html">rag-0050</a> 与 <a href="rag-0052-crag-search-r1-zerosearch-agentic-rag.html">rag-0052</a>；关于词元级投机解码（Speculative Decoding）、自动前缀缓存（APC / RadixAttention）及保护 KV Cache 的上下文压缩设计，请参阅 <a href="llm-0006-speculative-decoding.html">llm-0006</a>、<a href="llm-0047-chunked-prefill-prefix-caching-radix-attention.html">llm-0047</a> 与 <a href="agent-0043-kv-cache-friendly-context-compression.html">agent-0043</a>。</p>
+<hr />
+<h3 id="1-硬提示词压缩演进longllmlingua-对比困惑度与-llmlingua-2-双向词元分类">1. 硬提示词压缩演进：LongLLMLingua 对比困惑度与 LLMLingua-2 双向词元分类</h3>
+<h4 id="11-为什么无条件困惑度在-rag-中失灵对比困惑度cpmi与子序列恢复">1.1 为什么无条件困惑度在 RAG 中失灵？对比困惑度（cPMI）与子序列恢复</h4>
+<p>早期任务无关压缩方法（如初代 <code>LLMLingua</code> 与 <code>Selective-Context</code>）使用因果小模型 $\mathcal{M}<em>S$ 计算词元级负对数似然 $\mathcal{L}(x_i \mid x</em>{&lt;i}) = -\log p(x_i \mid x_{&lt;i})$，剔除“低困惑度（高可预测性）”词元。但在多文档 RAG 中，这一假设遭遇双重失效：① <strong>高熵噪声劫持预算</strong>——无关文档中的生僻词、乱码或离题轶事具有极高的无条件困惑度，会挤占宝贵保留配额；② <strong>直接前置问题适得其反</strong>——若天真地把用户问题 $\mathbf{x}^{\text{que}}$ 拼在文档最前面再算条件困惑度 $-\log p(x_i \mid \mathbf{x}^{\text{que}}, x_{&lt;i})$，原本与问题高度相关的答案词元反而因受到问题提示而变得<strong>更容易预测（困惑度骤降）</strong>，从而被优先误删！</p>
+<p>Jiang et al.（<em>LongLLMLingua</em>, ACL 2024, <code>arXiv:2310.06839</code> §4；核实自 <code>microsoft/LLMLingua</code> <code>llmlingua/prompt_compressor.py</code>，Commit <code>2c6af3f8</code>）构建了四步闭环管线：</p>
+<ol>
+<li><strong>问题感知粗粒度筛选与防中间迷失重排（Coarse-Grained Ranking &amp; Reordering）</strong>：放弃区分度极差的文档生成概率 $p(\mathbf{x}<em>k^{\text{doc}} \mid \mathbf{x}^{\text{que}})$（长文档大量无关背景会淹没信号），改为计算<strong>给定文档下生成“问题 + 受限约束句”的条件交叉熵</strong>：
+$$r_k = -\frac{1}{N_c} \sum</em>{i=1}^{N_c} \log p\big(x_i^{\text{que, restrict}} ;\big|; \mathbf{x}_k^{\text{doc}}\big)$$
+其中受限句 $\mathbf{x}^{\text{restrict}}$（如 <code>&quot;We can get the answer to this question in the given documents&quot;</code>）充当防幻觉正则项，迫使小模型仅在文档真正蕴含答案线索时才赋予高似然（低 $r_k$）。保留得分最高的 $K'$ 篇文档后，按重要性将最相关文档置于<strong>首尾两端</strong>（源码 <code>control_context_budget</code> 支持按重要性降序或 <code>two_stage</code> 奇偶交错首尾放置 <code>used = l + r[::-1]</code>），规避生成模型的中段注意力塌陷。</li>
+<li><strong>细粒度对比困惑度（Contrastive Perplexity）与 cPMI 贝叶斯等价性证明</strong>：对保留文档内每个词元 $x_i$，同时评估不带问题与前置问题两次前向的对数损失之差（对应源码 <code>iterative_compress_prompt</code> 第 1741–1743 行的 <code>self_loss - loss</code>）：
+$$s_i = \mathcal{L}(x_i \mid x_{&lt;i}) - \mathcal{L}(x_i \mid \mathbf{x}^{\text{que}}, x_{&lt;i}) = \log \frac{p(x_i \mid \mathbf{x}^{\text{que}}, x_{&lt;i})}{p(x_i \mid x_{&lt;i})}$$
+由贝叶斯定理展开：
+$$\frac{p(x_i \mid \mathbf{x}^{\text{que}}, x_{&lt;i})}{p(x_i \mid x_{&lt;i})} = \frac{p(\mathbf{x}^{\text{que}} \mid x_i, x_{&lt;i})}{p(\mathbf{x}^{\text{que}} \mid x_{&lt;i})} \implies s_i = \operatorname{PMI}\big(x_i;, \mathbf{x}^{\text{que}} ;\big|; x_{&lt;i}\big)$$
+即 $s_i$ 在数学上严格等于<strong>条件点互信息（Conditional PMI）</strong>！无关生僻词虽无条件熵高，但引入问题前后分布几乎不变（$s_i \approx 0$）；唯有真正承载问题答案线索的词元才会产生剧烈正向分布偏移（高 $s_i$）。配合线性动态预算调度器 $\tau_k^{\text{doc}} = \operatorname{clip}!\big((1 - \frac{2 I(r_k)}{K'})\delta\tau + \tau^{\text{doc}},, 0,, 1\big)$，高排名文档自动获得更宽松的词元保留率。</li>
+<li><strong>生成后子序列恢复（Post-Compression Subsequence Recovery）</strong>：词元级剪枝常把多子词专有名词腰斩（如 <code>&quot;Wilhelm Conrad Röntgen&quot;</code> 被压成 <code>&quot;Wilntgen&quot;</code>，大模型理解语义后原样复述出残缺词 <code>&quot;Wilntgen&quot;</code>）。源码 <code>PromptCompressor.recover</code>（第 1784–1849 行）扫描模型回复 $\mathbf{y}$ 中出现在压缩提示 $\tilde{\mathbf{x}}$ 内的最长子串，利用二分查找 <code>bisect_right</code> 在原始提示词元序列 $\mathbf{x}$ 中定位相邻子词间距不超过 <code>10</code>（<code>response_c[tok][idx] - y &lt;= 10</code>）的<strong>最大匹配最短跨度子序列</strong>并原地替换，无损还原完整实体名。</li>
+</ol>
+<h4 id="12-llmlingua-2数据蒸馏质控vr--ag与双向编码器单次分类">1.2 LLMLingua-2：数据蒸馏质控（VR / AG）与双向编码器单次分类</h4>
+<p>尽管 <code>LongLLMLingua</code> 显著提升了问答精度（NaturalQuestions 在 $\sim 4\times$ 压缩下较原提示反升 $+21.4%$），但每次新查询到达都需重新运行 $7\text{B}$ 因果模型做双路前向，无法离线预压缩缓存，且单向掩码看词元 $x_i$ 时完全看不到下文关键消歧线索。Pan et al.（<em>LLMLingua-2</em>, ACL 2024, <code>arXiv:2403.12968</code> §3–§4）彻底重构了任务无关压缩范式：</p>
+<ol>
+<li><strong>分块无比率约束蒸馏与双指标自动清洗</strong>：若直接令 GPT-4 压缩超长全文或硬设目标比率，GPT-4 会过度删减（见原论文 Figure 4）甚至改写造词。<code>LLMLingua-2</code> 先按句号切分为 $\le 512$ 词元的短块，指示“仅删除不重要原词、严禁新增或改写词汇”，再用窗口大小 $s$ 的双向滑窗模糊匹配将压缩串映射回原词二值标签 $l(w) \in {\text{True}, \text{False}}$，并通过两道硬指标过滤脏样本：
+<ul>
+<li><strong>变异率（Variation Rate, VR）</strong>：度量 GPT-4 违背指令捏造新词的幻觉比例，剔除 VR 最高的 <strong>Top $5%$</strong> 样本：
+$$\operatorname{VR} = \frac{1}{|\mathbb{S}<em>{\text{comp}}|} \sum</em>{w \in \mathbb{S}<em>{\text{comp}}} \mathbb{I}(w \notin \mathbb{S}</em>{\text{ori}})$$</li>
+<li><strong>对齐间隙（Alignment Gap, AG）</strong>：由于同一原词多次出现（歧义性）或乱序会导致滑窗漏标，定义命中率 $\operatorname{HR} = \frac{1}{|\mathbb{S}<em>{\text{ori}}|}\sum</em>{w \in \mathbb{S}<em>{\text{comp}}} \mathbb{I}(w \in \mathbb{S}</em>{\text{ori}})$ 与匹配率 $\operatorname{MR} = \frac{1}{|\mathbb{S}<em>{\text{ori}}|}\sum</em>{w \in \mathbb{S}_{\text{ori}}} \mathbb{I}(l(w)=\text{True})$ 之差 $\operatorname{AG} = \operatorname{HR} - \operatorname{MR}$（理想双射标注下 $\operatorname{AG}=0$），剔除 AG 最高的 <strong>Top $10%$</strong> 样本。</li>
+</ul>
+</li>
+<li><strong>双向 Transformer 编码器词级概率聚合</strong>：以轻量双向编码器（<code>XLM-RoBERTa-large</code> 仅 $560\text{M}$ 或 <code>mBERT</code> $178\text{M}$）单次前向输出保留概率 $p_i = \operatorname{softmax}(W h_i + b)_1$。为保证跨分词器兼容性与词汇完整，源码 <code>__merge_token_to_word</code>（第 2288–2443 行）将同一单词的所有 BPE 子词概率取均值（<code>token_to_word=&quot;mean&quot;</code>，支持 <code>force_tokens</code> 与 <code>force_reserve_digit</code> 数字强保），按目标保留率 $\tau$ 截取 Top-$\tilde{N}$ 原词并保持原序拼回，压缩自身延迟骤降 $3\times\sim 6\times$，且同一篇文档可<strong>离线建库时一次性预压缩、在线跨查询无限复用</strong>。</li>
+</ol>
+<hr />
+<h3 id="2-极端单-token-软模态融合xrag-离线嵌入复用与自蒸馏抗噪训练">2. 极端单 Token 软模态融合：xRAG 离线嵌入复用与自蒸馏抗噪训练</h3>
+<h4 id="21-为什么-gist--icae-在十亿级-rag-中不可行xrag-桥接器零新增存储设计">2.1 为什么 Gist / ICAE 在十亿级 RAG 中不可行？<code>&lt;xRAG&gt;</code> 桥接器零新增存储设计</h4>
+<p>为了突破硬压缩 $5\times\sim 20\times$ 的天花板，软提示压缩（Soft-Prompt Compression，如 <code>Gist</code>、<code>AutoCompressor</code>、<code>ICAE</code>）尝试把长上下文压缩成少量连续记忆槽（Memory Slots）。但在大规模生产 RAG 中，这类方法存在致命工程硬伤：<strong>若要免除在线重编码，就必须为语料库每个软槽位离线持久化全层 KV 激活张量</strong>（例如在 <code>LLaMA-7B</code> 上每槽位高达 <strong>$1.05\text{ MB}$</strong>，千万级文档切片即膨胀至数十 TB 显存/磁盘开销），且多数方法需要侵入式微调基座 LLM 权重，导致通用对话与推理能力退化。</p>
+<p>Cheng et al.（<em>xRAG</em>, NeurIPS 2024, <code>arXiv:2405.13792</code> §3；核实自 <code>Hannibal046/xRAG</code> <code>src/model/xMistral/modeling_xmistral.py</code>，Commit <code>121fa418</code>）提出了一个极具洞察力的<strong>多模态对齐视角（Retrieval-as-a-Modality）</strong>：稠密向量数据库里原本就已经离线算好并持久化的文档嵌入 $\mathbf{E} = \mathbf{SE}<em>\theta(D) \in \mathbb{R}^{d</em>{\text{ret}}}$（如 <code>SFR-Embedding-Mistral</code> 的 $4096$ 维向量，单文档仅占 $8\text{ KB}$ BF16，<strong>零额外存储开销</strong>），本质上就如同视觉模型 CLIP 提取的图像特征！</p>
+<ul>
+<li><strong><code>XMistralForCausalLM</code> 嵌入槽原地替换机制</strong>：核对 <code>modeling_xmistral.py</code> 第 20–60 行，<code>xRAG</code> 完全冻结稠密检索器 $\mathbf{SE}<em>\theta$ 与基座生成模型 $\mathcal{F}</em>\phi$，仅训练一个极轻量的两层 <code>mlp2x_gelu</code> 模态投影器 $\mathbf{W}$（<code>Linear(d_ret, d_llm) -&gt; GELU -&gt; Linear(d_llm, d_llm)</code>，在 <code>Mistral-7B</code> 中仅占 <strong>$0.46%$</strong> 参数，在 <code>Mixtral-8x7B</code> 中仅占 <strong>$0.07%$</strong>）。前向推理时，提示词中的整篇文档文本（平均 $175.1$ 个词元）被缩减为<strong>唯一一个特殊占位词元 <code>&lt;xRAG&gt;</code></strong>；<code>prepare_inputs_embeds</code> 先做标准词表嵌入查找，随后校验 <code>num_xrag_tokens == num_retrieval_embeds</code>，用单行掩码赋值 <code>inputs_embeds[input_ids == self.xrag_token_id] = self.projector(retrieval_embeds)</code> 将投影向量无缝注入残差流入口，使 LLM 输入长度从 $|D| + |q|$ 骤降至 <strong>$1 + |q|$</strong>（实测总 GFLOPs 降低 <strong>$3.53\times$</strong>，CUDA 耗时加速 <strong>$1.64\times$</strong>）。</li>
+</ul>
+<h4 id="22-两阶段模态对齐复述预训练--top-k-自蒸馏与-resilience-vs-boost-权衡">2.2 两阶段模态对齐（复述预训练 + Top-$K$ 自蒸馏）与 Resilience vs Boost 权衡</h4>
+<p>如何让纯文本预训练的冻结大模型“读懂”来自异构检索空间的单个连续向量？<code>xRAG</code> 设计了与视觉语言模型（LLaVA）同构的两阶段训练：</p>
+<ol>
+<li><strong>阶段一：无监督复述预训练（Paraphrase Pretraining）</strong>：在无标注检索段落集 $(E, D) \in \mathbb{D}$ 上构造多样化复述指令（如 <code>&quot;[X] The above text could be paraphrased as: [D]&quot;</code>），最小化条件自回归负对数似然 $\mathcal{L}<em>{\text{nll}} = -\sum_i \log p</em>\phi(d_i \mid \mathbf{W}(E), \mathbf{X}<em>{\text{instruct}}, d</em>{&lt;i})$，强迫投影器 $\mathbf{W}$ 将压缩语义解码展开回 LLM 原生词表表征流形。</li>
+<li><strong>阶段二：上下文感知指令微调与 Top-$K$ 自蒸馏（Context-Aware Instruction Tuning）</strong>：在混合阅读理解、开放域问答与摘要数据上联合优化语言建模损失与<strong>以未压缩完整文本 RAG 为教师的自蒸馏 KL 散度</strong>（核实自 <code>src/language_modeling/utils.py::get_kl_loss</code> 与 <code>finetune.yaml</code> 的 <code>alpha_nll=1.0, alpha_kl=2.0</code>）：
+$$\mathcal{L} = \alpha_{\text{nll}} \mathcal{L}<em>{\text{nll}}\big(\mathbf{X}</em>{\text{ans}} \mid \mathbf{W}(E_{\text{ctx}}), \mathbf{X}<em>{\text{que}}\big) + \alpha</em>{\text{kl}} T^2 D_{\text{KL}}!\Big(p_\phi^{(T)}\big(\mathbf{X}<em>{\text{ans}} \mid \mathbf{X}</em>{\text{ctx}}, \mathbf{X}<em>{\text{que}}\big) ;\Big|; p</em>\phi^{(T)}\big(\mathbf{X}<em>{\text{ans}} \mid \mathbf{W}(E</em>{\text{ctx}}), \mathbf{X}_{\text{que}}\big)\Big)$$
+源码第 37–48 行揭示了两个关键工程细节：① 为规避全词表（$32,000+$）分布存储与长尾噪声开销，仅在教师回答位置 Logits 的 <strong><code>distill_topk</code> 主导词元子集</strong>上 gather 聚合并计算软分布 KL；② 严格乘回温度平方补偿因子 <strong><code>temperature ** 2</code></strong>，确保高温软化下梯度幅值不随 $1/T^2$ 衰减。</li>
+<li><strong>诊断指标拆解（Resilience Rate vs Boost Rate）与能力边界</strong>：<code>xRAG</code> §6.1 指出总体准确率会掩盖“检索误导”问题，为此拆分出<strong>抗噪韧性率（Resilience Rate，无检索原本答对、引入检索后依然答对的比例）<strong>与</strong>知识增益率（Boost Rate，原本答错、靠检索修正答对的比例）</strong>。令人警醒的是，标准未压缩 RAG 的 Resilience Rate 仅 <strong>$75.2%$</strong>（近四分之一模型原本知道的常识被噪声文档带偏！），而经自蒸馏对齐的 <code>xRAG</code> 将韧性率大幅推高至 <strong>$82.3%\sim 84.9%$</strong>（在 <code>Mixtral-8x7B</code> 上甚至以 $46.91$ 反超未压缩 RAG 的 $46.22$）。但面试必须客观指出其短板：单个稠密向量存在信息瓶颈，在需要精确比对多处细粒度事实或跨文档拼接链条的多跳推理（如 <code>HotpotQA</code>）中，<code>xRAG</code> 的 Boost Rate 仍明显落后于保留字面原文的方法。</li>
+</ol>
+<hr />
+<h3 id="3-答案级投机分治与工程选型speculative-rag-与前缀缓存交互边界">3. 答案级投机分治与工程选型：Speculative RAG 与前缀缓存交互边界</h3>
+<h4 id="31-多视角聚类采样专精小模型并行草拟与单次-prefill-零解码校验">3.1 多视角聚类采样、专精小模型并行草拟与单次 Prefill 零解码校验</h4>
+<p>无论是硬剪枝还是软投影，本质都在试图“把所有证据塞进同一次生成前向”；而面对存在多义性或跨视角互补证据的复杂查询，Wang et al.（<em>Speculative RAG</em>, ICLR 2025, <code>arXiv:2407.08223</code> §3）反其道而行，将复杂 RAG 拆解为 <strong>“微调专精小模型（Drafter，$7\text{B}$）多视角并行草拟 + 免微调通用大模型（Verifier，$8\times 7\text{B} / 70\text{B}+$）单次前向核验”</strong>：</p>
+<ol>
+<li><strong>指令感知多视角聚类采样（Multi-Perspective Sampling）</strong>：若将召回的 $n$ 篇文档按检索分顺序硬切或纯随机切分，高排名近似重复文档会扎堆造成单一视角垄断或漏掉互补长尾证据。<code>Speculative RAG</code> 先用指令感知嵌入模型 $\mathcal{E}(d_i \mid Q)$ 提取面向当前问题的文档表征并做 <strong>K-Means 聚成 $k$ 个主题视角簇 ${\mathbf{c}_1, \dots, \mathbf{c}_k}$</strong>，随后<strong>从每个簇各无放回抽取 $1$ 篇文档</strong>组成大小为 $k$ 的子集 $\boldsymbol{\delta}_j$，重复采样构造 $m$ 个子集（如 $n=10$ 时取 $k=2, m=5$）。这样每个草稿上下文极短（彻底消除中间迷失）且同时覆盖全部 $k$ 个主题视角！</li>
+<li><strong>并行证据链草拟与单次 Prefill 条件概率打分</strong>：$m$ 个子集并发发往经三元组增强推理链微调（最大化 $\log P_{\mathcal{M}<em>{\text{Drafter}}}(A, E \mid Q, D)$）的小模型端点，并行生成候选答案 $\alpha_j$ 与精炼证据推理链（Rationale）$\beta_j$，同时免费记录草拟置信分 $\rho</em>{\text{Draft}, j}$。随后，通用大模型验证器<strong>完全不读冗长的原始文档</strong>，仅将每组短草稿构造为单条静态拼接序列 <strong><code>[Q, α_j, β_j, R, &quot;Yes&quot;]</code></strong>（其中 $R$ 为自省提示词 <code>&quot;Do you think the rationale supports the answer, yes or no?&quot;</code>），通过 <strong>$m$ 条短序列打包的单次 Prefill 前向传播（无需任何自回归 Decode 步！）</strong> 同时读出两项核心条件概率：
+$$\rho_{\text{SC}, j} = P_{\mathcal{M}<em>{\text{Verifier}}}(\alpha_j, \beta_j \mid Q) = \prod</em>{t_i \in \alpha_j \oplus \beta_j} P(t_i \mid t_{&lt;i}), \qquad \rho_{\text{SR}, j} = P_{\mathcal{M}<em>{\text{Verifier}}}(\texttt{&quot;Yes&quot;} \mid Q, \alpha_j, \beta_j, R)$$
+最终按总分 $\rho_j = \rho</em>{\text{Draft}, j} \cdot \rho_{\text{SC}, j} \cdot \rho_{\text{SR}, j}$ 选出 $\hat{A} = \arg\max_{\alpha_j} \rho_j$。消融实验（Table 2/3）证实：把原始文档 $\boldsymbol{\delta}<em>j$ 重新塞回验证器不仅令延迟倒退 $+10%\sim 14%$，准确率反而微跌（短而高密度的 $\beta_j$ 已提纯证据）；去掉 $\rho</em>{\text{SC}}$ 或 $\rho_{\text{SR}}$ 均导致约 $2%$ 精度下滑。</li>
+</ol>
+<h4 id="32-与投机解码的本质差异prefix-caching-冲突及生产架构选型表">3.2 与投机解码的本质差异、Prefix Caching 冲突及生产架构选型表</h4>
+<p>在系统设计面试中，面试官极爱考察以下两处深水区权衡：</p>
+<ul>
+<li><strong>为什么 <code>Speculative RAG</code> 不受同词表约束，以及闭源 API 无 Logprobs 时如何退化？</strong> 标准词元级投机解码（详见 <a href="llm-0006-speculative-decoding.html">llm-0006</a>）逐词元比对分布 $p(x_t) / q(x_t)$，强依赖草拟模型与目标模型共享完全一致的 Tokenizer 词表且必须同机自托管；而 <code>Speculative RAG</code> 在跨模型边界传递的是<strong>纯文本字符串 $(\alpha_j, \beta_j)$</strong>，自建开源 <code>Mistral-7B</code> 草拟器可无缝搭配任意跨厂商闭源大模型验证器！当闭源验证器 API 不暴露提示词 token logprobs 时，可退化为让验证器阅读 $m$ 份草稿做短文本生成式择优/融合（此时损失零解码红利，但大模型输入词元仍从 $n \cdot \bar{L}<em>{\text{doc}}$ 压缩至 $m \cdot \bar{L}</em>{\text{draft}}$，当 $C_{\text{big}} \cdot T_{\text{raw}} &gt; m C_{\text{small}}(T_{\text{sub}} + T_{\text{draft}}) + C_{\text{big}} \cdot m T_{\text{draft}}$ 时依然显著省钱提速）。</li>
+<li><strong>与自动前缀缓存（Prefix Caching）的冲突铁律</strong>：在多轮对话或共享热点知识块的在线服务中，<strong>任务感知压缩（如 <code>LongLLMLingua</code>）会因每轮用户提问 $Q$ 不同而把同一篇文档压缩成截然不同的词元子序列，导致下游大模型基于精确 Token 块哈希的 Prefix Cache 100% 失效！</strong> 工程铁律是：对静态高频复用前缀保留原文或采用任务无关离线压缩（<code>LLMLingua-2</code>），<strong>仅对单次未缓存的动态检索长尾片段施加在线查询感知压缩</strong>（详见 <a href="agent-0043-kv-cache-friendly-context-compression.html">agent-0043</a>）。</li>
+</ul>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">技术方案</th>
+<th style="text-align:left">压缩/加速层级与核心机制</th>
+<th style="text-align:left">基座侵入性与额外存储</th>
+<th style="text-align:left">对下游 Prefix Cache 影响</th>
+<th style="text-align:left">优势场景与核心短板边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong><code>LongLLMLingua</code></strong> (ACL 2024)</td>
+<td style="text-align:left">词面级问题感知粗筛重排 + <strong>对比困惑度（cPMI）</strong> + 子序列恢复</td>
+<td style="text-align:left">零微调（兼容黑盒 API）；无额外索引存储</td>
+<td style="text-align:left"><strong>破坏跨查询文档缓存</strong>（随 Query 动态变词元）</td>
+<td style="text-align:left">多文档长上下文去噪极强；每次请求需重跑因果小模型双路前向</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>LLMLingua-2</code></strong> (ACL 2024)</td>
+<td style="text-align:left">GPT-4 分块蒸馏（VR/AG 质控）+ <strong>双向编码器单次词元二分类</strong></td>
+<td style="text-align:left">仅训轻量 Encoder（$178\text{M}\text{–}560\text{M}$）；兼容黑盒 API</td>
+<td style="text-align:left"><strong>完全友好</strong>（可建库期离线预压缩一次，跨查询稳定复用）</td>
+<td style="text-align:left">速度快 $3\times\text{–}6\times$、严格抽取零幻觉；任务无关故极端高压缩比下略逊任务感知</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>xRAG</code></strong> (NeurIPS 2024)</td>
+<td style="text-align:left">复用离线检索向量 + <strong>两层 MLP 模态桥接器压成单个 <code>&lt;xRAG&gt;</code> 槽</strong></td>
+<td style="text-align:left">冻结检索器与 LLM，<strong>需白盒注入 <code>inputs_embeds</code></strong>；<strong>零新增索引存储</strong></td>
+<td style="text-align:left">单文档仅占 1 Token，Prefill 极轻无需长文档 KV 缓存</td>
+<td style="text-align:left">极致省算力（GFLOPs 降 $3.53\times$）且抗误导韧性高；细粒度字面引用与复杂多跳偏弱</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>Speculative RAG</code></strong> (ICLR 2025)</td>
+<td style="text-align:left"><strong>多视角 K-Means 跨簇抽样</strong> + 小模型并行草拟 + <strong>大模型单次 Prefill 评分</strong></td>
+<td style="text-align:left">微调小模型 Drafter；<strong>大模型零微调</strong>（需预填充 Logprobs 或退化生成）</td>
+<td style="text-align:left">草拟端短子集高速并发；验证端仅读短草稿无需长前缀</td>
+<td style="text-align:left">同时降延迟（$-50.8%$）提精度（$+13.0%$）、跨词表解耦；短上下文（$n \le 3$）反有调度负收益</td>
+</tr>
+</tbody>
+</table></div>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">RAG 上下文压缩与投机草拟验证三大技术路线数据流全景对比：
+
+  [召回 Top-n 文档块 D_1..D_n (如 3,000~10,000 Tokens) + 用户查询 Q]
+         │
+         ├─► 路线 A：词面硬压缩 (LongLLMLingua / LLMLingua-2) ──► 兼容任意黑盒闭源 API
+         │      ├─ 离线/任务无关: XLM-RoBERTa 双向分类打分 (VR/AG 蒸馏质控) -&gt; 保留高信息词 -&gt; 跨查询复用 Prefix Cache
+         │      └─ 在线/问题感知: r_k 粗筛首尾重排 -&gt; cPMI (self_loss - cond_loss) 细粒度剪枝 -&gt; 生成后 bisect 子序列恢复实体
+         │
+         ├─► 路线 B：嵌入级单 Token 软融合 (xRAG) ──► 自建白盒推理引擎极致吞吐
+         │      └─ 直接读取向量库现成离线 Embedding E_i ──► 轻量 mlp2x_gelu 投影器 (仅训 &lt;0.5% 参数 + Top-K 自蒸馏 KL)
+         │         ──► 替换输入序列中单个 &lt;xRAG&gt; 槽位 (175 Tokens -&gt; 1 Token, 零额外激活存储, Resilience 升至 ~85%)
+         │
+         └─► 路线 C：答案级多视角投机分治 (Speculative RAG) ──► 复杂推理低延迟高准确闭环
+                ├─ 1. 多视角采样: 指令感知嵌入 K-Means 聚 k 簇 -&gt; 每簇抽 1 篇组成 m 个无冗余短子集 δ_1..δ_m
+                ├─ 2. 并行草拟:   微调 7B 专精 Drafter 并发推理 m 个子集 -&gt; 产出短候选 (答案 α_j + 证据链 β_j, ρ_Draft)
+                └─ 3. 单次核验:   免微调大模型对 [Q, α_j, β_j, R, &quot;Yes&quot;] 做单次 Prefill 前向 -&gt; 算 ρ_Draft·ρ_SC·ρ_SR 零解码择优!
+</code></pre>
+<hr />
+<h3 id="4-可运行-python-3-标准库仿真对比困惑度与恢复xrag-单-token-蒸馏与-speculative-rag-评分">4. 可运行 Python 3 标准库仿真：对比困惑度与恢复、xRAG 单 Token 蒸馏与 Speculative RAG 评分</h3>
+<p>下面的零依赖 Python 3 标准库脚本对三大压缩与草拟架构的核心数学机制进行了端到端数值验证与断言自检：（1）对比无条件困惑度误留生僻噪声词（命中率 <code>0</code>）与 <code>LongLLMLingua</code> 对比困惑度（cPMI 贝叶斯恒等误差 <code>1.8e-15</code>）精准召回全部答案词元，复现 <code>max_gap=10</code> 的子序列实体恢复（<code>&quot;Wilntgen&quot;</code> $\to$ <code>&quot;Wilhelm Conrad Röntgen&quot;</code>，跨度 <code>6</code>）及 <code>LLMLingua-2</code> 变异率/对齐间隙质控判据（干净样本 <code>0.00 / 0.000</code> vs 幻觉漏标样本 <code>0.20 / 0.125</code>）；（2）核算 <code>Mistral-7B</code> 上 <code>xRAG</code> 将 $5 \times 180$ 词元文档压为 $5$ 个 <code>&lt;xRAG&gt;</code> 槽位的 <code>27.4x</code> Prefill FLOPs 加速比、<code>0.46%</code> 可训练桥接参数占比、带 <code>T^2</code> 补偿的 Top-3 自蒸馏 KL 损失以及抗噪韧性率提升（<code>75% -&gt; 100%</code>）；（3）验证 <code>Speculative RAG</code> 多视角跨簇采样消除同簇冗余垄断（全视角覆盖率 <code>0% -&gt; 100%</code>）、单次 Prefill 自省分拦截高置信幻觉草稿（胜出者 <code>0 -&gt; 1</code>）及 <code>70.4%</code> 的验证成本节省：</p>
+<pre tabindex="0" aria-label="python代码或示意图"><code class="language-python">import bisect
+import math
+from collections import defaultdict
+from typing import Dict, List, Tuple
+
+
+def _softmax(xs: List[float]) -&gt; List[float]:
+    m = max(xs)
+    exps = [math.exp(x - m) for x in xs]
+    s = sum(exps)
+    return [v / s for v in exps]
+
+
+def verify_longllmlingua_and_llmlingua2() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Verify LongLLMLingua contrastive PPL (cPMI), subsequence recovery, and LLMLingua-2 VR/AG QC.&quot;&quot;&quot;
+    # 1) Contrastive perplexity vs raw perplexity on 4 context tokens:
+    # Token 0 (&quot;rare_typo_noise&quot;): high raw NLL (5.20), unchanged given question (5.15) -&gt; low contrastive score (0.05)
+    # Token 1 (&quot;the&quot;): low raw NLL (0.40), unchanged given question (0.38) -&gt; low contrastive score (0.02)
+    # Token 2 (&quot;2026&quot;): moderate raw NLL (3.10), drops sharply given question (0.70) -&gt; high cPMI score (2.40)
+    # Token 3 (&quot;revenue&quot;): moderate raw NLL (2.90), drops sharply given question (0.60) -&gt; high cPMI score (2.30)
+    self_nll = [5.20, 0.40, 3.10, 2.90]   # -log p(x_i | x_&lt;i)
+    cond_nll = [5.15, 0.38, 0.70, 0.60]   # -log p(x_i | x_que, x_&lt;i)
+
+    # Raw LLMLingua top-2 keeps highest unconditional NLL -&gt; wrongly selects noise token 0 &amp; token 2 (misses &quot;revenue&quot;)
+    raw_top2 = sorted(range(4), key=lambda i: self_nll[i], reverse=True)[:2]
+    # LongLLMLingua contrastive score: s_i = self_loss - cond_loss = log [p(x_i | x_que, x_&lt;i) / p(x_i | x_&lt;i)]
+    contrastive_scores = [s - c for s, c in zip(self_nll, cond_nll)]
+    contrastive_top2 = sorted(range(4), key=lambda i: contrastive_scores[i], reverse=True)[:2]
+
+    # Verify Bayes ratio identity: exp(s_i) == [p(x_que | x_i, x_&lt;i) / p(x_que | x_&lt;i)]
+    p_que_prior = 0.05
+    p_xi_uncond = [math.exp(-v) for v in self_nll]
+    p_xi_given_q = [math.exp(-v) for v in cond_nll]
+    bayes_post = [p_xi_given_q[i] * p_que_prior / p_xi_uncond[i] for i in range(4)]
+    max_bayes_err = max(
+        abs((bayes_post[i] / p_que_prior) - math.exp(contrastive_scores[i])) for i in range(4)
+    )
+
+    # 2) LongLLMLingua subsequence recovery (prompt_compressor.py::recover max_gap = 10)
+    # Entity &quot;Wilhelm Conrad Röntgen&quot; tokenized into subwords; middle subwords dropped during compression -&gt; &quot;Wilntgen&quot;
+    orig_tokens = [&quot;In&quot;, &quot;1895&quot;, &quot;Wil&quot;, &quot;helm&quot;, &quot;Con&quot;, &quot;rad&quot;, &quot;Rö&quot;, &quot;ntgen&quot;, &quot;discovered&quot;, &quot;X-rays&quot;]
+    comp_word = &quot;Wilntgen&quot;
+    resp_sub_tokens = [&quot;Wil&quot;, &quot;ntgen&quot;]
+
+    pos_index: Dict[str, List[int]] = defaultdict(list)
+    for idx, tok in enumerate(orig_tokens):
+        if tok in set(resp_sub_tokens):
+            pos_index[tok].append(idx)
+
+    best_span, best_len, best_matched = None, 10**9, 1
+    for l_pos in pos_index[resp_sub_tokens[0]]:
+        y_pos, matched = l_pos, 1
+        for sub_t in resp_sub_tokens[1:]:
+            k = bisect.bisect_right(pos_index[sub_t], y_pos)
+            if k &lt; len(pos_index[sub_t]) and pos_index[sub_t][k] - y_pos &lt;= 10:
+                matched += 1
+                y_pos = pos_index[sub_t][k]
+        span_len = y_pos - l_pos + 1
+        if matched &gt; best_matched or (matched == best_matched and span_len &lt; best_len):
+            best_matched, best_len, best_span = matched, span_len, (l_pos, y_pos + 1)
+
+    assert best_span == (2, 8)
+    recovered_entity = &quot;&quot;.join(orig_tokens[2:4]) + &quot; &quot; + &quot;&quot;.join(orig_tokens[4:6]) + &quot; &quot; + &quot;&quot;.join(orig_tokens[6:8])
+    assert comp_word == &quot;Wilntgen&quot; and recovered_entity == &quot;Wilhelm Conrad Röntgen&quot;
+
+    # 3) LLMLingua-2 Data Distillation QC metrics: Variation Rate (VR) and Alignment Gap (AG = HR - MR)
+    ori_words = [&quot;the&quot;, &quot;committee&quot;, &quot;approved&quot;, &quot;the&quot;, &quot;annual&quot;, &quot;budget&quot;, &quot;on&quot;, &quot;monday&quot;]
+    # Clean extractive compression vs noisy reordered/ambiguous compression
+    comp_clean = [&quot;committee&quot;, &quot;approved&quot;, &quot;annual&quot;, &quot;budget&quot;, &quot;monday&quot;]
+    labels_clean = [False, True, True, False, True, True, False, True]  # 5 matched words out of 8
+    comp_bad = [&quot;the&quot;, &quot;board&quot;, &quot;approved&quot;, &quot;the&quot;, &quot;budget&quot;]            # &quot;board&quot; hallucinated; second &quot;the&quot; unmatched
+    labels_bad = [True, False, True, False, False, True, False, False]  # only 3 matched words in ori
+
+    ori_set = set(ori_words)
+    vr_clean = sum(1 for w in comp_clean if w not in ori_set) / len(comp_clean)
+    vr_bad = sum(1 for w in comp_bad if w not in ori_set) / len(comp_bad)
+    hr_clean = sum(1 for w in comp_clean if w in ori_set) / len(ori_words)
+    mr_clean = sum(1 for flag in labels_clean if flag) / len(ori_words)
+    ag_clean = hr_clean - mr_clean
+
+    hr_bad = sum(1 for w in comp_bad if w in ori_set) / len(ori_words)
+    mr_bad = sum(1 for flag in labels_bad if flag) / len(ori_words)
+    ag_bad = hr_bad - mr_bad
+
+    return {
+        &quot;raw_hit_both&quot;: 1.0 if set(raw_top2) == {2, 3} else 0.0,
+        &quot;cpmi_hit_both&quot;: 1.0 if set(contrastive_top2) == {2, 3} else 0.0,
+        &quot;bayes_err&quot;: max_bayes_err,
+        &quot;recovered_span_len&quot;: float(best_len),
+        &quot;vr_clean&quot;: vr_clean,
+        &quot;vr_bad&quot;: vr_bad,
+        &quot;ag_clean&quot;: ag_clean,
+        &quot;ag_bad&quot;: ag_bad,
+    }
+
+
+def verify_xrag_projector_and_self_distillation() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Verify xRAG 1-token modality fusion FLOPs, Top-K temperature-scaled KL loss, and Resilience/Boost rates.&quot;&quot;&quot;
+    # 1) Single-layer prefill FLOPs comparison on Mistral-7B (h=4096, d_ffn=14336, L_layers=32)
+    # Standard RAG: K=5 passages * 180 tokens + 30 query tokens = 930 tokens
+    # xRAG: K=5 [xRAG] tokens + 30 query tokens = 35 tokens (+ tiny 2-layer MLP projector on K=5 embeddings)
+    h_dim, ffn_dim, n_layers, d_ret = 4096, 14336, 32, 4096
+    k_docs, doc_len, q_len = 5, 180, 30
+
+    def transformer_prefill_flops(seq_len: int) -&gt; float:
+        # Per layer: QKV+O projections (8 * s * h^2) + causal/full attention (4 * s^2 * h) + SwiGLU FFN (6 * s * h * d_ffn)
+        linear_flops = 8.0 * seq_len * (h_dim ** 2) + 6.0 * seq_len * h_dim * ffn_dim
+        attn_flops = 4.0 * (seq_len ** 2) * h_dim
+        return n_layers * (linear_flops + attn_flops)
+
+    s_rag = k_docs * doc_len + q_len
+    s_xrag = k_docs * 1 + q_len
+    proj_flops = k_docs * (2.0 * d_ret * h_dim + 2.0 * h_dim * h_dim)  # mlp2x_gelu projector (only run once before layer 0!)
+    flops_speedup = transformer_prefill_flops(s_rag) / (transformer_prefill_flops(s_xrag) + proj_flops)
+
+    # Trainable parameter fraction on Mistral-7B (~7.24B params): 2 * 4096 * 4096 = 33.55M (~0.46%)
+    proj_params = d_ret * h_dim + h_dim + h_dim * h_dim + h_dim
+    trainable_pct = 100.0 * proj_params / 7.24e9
+
+    # 2) xRAG Top-K Self-Distillation KL Loss (src/language_modeling/utils.py::get_kl_loss)
+    teacher_logits = [[4.2, 2.8, 0.5, -1.2, -2.5], [3.6, 1.9, 1.1, -0.8, -2.0]]
+    student_logits = [[3.9, 2.5, 0.7, -1.0, -2.1], [3.1, 2.2, 0.9, -0.5, -1.8]]
+    temp, topk = 2.0, 3
+
+    kl_sum = 0.0
+    for t_row, s_row in zip(teacher_logits, student_logits):
+        topk_idx = sorted(range(len(t_row)), key=lambda idx: t_row[idx], reverse=True)[:topk]
+        t_probs = _softmax([t_row[idx] / temp for idx in topk_idx])
+        s_probs = _softmax([s_row[idx] / temp for idx in topk_idx])
+        kl_sum += sum(tp * (math.log(tp) - math.log(sp)) for tp, sp in zip(t_probs, s_probs))
+    kl_loss = (kl_sum / len(teacher_logits)) * (temp ** 2)
+
+    # Verify gradient magnitude invariance under temperature T -&gt; INF on tiny perturbation
+    eps = 1e-5
+    s_pert = [row[:] for row in student_logits]
+    s_pert[0][0] += eps
+    kl_pert = 0.0
+    for t_row, s_row in zip(teacher_logits, s_pert):
+        topk_idx = sorted(range(len(t_row)), key=lambda idx: t_row[idx], reverse=True)[:topk]
+        t_probs = _softmax([t_row[idx] / temp for idx in topk_idx])
+        s_probs = _softmax([s_row[idx] / temp for idx in topk_idx])
+        kl_pert += sum(tp * (math.log(tp) - math.log(sp)) for tp, sp in zip(t_probs, s_probs))
+    grad_scaled = ((kl_pert / len(teacher_logits)) * (temp ** 2) - kl_loss) / eps
+
+    # 3) Resilience Rate &amp; Boost Rate diagnostic decomposition on 8 evaluation queries
+    # Base w/o RAG: 4 correct [1,1,1,1], 4 wrong [0,0,0,0]
+    base_ok = [1, 1, 1, 1, 0, 0, 0, 0]
+    # Standard RAG misled on 1 of 4 known facts (resilience 75%), fixes 3 of 4 unknown facts (boost 75% of wrong = 37.5% total)
+    rag_ok = [1, 1, 1, 0, 1, 1, 1, 0]
+    # xRAG preserves all 4 known facts via KL self-distillation (resilience 100%), fixes 2 of 4 unknown facts
+    xrag_ok = [1, 1, 1, 1, 1, 1, 0, 0]
+
+    resilience_rag = sum(1 for b, r in zip(base_ok, rag_ok) if b == 1 and r == 1) / sum(base_ok)
+    resilience_xrag = sum(1 for b, x in zip(base_ok, xrag_ok) if b == 1 and x == 1) / sum(base_ok)
+    boost_rag = sum(1 for b, r in zip(base_ok, rag_ok) if b == 0 and r == 1) / len(base_ok)
+
+    return {
+        &quot;prefill_flops_speedup&quot;: flops_speedup,
+        &quot;trainable_pct&quot;: trainable_pct,
+        &quot;kl_loss&quot;: kl_loss,
+        &quot;grad_nonzero&quot;: abs(grad_scaled),
+        &quot;resilience_rag&quot;: resilience_rag,
+        &quot;resilience_xrag&quot;: resilience_xrag,
+        &quot;boost_rag&quot;: boost_rag,
+    }
+
+
+def verify_speculative_rag_sampling_and_scoring() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Verify Speculative RAG multi-perspective cluster sampling, 1-pass prefill verification, and cost crossover.&quot;&quot;&quot;
+    # 1) Multi-perspective K-Means cluster sampling vs contiguous top-k slicing
+    # Suppose n=6 retrieved docs fall into k=2 complementary evidence clusters (e.g. Hop-1 entity vs Hop-2 date):
+    # Top-ranked docs 0,1,2,3 are near-duplicates from Cluster 0; docs 4,5 are from Cluster 1!
+    doc_clusters = [0, 0, 0, 0, 1, 1]
+    # Contiguous rank slicing into m=2 subsets of size k=2: Subset 0 gets [0,1] (only Cluster 0!), Subset 1 gets [2,3] (only Cluster 0!)
+    contiguous_subsets = [[0, 1], [2, 3]]
+    contiguous_full_coverage = sum(
+        1 for sub in contiguous_subsets if len({doc_clusters[d] for d in sub}) == 2
+    ) / len(contiguous_subsets)
+
+    # Multi-perspective cluster sampling: draw 1 doc per cluster -&gt; every subset covers both perspectives!
+    clusters = {0: [0, 1, 2, 3], 1: [4, 5]}
+    mp_subsets = [[clusters[0][j], clusters[1][j]] for j in range(2)]
+    mp_full_coverage = sum(
+        1 for sub in mp_subsets if len({doc_clusters[d] for d in sub}) == 2
+    ) / len(mp_subsets)
+
+    # 2) Single-pass prefill scoring on prompt [Q, alpha_j, beta_j, R, &quot;Yes&quot;]
+    # Candidate 0: fluent hallucination (high P_draft=0.78, decent P_SC=0.42, but fails self-reflection P(&quot;Yes&quot;)=0.12)
+    # Candidate 1: grounded multi-perspective draft (P_draft=0.72, P_SC=0.45, strong self-reflection P(&quot;Yes&quot;)=0.88)
+    # Candidate 2: noisy subset draft (P_draft=0.45, P_SC=0.20, P(&quot;Yes&quot;)=0.25)
+    candidates: List[Tuple[float, List[float], float]] = [
+        (0.78, [0.70, 0.60], 0.12),  # (rho_draft, token probs of [alpha, beta] given Q, P(&quot;Yes&quot; | Q, alpha, beta, R))
+        (0.72, [0.75, 0.60], 0.88),
+        (0.45, [0.50, 0.40], 0.25),
+    ]
+    draft_only_winner = max(range(3), key=lambda j: candidates[j][0])
+    full_scores: List[float] = []
+    for rho_draft, sc_tok_probs, p_yes in candidates:
+        rho_sc = 1.0
+        for p_tok in sc_tok_probs:
+            rho_sc *= p_tok
+        rho_sr = p_yes
+        full_scores.append(rho_draft * rho_sc * rho_sr)
+    spec_rag_winner = max(range(3), key=lambda j: full_scores[j])
+
+    # 3) Token-cost &amp; latency crossover condition:
+    # n=10 chunks * 300 tok = 3000 ctx tok, prompt=200 tok, final output=150 tok;
+    # Speculative RAG: m=5 subsets * (600 subset + 80 prompt + 120 draft) on 7B ($0.20/1M),
+    # Verifier 70B ($10/1M in, $30/1M out) prefills m * (120 draft + 40 reflection) + 200 = 1000 tok, 0 decode tokens (logprob selection)!
+    c_big_in, c_big_out, c_small = 10.0 / 1e6, 30.0 / 1e6, 0.20 / 1e6
+    cost_std_rag = (3000 + 200) * c_big_in + 150 * c_big_out
+    cost_spec_prefill_verify = 5 * (600 + 80 + 120) * c_small + (200 + 5 * 160) * c_big_in
+    cost_saving_pct = 100.0 * (cost_std_rag - cost_spec_prefill_verify) / cost_std_rag
+
+    return {
+        &quot;contig_cov&quot;: contiguous_full_coverage,
+        &quot;mp_cov&quot;: mp_full_coverage,
+        &quot;draft_only_winner&quot;: float(draft_only_winner),
+        &quot;spec_winner&quot;: float(spec_rag_winner),
+        &quot;winner_score&quot;: full_scores[spec_rag_winner],
+        &quot;cost_saving_pct&quot;: cost_saving_pct,
+    }
+
+
+if __name__ == &quot;__main__&quot;:
+    r1 = verify_longllmlingua_and_llmlingua2()
+    assert r1[&quot;raw_hit_both&quot;] == 0.0 and r1[&quot;cpmi_hit_both&quot;] == 1.0
+    assert r1[&quot;bayes_err&quot;] &lt; 1e-13
+    assert r1[&quot;vr_clean&quot;] == 0.0 and abs(r1[&quot;ag_clean&quot;]) &lt; 1e-12
+    assert r1[&quot;vr_bad&quot;] == 0.20 and abs(r1[&quot;ag_bad&quot;] - 0.125) &lt; 1e-12
+
+    r2 = verify_xrag_projector_and_self_distillation()
+    assert r2[&quot;prefill_flops_speedup&quot;] &gt; 25.0
+    assert 0.45 &lt;= r2[&quot;trainable_pct&quot;] &lt;= 0.47
+    assert r2[&quot;kl_loss&quot;] &gt; 0.0 and r2[&quot;grad_nonzero&quot;] &gt; 1e-3
+    assert r2[&quot;resilience_xrag&quot;] &gt; r2[&quot;resilience_rag&quot;]
+
+    r3 = verify_speculative_rag_sampling_and_scoring()
+    assert r3[&quot;contig_cov&quot;] == 0.0 and r3[&quot;mp_cov&quot;] == 1.0
+    assert r3[&quot;draft_only_winner&quot;] == 0.0 and r3[&quot;spec_winner&quot;] == 1.0
+    assert r3[&quot;cost_saving_pct&quot;] &gt; 70.0
+
+    print(
+        f&quot;[LLMLingua Family] cPMI_hit={int(r1[&#x27;cpmi_hit_both&#x27;])} (raw={int(r1[&#x27;raw_hit_both&#x27;])}), &quot;
+        f&quot;bayes_err={r1[&#x27;bayes_err&#x27;]:.1e}, span_len={int(r1[&#x27;recovered_span_len&#x27;])}, &quot;
+        f&quot;QC(VR/AG): clean={r1[&#x27;vr_clean&#x27;]:.2f}/{r1[&#x27;ag_clean&#x27;]:.3f} vs noisy={r1[&#x27;vr_bad&#x27;]:.2f}/{r1[&#x27;ag_bad&#x27;]:.3f}&quot;
+    )
+    print(
+        f&quot;[xRAG 1-Token] prefill_FLOPs_speedup={r2[&#x27;prefill_flops_speedup&#x27;]:.1f}x, &quot;
+        f&quot;projector_params={r2[&#x27;trainable_pct&#x27;]:.2f}%, top3_KL={r2[&#x27;kl_loss&#x27;]:.4f}, &quot;
+        f&quot;resilience(RAG-&gt;xRAG)={r2[&#x27;resilience_rag&#x27;]*100:.0f}%-&gt;{r2[&#x27;resilience_xrag&#x27;]*100:.0f}%&quot;
+    )
+    print(
+        f&quot;[Speculative RAG] perspective_cov(contig-&gt;cluster)={r3[&#x27;contig_cov&#x27;]*100:.0f}%-&gt;{r3[&#x27;mp_cov&#x27;]*100:.0f}%, &quot;
+        f&quot;winner(draft-&gt;verifier)={int(r3[&#x27;draft_only_winner&#x27;])}-&gt;{int(r3[&#x27;spec_winner&#x27;])} (score={r3[&#x27;winner_score&#x27;]:.4f}), &quot;
+        f&quot;prefill_verify_cost_saving={r3[&#x27;cost_saving_pct&#x27;]:.1f}%&quot;
+    )
+</code></pre>
+<p>运行输出：</p>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">[LLMLingua Family] cPMI_hit=1 (raw=0), bayes_err=1.8e-15, span_len=6, QC(VR/AG): clean=0.00/0.000 vs noisy=0.20/0.125
+[xRAG 1-Token] prefill_FLOPs_speedup=27.4x, projector_params=0.46%, top3_KL=0.0351, resilience(RAG-&gt;xRAG)=75%-&gt;100%
+[Speculative RAG] perspective_cov(contig-&gt;cluster)=0%-&gt;100%, winner(draft-&gt;verifier)=0-&gt;1 (score=0.2851), prefill_verify_cost_saving=70.4%
+</code></pre>
+</div></section>
+
+<section class="supplementary-section"><h3>常见误区</h3><div class="prose"><ul>
+<li><strong>误区一：“在做问题感知提示词压缩时，只要把用户问题 <code>Q</code> 拼在文档前面，用小模型算条件困惑度 <code>PPL(x_i | Q, x_&lt;i)</code> 并删掉低困惑度词元，就能保留与问题最相关的信息。”</strong> —— 恰恰把因果方向搞反了！前置问题 <code>Q</code> 后，文档里真正回答该问题的关键实体和谓词因为受到 <code>Q</code> 的强烈语义铺垫，条件概率 $p(x_i \mid Q, x_{&lt;i})$ 会显著升高、条件困惑度反而骤降；若按“删低困惑度”规则执行，最核心的答案词元会被精准优先删光！必须使用 <code>LongLLMLingua</code> 的<strong>对比困惑度</strong> $s_i = \mathcal{L}(x_i \mid x_{&lt;i}) - \mathcal{L}(x_i \mid Q, x_{&lt;i})$ 捕捉由问题引发的分布偏移量（cPMI）。</li>
+<li><strong>误区二：“<code>xRAG</code> 把整篇文档压成 1 个软 Token 注入大模型，和 <code>Gist Token</code> / <code>AutoCompressor</code> 一样，都需要为知识库每篇文档额外保存数 MB 的大模型各层 KV 激活缓存。”</strong> —— 混淆了隐藏层激活缓存与检索模态桥接！传统软提示之所以在百万级文档库上存储爆炸，是因为其软槽位依赖大模型内部多层 KV 状态；而 <code>xRAG</code> 冻结了检索器与大模型，直接把向量数据库里<strong>原本为稠密检索就已经建好的单条句向量（仅数 KB）</strong> 通过推理期毫秒级两层 MLP 投影到输入词嵌入层，索引侧新增存储严格为 <strong>零</strong>。</li>
+<li><strong>误区三：“<code>Speculative RAG</code> 既然叫投机 RAG，就和推理引擎里的投机解码（Speculative Decoding）一样，要求草拟小模型与验证大模型必须同属一个模型家族并共享完全相同的 Tokenizer 词表。”</strong> —— 完全错误。词元级投机解码需要逐位置对齐词表概率分布做拒绝采样，因此强绑定同词表；而 <code>Speculative RAG</code> 是在<strong>完整答案与证据链（Answer + Rationale）的自然语言文本层级</strong>做分治草拟与跨模型移交，7B 开源专精草拟器与任意异构词表的闭源旗舰验证器可自由混搭，且大模型在开放 Logprobs 时仅需一次并行 Prefill 即可零解码完成核验。</li>
+</ul>
+</div></section>
+<section class="supplementary-section"><h3>参考</h3><div class="prose references-prose"><ul>
+<li>公开面试题来源 1：<code>ather-techie/rag-interview-system</code> — <em>RAG Interview Bank（§02.08 Speculative RAG &amp; §02.10 Long-context RAG）</em>（GitHub 公开仓库，Commit <code>6d4614d53a5a7eccbe897b4e59e9a7ed6d1635db</code>）：<a href="https://github.com/ather-techie/rag-interview-system/blob/6d4614d53a5a7eccbe897b4e59e9a7ed6d1635db/02_interview_bank/08-speculative-rag.md" target="_blank" rel="noopener noreferrer">https://github.com/ather-techie/rag-interview-system/blob/6d4614d53a5a7eccbe897b4e59e9a7ed6d1635db/02_interview_bank/08-speculative-rag.md</a></li>
+<li>公开面试题来源 2：<code>AjAyrAo43/MEDICAL-RAG-CHATBOT</code> — <em>Medical RAG Interview Handbook（§3.23 Q284–Q288 Contextual Compression, LLMLingua &amp; RECOMP）</em>（GitHub 公开仓库，Commit <code>f4813c41d97d0bd180cc6a37bdb19bb4cd29cbe9</code>）：<a href="https://github.com/AjAyrAo43/MEDICAL-RAG-CHATBOT/blob/f4813c41d97d0bd180cc6a37bdb19bb4cd29cbe9/medical_rag_interview_handbook.md" target="_blank" rel="noopener noreferrer">https://github.com/AjAyrAo43/MEDICAL-RAG-CHATBOT/blob/f4813c41d97d0bd180cc6a37bdb19bb4cd29cbe9/medical_rag_interview_handbook.md</a></li>
+<li>Jiang et al., <em>LongLLMLingua: Accelerating and Enhancing LLMs in Long Context Scenarios via Prompt Compression</em>, ACL 2024（arXiv:2310.06839）：<a href="https://arxiv.org/abs/2310.06839" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2310.06839</a></li>
+<li>Pan et al., <em>LLMLingua-2: Data Distillation for Efficient and Faithful Task-Agnostic Prompt Compression</em>, ACL 2024 Findings（arXiv:2403.12968）：<a href="https://arxiv.org/abs/2403.12968" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2403.12968</a></li>
+<li><code>LLMLingua / LongLLMLingua / LLMLingua-2</code> 官方源码实现（<code>llmlingua/prompt_compressor.py</code>，Commit <code>2c6af3f84b9a8f85d6b0903ec13dbed26b7dccf8</code>）：<a href="https://github.com/microsoft/LLMLingua/blob/2c6af3f84b9a8f85d6b0903ec13dbed26b7dccf8/llmlingua/prompt_compressor.py" target="_blank" rel="noopener noreferrer">https://github.com/microsoft/LLMLingua/blob/2c6af3f84b9a8f85d6b0903ec13dbed26b7dccf8/llmlingua/prompt_compressor.py</a></li>
+<li>Cheng et al., <em>xRAG: Extreme Context Compression for Retrieval-augmented Generation with One Token</em>, NeurIPS 2024（arXiv:2405.13792）：<a href="https://arxiv.org/abs/2405.13792" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2405.13792</a></li>
+<li><code>xRAG</code> 官方源码实现（<code>src/model/xMistral/modeling_xmistral.py</code>, <code>src/language_modeling/utils.py</code> &amp; <code>config/language_modeling/finetune.yaml</code>，Commit <code>121fa4180a8c1fa0ec1af5901d879452e5c9ce89</code>）：<a href="https://github.com/Hannibal046/xRAG/blob/121fa4180a8c1fa0ec1af5901d879452e5c9ce89/src/model/xMistral/modeling_xmistral.py" target="_blank" rel="noopener noreferrer">https://github.com/Hannibal046/xRAG/blob/121fa4180a8c1fa0ec1af5901d879452e5c9ce89/src/model/xMistral/modeling_xmistral.py</a></li>
+<li>Wang et al., <em>Speculative RAG: Enhancing Retrieval Augmented Generation through Drafting</em>, ICLR 2025（arXiv:2407.08223）：<a href="https://arxiv.org/abs/2407.08223" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2407.08223</a></li>
+<li>核验说明：以上数学推导、源码函数行为、消融实验指标及超参数均已于 2026-12-30 对照原论文与官方开源仓库指定 Commit 逐项核实。</li>
+</ul>
+</div></section>
+        </div>
+      </details>
+<section class="followups" id="followups" aria-labelledby="followups-title"><div class="followups-heading"><h2 id="followups-title">追问</h2><p>每个追答均可单独展开。</p></div><article class="followup" aria-labelledby="followup-1">
+          <div class="followup-label">追问 01</div><h3 id="followup-1">为什么在多跳问答（如 <code>MuSiQue</code> 或 <code>HotpotQA</code>）中，需要跨两篇以上文档串联推理链（例如文档 A 给出某导演的名字，文档 B 给出该导演的出生年份）时，<code>xRAG</code> 和极小切分的 <code>Speculative RAG</code>（$k=1$）都会显著掉点？工程上应如何改进？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：为什么在多跳问答（如 MuSiQue 或 HotpotQA）中，需要跨两篇以上文档串联推理链（例如文档 A 给出某导演的名字，文档 B 给出该导演的出生年份）时，xRAG 和极小切分的 Speculative RAG（$k=1$）都会显著掉点？工程上应如何改进？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>两者掉点源于不同的信息瓶颈：① 对 <strong><code>xRAG</code></strong> 而言，每篇文档被独立编码为单个稠密向量 $\mathbf{E}_i$，细粒度实体表面字符串与跨文档桥接键（Bridge Entity）在单向量池化中被高度压缩模糊，导致冻结 LLM 难以在纯潜空间完成精确的多跳键值对齐（原论文 Table 1 中 <code>Mistral-7B</code> 在 <code>HotpotQA</code> 上未压缩 RAG 为 <code>38.79</code>，<code>xRAG</code> 回落至 <code>34.05</code>）；改进方向是结合多向量晚期交互表征（如压成 $4\sim 8$ 个视觉/文本槽位）或对 Top-1 核心桥接文档保留原文、对次要背景文档走 <code>&lt;xRAG&gt;</code> 混合输入；② 对 <strong><code>Speculative RAG</code></strong> 而言，若每个草稿子集仅含 $k=1$ 篇文档，任何单次草拟都无法同时看到两跳证据链的全部环节！工程解法正是原论文在 <code>MuSiQue</code> 上采用的策略——<strong>扩大每草稿子集规模与采样轮数</strong>（如召回 $n=15$ 篇，聚为 $k=6$ 个主题簇并并行抽样 $m=10$ 个草稿），配合多视角跨簇无放回抽样最大化同一子集同时命中两跳互补文档的概率。</p>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-2">
+          <div class="followup-label">追问 02</div><h3 id="followup-2">在使用 <code>LLMLingua-2</code> 对包含表格、JSON、代码片段或精确金融数字的 RAG 切片做提示词压缩时，直接按统一保留率（如 <code>rate=0.3</code>）全局截断会引发什么生产事故？源码提供了哪些结构化保护机制？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：在使用 LLMLingua-2 对包含表格、JSON、代码片段或精确金融数字的 RAG 切片做提示词压缩时，直接按统一保留率（如 rate=0.3）全局截断会引发什么生产事故？源码提供了哪些结构化保护机制？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>统一阈值词元剪枝在半结构化数据上极易删掉 JSON 闭合括号、Markdown 表格分隔符 <code>|</code>、负号 <code>-</code> 或小数点后的数字子词，轻则导致语法解析崩溃，重则把 <code>&quot;-12.5%&quot;</code> 截断篡改为 <code>&quot;12.5%&quot;</code> 酿成严重业务事故！核对 <code>microsoft/LLMLingua</code> 源码（<code>prompt_compressor.py</code> 第 775–806 与 2306–2431 行），生产落地必须组合三道结构化防线：① <strong>数字与关键符号强制白名单</strong>：开启 <code>force_reserve_digit=True</code>（正则 <code>r&quot;\d&quot;</code> 命中任意含数字子词即将词保留概率强制置为 <code>1.0</code>），并通过 <code>force_tokens=['\n', '.', '|', ':', '-', '?']</code> 锁死换行、标点与表格分隔符，同时打开 <code>drop_consecutive=True</code> 清除中间正文被删空后残留的连续冗余分隔符；② <strong>结构化分段独立配额（Structured Compression）</strong>：对代码块、精确财务附表打上不压缩标记（<code>seg_compress=False</code>，保留率锁 <code>1.0</code>），仅对冗长的自然语言叙述段落施加高倍压缩。</p>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-3">
+          <div class="followup-label">追问 03</div><h3 id="followup-3">当验证器是只按输入/输出词元计费且不开放 Prompt Token Logprobs 的闭源旗舰 API（如部分托管商业模型）时，<code>Speculative RAG</code> 的验证阶段该如何改造？此时与直接用大模型跑标准 RAG 相比，何时反而会亏钱增延迟？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：当验证器是只按输入/输出词元计费且不开放 Prompt Token Logprobs 的闭源旗舰 API（如部分托管商业模型）时，Speculative RAG 的验证阶段该如何改造？此时与直接用大模型跑标准 RAG 相比，何时反而会亏钱增延迟？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>当闭源 API 无法在单次 Prefill 中读取 $P(\alpha_j, \beta_j \mid Q)$ 与 $P(\texttt{&quot;Yes&quot;} \mid \dots)$ 时，工程上需切换为<strong>单次汇总结算式生成验证（Generative Listwise Verification &amp; Synthesis）</strong>：将 $m$ 份短候选 <code>(Draft_j, Rationale_j)</code> 打包进同一个验证 Prompt，要求大模型核对各草稿内部证据链自洽性后直接输出最优或融合后的最终答案。此时的<strong>盈亏反转边界</strong>十分清晰：当原始召回上下文很短（如仅召回 $n \le 3$ 个短切片，总长 $&lt; 800$ 词元）或草稿份数 $m$ 设得过大且 Rationale 冗长（导致 $m \cdot \bar{L}<em>{\text{draft}} \ge T</em>{\text{raw}}$）时，投机管线不仅省不下大模型输入词元，反而白白多出一跳小模型自回归解码耗时与跨服务编排网络开销；因此生产网关应配置长度路由守卫——仅当召回文档总词元数 $T_{\text{raw}} &gt; 2,500$ 或存在高检索分歧度时才激活 <code>Speculative RAG</code> 分支。</p>
+</div></div></details>
+        </article></section>
+    </main>
+    <footer class="page-footer"><span>RAG-0057 · 单题笔记</span><a href="../questions/rag-0057-context-compression-llmlingua2-xrag-speculative-rag.md" target="_blank" rel="noopener noreferrer">查看题目原文 ↗</a></footer>
+  </div>
+  <dialog class="media-dialog" id="media-dialog" aria-labelledby="media-title"><div class="media-dialog-header"><h2 id="media-title">图片与流程图</h2><button type="button" class="button" id="close-media">关闭</button></div><div class="media-scroll" id="media-content"></div></dialog>
+  <script type="application/json" id="page-data">{"questionId": "rag-0057", "language": "zh"}</script>
+  <script>
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const { questionId, language } = JSON.parse($('#page-data').textContent);
+  const embedded = window.parent !== window;
+  if (embedded) document.body.classList.add('embedded-question');
+  function notifyWorkspace(type, extra = {}) {
+    if (!embedded) return;
+    const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+    window.parent.postMessage({ type, questionId, ...extra }, targetOrigin);
+  }
+  const suffix = language === 'zh' ? '' : `:${language}`;
+  const draftKey = `agent-interview:${questionId}${suffix}:answer:v2`;
+  const legacyKey = `agent-interview:${questionId}${suffix}:v1`;
+  const input = $('#my-answer');
+  let draft = { text: '', updatedAt: null };
+  let storageAvailable = true;
+  // Preserve an earlier prototype's draft without reviving its review controls.
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey) || 'null');
+    if (stored && typeof stored.text === 'string') {
+      draft = { text: stored.text, updatedAt: stored.updatedAt ?? null };
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+      if (legacy && typeof legacy.note === 'string') draft.text = legacy.note;
+    }
+  } catch { storageAvailable = false; }
+  input.value = draft.text;
+  function renderDraft() {
+    $('#word-count').textContent = `${Array.from(draft.text).length} 字`;
+    $('#draft-state').textContent = !storageAvailable ? '仅本次页面保留' : draft.text ? '已自动保存' : '尚未记录';
+    $('#draft-hint').textContent = storageAvailable ? '仅保存在当前浏览器，刷新后保留。' : '浏览器暂不支持保存，请自行复制回答以免丢失。';
+  }
+  input.addEventListener('input', () => {
+    draft = { text: input.value, updatedAt: Date.now() };
+    try { localStorage.setItem(draftKey, JSON.stringify(draft)); storageAvailable = true; }
+    catch { storageAvailable = false; }
+    renderDraft();
+    notifyWorkspace('interview:draft-saved');
+  });
+  renderDraft();
+  $('#reference-answer').addEventListener('toggle', event => {
+    $('#answer-toggle-label').textContent = event.target.open ? '收起答案' : '展开答案';
+  });
+  $$('.followup-answer').forEach(details => details.addEventListener('toggle', () => {
+    details.querySelector('[data-followup-label]').textContent = details.open ? '收起追答' : '展开追答';
+  }));
+  const mediaDialog = $('#media-dialog');
+  let mediaTrigger = null;
+  $$('[data-image-preview]').forEach(button => button.addEventListener('click', () => {
+    const source = button.querySelector('img');
+    const image = new Image();
+    image.src = source.src;
+    image.alt = source.alt;
+    $('#media-content').replaceChildren(image);
+    mediaTrigger = button;
+    mediaDialog.showModal();
+    document.body.style.overflow = 'hidden';
+    $('#close-media').focus();
+  }));
+  $('#close-media').addEventListener('click', () => mediaDialog.close());
+  mediaDialog.addEventListener('close', () => {
+    document.body.style.overflow = '';
+    mediaTrigger?.focus();
+  });
+  let printStates = null;
+  window.addEventListener('beforeprint', () => {
+    if (!printStates) printStates = $$('details').map(details => [details, details.open]);
+    $('#print-draft').textContent = input.value.trim() ? input.value : '（尚未作答）';
+    $$('details').forEach(details => { details.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    printStates?.forEach(([details, open]) => { details.open = open; });
+    printStates = null;
+  });
+  $('#print-page').addEventListener('click', () => window.print());
+  if (embedded) document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.download || link.target === '_blank' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    const file = decodeURIComponent(url.pathname.split('/').pop());
+    if (/^(?:agent|llm|rag|engineering|product)-\d{4}-.+\.html$/.test(file)) {
+      event.preventDefault();
+      notifyWorkspace('interview:navigate', { file });
+    } else if (file === 'index.html') {
+      event.preventDefault();
+      notifyWorkspace('interview:home');
+    }
+  });
+  notifyWorkspace('interview:ready');
+})();
+
+  </script>
+
+</body>
+</html>
