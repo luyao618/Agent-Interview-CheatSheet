@@ -2674,6 +2674,17 @@
       "missing_followup_answers": 0,
       "code_blocks": 3,
       "images": 0
+    },
+    {
+      "id": "rag-0057",
+      "file": "rag-0057-context-compression-llmlingua2-xrag-speculative-rag.html",
+      "source": "questions/rag-0057-context-compression-llmlingua2-xrag-speculative-rag.md",
+      "source_sha256": "ccdbbe1a3dc1d7bc54b6beb780af8a3f3b51381ec00222cb9d0d6eab6849f745",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 3,
+      "images": 0
     }
   ]
 }

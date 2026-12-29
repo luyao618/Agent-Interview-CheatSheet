@@ -5436,6 +5436,29 @@
       "source": "公开 LLM 推理系统面试指南（prakashkagitha/llm-stack-book §7.14 Multi-Tenant LoRA & Adapter Serving at Scale 与 ombharatiya/ai-system-design-guide §16.17 Multi-Tenant Fine-Tuning Platform）扩展改编；Punica（MLSys 2024 arXiv:2310.18547）、S-LoRA（MLSys 2024 arXiv:2311.03285）、dLoRA（USENIX OSDI 2024）与 CaraServe（arXiv:2401.11240）及官方源码核实（见参考）",
       "updated": "2026-12-29",
       "answers_count": 1
+    },
+    {
+      "id": "rag-0057",
+      "title": "RAG 上下文压缩与投机草拟验证架构（LongLLMLingua 对比困惑度、LLMLingua-2 双向词元分类、xRAG 单 Token 模态融合与 Speculative RAG 并行草拟校验）是如何协同突破长提示词预填充延迟、中间迷失与多源证据推理瓶颈的？",
+      "file": "rag-0057-context-compression-llmlingua2-xrag-speculative-rag.md",
+      "language": "zh",
+      "category": "rag",
+      "category_label": "检索增强生成",
+      "tags": [
+        "context-compression",
+        "llmlingua-2",
+        "longllmlingua",
+        "xrag",
+        "speculative-rag",
+        "prompt-compression"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开 RAG 面试题库（ather-techie/rag-interview-system §02.08 Speculative RAG & §02.10 Long-context RAG 与 AjAyrAo43/MEDICAL-RAG-CHATBOT §3.23 Q284–Q288 Context Compression）扩展改编；LongLLMLingua（ACL 2024 arXiv:2310.06839）、LLMLingua-2（ACL 2024 arXiv:2403.12968）、xRAG（NeurIPS 2024 arXiv:2405.13792）与 Speculative RAG（ICLR 2025 arXiv:2407.08223）及官方源码核实（见参考）",
+      "updated": "2026-12-30",
+      "answers_count": 1
     }
   ]
 }
