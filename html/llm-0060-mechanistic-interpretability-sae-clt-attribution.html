@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="先独立回答，再展开参考答案与追答。大模型机制可解释性演进（特征叠加与探针选择性、TopK / JumpReLU 稀疏自编码器及跨层转码器 CLT 因果归因图）是如何突破多义神经元纠缠、L1 激活收缩与黑盒行为伪装瓶颈的？">
+  <meta name="theme-color" content="#f4f6fb">
+  <meta name="source-file" content="questions/llm-0060-mechanistic-interpretability-sae-clt-attribution.md">
+  <meta name="source-sha256" content="767460a72f62e1c20983ee5656f1dafdb182389669eeb01815911035c98a95d9">
+  <meta name="generator" content="scripts/gen_html.py">
+  <title>大模型机制可解释性演进（特征叠加与探针选择性、TopK / JumpReLU 稀疏自编码器及跨层转码器 CLT 因果归因图）是如何突破多义神经元纠缠、L1 激活收缩与黑盒行为伪装瓶颈的？ · AI 题典</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgYXJpYS1oaWRkZW49InRydWUiPgogIDxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjExIiBmaWxsPSIjNDU2MmRlIi8+CiAgPHBhdGggZD0iTTIwIDEyYy00LTIuNS04LTMtMTItMXYxOGM0LTIgOC0xLjUgMTIgMSA0LTIuNSA4LTMgMTItMVYxMWMtNC0yLTgtMS41LTEyIDFabTAgMHYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xMS41IDE2aDRNMTEuNSAyMGg0IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii43NSIvPgogIDxwYXRoIGQ9Ik0yMy41IDE2LjdjMC0yLjggNS0yLjggNS0uMiAwIDEuOC0yLjUgMS45LTIuNSAzLjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjI2IiBjeT0iMjMiIHI9Ii45NSIgZmlsbD0iI2ZmZiIvPgo8L3N2Zz4K">
+  <style>
+:root {
+      --bg: #f4f6fb; --paper: #fff; --ink: #202d48; --muted: #606e86;
+      --blue: #4562de; --blue-dark: #3450c6; --wash: #e9eeff; --line: #dfe5ef;
+      --green: #247a70; --green-wash: #edf7f4; --amber: #986324; --amber-wash: #faf2e5;
+      --sans: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --display: "Avenir Next", "Trebuchet MS", var(--sans);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      --shadow: 0 8px 28px #202d4805;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.85 var(--sans); -webkit-font-smoothing: antialiased; }
+    button, textarea { font: inherit; }
+    button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button { color: inherit; }
+    a { color: var(--blue); text-underline-offset: 4px; text-decoration-color: #becaf3; }
+    a:hover { text-decoration-color: var(--blue); }
+    a, button, textarea, summary { outline-offset: 5px; }
+    :focus-visible { outline: 3px solid #7790f6; }
+    ::selection { background: #dce4ff; }
+    [hidden] { display: none !important; }
+    svg { flex-shrink: 0; }
+    .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .mono { font-family: var(--mono); }
+    .page { max-width: 956px; margin: 0 auto; padding: 0 38px; }
+    .page-header { padding: 29px 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--line); }
+    .page-id { color: var(--muted); font: 11px var(--mono); letter-spacing: .11em; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 12px; line-height: 1.6; transition: background .15s, border-color .15s; }
+    .button:hover { background: var(--wash); border-color: #c2cef5; }
+    .button.primary { color: white; border-color: var(--blue); background: var(--blue); }
+    .button.primary:hover { background: var(--blue-dark); }
+    button:disabled { cursor: default; opacity: .4; }
+    .question { padding: 34px 0 29px; }
+    .question-label { display: flex; align-items: center; gap: 8px; color: var(--blue); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+    .question-label::before { content: ""; display: block; width: 5px; height: 13px; background: var(--blue); border-radius: 2px; }
+    h1 { font-size: clamp(29px, 4.2vw, 44px); font-weight: 650; line-height: 1.48; letter-spacing: -1.25px; margin: 16px 0 17px; }
+    h1 em { color: var(--blue); font-family: var(--display); font-style: normal; font-weight: 700; font-size: 1.1em; letter-spacing: -1.5px; }
+    .question-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 11px; }
+    .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #9ba8c0; }
+    .question-instruction { font-size: 13px; color: var(--muted); margin: 21px 0 0; }
+    .draft { padding: 22px 24px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 13px; }
+    .draft-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .draft h2 { font-size: 17px; font-weight: 600; margin: 0; }
+    .draft-state { color: var(--muted); font-size: 10px; text-align: right; }
+    textarea { width: 100%; min-height: 138px; display: block; resize: vertical; background: #fbfcff; border: 1px solid var(--line); border-radius: 8px; padding: 15px 17px; color: var(--ink); font-size: 14px; line-height: 1.95; }
+    textarea::placeholder { color: #78859b; }
+    textarea:focus { border-color: #8c9eec; }
+    .draft-footer { display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: var(--muted); margin-top: 10px; }
+    .draft-footer p { margin: 0; }
+    .print-draft { display: none; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    .reference-answer { background: var(--paper); border: 1px solid var(--line); border-radius: 13px; margin-top: 22px; overflow: clip; }
+    .answer-summary { display: flex; align-items: center; gap: 16px; padding: 23px 24px; }
+    .answer-summary:hover { background: #f9faff; }
+    .answer-badge { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; color: var(--blue); background: var(--wash); font-size: 16px; font-weight: 500; }
+    .answer-summary h2 { font-size: 18px; font-weight: 600; margin: 0; }
+    .answer-summary-description { font-size: 11px; color: var(--muted); margin: 3px 0 0; }
+    .disclosure-action { margin-left: auto; display: flex; align-items: center; gap: 7px; flex-shrink: 0; color: var(--blue); font-size: 12px; }
+    .chevron { width: 15px; height: 15px; transition: transform .2s; }
+    details[open] > summary .chevron { transform: rotate(180deg); }
+    .answer-body { border-top: 1px solid var(--line); padding: 28px 28px 30px; }
+    .answer-source { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 10px; color: var(--muted); margin: 0 0 18px; }
+    .source-badge { border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; font-size: 9px; }
+    .answer-lead { background: #eff3ff; border-left: 3px solid var(--blue); padding: 20px 23px; border-radius: 0 8px 8px 0; margin: 0 0 28px; }
+    .answer-lead strong { display: block; font-size: 19px; line-height: 1.65; font-weight: 600; margin-bottom: 8px; }
+    .answer-lead p { margin: 0; font-size: 14px; line-height: 1.95; color: #536482; }
+    .answer-section + .answer-section { margin-top: 27px; }
+    .answer-section h3 { font-size: 17px; font-weight: 600; margin: 0 0 13px; }
+    .answer-section p { font-size: 14px; color: var(--muted); line-height: 1.95; margin: 0 0 17px; }
+    .answer-section strong { color: #344867; font-weight: 600; }
+    .answer-list { margin: 0; padding-left: 20px; display: grid; gap: 9px; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .answer-list code { font: .88em var(--mono); background: #eef2fa; color: #526893; padding: 2px 4px; border-radius: 3px; }
+    .answer-boundary { font-size: 12px; line-height: 1.9; color: #61718b; padding: 16px 18px; margin: 21px 0 0; border-radius: 7px; background: var(--bg); }
+    .references { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 17px; }
+    .references h3 { font-size: 12px; font-weight: 600; margin: 0 0 8px; }
+    .references a { display: block; font-size: 11px; line-height: 1.85; margin-top: 8px; overflow-wrap: anywhere; }
+    .source-note { color: var(--muted); font-size: 10px; margin: 15px 0 0; }
+    .followups { margin-top: 38px; }
+    .followups-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .followups-heading h2 { font-size: 21px; font-weight: 600; margin: 0; }
+    .followups-heading p { color: var(--muted); font-size: 11px; margin: 0; }
+    .followup { padding: 23px 0; border-bottom: 1px solid var(--line); }
+    .followup-label { font-size: 10px; font-weight: 500; letter-spacing: .04em; color: var(--muted); margin-bottom: 5px; }
+    .followup h3 { font-size: 17px; line-height: 1.75; font-weight: 550; margin: 0 0 10px; }
+    .followup-answer > summary { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.8; color: var(--blue); padding: 3px 0; }
+    .followup-answer > summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .followup-response { border-left: 2px solid #b8c6ef; padding: 16px 21px; margin-top: 13px; background: #edf1fa; border-radius: 0 7px 7px 0; color: var(--muted); font-size: 14px; line-height: 1.95; }
+    .response-label { color: var(--blue); font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .followup-response p { margin: 0 0 12px; }
+    .followup-response p:last-child { margin: 0; }
+    .comparison { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; margin: 15px 0; }
+    .comparison th, .comparison td { padding: 9px 11px; border-bottom: 1px solid #d7dfef; vertical-align: top; }
+    .comparison th { color: #4e6286; font-weight: 500; background: #e5ebf7; }
+    .comparison td:first-child { font-family: var(--display); font-weight: 600; color: #4e6286; }
+    .page-footer { padding: 24px 0 37px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 10px; color: var(--muted); }
+    .page-footer a { color: var(--muted); }
+    .noscript { font-size: 12px; color: var(--muted); padding: 12px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .lab{border:1px solid #dbe2f1;border-radius:14px;background:var(--paper);overflow:hidden;box-shadow:var(--shadow)}.lab-task{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fbfcff;border-bottom:1px solid var(--line);padding:16px 21px;font-size:11px}.task-text{display:flex;align-items:center;gap:10px;line-height:1.8}.task-label{flex-shrink:0;border:1px solid var(--line);background:white;border-radius:4px;font-size:9px;padding:1px 6px;color:var(--muted)}.demo-tag{font:9px var(--mono);color:#8994a8;white-space:nowrap}.lab-main{display:grid;grid-template-columns:1.13fr 1fr;min-height:268px}.loop-pane{padding:25px 21px 17px;display:flex;flex-direction:column;justify-content:center;position:relative}.loop-eyebrow{display:flex;align-items:center;gap:5px;font-size:9px;color:#8b96aa;margin-bottom:23px;letter-spacing:.04em}.loop-eyebrow .dot{width:5px;height:5px;background:#5e79e4;border-radius:50%}.nodes{display:flex;align-items:center;justify-content:space-between;gap:0}.node{padding:14px 5px 12px;flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);position:relative;transition:background .18s,border-color .18s,box-shadow .18s}.node:hover{background:#f7f9ff;border-color:#b9c7f2}.node[aria-pressed="true"]{border-color:#788eeb;background:#eff3ff;box-shadow:0 0 0 3px #4562de0b;color:var(--blue)}.node[data-stage="observation"][aria-pressed="true"]{background:var(--amber-wash);border-color:#cbaa76;color:var(--amber);box-shadow:0 0 0 3px #98632409}.node-icon{display:flex;align-items:center;justify-content:center;margin:0 auto 11px;width:29px;height:29px;color:currentColor}.node-icon .icon{width:25px;height:25px;stroke-width:1.45}.node-name{font:600 11px var(--display);display:block}.node-cn{font-size:10px;margin-top:3px;display:block}.node-connector{flex:0 0 24px;color:#b8c4dc;text-align:center;font-size:16px}.loop-back{height:45px;margin:0 12%;position:relative;color:#a2b2d8}.loop-back svg{width:100%;height:100%;display:block;overflow:visible}.loop-back span{position:absolute;top:19px;left:50%;transform:translateX(-50%);padding:0 6px;white-space:nowrap;font-size:8px;color:#8190af;background:white}.loop-exit{display:flex;justify-content:center;align-items:center;gap:8px;font-size:9px;color:#8c97aa;padding-top:7px}.final-pill{padding:3px 8px;border:1px solid var(--line);border-radius:4px;font:9px var(--mono);color:#6f7c92}.loop-pane.is-final .final-pill{background:var(--green-wash);color:var(--green);border-color:#b8d9cf}.trace-pane{background:#f7f9fd;border-left:1px solid var(--line);padding:24px;min-width:0;display:flex;flex-direction:column}.trace-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.trace-kind{font:10px var(--mono);letter-spacing:.08em;color:var(--blue)}.round-label{font-size:9px;color:var(--muted);background:#eaf0fa;padding:2px 7px;border-radius:4px}.trace-pane h3{font-size:16px;margin:0 0 9px;font-weight:600;line-height:1.5}.trace-content{font-size:14px;color:#606e86;line-height:1.9;margin:0;overflow-wrap:anywhere}.trace-code{background:#edf1f8;border-radius:7px;padding:13px;font:11px/1.85 var(--mono);color:#466090;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0 12px}.trace-note{margin-top:auto;padding-top:17px;font-size:10px;color:#63728d;display:flex;align-items:flex-start;gap:6px;line-height:1.8}.trace-note .icon{width:12px;height:12px;margin-top:2px}.lab-controls{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);background:#fff}.scenario-switch{display:flex;background:#f1f4f9;border-radius:6px;padding:3px}.scenario-switch button{font-size:10px;border:0;background:transparent;border-radius:4px;padding:5px 9px;color:#7c879b;white-space:nowrap}.scenario-switch button[aria-pressed="true"]{background:white;color:var(--ink);box-shadow:0 1px 4px #202d4810}.trace-controls{display:flex;align-items:center;gap:8px}.step-count{font:9px var(--mono);color:#7a879e;white-space:nowrap;margin-right:4px}.icon-button{background:transparent;border:1px solid var(--line);border-radius:6px;display:inline-flex;justify-content:center;align-items:center;width:29px;height:29px;color:var(--muted)}.icon-button:hover{background:var(--wash)}.icon-button .icon{width:13px;height:13px}.lab-controls .button{font-size:10px;padding:6px 11px;border-radius:6px}.lab-caption{font-size:11px;line-height:1.9;color:#7c889e;margin:11px 3px 0}.lab-caption b{font-weight:500;color:#536683}
+
+    .lab { box-shadow: none; }
+    .lab-task { font-size: 11px; }
+    .lab-main { grid-template-columns: 1.07fr 1fr; }
+    .loop-pane { padding: 23px 17px 18px; }
+    .node-connector { flex-basis: 19px; }
+    .trace-pane { padding: 22px 21px; }
+    .trace-pane h4 { font-size: 15px; font-weight: 600; line-height: 1.65; margin: 0 0 10px; }
+    .trace-content { font-size: 13px; }
+    .lab-caption { margin-bottom: 0; }
+    @media (max-width: 700px) {
+      .page { padding: 0 22px; }
+      .page-header { padding: 21px 0 17px; }
+      .question { padding-top: 28px; }
+      h1 { font-size: 34px; letter-spacing: -.8px; margin: 15px 0; }
+      .question-instruction { font-size: 12px; margin-top: 19px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 22px 24px; }
+      .node-connector { flex-basis: 24px; }
+      .trace-pane { border-left: 0; border-top: 1px solid var(--line); min-height: 210px; }
+      .trace-content { font-size: 14px; }
+      .demo-tag { display: none; }
+      .lab-controls { padding: 12px; gap: 13px; flex-wrap: wrap; }
+      .scenario-switch button { font-size: 10px; padding: 5px 7px; }
+      .trace-controls { gap: 6px; }
+      .step-count { font-size: 8px; margin-right: 0; }
+      .lab-controls .button { padding: 6px 9px; font-size: 10px; }
+      .followups-heading p { font-size: 10px; }
+    }
+    @media (max-width: 460px) {
+      .page { padding: 0 19px; }
+      .page-id { font-size: 10px; }
+      .page-header .button { padding: 7px 11px; font-size: 11px; }
+      h1 { font-size: 31px; }
+      .question-label { font-size: 11px; }
+      .question-meta { font-size: 10px; }
+      .question { padding-bottom: 24px; }
+      .draft { padding: 18px 17px 13px; }
+      .draft-header { gap: 10px; }
+      .draft h2 { font-size: 16px; }
+      .draft-state { font-size: 9px; }
+      textarea { min-height: 159px; font-size: 16px; padding: 12px 13px; line-height: 1.85; }
+      textarea::placeholder { font-size: 13px; }
+      .draft-footer { font-size: 9px; }
+      .reference-answer { margin-top: 18px; }
+      .answer-summary { padding: 19px 17px; gap: 11px; }
+      .answer-badge { width: 31px; height: 31px; border-radius: 7px; font-size: 14px; }
+      .answer-summary h2 { font-size: 16px; }
+      .answer-summary-description { display: none; }
+      .disclosure-action { font-size: 11px; gap: 4px; }
+      .answer-body { padding: 22px 16px; }
+      .answer-source { font-size: 9px; gap: 7px; }
+      .answer-lead { padding: 16px; }
+      .answer-lead strong { font-size: 17px; }
+      .answer-lead p { font-size: 13px; }
+      .answer-section h3 { font-size: 16px; }
+      .answer-section p, .answer-list { font-size: 13px; }
+      .answer-list { padding-left: 18px; }
+      .answer-boundary { font-size: 11px; padding: 13px; }
+      .lab-task { padding: 12px; font-size: 10px; }
+      .task-text { align-items: flex-start; gap: 6px; }
+      .task-label { font-size: 8px; margin-top: 3px; }
+      .loop-pane { padding: 21px 12px 17px; }
+      .node-connector { flex-basis: 16px; }
+      .node-name { font-size: 10px; }
+      .trace-pane { padding: 19px 17px; }
+      .trace-note { font-size: 9px; }
+      .lab-controls { justify-content: flex-start; padding: 11px; }
+      .trace-controls { width: 100%; justify-content: flex-end; }
+      .trace-controls .step-count { margin-right: auto; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 31px; }
+      .followups-heading { padding-bottom: 13px; gap: 14px; }
+      .followups-heading h2 { font-size: 19px; }
+      .followups-heading p { font-size: 9px; }
+      .followup { padding: 20px 0; }
+      .followup h3 { font-size: 16px; line-height: 1.8; }
+      .followup-response { padding: 14px 15px; font-size: 13px; }
+      .comparison th, .comparison td { padding: 8px 6px; font-size: 11px; }
+      .comparison td:first-child { overflow-wrap: anywhere; }
+      .page-footer { font-size: 9px; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+    @media print {
+      @page { margin: 15mm; }
+      body { background: white; font-size: 11px; }
+      .page { padding: 0; max-width: none; }
+      .page-header { padding: 0 0 12px; }
+      .page-header .button, .question-instruction, textarea, .draft-state, .draft-footer, .disclosure-action, .chevron, .answer-summary-description, .followup-answer > summary, .lab-controls, .trace-pane, .noscript, .page-footer { display: none !important; }
+      .question { padding: 20px 0; }
+      h1 { font-size: 29px; margin: 10px 0; }
+      .draft { padding: 15px 18px; margin-bottom: 18px; break-inside: avoid; }
+      .print-draft { display: block; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; margin: 10px 0 0; }
+      .reference-answer { border: 0; margin-top: 20px; overflow: visible; }
+      .answer-summary { padding: 0 0 14px; }
+      .answer-summary h2 { font-size: 19px; }
+      .answer-body { padding: 19px 0 0; }
+      .answer-lead, .answer-section, .references, .followup { break-inside: avoid; }
+      .answer-lead { padding: 13px 17px; }
+      .answer-section + .answer-section { margin-top: 20px; }
+      .answer-section h3 { font-size: 15px; }
+      .answer-list, .answer-section p { font-size: 12px; }
+      .lab-main { grid-template-columns: 1fr; }
+      .loop-pane { padding: 20px 45px; }
+      .node { color: var(--ink) !important; background: white !important; border-color: var(--line) !important; box-shadow: none !important; }
+      .lab-caption { font-size: 10px; }
+      .followups { margin-top: 26px; }
+      .followups-heading p { display: none; }
+      .followup { padding: 17px 0; }
+      .followup h3 { font-size: 14px; }
+      .followup-response { font-size: 12px; margin-top: 10px; padding: 12px 16px; }
+    }
+
+/* Markdown content shares the approved single-question layout. */
+.question-context { margin-top: 19px; font-size: 14px; color: var(--muted); line-height: 1.95; }
+.question-context > :first-child { margin-top: 0; }
+.question-context > :last-child { margin-bottom: 0; }
+h1.long-title { font-size: clamp(27px, 3.3vw, 36px); line-height: 1.65; }
+.prose { min-width: 0; overflow-wrap: anywhere; font-size: 14px; line-height: 1.95; color: #53627a; }
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose h2, .prose h3, .prose h4, .prose h5, .prose h6 { color: var(--ink); font-weight: 600; line-height: 1.7; margin: 25px 0 12px; }
+.prose h2, .prose h3 { font-size: 18px; }
+.prose h4, .prose h5, .prose h6 { font-size: 16px; }
+.prose p { margin: 13px 0; }
+.prose strong { color: #344867; font-weight: 600; }
+.prose ul, .prose ol { padding-left: 24px; margin: 13px 0; }
+.prose li + li { margin-top: 5px; }
+.prose li > p { margin: 5px 0; }
+.prose code { font-family: var(--mono); font-size: .88em; background: #eef2fa; padding: 2px 5px; border-radius: 4px; color: #465d85; }
+.prose pre { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 18px; margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fd; color: #435572; font: 12px/1.75 var(--mono); tab-size: 4; white-space: pre; overflow-wrap: normal; }
+.prose pre code { background: transparent; padding: 0; color: inherit; border-radius: 0; font: inherit; }
+.prose blockquote { padding: 11px 18px; border-left: 3px solid #aabbed; background: #f1f4fd; margin: 17px 0; border-radius: 0 6px 6px 0; }
+.prose blockquote p { margin: 4px 0; }
+.prose .table-wrap { max-width: 100%; overflow-x: auto; margin: 19px 0; border: 1px solid var(--line); border-radius: 7px; }
+.prose table { border-collapse: collapse; width: 100%; min-width: 430px; font-size: 12px; text-align: left; }
+.prose th, .prose td { padding: 11px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { background: #eff3fb; font-weight: 600; color: #455b7f; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose img { max-width: 100%; height: auto; display: block; margin: 19px auto; }
+.prose .diagram { margin: 21px 0; }
+.prose .diagram img { width: 100%; margin: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+.prose details { border: 1px solid var(--line); border-radius: 8px; padding: 13px 17px; margin: 18px 0; }
+.prose details > summary { list-style: disclosure-closed; display: list-item; color: var(--blue); font-size: 12px; }
+.prose details[open] > summary { list-style: disclosure-open; margin-bottom: 15px; }
+.answer-version + .answer-version, .supplementary-section { border-top: 1px solid var(--line); margin-top: 30px; padding-top: 23px; }
+.answer-version h3.answer-author { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
+.supplementary-section > h3 { font-size: 17px; font-weight: 600; margin: 0 0 14px; }
+.question-supplement { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+.missing-response { font-size: 12px; color: var(--muted); }
+.references-prose { font-size: 12px; }
+@media (max-width: 460px) {
+  .question-context, .prose { font-size: 13px; }
+  h1.long-title { font-size: 27px; }
+  .prose h2, .prose h3 { font-size: 16px; }
+  .prose h4, .prose h5, .prose h6 { font-size: 15px; }
+  .prose pre { padding: 13px; font-size: 11px; }
+  .prose details { padding: 12px; }
+  .prose ul, .prose ol { padding-left: 19px; }
+}
+@media print {
+  h1.long-title { font-size: 25px; }
+  .prose { font-size: 11px; }
+  .prose h2, .prose h3 { font-size: 15px; break-after: avoid; }
+  .prose pre { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 8px; line-height: 1.5; }
+  .prose .table-wrap { overflow: visible; }
+  .prose table { min-width: 0; font-size: 9px; table-layout: fixed; }
+  .prose th, .prose td { padding: 6px 8px; overflow-wrap: anywhere; }
+  .prose pre code { overflow-wrap: anywhere; }
+  .prose img { max-height: 225mm; object-fit: contain; }
+  .prose .diagram { break-inside: avoid; }
+  .prose details { overflow: visible; }
+  .followup { break-inside: auto; }
+  .followup h3 { break-after: avoid; }
+}
+
+
+/* Large source images and diagrams remain readable without expanding the page. */
+.media-trigger { display: block; width: 100%; border: 0; background: transparent; padding: 0; text-align: center; cursor: zoom-in; }
+.media-trigger-label { display: block; font-size: 11px; color: var(--blue); margin: 8px 0 14px; }
+.prose .diagram .media-trigger img { max-height: 530px; object-fit: contain; width: 100%; }
+.media-dialog { width: min(1200px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); }
+.media-dialog::backdrop { background: #25355d70; backdrop-filter: blur(3px); }
+.media-dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 15px; border-bottom: 1px solid var(--line); }
+.media-dialog-header h2 { font-size: 14px; font-weight: 500; margin: 0; }
+.media-scroll { max-height: calc(100dvh - 116px); overflow: auto; overscroll-behavior: contain; padding: 20px; background: #fbfcff; }
+.media-scroll img { display: block; max-width: none; width: auto; height: auto; margin: 0 auto; background: white; }
+@media print { .media-dialog, .media-trigger-label { display: none !important; } .media-trigger { cursor: default; } .prose .diagram .media-trigger img { max-height: 210mm; } }
+
+.question-page-location { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.standalone-home { color: var(--muted); font-size: 11px; text-decoration: none; }
+.standalone-home:hover { color: var(--blue); }
+.embedded-question .standalone-home { display: none; }
+@media print { .standalone-home { display: none; } }
+
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-5 2 4 4 0 0 0-1 7 4 4 0 0 0 4 6 3 3 0 0 0 5 1V4a3 3 0 0 0-3 0Zm6 0a3 3 0 0 1 5 2 4 4 0 0 1 1 7 4 4 0 0 1-4 6 3 3 0 0 1-5 1M8 8a3 3 0 0 0 4 3m4-3a3 3 0 0 1-4 3M6 14a3 3 0 0 1 3 3m9-3a3 3 0 0 0-3 3"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="m8 4-6 8 6 8m8-16 6 8-6 8M14 3l-4 18"/></symbol>
+    <symbol id="i-observe" viewBox="0 0 24 24"><path d="M3 5h18v13H3zM7 22h10M12 18v4m-5-12 3 3 7-7"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></symbol>
+  </defs></svg>
+
+  <div class="page">
+    <header class="page-header">
+      <div class="question-page-location"><a class="standalone-home" href="index.html#home">← 学习主页</a><span class="page-id">LLM-0060</span></div>
+      <button type="button" class="button" id="print-page" title="打印题目、我的回答和全部参考答案"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>打印</button>
+    </header>
+    <main>
+      <section class="question" aria-labelledby="question-title">
+        <div class="question-label">题目</div>
+        <h1 id="question-title" class="long-title">大模型机制可解释性演进（特征叠加与探针选择性、TopK / JumpReLU 稀疏自编码器及跨层转码器 CLT 因果归因图）是如何突破多义神经元纠缠、L1 激活收缩与黑盒行为伪装瓶颈的？</h1>
+        <div class="question-meta"><span>大模型基础与原理</span><span class="meta-dot" aria-hidden="true"></span><span>困难</span><span class="meta-dot" aria-hidden="true"></span><span>工程师</span></div>
+<div class="question-context prose"><p>在前沿大模型研发与安全对齐审计中，仅看“输入-输出”的行为评测与外显思维链监控面临三大底层盲区：一是网络神经元普遍呈现<strong>一词多义（Polysemanticity）</strong>——单个 MLP 神经元同时对代码语法、特定语种与学术引用响应，而高准确率的残差流探针（Probe）往往混杂了分类器自身的记忆容量且无法证明因果使用；二是用传统 $L_1$ 稀疏自编码器（SAE）解纠缠叠加特征时，会遭遇严重的<strong>非零激活收缩（Shrinkage）、高达 $65% \sim 90%$ 的死特征（Dead Latents）与层级特征吸收（Feature Absorption）</strong>，甚至在概念检测与干预引导基准（如 <code>AxBench</code>）上输给简单基线；三是在追踪多跳推理电路时，备份头（Backup Heads）会导致单向消融漏判，而逐层 MLP 非线性使端到端路径拆解指数级爆炸。围绕从 <strong>特征叠加与受控探针 $\to$ <code>TopK</code> / <code>JumpReLU</code> 稀疏字典演进与务实边界 $\to$ 跨层转码器（<code>CLT</code>）局部替代模型与因果归因图</strong> 的演进脉络，请深入回答以下三个递进问题：</p>
+<ol>
+<li><strong>为什么神经网络会将远超空间维度的概念压缩为非正交“叠加态（Superposition）”，为什么脱离非线性激活叠加就会失效？当某层线性或 MLP 探针拿到 $&gt;95%$ 准确率时，如何用控制任务选择性（Selectivity）与因果修补把结论做实？</strong> 请推导 $3$ 个稀疏二值特征以 $120^\circ$ 压入 $\mathbb{R}^2$ 玩具模型时的精确期望平方重建损失 $\mathbb{E}[L_{\text{sup}}] = 1.5p^2 + 1.5p^3$ 及相对正交丢弃策略的相变临界密度 $p_{\text{crit}}$，结合 Hewitt &amp; Liang（2019）词类随机映射控制任务解释为何高准确率不等于高选择性，并剖析激活修补中 <code>Denoising</code>（充分性）与 <code>Noising</code>（必要性）在存在非线性备份通路时的不对称性与路径非可加性。</li>
+<li><strong>稀疏自编码器（SAE）从 <code>ReLU + L1</code> 演进到 <code>TopK + AuxK</code> 与 <code>JumpReLU + KDE-STE</code> 分别消除了哪些优化病态？为什么 2025 年以来 <code>AxBench</code>、<code>SAEBench</code> 与 Google DeepMind 实证研究主张在下游任务上重新审视 SAE 的适用边界？</strong> 请对比 $L_1$ 惩罚下的解码列范数约束与系统性收缩偏差，结合 <code>openai/sparse_autoencoder</code> 源码解析转置绑定初始化、单位范数流形切空间梯度投影及死特征拟合残差 <code>AuxK</code> 机制，推导 <code>JumpReLU</code> 针对阈值 $\theta$ 的核密度直通估计伪导数（Pseudo-Derivative），并阐明特征分裂、层级吸收与有标签/无标签场景的方法选型准则。</li>
+<li><strong>跨层转码器（Cross-Layer Transcoder, <code>CLT</code>）与局部替代模型（Local Replacement Model）是如何在单个提示词上自动构建线性精确因果归因图（Attribution Graph）的？其误差节点（Error Nodes）、替代分数与审计局限是什么？</strong> 请结合 Anthropic <em>Circuit Tracing</em> 与 <code>safety-research/circuit-tracer</code> 源码，解析 <code>CLT</code>“单层读入、跨后续全层写出”折叠多层放大链的机制、冻结注意力权重与归一化分母（Stop-Gradient）构造虚拟边权 $A_{s \to t} = a_s w_{s \to t}$ 的反向雅可比收缩流程、幂迭代节点影响力剪枝以及 <code>Replacement Score</code> 与 <code>Completeness Score</code> 的严格定义及固有盲区。</li>
+</ol>
+<p>本题由公开面试题/系统设计整理扩展改编，不是已核实的企业真题；不采信脱离具体条件的性能收益承诺。</p>
+</div>
+        <p class="question-instruction">先试着回答，再展开下方的参考答案。</p>
+      </section>
+      <section class="draft" aria-labelledby="draft-title">
+        <div class="draft-header"><h2 id="draft-title"><label for="my-answer">我的回答</label></h2><span class="draft-state" id="draft-state" role="status" aria-live="polite">尚未记录</span></div>
+        <textarea id="my-answer" aria-describedby="draft-hint" placeholder="写下你的回答，或先口述，再记录要点……" spellcheck="false"></textarea>
+        <div class="draft-footer"><p id="draft-hint">仅保存在当前浏览器，刷新后保留。</p><span id="word-count">0 字</span></div>
+        <p class="print-draft" id="print-draft"></p>
+      </section>
+      <noscript><p class="noscript">参考答案和追答可以直接展开。启用 JavaScript 后可自动保存回答和打印全部答案。</p></noscript>
+      <details class="reference-answer" id="reference-answer">
+        <summary class="answer-summary">
+          <span class="answer-badge" aria-hidden="true">答</span>
+          <div><h2>参考答案</h2><p class="answer-summary-description">先独立思考，再点开对照。</p></div>
+          <span class="disclosure-action"><span id="answer-toggle-label">展开答案</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+        </summary>
+        <div class="answer-body">
+<section class="answer-version"><p class="answer-source"><span class="source-badge">AI 参考答案</span><span>gemini-4-carbon</span><span>2026-12-31</span></p><div class="prose"><p><strong>大模型机制可解释性突破“多义神经元纠缠、字典收缩失真与多跳电路黑盒”的核心路线，是从相关性读取走向受控稀疏分解与局部线性化因果干预：（1）在表示几何与探针验证层，网络利用真实世界概念的高度稀疏性，将 $n &gt; m$ 个特征映射为 $\mathbb{R}^m$ 中近似正交的方向，并依靠解码侧 <code>ReLU</code> 截断单特征激活时的负向内积串扰（如 $3$ 特征压入 $2$ 维在激活率 $p &lt; 0.457$ 时严格优于正交丢弃，去掉 <code>ReLU</code> 则因串扰常驻立即劣化）；针对探针高准确率幻觉，必须引入词型级随机标签控制任务度量选择性（$\text{Selectivity} = \text{Acc}<em>{\text{task}} - \text{Acc}</em>{\text{control}}$）过滤探针自身记忆，并配合双向激活修补（<code>Denoising</code> 测充分性、<code>Noising</code> 测必要性）及电路完整性检验揪出静默备份回路；（2）在稀疏字典架构与边界层，针对经典 $L_1$ SAE 将非零系数向零压缩 $\lambda/2$ 的收缩偏差，<code>OpenAI TopK SAE</code> 直接硬截断保留前 $k$ 大激活消除 $L_1$ 项，配合解码列流形切空间梯度正交投影与让死特征拟合并行残差的 <code>AuxK</code> 辅助损失将千万级字典死特征率从 $90%$ 压至 $7%$；<code>DeepMind JumpReLU SAE</code> 引入逐特征门限 $\theta_i$ 与直接 $L_0$ 惩罚，在以 <code>bandwidth</code> $\varepsilon$ 为窗口的矩形核直通估计器（KDE-STE）下令 $\frac{\text{đ}}{\text{đ}\theta}\operatorname{JumpReLU}<em>\theta(z) = -\frac{\theta}{\varepsilon}\operatorname{rect}(\frac{z-\theta}{\varepsilon})$ 与 $\frac{\text{đ}}{\text{đ}\theta}H(z-\theta) = -\frac{1}{\varepsilon}\operatorname{rect}(\frac{z-\theta}{\varepsilon})$ 实现无收缩自适应稀疏度；同时 <code>AxBench</code> 与 <code>SAEBench</code> 证实受特征吸收与种子敏感性制约，在已知概念检测与引导上均值差（DiffMean）、线性探针与提示词普遍优于 SAE，SAE 的真正不可替代性在于无标签未知假设探索与伪相关审计；（3）在自动化电路追踪层，Anthropic <code>Cross-Layer Transcoder (CLT)</code> 从第 $\ell$ 层残差流读入并直接向第 $\ell \dots L-1$ 所有后续层 MLP 输出写入以折叠跨层中继链，针对单条输入冻结全部 Attention 模式与 RMSNorm/LayerNorm 缩放因子（Stop-Gradient）并补入逐层逐位置未解释残差 <code>Error Nodes</code> 使前向与原模型严格恒等，从而在局部线性残差网络上通过反向传播精确算出直接边权 $A</em>{s \to t} = a_s w_{s \to t}$，经归一化幂迭代剪枝后回原模型做钳制干预闭环。</strong></p>
+<p>在展开数学推导与源码核验前，建议结合题库内已有题目串联完整知识图谱：关于标准因果自注意力机制与 QK/OV 子空间基础，请参阅 <a href="llm-0010-causal-attention-architecture.html">llm-0010</a>；关于残差流拓扑演进（如流形约束超连接 mHC）与条件记忆查表，请参阅 <a href="llm-0046-engram-conditional-memory-mhc.html">llm-0046</a>；关于隐空间连续推理与循环深度模型中的思维链可监控性（CoT Monitorability）与早期探针拦截，请参阅 <a href="llm-0059-latent-reasoning-coconut-looped-mor.html">llm-0059</a>；关于奖励黑客（Reward Hacking）与外部对齐防线，请参阅 <a href="llm-0057-reward-modeling-overoptimization-odin-warm-genrm.html">llm-0057</a> 与 <a href="agent-0074-indirect-prompt-injection-spotlighting-secalign-camel.html">agent-0074</a>。</p>
+<hr />
+<h3 id="1-特征叠加相变控制任务选择性与双向因果修补">1. 特征叠加相变、控制任务选择性与双向因果修补</h3>
+<h4 id="11-线性表示假说与-elhage-玩具模型的叠加相变推导">1.1 线性表示假说与 Elhage 玩具模型的叠加相变推导</h4>
+<p>为什么不能直接把单个 MLP 神经元当作语义概念单元？在机械可解释性的**线性表示假说（Linear Representation Hypothesis）**下，概念对应激活空间 $\mathbb{R}^m$ 中的方向（单位向量 $\mathbf{d}_i$），而非坐标轴对齐的单个神经元（注：Engels et al., <code>arXiv:2405.14860</code> 亦证实存在如星期/月份模运算构成的不可约二维环形特征流形，故线性方向是高收益工作假设而非普适定理）。当真实世界中存在 $n \gg m$ 个稀疏概念时，Elhage et al.（<em>Toy Models of Superposition</em>, 2022）用自编码玩具模型 $\mathbf{h} = W \mathbf{x},; \mathbf{x}' = \operatorname{ReLU}(W^\top W \mathbf{x} + \mathbf{b})$ 揭示了网络如何利用高维准正交性“借空间”：</p>
+<p>以经典的 <strong>$n=3$ 个特征挤入 $m=2$ 维平面</strong>（偏置 $\mathbf{b}=\mathbf{0}$，重要性相等，每个特征独立以概率 $p$ 取 $1$、概率 $1-p$ 取 $0$）进行精确推导：将三个单位编码列排成两两夹角 $120^\circ$ 的奔驰标构型 $\mathbf{w}_1=(1,0),; \mathbf{w}_2=(-\tfrac{1}{2}, \tfrac{\sqrt{3}}{2}),; \mathbf{w}_3=(-\tfrac{1}{2}, -\tfrac{\sqrt{3}}{2})$，任意异构特征间的内积干扰均为 $\langle \mathbf{w}_i, \mathbf{w}_j \rangle = -0.5$：</p>
+<ul>
+<li><strong>仅 $1$ 个特征激活</strong>（概率 $\binom{3}{1}p(1-p)^2 = 3p(1-p)^2$）：如 $\mathbf{x}=(1,0,0)$，线性投影 $W^\top W \mathbf{x} = (1, -0.5, -0.5)$，负向串扰被输出端 <strong><code>ReLU</code> 精确截断为 $0$</strong>，还原 $(1,0,0)$ 平方误差为 <strong>$0$</strong>！（若去掉 <code>ReLU</code>，未激活的两个通道平白产生 $(-0.5)^2 + (-0.5)^2 = 0.5$ 的常驻干扰误差）；</li>
+<li><strong>$2$ 个特征同时激活</strong>（概率 $3p^2(1-p)$）：如 $\mathbf{x}=(1,1,0)$，$W^\top W \mathbf{x} = (0.5, 0.5, -1)$，经 <code>ReLU</code> 得 $(0.5, 0.5, 0)$，平方误差为 $0.5^2 + 0.5^2 = \mathbf{0.5}$；</li>
+<li><strong>$3$ 个特征全部激活</strong>（概率 $p^3$）：三向量相加对称抵消 $\mathbf{h}=(0,0)$，还原 $(0,0,0)$，平方误差为 $\mathbf{3}$。</li>
+</ul>
+<p>汇总期望平方损失并与“正交保留前 $2$ 个特征、彻底放弃第 $3$ 个特征”（期望损失 $\mathbb{E}[L_{\text{drop1}}] = p$）对比：
+$$\mathbb{E}[L_{\text{sup}}] = 3p^2(1-p)\cdot 0.5 + p^3 \cdot 3 = 1.5p^2 + 1.5p^3 \quad \stackrel{&lt; p}{\Longleftrightarrow} \quad 1.5p^2 + 1.5p - 1 &lt; 0 \implies p &lt; p_{\text{crit}} = \frac{-1.5 + \sqrt{8.25}}{3} \approx \mathbf{0.4574}$$
+当特征稀疏（如 $p=0.1$）时，叠加损失仅 <strong>$0.0165$</strong>，比正交丢弃（$0.1000$）低 $6$ 倍以上；一旦特征变稠密（如 $p=0.5 &gt; 0.4574$），共现碰撞爆炸使叠加损失升至 $0.5625 &gt; 0.5$，网络便相变退回只学主成分的正交表征；若去掉 <code>ReLU</code>，$p=0.1$ 时线性重建损失飙升至 $0.1650 &gt; 0.1$，叠加优势荡然无存！</p>
+<h4 id="12-探针高准确率陷阱selectivity-控制任务与-denoising--noising-不对称性">1.2 探针高准确率陷阱、Selectivity 控制任务与 Denoising / Noising 不对称性</h4>
+<p>即便某属性在残差流上可被探针高精度读出，面试中也绝不能直接得出“模型内部掌握并使用了该特征”的结论，须跨越两道检验门：</p>
+<ol>
+<li><strong>探针记忆容量与控制任务选择性（Hewitt &amp; Liang, <code>arXiv:1909.03368</code>）</strong>：高表达力探针（如非线性 MLP）本身就是强学习器，完全可以死记词表映射而非读取句法几何结构。为此构造<strong>控制任务（Control Task）</strong>——为词表每个词型（Word Type）独立随机指定固定伪标签（抹除真实语法规律，仅能靠死记词型学会），定义<strong>选择性</strong>：
+$$\operatorname{Selectivity} = \operatorname{Acc}<em>{\text{linguistic}} - \operatorname{Acc}</em>{\text{control}}$$
+在 ELMo 第 1 层词性标注实测中，线性探针与单隐层 MLP 的任务准确率几乎并列（$97.2%$ vs $97.3%$），但控制任务上线性探针仅 $71.2%$（<strong>选择性 $26.0\text{ pp}$</strong>），MLP 却高达 $92.8%$（<strong>选择性仅 $4.5\text{ pp}$</strong>，且普通 Dropout 无法提升其选择性）！此外，在大模型安全探测中还须核对<strong>随机方向基线</strong>（例如 Anthropic Sleeper Agent 对比探针 AUROC 达 $99.3%$，但 $1000$ 个随机方向中最优者亦达 $95.3%$）。</li>
+<li><strong>从相关到因果：双向激活修补与备份回路（Backup Circuits）</strong>：探针只证“可读”，证“在用”必须做干预修补（Activation Patching）。设干净运行输出指标（如目标 logit 差）为 $y_{\text{clean}}$，破坏运行为 $y_{\text{corrupt}}$：
+<ul>
+<li><strong>Denoising（向破坏运行换入单个干净组件）</strong>：测恢复比例 $\frac{y_{\text{patched}} - y_{\text{corrupt}}}{y_{\text{clean}} - y_{\text{corrupt}}}$，回答<strong>充分性</strong>（该组件是否足以救回行为）；</li>
+<li><strong>Noising（向干净运行换入破坏值/均值消融）</strong>：测跌落比例 $\frac{y_{\text{clean}} - y_{\text{noised}}}{y_{\text{clean}} - y_{\text{corrupt}}}$，回答<strong>必要性</strong>（没有它行不行）。
+当网络存在如 GPT-2 IOI 电路中的 <strong>Backup Name Mover Heads</strong>（Wang et al., <code>arXiv:2211.00593</code>）等冗余非线性通路时，两者会产生剧烈背离：考虑极简三节点电路 $A=2s,; B=1.5A,; C=\operatorname{ReLU}(A - 0.5B),; y=B+C$（干净 $s=1 \Rightarrow A=2, B=3, C=0.5, y=3.5$；破坏 $s=0 \Rightarrow y=0$）。对主力节点 $B$ 做 <code>Denoising</code> 可恢复 $3.0 / 3.5 = \mathbf{85.7%}$，但做 <code>Noising</code> 置 $B=0$ 时，原本被 $B$ 抑制的备份节点 $C$ 跳升至 $\operatorname{ReLU}(2-0)=2.0$，使 $y$ 仅下跌 $1.5 / 3.5 = \mathbf{42.9%}$！同时两条路径修补效应之和为 $85.7% + 57.1% = \mathbf{142.9% &gt; 100%}$（非线性电路路径效应不可加）。因此验证电路除忠实度（Faithfulness）外，必须检验<strong>完整性（Completeness）</strong>——从假定电路与完整模型中同时敲除任意子集 $K$（如敲除 ${B}$），两者剩余响应必须一致，否则便漏掉了静默备份组件 $C$。</li>
+</ul>
+</li>
+</ol>
+<hr />
+<h3 id="2-稀疏自编码器演进l1-vs-topk-vs-jumprelu与-20252026-务实边界">2. 稀疏自编码器演进（L1 vs TopK vs JumpReLU）与 2025–2026 务实边界</h3>
+<h4 id="21-l1-激活收缩openai-topk--auxk-流形约束与-jumprelu-kde-ste-伪导数">2.1 L1 激活收缩、OpenAI TopK + AuxK 流形约束与 JumpReLU KDE-STE 伪导数</h4>
+<p>为把叠加在残差流 $\mathbf{x} \in \mathbb{R}^d$ 中的概念解耦为过完备单义字典（$F \gg d$，如 $16\text{M} \sim 34\text{M}$），稀疏自编码器（SAE）经历了三代关键迭代：</p>
+<ol>
+<li><strong><code>ReLU + L1</code> 的范数作弊防御与系统性收缩（Shrinkage）</strong>：Anthropic <em>Scaling Monosemanticity</em> 采用目标 $\mathcal{L} = |\mathbf{x} - \hat{\mathbf{x}}|<em>2^2 + \lambda \sum</em>{i=1}^F f_i(\mathbf{x}) |\mathbf{W}_{\text{dec}}^{(i)}|<em>2$（必须在 $L_1$ 项乘上解码列范数 $|\mathbf{W}</em>{\text{dec}}^{(i)}|_2$ 或强制列单位归一化，否则优化器会把激活 $f_i$ 缩小 $100$ 倍、解码列放大 $100$ 倍白嫖零稀疏惩罚）。然而 $L_1$ 惩罚同时压缩了已激活特征的幅值：对 $\mathbf{x}=(1,1)$（模长 $\sqrt{2}$）与对角单位字典向量 $\mathbf{d}_3=(1,1)/\sqrt{2}$，最小化 $(\sqrt{2}-a)^2 + \lambda a$ 得最优非负解 $a^* = \max(0, \sqrt{2} - \lambda/2)$。当 $\lambda=1$ 时，$a^*$ 从真实投影 $1.414$ 收缩至 <strong>$0.914$</strong>，引入 $0.25$ 的平方重建误差（解释方差比 $\text{FVE} = 1 - 0.25/2 = 87.5%$）；当 $\lambda \ge 2\sqrt{2} \approx 2.828$ 时更退化为全零死解。</li>
+<li><strong><code>TopK + AuxK</code> 消除收缩与复活死特征（核实自 <code>openai/sparse_autoencoder</code> <code>train.py</code>，Commit <code>4965b941</code>）</strong>：Gao et al.（<code>arXiv:2406.04093</code>）用硬截断激活 $\mathbf{f}(\mathbf{x}) = \operatorname{ReLU}(\operatorname{TopK}(\mathbf{W}<em>{\text{enc}}(\mathbf{x} - \mathbf{b}</em>{\text{pre}}) + \mathbf{b}_{\text{lat}}))$ 彻底移除 $L_1$ 惩罚，使上例 $k=1$ 时直接取无偏投影 $a^* = \sqrt{2}$。为防止千万级字典出现高达 $90%$ 的死特征，源码实现了三项工程闭环：
+<ul>
+<li><strong>转置绑定初始化（Tied Init）</strong>：初始化时令 <code>decoder.weight.data = encoder.weight.data.T.clone()</code> 并做列单位范数归一化，训练期允许二者各自独立演化；</li>
+<li><strong>单位球面切空间梯度投影</strong>：每次反向传播后不仅重归一化解码列，还通过 <code>unit_norm_decoder_grad_adjustment_</code> 剔除平行于字典列的分量 $\mathbf{g}_{\text{tan}}^{(i)} = \mathbf{g}^{(i)} - \langle \mathbf{d}_i, \mathbf{g}^{(i)} \rangle \mathbf{d}_i$，保证 Adam 动量严格沿单位球面切空间更新；</li>
+<li><strong><code>AuxK</code> 残差复活损失</strong>：用 <code>stats_last_nonzero &gt; dead_steps_threshold</code>（如连续 $10^7$ 词元未激活）标记死特征掩码，从死特征池中额外选出前 $k_{\text{aux}}=256$ 个最大预激活重构主分支未解释残差（源码第 759 行目标为 <code>x - recons.detach() + pre_bias.detach()</code>，加回 <code>pre_bias</code> 恰好抵消 <code>decode_sparse</code> 末尾默认加上的 <code>+ self.pre_bias</code>，使死特征精准拟合纯残差 $\mathbf{x} - \hat{\mathbf{x}}$，乘系数 $\alpha = 1/32$），在 GPT-4 $16\text{M}$ SAE 上将死特征率压至 <strong>$7%$</strong>。</li>
+</ul>
+</li>
+<li><strong><code>JumpReLU + L0</code> 与核密度直通估计器（Rajamanoharan et al., <code>arXiv:2407.14435</code>；核实自 <code>circuit_tracer</code> <code>activation_functions.py</code>）</strong>：TopK 强迫每个词元激活固定 $k$ 个特征（标点符号与复杂实体被迫用相同预算），而 JumpReLU 为每个特征学习独立门限 $\theta_i &gt; 0$，前向计算 $\operatorname{JumpReLU}<em>\theta(z) = z \cdot H(z - \theta)$ 并直接惩罚 $L_0$ 范数 $\lambda \sum_i H(z_i - \theta_i)$。由于阶跃函数 $H(\cdot)$ 对阈值 $\theta$ 处处导数为零（跳变点为狄拉克 $\delta$），采用带宽为 $\varepsilon$ 的矩形核 $\operatorname{rect}(u) = \mathbb{I}(|u| &lt; \tfrac{1}{2})$ 定义 <strong>KDE 伪导数（Pseudo-Derivative）</strong>：
+$$\frac{\text{đ}}{\text{đ}\theta}\operatorname{JumpReLU}</em>\theta(z) = -\frac{\theta}{\varepsilon}\operatorname{rect}!\left(\frac{z - \theta}{\varepsilon}\right), \qquad \frac{\text{đ}}{\text{đ}\theta}H(z - \theta) = -\frac{1}{\varepsilon}\operatorname{rect}!\left(\frac{z - \theta}{\varepsilon}\right)$$
+（注：对输入 $z$ 仅保留活跃区精确梯度 $\mathbb{I}(z &gt; \theta)$，不加 STE）。当预激活 $z$ 落在阈值邻域 $(\theta - \varepsilon/2, \theta + \varepsilon/2)$ 内时，$L_0$ 梯度推动 $\theta$ 上升以增强稀疏性，而有益于降损的特征获得负向 <code>grad_output</code> 推动 $\theta$ 下降保留激活，在 Gemma Scope 全系列模型上刷新了稀疏-重建帕累托前沿。</li>
+</ol>
+<h4 id="22-特征分裂层级吸收与下游基线大考axbench--saebench">2.2 特征分裂、层级吸收与下游基线大考（AxBench / SAEBench）</h4>
+<p>即便解决了收缩与死特征，稀疏字典学习在结构与实用层面仍存在三大硬边界：</p>
+<ul>
+<li><strong>特征分裂（Splitting）、层级吸收（Absorption）与种子不稳定性</strong>：随字典扩容，粗粒度概念会分裂为细粒度子特征（如 <code>San Francisco</code> 从 $1 \to 2 \to 11$ 个）；更棘手的是 Chanin et al.（<em>A is for Absorption</em>, <code>arXiv:2409.14507</code>）揭示的<strong>特征吸收</strong>——当概念呈层级蕴含（如“以字母 A 开头”为父特征、“单词 Apple”为子特征）时，为省去同时激活父子两个特征的稀疏惩罚，子特征解码向量会顺带吞并父特征方向，同时父特征编码器在 <code>Apple</code> 上习得负向抑制而不激活，导致表面单义的特征在召回上出现系统性漏报，且单纯调字典宽度或稀疏度无法根除；此外 Paulo &amp; Belrose（<code>arXiv:2501.16615</code>）发现在 Llama-3-8B 上仅更换随机种子，两个 $131\text{K}$ SAE 仅有约 <strong>$30%$</strong> 特征重合（TopK 比 L1 对种子更敏感）；</li>
+<li><strong>为什么有监督下游任务首选探针与均值差，而非 SAE？</strong> 2025 年多项独立基准打破了“SAE 通吃一切控制与检测任务”的迷思：斯坦福 <strong>AxBench</strong>（Wu et al., <code>arXiv:2501.17148</code>）在 Gemma-2-2B/9B 上系统评测发现，<strong>概念引导（Steering）上提示词与微调/ReFT-r1 最强，概念检测上均值差（DiffMean）与线性探针最强，SAE 在两项上均缺乏竞争力</strong>；Google DeepMind 团队（2025-03）亦报告在 Gemma-2-9B-IT 有害意图分布外检测中，残差流线性探针 OOD AUROC 达 $0.999$，远超 SAE 探针，并据此转向务实路线；<strong>SAEBench</strong>（<code>arXiv:2503.09532</code>）进一步指出无监督代理指标（如 FVE/$L_0$）提升并不单调转化为去学习或解耦表现，此外自动特征打分还需警惕随机初始化模型基线（Heap et al., <code>arXiv:2501.17727</code>）与多特征同名标签碰撞（McCann, <code>arXiv:2605.12874</code>）。<strong>工程选型铁律</strong>：<strong>已知目标概念且有正负样本时，优先用线性探针或均值差（DiffMean）；仅在“事先不知道要找什么概念”的无标签探索（如发现微调诱发的隐藏 Toxic Persona、排查训练集伪相关与奖励模型偏见）时，SAE 才具备不可替代的假设生成价值</strong>。</li>
+</ul>
+<hr />
+<h3 id="3-跨层转码器clt局部替代模型与因果归因图circuit-tracing">3. 跨层转码器（CLT）、局部替代模型与因果归因图（Circuit Tracing）</h3>
+<h4 id="31-从单层-sae-到跨层转码器clt与局部线性化替代模型">3.1 从单层 SAE 到跨层转码器（CLT）与局部线性化替代模型</h4>
+<p>标准 SAE 只在单层内做“输入=输出”自编码，无法解释特征如何跨层做非线性计算。Anthropic <em>Circuit Tracing</em>（Ameisen et al., 2025；开源实现核实自 <code>safety-research/circuit-tracer</code>，Commit <code>b6673675</code>）构建了端到端计算图提取流水线：</p>
+<ol>
+<li><strong>跨层转码器（Cross-Layer Transcoder, <code>CLT</code>）折叠跨层放大链</strong>：不同于逐层拟合单个 MLP 的普通 Transcoder，<code>CLT</code> 的第 $\ell$ 层特征从该层残差流（<code>hook_resid_mid</code>）读入激活 $\mathbf{a}^{(\ell)} = \operatorname{JumpReLU}(\mathbf{W}<em>{\text{enc}}^{(\ell)} \mathbf{h}^{(\ell)} + \mathbf{b}</em>{\text{enc}}^{(\ell)})$，并拥有一组解码矩阵同时向<strong>第 $\ell$ 层及之后所有层 $\ell' \in {\ell, \dots, L-1}$ 的 MLP 输出端（<code>hook_mlp_out</code>）直接写入</strong>：
+$$\hat{\mathbf{y}}<em>{\text{MLP}}^{(\ell')} = \mathbf{b}</em>{\text{dec}}^{(\ell')} + \sum_{\ell=0}^{\ell'} \mathbf{W}_{\text{dec}}^{(\ell \to \ell')} \mathbf{a}^{(\ell)}$$
+这使单个特征能直接横跨多层残差流，将原本分散在十几层 MLP 里的特征中继放大链折叠为单跳节点，大幅缩短归因路径；</li>
+<li><strong>单提示词局部替代模型（Local Replacement Model）与 <code>Error Nodes</code></strong>：由于 <code>CLT</code> 仅近似原模型（如在 18 层模型上直接替换全部 MLP 后仅约 $50%$ 提示词的 top-1 预测词元保持不变），针对待分析的特定提示词，源码在 <code>TransformerLensReplacementModel._configure_gradient_flow</code> 中执行两步精密手术：
+<ul>
+<li><strong>逐位置补齐未解释残差（Error Vectors）</strong>：在前向传播中记录原模型真实 MLP 输出与 CLT 重建之差 $\boldsymbol{\varepsilon}<em>{\ell, p} = \mathbf{y}</em>{\text{MLP}}^{(\ell, p)} - \hat{\mathbf{y}}_{\text{MLP}}^{(\ell, p)}$ 作为偏置型输入节点（<code>error_nodes</code>，共 $L \times S$ 个），使局部替代模型在该提示词上的前向激活与输出 logits <strong>与原模型 $100%$ 逐位恒等</strong>；</li>
+<li><strong>选择性冻结梯度流（Stop-Gradient Linearization）</strong>：对每一层的注意力权重矩阵 <code>attn.hook_pattern</code> 以及所有归一化层分母 <code>ln1.hook_scale</code> / <code>ln2.hook_scale</code> / <code>ln_final.hook_scale</code> 挂载 <code>acts.detach()</code> 钩子！冻结后，任意源节点（活跃特征 $s$、误差节点或词元嵌入）写出向量到下游目标特征 $t$ 预激活或目标 logit 之间经过的所有残差连接与 Attention OV 路径<strong>完全变成严格线性映射</strong>！</li>
+</ul>
+</li>
+</ol>
+<h4 id="32-虚拟权重直接效应幂迭代影响力剪枝与完整度评分">3.2 虚拟权重直接效应、幂迭代影响力剪枝与完整度评分</h4>
+<p>在局部线性化替代模型上，源节点 $s$（激活值 $a_s$，解码写出向量 $\mathbf{d}<em>s$）对目标节点 $t$（编码读入向量 $\mathbf{e}<em>t$）的直接边权定义为：
+$$A</em>{s \to t} := a_s , w</em>{s \to t}, \qquad w_{s \to t} = \frac{\partial z_t}{\partial a_s}\Big|_{\text{frozen pattern &amp; norm scale}}$$
+<code>AttributionContext</code> 预先缓存带激活缩放的写出向量 $a_s \mathbf{d}_s$，对选定目标节点分批注入编码方向梯度做反向传播，一次 <code>einsum</code> 内积即可精确算出整行直接效应邻接矩阵 $\mathbf{A}$（行表示目标节点，列表示源节点，按 <code>[active_features, error_nodes, embed_nodes, logit_nodes]</code> 排列）。随后 <code>graph.py</code> 执行三步定量分析与闭环：</p>
+<ul>
+<li><strong>行归一化幂迭代影响力与孤立点级联剪枝（<code>prune_graph</code>）</strong>：将邻接矩阵取绝对值并按目标行归一化为 $\tilde{\mathbf{A}}<em>{t, s} = \frac{|A</em>{t,s}|}{\max(\sum_{s'} |A_{t,s'}|, 10^{-10})}$，给定目标词元概率权重向量 $\mathbf{w}<em>{\text{logit}}$，通过幂级数迭代 $\mathbf{u} = \mathbf{w}</em>{\text{logit}}(\tilde{\mathbf{A}} + \tilde{\mathbf{A}}^2 + \dots)$ 汇总所有多跳间接路径的节点影响力，保留累积占 <code>node_threshold=0.80</code> 的节点与 <code>edge_threshold=0.98</code> 的边，并循环剔除失去入边或出边的悬空特征节点；</li>
+<li><strong><code>Replacement Score</code> 与 <code>Completeness Score</code>（<code>compute_graph_scores</code>）</strong>：为量化“究竟多少推理流经可解释特征而非黑盒误差节点”，定义总词元节点影响力 $I_{\text{tok}} = \sum_{i \in \text{tokens}} u_i$ 与总误差节点影响力 $I_{\text{err}} = \sum_{j \in \text{errors}} u_j$，则严格端到端<strong>替代分数</strong>与节点加权<strong>完整度分数</strong>分别为：
+$$\operatorname{ReplacementScore} = \frac{I_{\text{tok}}}{I_{\text{tok}} + I_{\text{err}}}, \qquad \operatorname{CompletenessScore} = \frac{\sum_{i} \big(1 - \sum_{j \in \text{errors}} \tilde{\mathbf{A}}<em>{i,j}\big)(u_i + w</em>{\text{logit}, i})}{\sum_i (u_i + w_{\text{logit}, i})}$$</li>
+<li><strong>原模型干预验证与四大局限</strong>：例如在 <code>&quot;Fact: the capital of the state containing Dallas is&quot;</code> 上，归因图清晰分离出 <code>Dallas -&gt; Texas -&gt; say Austin</code> 的多跳组合通路与绕过州名的直连捷径，且在原模型中负向钳制 <code>Texas</code> 特征会精准压制 <code>Austin</code> 并通过人为注入 <code>California</code> 特征将输出改写为 <code>Sacramento</code>！但面试必须坦诚指出原作者列明的硬局限：① 冻结 <code>hook_pattern</code> 跳过了“注意力为何看该位置”的 QK 路由形成机制（需额外补充双线性 QK 归因）；② 在混淆越狱等困难样本上 <code>Error Nodes</code> 会吞没关键计算（Anthropic 自报归因图仅在约 $1/4$ 尝试提示词上给出令人满意的解释）；③ 图仅针对单条提示词局部成立，且最终因果结论必须回到<strong>原模型</strong>做抑制/引导干预复核。</li>
+</ul>
+<div class="table-wrap" role="region" aria-label="表格" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:left">方法范式</th>
+<th style="text-align:left">代表工作与核心算子</th>
+<th style="text-align:left">稀疏/归因机制</th>
+<th style="text-align:left">核心优势</th>
+<th style="text-align:left">结构性局限与适用边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>受控线性探针 / 均值差</strong></td>
+<td style="text-align:left">Hewitt &amp; Liang 控制任务、<code>DiffMean</code></td>
+<td style="text-align:left">冻结激活拟合 $w^\top h$ 或正负样本均值差</td>
+<td style="text-align:left">有标签检测与 OOD 泛化极强（<code>AxBench</code> 最优）</td>
+<td style="text-align:left">需先验正负样本标签；仅证线性可读，需干预证因果</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>传统 <code>ReLU + L1</code> SAE</strong></td>
+<td style="text-align:left">Anthropic <em>Scaling Monosemanticity</em></td>
+<td style="text-align:left">$|\mathbf{x}-\hat{\mathbf{x}}|_2^2 + \lambda \sum_i f_i |\mathbf{d}_i|_2$</td>
+<td style="text-align:left">无监督提取数百万单义概念方向</td>
+<td style="text-align:left">存在 $\lambda/2$ 激活收缩；大字典死特征率高达 $35% \sim 65%$</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>TopK + AuxK</code> SAE</strong></td>
+<td style="text-align:left">OpenAI $16\text{M}$ SAE (<code>train.py</code>)</td>
+<td style="text-align:left">硬保留 Top-$k$ + 切空间梯度 + 死特征拟残差</td>
+<td style="text-align:left"><strong>零激活收缩</strong>，死特征压至 $7%$</td>
+<td style="text-align:left">每词元固定激活 $k$ 个特征；跨随机种子特征重合度低</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>JumpReLU + STE</code> SAE</strong></td>
+<td style="text-align:left">DeepMind <em>Gemma Scope</em> (<code>arXiv:2407.14435</code>)</td>
+<td style="text-align:left">逐特征阈值 $\theta_i$ + $L_0$ 矩形核伪导数</td>
+<td style="text-align:left">无收缩且支持词元间自适应稀疏度</td>
+<td style="text-align:left">仍受层级特征吸收制约；已知概念引导弱于提示词/微调</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong><code>CLT</code> 局部归因图</strong></td>
+<td style="text-align:left">Anthropic <em>Circuit Tracing</em> (<code>circuit-tracer</code>)</td>
+<td style="text-align:left">跨层 MLP 写出 + 冻结 Attn/Norm + <code>Error Nodes</code></td>
+<td style="text-align:left">自动构建单提示多跳因果图（分离推理与捷径）</td>
+<td style="text-align:left">跳过 QK 形成原因，混淆提示下误差节点占比高（约 $1/4$ 满意）</td>
+</tr>
+</tbody>
+</table></div>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">跨层转码器（CLT）局部替代模型与因果归因图（Attribution Graph）构建闭环：
+
+  Prompt Tokens ──► [Embed Nodes] ──► 残差流 h^{(ℓ)} ──► CLT Encoder (JumpReLU) ──► 活跃特征 a_s
+                                          │                                            │ (跨层写出 W_dec^{ℓ→ℓ&#x27;})
+                                          ├─► [Attention OV] (hook_pattern.detach()!)  ▼
+                                          ├─► [RMSNorm/LN]   (hook_scale.detach()!)   MLP_out^{(ℓ&#x27;)} = CLT_hat + ε_{ℓ&#x27;,p} [Error Node]
+                                          ▼                                            │
+                                 局部严格线性残差网络 ◄────────────────────────────────┘
+                                          │
+      1. 反向传播收缩算直接边权 A_{s→t} = a_s · (∂z_t / ∂a_s)  ──►  2. 行归一化幂迭代算 I_tok / I_err 与级联剪枝
+                                                                                   │
+      4. 审计裁决 (Replacement / Completeness Score)  ◄──  3. 回原模型钳制/注入超节点验证输出反转 (如 Texas → California ⇒ Sacramento)
+</code></pre>
+<hr />
+<h3 id="4-可运行-python-3-标准库仿真特征叠加相变sae-收缩与切空间投影及-clt-归因图评分">4. 可运行 Python 3 标准库仿真：特征叠加相变、SAE 收缩与切空间投影及 CLT 归因图评分</h3>
+<p>下面的零依赖 Python 3 标准库脚本对机制可解释性三大核心模块进行了端到端数值核验：（1）精确计算 $3$ 个特征以 $120^\circ$ 压入 $\mathbb{R}^2$ 时的期望平方损失、相变临界密度 $p_{\text{crit}} \approx 0.457$、去掉 <code>ReLU</code> 后的串扰退化以及 Hewitt-Liang 探针选择性差距；（2）对比 <code>L1 SAE</code> 的 $\lambda/2$ 激活收缩与 <code>TopK SAE</code> 的无偏投影，复现 <code>openai/sparse_autoencoder</code> 中抵消 <code>pre_bias</code> 的 <code>AuxK</code> 死特征复活目标、单位范数解码器切空间梯度正交投影以及 <code>JumpReLU</code> 矩形核伪导数方向；（3）验证含备份节点的非线性电路中 <code>Denoising</code> 与 <code>Noising</code> 的不对称性（$85.7%$ vs $42.9%$，路径和 $142.9% &gt; 100%$），并严格按 <code>safety-research/circuit-tracer</code> <code>graph.py</code> 复现行归一化幂迭代影响力、<code>Replacement Score</code> 与 <code>Completeness Score</code>：</p>
+<pre tabindex="0" aria-label="python代码或示意图"><code class="language-python">import math
+from typing import Dict, List, Tuple
+
+
+def verify_superposition_and_probe_selectivity() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Verify Elhage et al. 3-in-2D superposition phase transition &amp; Hewitt-Liang probe selectivity.&quot;&quot;&quot;
+    # 3 unit directions at 120 degrees in R^2: W_1=(1,0), W_2=(-0.5, sqrt(3)/2), W_3=(-0.5, -sqrt(3)/2)
+    s3 = math.sqrt(3.0) / 2.0
+    w_cols = [(1.0, 0.0), (-0.5, s3), (-0.5, -s3)]
+
+    def reconstruct(x: Tuple[float, float, float], use_relu: bool) -&gt; List[float]:
+        hx = sum(w_cols[i][0] * x[i] for i in range(3))
+        hy = sum(w_cols[i][1] * x[i] for i in range(3))
+        pre = [w_cols[i][0] * hx + w_cols[i][1] * hy for i in range(3)]
+        return [max(0.0, v) if use_relu else v for v in pre]
+
+    def expected_loss(p: float, use_relu: bool) -&gt; float:
+        total = 0.0
+        for mask in range(8):
+            x = tuple(1.0 if ((mask &gt;&gt; i) &amp; 1) else 0.0 for i in range(3))
+            k = sum(int(v) for v in x)
+            prob = (p ** k) * ((1.0 - p) ** (3 - k))
+            x_hat = reconstruct(x, use_relu=use_relu)
+            sq_err = sum((x[i] - x_hat[i]) ** 2 for i in range(3))
+            total += prob * sq_err
+        return total
+
+    # Closed-form crossover: 1.5*p^2 + 1.5*p^3 = p =&gt; 1.5*p^2 + 1.5*p - 1 = 0
+    p_crit = (-1.5 + math.sqrt(1.5 ** 2 + 6.0)) / 3.0
+
+    loss_sup_01 = expected_loss(0.1, use_relu=True)       # 0.0165 (&lt; 0.1000 by &gt;6x)
+    loss_drop1_01 = 0.1                                   # orthogonal 2-of-3 drops 3rd feature
+    loss_linear_01 = expected_loss(0.1, use_relu=False)   # without ReLU, cross-talk loses (0.1650 &gt; 0.1000)
+    loss_sup_05 = expected_loss(0.5, use_relu=True)       # 0.5625 &gt; 0.5 (dense regime loses)
+
+    sel_linear = 97.2 - 71.2   # 26.0 pp (Hewitt &amp; Liang Table 1 ELMo-L1 POS)
+    sel_mlp = 97.3 - 92.8      # 4.5 pp
+
+    return {
+        &quot;loss_sup_01&quot;: loss_sup_01,
+        &quot;loss_drop1_01&quot;: loss_drop1_01,
+        &quot;loss_linear_01&quot;: loss_linear_01,
+        &quot;loss_sup_05&quot;: loss_sup_05,
+        &quot;p_crit&quot;: p_crit,
+        &quot;sel_linear&quot;: sel_linear,
+        &quot;sel_mlp&quot;: sel_mlp,
+    }
+
+
+def verify_sae_shrinkage_topk_jumprelu() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Verify L1 SAE shrinkage &amp; tangent projection, TopK+AuxK residual revival, and JumpReLU KDE-STE.&quot;&quot;&quot;
+    norm_x = math.sqrt(2.0)  # x = (1, 1), aligned dictionary column d3 = (1, 1) / sqrt(2)
+    lam = 1.0
+    a_l1 = max(0.0, norm_x - 0.5 * lam)                 # sqrt(2) - 0.5 = 0.91421356 (shrinkage!)
+    l1_sq_err = (norm_x - a_l1) ** 2                    # 0.25
+    l1_fve = 1.0 - l1_sq_err / (norm_x ** 2)            # 0.875
+    lam_zero_thresh = 2.0 * norm_x                      # 2*sqrt(2) (~2.8284)
+
+    a_topk = norm_x                                     # TopK (k=1): exact projection sqrt(2), zero shrinkage
+    topk_sq_err = (norm_x - a_topk) ** 2
+
+    # OpenAI TopK AuxK target (train.py line 759): x - recons.detach() + pre_bias.detach()
+    x_vec, pre_bias, recons = [1.2, 0.9], [0.2, 0.1], [1.2, 0.3]
+    auxk_target = [xv - rv + bv for xv, rv, bv in zip(x_vec, recons, pre_bias)]
+    dead_dir = [0.0, 1.0]
+    dead_pre_act = sum((tv - bv) * dv for tv, bv, dv in zip(auxk_target, pre_bias, dead_dir))
+
+    # Riemannian tangent projection on unit-norm decoder column (train.py line 450): g_tan = g - &lt;d, g&gt;*d
+    d_col, g_raw = [0.6, 0.8], [0.5, 1.0]
+    dot_dg = sum(d * g for d, g in zip(d_col, g_raw))
+    g_tan = [g - dot_dg * d for d, g in zip(d_col, g_raw)]
+    ortho_dot = sum(d * gt for d, gt in zip(d_col, g_tan))
+
+    # JumpReLU KDE-STE pseudo-derivatives (Eq. 11-12 &amp; circuit_tracer activation_functions.py):
+    z, theta, eps, grad_out, l0_coef = 0.82, 0.80, 0.10, -0.50, 0.04
+    in_window = 1.0 if abs((z - theta) / eps) &lt; 0.5 else 0.0
+    d_recons_d_theta = grad_out * (-(theta / eps) * in_window)   # +4.00 (SGD lowers theta to preserve useful feature)
+    d_l0_d_theta = l0_coef * (-(1.0 / eps) * in_window)          # -0.40 (SGD raises theta to prune L0)
+
+    return {
+        &quot;a_l1&quot;: a_l1,
+        &quot;a_topk&quot;: a_topk,
+        &quot;l1_fve&quot;: l1_fve,
+        &quot;topk_sq_err&quot;: topk_sq_err,
+        &quot;lam_zero_thresh&quot;: lam_zero_thresh,
+        &quot;dead_pre_act&quot;: dead_pre_act,
+        &quot;ortho_dot&quot;: abs(ortho_dot),
+        &quot;d_recons_d_theta&quot;: d_recons_d_theta,
+        &quot;d_l0_d_theta&quot;: d_l0_d_theta,
+    }
+
+
+def verify_patching_and_attribution_graph() -&gt; Dict[str, float]:
+    &quot;&quot;&quot;Verify denoising vs noising backup asymmetry and circuit-tracer Replacement/Completeness scores.&quot;&quot;&quot;
+    def forward_circuit(s: float, patch_b: float | None = None, patch_c: float | None = None) -&gt; float:
+        a = 2.0 * s
+        b = (1.5 * a) if patch_b is None else patch_b
+        c = max(0.0, a - 0.5 * b) if patch_c is None else patch_c
+        return b + c
+
+    y_clean, y_corrupt = forward_circuit(1.0), forward_circuit(0.0)
+    denoise_b = (forward_circuit(0.0, patch_b=3.0) - y_corrupt) / (y_clean - y_corrupt)
+    noise_drop_b = (y_clean - forward_circuit(1.0, patch_b=0.0)) / (y_clean - y_corrupt)
+    non_additive_sum = (3.0 / y_clean) + (2.0 / y_clean)
+
+    # Anthropic circuit-tracer Graph influence &amp; scores (graph.py): [feat_0, feat_1, err_0, err_1, tok_0, logit_0]
+    adj = [
+        [0.0, 0.0, 0.0, 0.0, 2.0, 0.0],
+        [1.5, 0.0, 0.5, 0.0, 0.0, 0.0],
+        [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+        [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+        [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+        [0.4, 3.2, 0.0, 0.4, 0.0, 0.0],
+    ]
+    n_nodes = 6
+    norm_adj = [[abs(v) / max(sum(abs(u) for u in row), 1e-10) for v in row] for row in adj]
+
+    def vec_mat(v: List[float], m: List[List[float]]) -&gt; List[float]:
+        return [sum(v[r] * m[r][c] for r in range(n_nodes)) for c in range(n_nodes)]
+
+    logit_weights = [0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+    curr = vec_mat(logit_weights, norm_adj)
+    node_inf = list(curr)
+    while any(v &gt; 0.0 for v in curr):
+        curr = vec_mat(curr, norm_adj)
+        node_inf = [a + b for a, b in zip(node_inf, curr)]
+
+    tok_inf, err_inf = sum(node_inf[4:5]), sum(node_inf[2:4])
+    replacement_score = tok_inf / (tok_inf + err_inf)
+    non_err_fracs = [1.0 - sum(norm_adj[i][2:4]) for i in range(n_nodes)]
+    out_inf = [node_inf[i] + logit_weights[i] for i in range(n_nodes)]
+    completeness_score = sum(f * w for f, w in zip(non_err_fracs, out_inf)) / sum(out_inf)
+
+    return {
+        &quot;denoise_b&quot;: denoise_b,
+        &quot;noise_drop_b&quot;: noise_drop_b,
+        &quot;non_additive_sum&quot;: non_additive_sum,
+        &quot;tok_inf&quot;: tok_inf,
+        &quot;err_inf&quot;: err_inf,
+        &quot;replacement_score&quot;: replacement_score,
+        &quot;completeness_score&quot;: completeness_score,
+    }
+
+
+if __name__ == &quot;__main__&quot;:
+    sp = verify_superposition_and_probe_selectivity()
+    assert abs(sp[&quot;loss_sup_01&quot;] - 0.0165) &lt; 1e-12 and sp[&quot;loss_sup_01&quot;] &lt; sp[&quot;loss_drop1_01&quot;] / 6.0
+    assert sp[&quot;loss_linear_01&quot;] &gt; sp[&quot;loss_drop1_01&quot;] and sp[&quot;loss_sup_05&quot;] &gt; 0.5
+    assert abs(sp[&quot;p_crit&quot;] - 0.4574271077563381) &lt; 1e-12
+    assert abs(sp[&quot;sel_linear&quot;] - 26.0) &lt; 1e-9 and abs(sp[&quot;sel_mlp&quot;] - 4.5) &lt; 1e-9
+
+    sae = verify_sae_shrinkage_topk_jumprelu()
+    assert sae[&quot;a_l1&quot;] &lt; sae[&quot;a_topk&quot;] and abs(sae[&quot;l1_fve&quot;] - 0.875) &lt; 1e-12 and sae[&quot;topk_sq_err&quot;] &lt; 1e-15
+    assert sae[&quot;dead_pre_act&quot;] &gt; 0.5 and sae[&quot;ortho_dot&quot;] &lt; 1e-15
+    assert sae[&quot;d_recons_d_theta&quot;] &gt; 0.0 and sae[&quot;d_l0_d_theta&quot;] &lt; 0.0
+
+    ct = verify_patching_and_attribution_graph()
+    assert abs(ct[&quot;denoise_b&quot;] - 6.0 / 7.0) &lt; 1e-12 and abs(ct[&quot;noise_drop_b&quot;] - 3.0 / 7.0) &lt; 1e-12
+    assert ct[&quot;non_additive_sum&quot;] &gt; 1.40
+    assert abs(ct[&quot;replacement_score&quot;] - 0.70) &lt; 1e-12 and ct[&quot;completeness_score&quot;] &gt; ct[&quot;replacement_score&quot;]
+
+    print(
+        f&quot;[Superposition &amp; Probes] E[L_sup](p=0.1)={sp[&#x27;loss_sup_01&#x27;]:.4f} vs drop1={sp[&#x27;loss_drop1_01&#x27;]:.4f} &quot;
+        f&quot;(no_ReLU={sp[&#x27;loss_linear_01&#x27;]:.4f}), p_crit={sp[&#x27;p_crit&#x27;]:.3f}; &quot;
+        f&quot;Selectivity(Linear/MLP)={sp[&#x27;sel_linear&#x27;]:.1f}pp/{sp[&#x27;sel_mlp&#x27;]:.1f}pp&quot;
+    )
+    print(
+        f&quot;[SAE L1/TopK/JumpReLU] coeff(L1/TopK)={sae[&#x27;a_l1&#x27;]:.3f}/{sae[&#x27;a_topk&#x27;]:.3f}, L1_FVE={sae[&#x27;l1_fve&#x27;]:.3f}, &quot;
+        f&quot;zero_lambda={sae[&#x27;lam_zero_thresh&#x27;]:.3f}; AuxK_dead_act={sae[&#x27;dead_pre_act&#x27;]:.2f}, &quot;
+        f&quot;tangent_ortho={sae[&#x27;ortho_dot&#x27;]:.1e}, JumpReLU_grad(rec/L0)={sae[&#x27;d_recons_d_theta&#x27;]:+.2f}/{sae[&#x27;d_l0_d_theta&#x27;]:+.2f}&quot;
+    )
+    print(
+        f&quot;[Patching &amp; Circuit-Tracer] B_denoise={ct[&#x27;denoise_b&#x27;]:.3f} vs B_noise_drop={ct[&#x27;noise_drop_b&#x27;]:.3f} &quot;
+        f&quot;(path_sum={ct[&#x27;non_additive_sum&#x27;]:.3f}); Replacement={ct[&#x27;replacement_score&#x27;]:.2f}, &quot;
+        f&quot;Completeness={ct[&#x27;completeness_score&#x27;]:.4f} (tok_inf={ct[&#x27;tok_inf&#x27;]:.2f}, err_inf={ct[&#x27;err_inf&#x27;]:.2f})&quot;
+    )
+</code></pre>
+<p>运行输出：</p>
+<pre tabindex="0" aria-label="text代码或示意图"><code class="language-text">[Superposition &amp; Probes] E[L_sup](p=0.1)=0.0165 vs drop1=0.1000 (no_ReLU=0.1650), p_crit=0.457; Selectivity(Linear/MLP)=26.0pp/4.5pp
+[SAE L1/TopK/JumpReLU] coeff(L1/TopK)=0.914/1.414, L1_FVE=0.875, zero_lambda=2.828; AuxK_dead_act=0.60, tangent_ortho=9.7e-17, JumpReLU_grad(rec/L0)=+4.00/-0.40
+[Patching &amp; Circuit-Tracer] B_denoise=0.857 vs B_noise_drop=0.429 (path_sum=1.429); Replacement=0.70, Completeness=0.9143 (tok_inf=0.70, err_inf=0.30)
+</code></pre>
+</div></section>
+
+<section class="supplementary-section"><h3>常见误区</h3><div class="prose"><ul>
+<li><strong>误区一：认为在某层残差流上训练探针拿到 $97%$ 准确率，就证明该层清晰编码了目标语义且模型推理依赖了它</strong>。高容量探针（如 MLP）可凭死记词型在毫无语法规律的随机控制任务上拿到 $92.8%$ 准确率（选择性仅 $4.5\text{ pp}$），且即便线性探针选择性高，该特征也可能是下游完全不读取的副产物，必须结合控制任务选择性与激活修补/引导干预才能确立因果链条。</li>
+<li><strong>误区二：认为 SAE 的重建解释方差（或零消融损失恢复率）高达 $98%$ 且自动生成的自然语言标签通顺，就说明找到了模型全部真实原子特征，且下游任务理应优先用 SAE 替代线性探针</strong>。零消融基线极具欺骗性（OpenAI $16\text{M}$ SAE 零消融恢复率达 $98.2%$，但换入 GPT-4 后的交叉熵损失相当于算力倒退至 $10%$ 预训练水平）；同时受层级特征吸收、随机种子约 $30%$ 重合率及自动解释标签碰撞制约，在已知概念有标签检测与引导上，均值差与线性探针在 <code>AxBench</code> 上全面优于 SAE，SAE 应聚焦于无标签探索与伪相关诊断。</li>
+<li><strong>误区三：认为做单向激活消融（Noising）看到输出变化很小，就能断定该注意力头或特征对任务无贡献；或者认为归因图（Attribution Graph）展示的就是原模型在所有输入上的全局真实电路</strong>。非线性冗余备份组件（如 IOI 电路中的 Backup Name Mover Heads）会在主力组件被敲除时自动顶上，单看 Noising 会严重漏判主力组件，必须联合 Denoising 与完整性检验；而 <code>CLT</code> 归因图仅针对单条提示词在冻结注意力与归一化分母的局部替代模型上成立，且须检查 <code>Error Nodes</code> 占比并回原模型做干预复现。</li>
+</ul>
+</div></section>
+<section class="supplementary-section"><h3>参考</h3><div class="prose references-prose"><ul>
+<li><a href="https://github.com/tianyi-zhang-02/cooking-agi/blob/db434d0b0d7cb7cc0dac2e7e6a406afe00f09706/11-frontier/interpretability/review.md" target="_blank" rel="noopener noreferrer">tianyi-zhang-02/cooking-agi — <code>11-frontier/interpretability/review.md</code>、<code>features-and-superposition.md</code>、<code>sparse-autoencoders.md</code> 与 <code>circuits.md</code>（Pinned Commit <code>db434d0b</code>）</a>（公开面试复习题线索来源：涵盖 $3\to 2$ 维叠加手算、Hewitt-Liang 选择性、L1/TopK/JumpReLU 收缩与吸收、Denoising/Noising 备份非可加性及 CLT 归因图边界；核实日期：2026-12-31）</li>
+<li><a href="https://arxiv.org/abs/1909.03368" target="_blank" rel="noopener noreferrer">Hewitt &amp; Liang, <em>Designing and Interpreting Probes with Control Tasks</em> (EMNLP 2019, arXiv:1909.03368)</a> 与 <a href="https://transformer-circuits.pub/2022/toy_model/index.html" target="_blank" rel="noopener noreferrer">Elhage et al., <em>Toy Models of Superposition</em> (Transformer Circuits Thread, 2022)</a></li>
+<li><a href="https://arxiv.org/abs/2406.04093" target="_blank" rel="noopener noreferrer">Gao et al., <em>Scaling and Evaluating Sparse Autoencoders</em> (OpenAI, arXiv:2406.04093)</a> 与 <a href="https://github.com/openai/sparse_autoencoder/blob/4965b941e9eb590b00b253a2c406db1e1b193942/sparse_autoencoder/train.py" target="_blank" rel="noopener noreferrer">openai/sparse_autoencoder — <code>model.py</code>, <code>loss.py</code> &amp; <code>train.py</code>（Pinned Commit <code>4965b941</code>）</a></li>
+<li><a href="https://arxiv.org/abs/2407.14435" target="_blank" rel="noopener noreferrer">Rajamanoharan et al., <em>Jumping Ahead: Improving Reconstruction Fidelity with JumpReLU Sparse Autoencoders</em> (Google DeepMind, arXiv:2407.14435)</a>、<a href="https://arxiv.org/abs/2409.14507" target="_blank" rel="noopener noreferrer">Chanin et al., <em>A is for Absorption</em> (arXiv:2409.14507)</a> 与 <a href="https://arxiv.org/abs/2501.17148" target="_blank" rel="noopener noreferrer">Wu et al., <em>AxBench: Steering LLMs? Even Simple Baselines Outperform Sparse Autoencoders</em> (arXiv:2501.17148)</a></li>
+<li><a href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html" target="_blank" rel="noopener noreferrer">Ameisen et al., <em>Circuit Tracing: Revealing Computational Graphs in Language Models</em> (Anthropic, 2025)</a> 与 <a href="https://github.com/safety-research/circuit-tracer/blob/b6673675f8624e2c73a5227ebc6cf3254057a687/circuit_tracer/graph.py" target="_blank" rel="noopener noreferrer">safety-research/circuit-tracer — <code>cross_layer_transcoder.py</code>, <code>replacement_model_transformerlens.py</code> &amp; <code>graph.py</code>（Pinned Commit <code>b6673675</code>）</a></li>
+</ul>
+</div></section>
+        </div>
+      </details>
+<section class="followups" id="followups" aria-labelledby="followups-title"><div class="followups-heading"><h2 id="followups-title">追问</h2><p>每个追答均可单独展开。</p></div><article class="followup" aria-labelledby="followup-1">
+          <div class="followup-label">追问 01</div><h3 id="followup-1">为什么 <code>Circuit Tracing</code> 冻结了注意力模式（<code>hook_pattern.detach()</code>）会导致归因图在多选题和上下文归纳（Induction）任务上“跳过最关键的一步”？后续的 QK 归因（QK Attribution）是如何补齐这块拼图的？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：为什么 Circuit Tracing 冻结了注意力模式（hook_pattern.detach()）会导致归因图在多选题和上下文归纳（Induction）任务上“跳过最关键的一步”？后续的 QK 归因（QK Attribution）是如何补齐这块拼图的？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>在标准归因图中，冻结注意力概率矩阵意味着只追踪信息顺着固定的 <code>OV</code>（Output-Value）通道从源位置搬运到目标位置，却把“为什么目标位置决定关注该源位置而非其他选项”视作外生常数。例如在多选题或 Induction Head 复制任务中，决定模型选 <code>B</code> 还是 <code>C</code> 的核心非线性竞争恰恰发生在 Query 与 Key 的双线性内积 $s_{q,k} = (\mathbf{h}_q \mathbf{W}_Q)(\mathbf{h}_k \mathbf{W}_K)^\top / \sqrt{d_k}$ 上！2025 年 7 月提出的 <strong>QK 归因</strong> 将单个注意力头的打分拆解为 Query 侧活跃 CLT 特征集合 ${a_i^{(Q)} \mathbf{d}_i^{(Q)}}$ 与 Key 侧活跃特征集合 ${a_j^{(K)} \mathbf{d}<em>j^{(K)}}$ 之间的双线性交互矩阵 $B</em>{i,j} = a_i^{(Q)} a_j^{(K)} (\mathbf{d}<em>i^{(Q)} \mathbf{W}</em>{QK} {\mathbf{d}_j^{(K)}}^\top)$，找出主导注意力路由的稀疏特征配对，从而把原本悬空的动态寻址机制纳入统一的因果图解释。</p>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-2">
+          <div class="followup-label">追问 02</div><h3 id="followup-2">当安全团队宣称“白盒线性探针或 SAE 特征能以 <code>AUROC &gt; 0.99</code> 检测模型欺骗、评估意识（Evaluation Awareness）或 Reward Hacking”时，工程评审必须追问哪四个硬核问题？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：当安全团队宣称“白盒线性探针或 SAE 特征能以 AUROC &gt; 0.99 检测模型欺骗、评估意识（Evaluation Awareness）或 Reward Hacking”时，工程评审必须追问哪四个硬核问题？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>结合 Apollo 欺骗探针（<code>arXiv:2502.03407</code>）、Anthropic 盲审游戏（<code>arXiv:2503.10965</code>）与 Sonnet 4.5 系统卡的公开披露，评审时切忌只看实验室自报的峰值 AUROC，必须逐一核查：① <strong>信号来源是人为植入还是内生涌现？</strong> 许多高分案例建立在人为微调注入后门（Sleeper Agents）或人工植入固定偏见之上，其激活分离度远高于预训练/RL 自然演化出的微妙策略；② <strong>是否对比了强基线与随机方向基线？</strong> 例如 Sleeper Agent 探针 AUROC 为 $99.3%$，但 $1000$ 个随机单位方向中最高亦达 $95.3%$；审计游戏中靠 SAE 找到的隐藏目标用简单 Embedding 语义检索同样可复现；③ <strong>极低误报率（如 $\text{FPR} \le 0.1%$）下的召回率与分布外（OOD）漂移如何？</strong> 线上日均十亿次调用下，$1%$ 的误报率意味着千万级误杀，且训练探针的“诚实/说谎”对比提示词模板极易过拟合表层语气而非底层欺骗意图；④ <strong>它是被动分类器还是经过干预验证的因果旋钮？</strong> 沿“评估意识”或“绝望情绪（desperate）”向量做负向/正向引导（Steering）改变作弊率，证明该子空间确实参与行为调节，但这仍不同于拥有零漏报的通用线上防火墙，生产系统必须将其与外显思维链监控（注意禁止将监控器直接作为强 RL 奖励优化以防诱导隐写欺骗，见 Baker et al., <code>arXiv:2503.11926</code>）及沙箱权限隔离组成纵深防御。</p>
+</div></div></details>
+        </article>
+<article class="followup" aria-labelledby="followup-3">
+          <div class="followup-label">追问 03</div><h3 id="followup-3">用因果追踪（Causal Tracing / ROME）定位到事实知识在“主语末词元、第 15 层 MLP”具有最高间接效应，是否意味着直接修改第 15 层 MLP 权重就是最优的模型编辑方案？</h3>
+          <details class="followup-answer"><summary><span data-followup-label>展开追答</span><span class="sr-only">：用因果追踪（Causal Tracing / ROME）定位到事实知识在“主语末词元、第 15 层 MLP”具有最高间接效应，是否意味着直接修改第 15 层 MLP 权重就是最优的模型编辑方案？</span><svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg></summary><div class="followup-response"><div class="response-label">追答</div><div class="prose"><p>不是——<strong>因果定位（Localization）与最优参数编辑（Model Editing）并不等价</strong>！Hase et al.（<em>Does Localization Inform Editing?</em>, <code>arXiv:2301.04213</code>）通过系统解耦实验证明，某层隐藏状态在激活修补中表现出高间接效应（说明事实信息在此处汇总流过），并不代表重写该层 MLP 权重的编辑成功率、泛化性与局部性最高；有时修改因果效应较低的更早层反而能同样好地改写输出，且单点秩一更新（如 ROME/MEMIT）极易造成跨上下文关系涟漪失真（Ripple Effects）或表面词频劫持。此外 Zhang &amp; Nanda（<code>arXiv:2309.16042</code>）指出，激活修补的定位峰值还会随破坏方式（高斯加噪 vs 对称实体替换）与评价指标（目标词概率 vs Logit 差）显著漂移。因此工程上修正模型过时事实优先走可追溯的动态 RAG / 条件记忆（如 <a href="rag-0017-conflicting-docs-resolution.html">rag-0017</a>），而非盲目在线热改中间层 MLP 权重。</p>
+</div></div></details>
+        </article></section>
+    </main>
+    <footer class="page-footer"><span>LLM-0060 · 单题笔记</span><a href="../questions/llm-0060-mechanistic-interpretability-sae-clt-attribution.md" target="_blank" rel="noopener noreferrer">查看题目原文 ↗</a></footer>
+  </div>
+  <dialog class="media-dialog" id="media-dialog" aria-labelledby="media-title"><div class="media-dialog-header"><h2 id="media-title">图片与流程图</h2><button type="button" class="button" id="close-media">关闭</button></div><div class="media-scroll" id="media-content"></div></dialog>
+  <script type="application/json" id="page-data">{"questionId": "llm-0060", "language": "zh"}</script>
+  <script>
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const { questionId, language } = JSON.parse($('#page-data').textContent);
+  const embedded = window.parent !== window;
+  if (embedded) document.body.classList.add('embedded-question');
+  function notifyWorkspace(type, extra = {}) {
+    if (!embedded) return;
+    const targetOrigin = location.protocol === 'file:' ? '*' : location.origin;
+    window.parent.postMessage({ type, questionId, ...extra }, targetOrigin);
+  }
+  const suffix = language === 'zh' ? '' : `:${language}`;
+  const draftKey = `agent-interview:${questionId}${suffix}:answer:v2`;
+  const legacyKey = `agent-interview:${questionId}${suffix}:v1`;
+  const input = $('#my-answer');
+  let draft = { text: '', updatedAt: null };
+  let storageAvailable = true;
+  // Preserve an earlier prototype's draft without reviving its review controls.
+  try {
+    const stored = JSON.parse(localStorage.getItem(draftKey) || 'null');
+    if (stored && typeof stored.text === 'string') {
+      draft = { text: stored.text, updatedAt: stored.updatedAt ?? null };
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(legacyKey) || 'null');
+      if (legacy && typeof legacy.note === 'string') draft.text = legacy.note;
+    }
+  } catch { storageAvailable = false; }
+  input.value = draft.text;
+  function renderDraft() {
+    $('#word-count').textContent = `${Array.from(draft.text).length} 字`;
+    $('#draft-state').textContent = !storageAvailable ? '仅本次页面保留' : draft.text ? '已自动保存' : '尚未记录';
+    $('#draft-hint').textContent = storageAvailable ? '仅保存在当前浏览器，刷新后保留。' : '浏览器暂不支持保存，请自行复制回答以免丢失。';
+  }
+  input.addEventListener('input', () => {
+    draft = { text: input.value, updatedAt: Date.now() };
+    try { localStorage.setItem(draftKey, JSON.stringify(draft)); storageAvailable = true; }
+    catch { storageAvailable = false; }
+    renderDraft();
+    notifyWorkspace('interview:draft-saved');
+  });
+  renderDraft();
+  $('#reference-answer').addEventListener('toggle', event => {
+    $('#answer-toggle-label').textContent = event.target.open ? '收起答案' : '展开答案';
+  });
+  $$('.followup-answer').forEach(details => details.addEventListener('toggle', () => {
+    details.querySelector('[data-followup-label]').textContent = details.open ? '收起追答' : '展开追答';
+  }));
+  const mediaDialog = $('#media-dialog');
+  let mediaTrigger = null;
+  $$('[data-image-preview]').forEach(button => button.addEventListener('click', () => {
+    const source = button.querySelector('img');
+    const image = new Image();
+    image.src = source.src;
+    image.alt = source.alt;
+    $('#media-content').replaceChildren(image);
+    mediaTrigger = button;
+    mediaDialog.showModal();
+    document.body.style.overflow = 'hidden';
+    $('#close-media').focus();
+  }));
+  $('#close-media').addEventListener('click', () => mediaDialog.close());
+  mediaDialog.addEventListener('close', () => {
+    document.body.style.overflow = '';
+    mediaTrigger?.focus();
+  });
+  let printStates = null;
+  window.addEventListener('beforeprint', () => {
+    if (!printStates) printStates = $$('details').map(details => [details, details.open]);
+    $('#print-draft').textContent = input.value.trim() ? input.value : '（尚未作答）';
+    $$('details').forEach(details => { details.open = true; });
+  });
+  window.addEventListener('afterprint', () => {
+    printStates?.forEach(([details, open]) => { details.open = open; });
+    printStates = null;
+  });
+  $('#print-page').addEventListener('click', () => window.print());
+  if (embedded) document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.download || link.target === '_blank' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    const file = decodeURIComponent(url.pathname.split('/').pop());
+    if (/^(?:agent|llm|rag|engineering|product)-\d{4}-.+\.html$/.test(file)) {
+      event.preventDefault();
+      notifyWorkspace('interview:navigate', { file });
+    } else if (file === 'index.html') {
+      event.preventDefault();
+      notifyWorkspace('interview:home');
+    }
+  });
+  notifyWorkspace('interview:ready');
+})();
+
+  </script>
+
+</body>
+</html>

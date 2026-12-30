@@ -1928,6 +1928,17 @@
       "images": 0
     },
     {
+      "id": "llm-0060",
+      "file": "llm-0060-mechanistic-interpretability-sae-clt-attribution.html",
+      "source": "questions/llm-0060-mechanistic-interpretability-sae-clt-attribution.md",
+      "source_sha256": "767460a72f62e1c20983ee5656f1dafdb182389669eeb01815911035c98a95d9",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 3,
+      "images": 0
+    },
+    {
       "id": "product-0001",
       "file": "product-0001-ai-scenario-prioritization.html",
       "source": "questions/product-0001-ai-scenario-prioritization.md",
