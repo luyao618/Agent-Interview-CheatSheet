@@ -5459,6 +5459,29 @@
       "source": "公开 RAG 面试题库（ather-techie/rag-interview-system §02.08 Speculative RAG & §02.10 Long-context RAG 与 AjAyrAo43/MEDICAL-RAG-CHATBOT §3.23 Q284–Q288 Context Compression）扩展改编；LongLLMLingua（ACL 2024 arXiv:2310.06839）、LLMLingua-2（ACL 2024 arXiv:2403.12968）、xRAG（NeurIPS 2024 arXiv:2405.13792）与 Speculative RAG（ICLR 2025 arXiv:2407.08223）及官方源码核实（见参考）",
       "updated": "2026-12-30",
       "answers_count": 1
+    },
+    {
+      "id": "llm-0060",
+      "title": "大模型机制可解释性演进（特征叠加与探针选择性、TopK / JumpReLU 稀疏自编码器及跨层转码器 CLT 因果归因图）是如何突破多义神经元纠缠、L1 激活收缩与黑盒行为伪装瓶颈的？",
+      "category": "llm",
+      "category_label": "大模型基础与原理",
+      "tags": [
+        "mechanistic-interpretability",
+        "superposition",
+        "sparse-autoencoder",
+        "jumprelu",
+        "cross-layer-transcoder",
+        "attribution-graphs"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开大模型机制可解释性复习题库（tianyi-zhang-02/cooking-agi 特征叠加、SAE 与电路归因专题）扩展改编；Hewitt & Liang（arXiv:1909.03368）、TopK SAE（arXiv:2406.04093）、JumpReLU SAE（arXiv:2407.14435）、AxBench（arXiv:2501.17148）、Anthropic Circuit Tracing（2025）及官方源码核实（见参考）",
+      "file": "llm-0060-mechanistic-interpretability-sae-clt-attribution.md",
+      "language": "zh",
+      "updated": "2026-12-31",
+      "answers_count": 1
     }
   ]
 }
