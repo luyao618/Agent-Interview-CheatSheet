@@ -5482,6 +5482,29 @@
       "language": "zh",
       "updated": "2026-12-31",
       "answers_count": 1
+    },
+    {
+      "id": "engineering-0055",
+      "title": "万卡大模型训练容错与拓扑无关分布式检查点（Young-Daly 最优周期、DCP / ByteCheckpoint 异构重分片、MegaScale 可观测自愈与 TorchFT 步级容错）是如何协同突破小时级故障中断、存储带宽墙与停机重启级联损耗的？",
+      "category": "engineering",
+      "category_label": "工程化、部署、性能、成本",
+      "tags": [
+        "distributed-checkpointing",
+        "fault-tolerance",
+        "bytecheckpoint",
+        "pytorch-dcp",
+        "megascale",
+        "torchft"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开大模型预训练基础设施与面试指南（prakashkagitha/llm-stack-book §3.12 Checkpointing, Fault Tolerance & Long-Running Jobs 与 tianyi-zhang-02/cooking-agi 分布式恢复专题）扩展改编；ByteCheckpoint（NSDI 2025 arXiv:2407.20143）、MegaScale（NSDI 2024 arXiv:2402.15627）、Llama 3（arXiv:2407.21783）、TorchFT 与 PyTorch DCP 官方源码核实（见参考）",
+      "file": "engineering-0055-distributed-checkpointing-resharding-fault-tolerance.md",
+      "language": "zh",
+      "updated": "2027-01-01",
+      "answers_count": 1
     }
   ]
 }

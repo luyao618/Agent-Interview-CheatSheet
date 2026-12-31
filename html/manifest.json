@@ -1378,6 +1378,17 @@
       "images": 0
     },
     {
+      "id": "engineering-0055",
+      "file": "engineering-0055-distributed-checkpointing-resharding-fault-tolerance.html",
+      "source": "questions/engineering-0055-distributed-checkpointing-resharding-fault-tolerance.md",
+      "source_sha256": "6fda4bd58789195f54f95859101851073a6387c0f153c3d2cf02a1fb285ea6da",
+      "answers": 1,
+      "followups": 3,
+      "missing_followup_answers": 0,
+      "code_blocks": 3,
+      "images": 0
+    },
+    {
       "id": "llm-0001",
       "file": "llm-0001-lora-fine-tuning.html",
       "source": "questions/llm-0001-lora-fine-tuning.md",
