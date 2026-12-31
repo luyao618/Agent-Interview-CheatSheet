@@ -2,7 +2,7 @@
 
 > 按**分类 + 序号**排列，点击题目标题即可跳转到对应题解。
 
-**题目总数：245** ｜ 索引来源：[`index.json`](index.json)
+**题目总数：246** ｜ 索引来源：[`index.json`](index.json)
 
 ## 按能力路径浏览
 
@@ -46,7 +46,7 @@
 | 🧠 大模型基础与原理 | 51 | [查看 ↓](#-大模型基础与原理) |
 | 🤖 Agent 架构与编排 | 72 | [查看 ↓](#-agent-架构与编排) |
 | 🔍 检索增强生成 | 54 | [查看 ↓](#-检索增强生成) |
-| ⚙️ 工程化、部署、性能、成本 | 53 | [查看 ↓](#-工程化部署性能成本) |
+| ⚙️ 工程化、部署、性能、成本 | 54 | [查看 ↓](#-工程化部署性能成本) |
 | 📦 AI 产品与落地 | 15 | [查看 ↓](#-ai-产品与落地) |
 
 ---
@@ -257,7 +257,7 @@
 
 ## ⚙️ 工程化、部署、性能、成本
 
-<sub>分类 ID：`engineering` ｜ 共 53 题</sub>
+<sub>分类 ID：`engineering` ｜ 共 54 题</sub>
 
 | # | 题目 | 难度 |
 | :---: | :--- | :---: |
@@ -314,6 +314,7 @@
 | 51 | [批大小不变性（Batch Invariance）与确定性推理/零失配 RL（固定归约序算子、Fixed Split-Size 注意力与 TII 训练-推理不变性）是如何根治 Temperature=0 输出漂移与重要性采样爆炸的？](questions/engineering-0052-batch-invariance-deterministic-serving-zero-mismatch-rl.md) | 🔴 困难 |
 | 52 | [跨实例分层 KV Cache 存储与非前缀融合引擎（LMCache 分块卸载流水线、CacheGen 锚点差分算术编码与 CacheBlend 稀疏跨块重算）是如何协同突破分页小 I/O 带宽塌缩、网络传输盈亏倒挂与 RAG 非前缀失效瓶颈的？](questions/engineering-0053-lmcache-cachegen-cacheblend-kv-storage.md) | 🔴 困难 |
 | 53 | [大规模多租户 LoRA 并发服务系统（Punica SGMV/BGMV、S-LoRA 统一分页与全分片 TP、dLoRA 动态合并切换与 CaraServe CPU 辅助冷启动）是如何协同突破合批失效、异构秩显存碎片、张量并行通信与冷启动尾延迟瓶颈的？](questions/engineering-0054-multi-lora-serving-punica-slora-dlora-caraserve.md) | 🔴 困难 |
+| 54 | [万卡大模型训练容错与拓扑无关分布式检查点（Young-Daly 最优周期、DCP / ByteCheckpoint 异构重分片、MegaScale 可观测自愈与 TorchFT 步级容错）是如何协同突破小时级故障中断、存储带宽墙与停机重启级联损耗的？](questions/engineering-0055-distributed-checkpointing-resharding-fault-tolerance.md) | 🔴 困难 |
 
 <div align="right"><a href="#-ai-题典--目录">↑ 返回顶部</a></div>
 
