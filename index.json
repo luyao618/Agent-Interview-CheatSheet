@@ -5505,6 +5505,29 @@
       "language": "zh",
       "updated": "2027-01-01",
       "answers_count": 1
+    },
+    {
+      "id": "llm-0061",
+      "title": "大模型知识编辑与机器遗忘演进（ROME / MEMIT / AlphaEdit 零空间投影、NPO / SimNPO / RMU 与对抗审计）是如何突破参数漂移、梯度上升坍缩与“伪遗忘”复活瓶颈的？",
+      "category": "llm",
+      "category_label": "大模型基础与原理",
+      "tags": [
+        "knowledge-editing",
+        "machine-unlearning",
+        "rome-memit",
+        "alphaedit",
+        "npo-simnpo",
+        "rmu"
+      ],
+      "difficulty": "hard",
+      "role": "engineer",
+      "status": "published",
+      "contributor": "佚名",
+      "source": "公开大模型安全与机制专题面试指南（prakashkagitha/llm-stack-book §13.2 Knowledge Editing & Machine Unlearning 与 §13.3 Privacy, Memorization & DP）扩展改编；ROME（NeurIPS 2022 arXiv:2202.05262）、MEMIT（ICLR 2023 arXiv:2210.07229）、AlphaEdit（ICLR 2025 Oral arXiv:2410.02355）、NPO（COLM 2024 arXiv:2404.05868）、SimNPO（arXiv:2410.07163）、WMDP/RMU（ICML 2024 arXiv:2403.03218）、TOFU/MUSE 与量化复活（arXiv:2410.16454）及官方源码核实（见参考）",
+      "file": "llm-0061-knowledge-editing-machine-unlearning-alphaedit-npo.md",
+      "language": "zh",
+      "updated": "2027-01-02",
+      "answers_count": 1
     }
   ]
 }

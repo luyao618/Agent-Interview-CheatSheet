@@ -2,7 +2,7 @@
 
 > 按**分类 + 序号**排列，点击题目标题即可跳转到对应题解。
 
-**题目总数：246** ｜ 索引来源：[`index.json`](index.json)
+**题目总数：247** ｜ 索引来源：[`index.json`](index.json)
 
 ## 按能力路径浏览
 
@@ -43,7 +43,7 @@
 
 | 分类 | 数量 | 快速跳转 |
 | :--- | :---: | :--- |
-| 🧠 大模型基础与原理 | 51 | [查看 ↓](#-大模型基础与原理) |
+| 🧠 大模型基础与原理 | 52 | [查看 ↓](#-大模型基础与原理) |
 | 🤖 Agent 架构与编排 | 72 | [查看 ↓](#-agent-架构与编排) |
 | 🔍 检索增强生成 | 54 | [查看 ↓](#-检索增强生成) |
 | ⚙️ 工程化、部署、性能、成本 | 54 | [查看 ↓](#-工程化部署性能成本) |
@@ -53,7 +53,7 @@
 
 ## 🧠 大模型基础与原理
 
-<sub>分类 ID：`llm` ｜ 共 51 题</sub>
+<sub>分类 ID：`llm` ｜ 共 52 题</sub>
 
 | # | 题目 | 难度 |
 | :---: | :--- | :---: |
@@ -108,6 +108,7 @@
 | 49 | [大规模预训练数据工程演进（FineWeb / DCLM 抽取去重悖论、DoReMi / Data Mixing Laws 域配比优化与受限数据多轮尺度律）是如何协同突破脏语料稀释、最坏域劫持与独特词元枯竭瓶颈的？](questions/llm-0058-pretraining-data-dedup-dclm-doremi-constrained-scaling.md) | 🔴 困难 |
 | 50 | [隐空间连续思维链与循环深度推理模型（Coconut 连续思维叠加、Huginn / Ouro 循环语言模型与 Mixture-of-Recursions 动态递归路由）是如何突破词元空间冗余、参数-深度强绑定与逐圈 KV 膨胀瓶颈的？](questions/llm-0059-latent-reasoning-coconut-looped-mor.md) | 🔴 困难 |
 | 51 | [大模型机制可解释性演进（特征叠加与探针选择性、TopK / JumpReLU 稀疏自编码器及跨层转码器 CLT 因果归因图）是如何突破多义神经元纠缠、L1 激活收缩与黑盒行为伪装瓶颈的？](questions/llm-0060-mechanistic-interpretability-sae-clt-attribution.md) | 🔴 困难 |
+| 52 | [大模型知识编辑与机器遗忘演进（ROME / MEMIT / AlphaEdit 零空间投影、NPO / SimNPO / RMU 与对抗审计）是如何突破参数漂移、梯度上升坍缩与“伪遗忘”复活瓶颈的？](questions/llm-0061-knowledge-editing-machine-unlearning-alphaedit-npo.md) | 🔴 困难 |
 
 <div align="right"><a href="#-ai-题典--目录">↑ 返回顶部</a></div>
 
